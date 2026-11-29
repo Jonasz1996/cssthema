@@ -34,7 +34,7 @@ from cssthema.db.models.enums import PageKind, ServiceSource, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
 from cssthema.schemas import captures as schemas
-from cssthema.services import audit, storage
+from cssthema.services import audit, snapshot_analysis, storage
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import InvalidInputError
 
@@ -445,6 +445,9 @@ async def _import_pages(
         snapshot.created_at = imported_at
         if document is not None:
             result.snapshots += 1
+            await snapshot_analysis.analyse_and_store(
+                ctx.session, snapshot, html, [], keep_frameworks=True
+            )
         service.last_crawled_at = imported_at
 
     audit.record(
