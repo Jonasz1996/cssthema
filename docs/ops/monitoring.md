@@ -60,5 +60,5 @@ printf 'Authorization: Bearer %s\n' "$CSSTHEMA_KEY" > /etc/zabbix/cssthema-api.h
 chown root:zabbix /etc/zabbix/cssthema-api.header && chmod 0640 /etc/zabbix/cssthema-api.header
 ```
 
-Zodra dat bestand bestaat, sturen de items het mee (`curl -H @/etc/zabbix/cssthema-api.header`, sinds PR #30 met de thema-controle).
+Zodra dat bestand bestaat, sturen de items het mee (`curl -H @/etc/zabbix/cssthema-api.header`, sinds PR #40).
 Zonder aanmelden (`AUTH_MODE=geen`, de standaard) is het niet nodig.
