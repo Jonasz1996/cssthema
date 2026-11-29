@@ -45,7 +45,57 @@ function errorText(error: unknown): string | null {
   return String(error);
 }
 
-export function LoginScreen() {
+/** Foutcode die de api meegeeft na een mislukte Authentik-aanmelding (`/?oidc_fout=...`). */
+function takeOidcError(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("oidc_fout");
+  if (!code) return null;
+  params.delete("oidc_fout");
+  const rest = params.toString();
+  window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  return code;
+}
+
+const OIDC_ERRORS = [
+  "geen_rol",
+  "geweigerd",
+  "verlopen",
+  "token_geweigerd",
+  "provider_onbereikbaar",
+  "uitgeschakeld",
+  "uit",
+] as const;
+
+export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {
+  const { t } = useI18n();
+  const [oidcError] = useState(takeOidcError);
+  const [local, setLocal] = useState(mode === "lokaal");
+  if (!local) {
+    const known = OIDC_ERRORS.find((code) => code === oidcError);
+    return (
+      <AuthFrame command="login --authentik">
+        <PageHeader title={t("auth.loginTitle")} hint={t("auth.oidcHint")} />
+        {oidcError && (
+          <Callout tone="err" role="alert" className="mb-4">
+            {known ? t(`auth.oidcError_${known}`) : t("auth.oidcError_other")}
+          </Callout>
+        )}
+        <Button onClick={() => window.location.assign("/api/v1/auth/oidc/start")}>
+          {t("auth.oidcLogin")}
+        </Button>
+        <div className="mt-6">
+          <Button variant="alt" size="sm" onClick={() => setLocal(true)}>
+            {t("auth.localLogin")}
+          </Button>
+        </div>
+      </AuthFrame>
+    );
+  }
+  return <LocalLogin onAuthentik={mode === "oidc" ? () => setLocal(false) : undefined} />;
+}
+
+/** Aanmelden met een lokaal account; met AUTH_MODE=oidc de noodweg. */
+function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
   const { t } = useI18n();
   const setState = useSetAuthState();
   const [email, setEmail] = useState("");
@@ -137,6 +187,11 @@ export function LoginScreen() {
           <Button variant="alt" size="sm" onClick={() => setRecover(true)}>
             {t("auth.cannotLogin")}
           </Button>
+          {onAuthentik && (
+            <Button variant="alt" size="sm" onClick={onAuthentik}>
+              {t("auth.backToAuthentik")}
+            </Button>
+          )}
         </div>
       </form>
     </AuthFrame>

@@ -40,8 +40,29 @@ class Settings(BaseSettings):
 
     # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
     # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
-    # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server.
-    auth_mode: Literal["geen", "lokaal"] = "geen"
+    # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `oidc`: aanmelden via
+    # Authentik (of een andere OIDC-provider); de lokale accounts blijven werken als noodweg.
+    auth_mode: Literal["geen", "lokaal", "oidc"] = "geen"
+    # OIDC (AUTH_MODE=oidc). OIDC_ISSUER is de "OpenID Configuration Issuer" van de provider in
+    # Authentik, bv. https://auth.example.be/application/o/cssthema/
+    oidc_issuer: str = ""
+    oidc_client_id: str = ""
+    oidc_client_secret: SecretStr = SecretStr("")
+    # Leeg: afgeleid van het adres waarop het dashboard geopend wordt
+    # (http://<host>/api/v1/auth/oidc/callback). Zet hem vast als dat achter een proxy misloopt.
+    oidc_redirect_uri: str = ""
+    oidc_scopes: str = "openid email profile"
+    # Authentik-groepen per rol (komma-gescheiden). Wie in geen enkele zit, komt er niet in.
+    # Zit iemand in meerdere, dan telt de hoogste rol.
+    oidc_admin_groups: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["cssthema-admins"]
+    )
+    oidc_editor_groups: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["cssthema-editors"]
+    )
+    oidc_viewer_groups: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["cssthema-viewers"]
+    )
     # Hoe lang een aanmelding geldig blijft.
     session_hours: int = Field(default=12, gt=0, le=24 * 30)
     # Hoe lang een tijdelijk wachtwoord van `cssthema-account reset` geldig is.
@@ -94,6 +115,20 @@ class Settings(BaseSettings):
             return list(dict.fromkeys(_hostname(host) for host in hosts if host))
         return value
 
+    @field_validator("oidc_admin_groups", "oidc_editor_groups", "oidc_viewer_groups", mode="before")
+    @classmethod
+    def _split_groups(cls, value: object) -> object:
+        if isinstance(value, str):
+            value = value.split(",")
+        if isinstance(value, list | tuple):
+            return list(dict.fromkeys(str(group).strip() for group in value if str(group).strip()))
+        return value
+
+    @field_validator("oidc_issuer", "oidc_client_id", "oidc_redirect_uri")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        return value.strip()
+
     @field_validator("css_refresh_url")
     @classmethod
     def _strip_refresh_url(cls, value: str) -> str:
@@ -113,11 +148,27 @@ class Settings(BaseSettings):
     def _check_secret_for_login(self) -> "Settings":
         # Met de standaard-SECRET_KEY kan iedereen een sessiecookie namaken.
         if (
-            self.auth_mode == "lokaal"
+            self.auth_mode != "geen"
             and self.environment == "production"
             and self.secret_key.get_secret_value() in {"", "change-me"}
         ):
-            raise ValueError("AUTH_MODE=lokaal vraagt een eigen SECRET_KEY (openssl rand -hex 32)")
+            raise ValueError(
+                f"AUTH_MODE={self.auth_mode} vraagt een eigen SECRET_KEY (openssl rand -hex 32)"
+            )
+        if self.auth_mode == "oidc":
+            missing = [
+                name
+                for name, value in (
+                    ("OIDC_ISSUER", self.oidc_issuer),
+                    ("OIDC_CLIENT_ID", self.oidc_client_id),
+                    ("OIDC_CLIENT_SECRET", self.oidc_client_secret.get_secret_value()),
+                )
+                if not value
+            ]
+            if missing:
+                raise ValueError(f"AUTH_MODE=oidc vraagt ook {', '.join(missing)}")
+            if urlsplit(self.oidc_issuer).scheme not in {"http", "https"}:
+                raise ValueError("OIDC_ISSUER moet een volledige URL zijn (https://...)")
         return self
 
     @model_validator(mode="after")
@@ -133,6 +184,11 @@ class Settings(BaseSettings):
             )
             self.database_url = PostgresDsn(url.render_as_string(hide_password=False))
         return self
+
+    @property
+    def login_required(self) -> bool:
+        """Moet je je aanmelden op het dashboard (AUTH_MODE lokaal of oidc)?"""
+        return self.auth_mode != "geen"
 
     @property
     def is_development(self) -> bool:
