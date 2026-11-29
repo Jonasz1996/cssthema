@@ -12,6 +12,7 @@ import type {
   HostBulkRequest,
   HostBulkResult,
   HostCheckStarted,
+  HostDriftAccepted,
   HostHealthOverview,
   HostImportRequest,
   HostImportResult,
@@ -76,6 +77,11 @@ export async function fetchHostHealth(signal?: AbortSignal): Promise<HostHealthO
 
 export async function startHostCheck(): Promise<HostCheckStarted> {
   const { data } = await send(api.POST("/api/v1/hosts/check"));
+  return data;
+}
+
+export async function acceptDrift(hostnames: string[] | null): Promise<HostDriftAccepted> {
+  const { data } = await send(api.POST("/api/v1/hosts/drift/accept", { body: { hostnames } }));
   return data;
 }
 
@@ -176,6 +182,18 @@ export function useStartHostCheck() {
       );
       refreshHealth(queryClient);
     },
+  });
+}
+
+/**
+ * `POST /hosts/drift/accept`: de huidige pagina wordt de nieuwe basis van de thema-controle
+ * (na het thema bijgewerkt te hebben, of als de melding vals was).
+ */
+export function useAcceptDrift() {
+  const queryClient = useQueryClient();
+  return useMutation<HostDriftAccepted, ApiError, string[] | null>({
+    mutationFn: acceptDrift,
+    onSettled: () => refreshHealth(queryClient),
   });
 }
 
