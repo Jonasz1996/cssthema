@@ -57,6 +57,8 @@ HOST_HEALTH_KEYS = (
     host_health.CHECK_KEY,
     host_health.CHECK_META_KEY,
     host_health.CHECK_LOCK_KEY,
+    host_health.DRIFT_BASELINE_KEY,
+    host_health.DRIFT_LAST_KEY,
 )
 
 

@@ -2559,6 +2559,89 @@
         }
       }
     },
+    "/api/v1/hosts/drift": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Hosts waar een app-update het thema breekt (of de app veranderde)",
+        "description": "Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.",
+        "operationId": "hosts_drift",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostDriftOverview"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosts/drift/accept": {
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "De huidige pagina aanvaarden als nieuwe basis (melding wissen)",
+        "operationId": "hosts_drift_accept",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostDriftAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostDriftAccepted"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/seen/{hostname}": {
       "delete": {
         "tags": [
@@ -4381,6 +4464,17 @@
             ],
             "title": "Content Encoding",
             "description": "Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null."
+          },
+          "drift": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostDrift"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Alleen als de pagina zelf gelezen kon worden (geen login)."
           }
         },
         "type": "object",
@@ -4406,6 +4500,234 @@
           "started"
         ],
         "title": "HostCheckStarted"
+      },
+      "HostDrift": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "same",
+              "updated",
+              "broken"
+            ],
+            "title": "Status",
+            "description": "`new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt)."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan."
+          },
+          "checked_tokens": {
+            "type": "integer",
+            "title": "Checked Tokens",
+            "description": "Hoeveel klassen/id's van het thema in de basispagina stonden.",
+            "default": 0
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint",
+            "description": "Hash van de scripts/stylesheets van de app."
+          },
+          "baseline_fingerprint": {
+            "type": "string",
+            "title": "Baseline Fingerprint"
+          },
+          "generator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator"
+          },
+          "baseline_generator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Generator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "fingerprint",
+          "baseline_fingerprint"
+        ],
+        "title": "HostDrift",
+        "description": "Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,\nof de pagina die je laatst aanvaardde)."
+      },
+      "HostDriftAccept": {
+        "properties": {
+          "hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostnames",
+            "description": "null: alle hosts met een gebroken thema."
+          }
+        },
+        "type": "object",
+        "title": "HostDriftAccept"
+      },
+      "HostDriftAccepted": {
+        "properties": {
+          "accepted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "title": "HostDriftAccepted"
+      },
+      "HostDriftEntry": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "same",
+              "updated",
+              "broken"
+            ],
+            "title": "Status",
+            "description": "`new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt)."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan."
+          },
+          "checked_tokens": {
+            "type": "integer",
+            "title": "Checked Tokens",
+            "description": "Hoeveel klassen/id's van het thema in de basispagina stonden.",
+            "default": 0
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint",
+            "description": "Hash van de scripts/stylesheets van de app."
+          },
+          "baseline_fingerprint": {
+            "type": "string",
+            "title": "Baseline Fingerprint"
+          },
+          "generator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator"
+          },
+          "baseline_generator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Generator"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "fingerprint",
+          "baseline_fingerprint",
+          "hostname",
+          "checked_at"
+        ],
+        "title": "HostDriftEntry"
+      },
+      "HostDriftOverview": {
+        "properties": {
+          "broken": {
+            "items": {
+              "$ref": "#/components/schemas/HostDriftEntry"
+            },
+            "type": "array",
+            "title": "Broken"
+          },
+          "updated": {
+            "items": {
+              "$ref": "#/components/schemas/HostDriftEntry"
+            },
+            "type": "array",
+            "title": "Updated"
+          },
+          "checked": {
+            "type": "integer",
+            "title": "Checked",
+            "description": "Hosts waarvan de pagina gelezen kon worden."
+          },
+          "check_finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "broken",
+          "updated",
+          "checked",
+          "check_finished_at"
+        ],
+        "title": "HostDriftOverview",
+        "description": "Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt."
       },
       "HostHealth": {
         "properties": {
