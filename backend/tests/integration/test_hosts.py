@@ -1,9 +1,11 @@
 """Host-koppelingen (/api/v1/hosts) en de publieke bundels /host/<hostname>.css|.js."""
 
+import json
 import time
 import uuid
 from typing import Any
 
+import httpx
 import pytest
 
 from cssthema.db.models import Service
@@ -502,3 +504,49 @@ async def test_import_refreshes_in_the_background_and_keeps_trying(
     calls = await api.refreshed()
     assert calls.count(f"/host/{first}.css") + calls.count(f"/host/{first}.js") == 8
     assert api.refresh_statuses == []
+
+
+async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> None:
+    (api.css_dir / "it-drift.css").write_text(".login-box { color: red; }\n")
+    host = await create(api, styles=["it-drift"])
+    name = host["hostname"]
+    page = {"html": '<script src="/main.1.js"></script><div class="login-box"></div>'}
+
+    async def fetch(hostname: str) -> dict[str, Any]:
+        verdict = host_health_domain.Verdict(
+            host_health_domain.Level.OK, host_health_domain.Code.RULE_ACTIVE, "ok"
+        )
+        return host_health._result(
+            verdict, 200, page=host_health.theme_drift.parse_page(page["html"])
+        )
+
+    hooks: list[dict[str, Any]] = []
+
+    def hook(request: httpx.Request) -> httpx.Response:
+        hooks.append(json.loads(request.content))
+        return httpx.Response(204)
+
+    state = api.app.state
+    settings = state.settings.model_copy(update={"host_check_webhook_url": "https://hook.test/x"})
+
+    async def run() -> dict[str, Any]:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(hook)) as webhook:
+            await host_health.run_check(
+                state.sessionmaker, state.redis, settings, fetch=fetch, webhook_client=webhook
+            )
+        return entry(await health(api), name)
+
+    assert (await run())["check"]["drift"]["status"] == "new"
+    page["html"] = '<script src="/main.2.js"></script><div class="auth-panel"></div>'
+    broken = await run()
+    assert broken["level"] == "error"
+    assert broken["check"]["drift"]["missing"] == [".login-box"]
+    assert any(h["hostname"] == name for hook_ in hooks for h in hook_["hosts"])
+    overview = (await api.client.get(f"{HOSTS}/drift")).json()
+    assert name in [h["hostname"] for h in overview["broken"]]
+
+    # Blijft gebroken tot je aanvaardt; daarna is de nieuwe pagina de basis.
+    assert (await run())["check"]["drift"]["status"] == "broken"
+    response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
+    assert response.json() == {"accepted": [name]}
+    assert (await run())["check"]["drift"]["status"] == "same"

@@ -94,10 +94,11 @@ async def _run(args: argparse.Namespace) -> int:
                 user = await accounts.set_active(session, args.email, active)
                 await session.commit()
                 print(f"{user.email}: {'ingeschakeld' if active else 'uitgeschakeld'}")
-            if settings.auth_mode != "lokaal" and args.command in {"nieuw", "reset"}:
+            if settings.auth_mode == "geen" and args.command in {"nieuw", "reset"}:
                 print()
                 print(
-                    "Let op: AUTH_MODE staat niet op lokaal; het dashboard vraagt nog geen login."
+                    "Let op: AUTH_MODE staat op geen; het dashboard vraagt nog geen login "
+                    "(zet AUTH_MODE=lokaal of AUTH_MODE=oidc)."
                 )
     except ServiceError as exc:
         print(
