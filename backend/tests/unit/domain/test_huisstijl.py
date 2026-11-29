@@ -104,7 +104,7 @@ def test_new_host_follows_default_stack() -> None:
 
 
 def test_media_apps_share_one_theme() -> None:
-    for first in ("plex", "jellyfin", "tautulli"):
+    for first in ("plex", "jellyfin", "tautulli", "readarr", "sonarr", "photoprism", "metube"):
         assert h.app_for(f"{first}.jbogaert.be") == h.app_for("plex.jbogaert.be")
     assert h.wants_binding("jellyfin.jbogaert.be")
     assert not h.wants_binding("gitea.jbogaert.be")

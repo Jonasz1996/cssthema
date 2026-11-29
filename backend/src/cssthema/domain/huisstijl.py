@@ -84,7 +84,8 @@ _APPS: tuple[tuple[re.Pattern[str], App], ...] = tuple(
         (r"vault-?x", App("vaultx", "Vault-X", styles=("hs-vaultx",), script=False)),
         (r"(vaultwarden|bitwarden|vault)", App("vaultwarden", "Vaultwarden", script=False)),
         (
-            r"(plex|jellyfin|emby|tautulli|jellyseerr|overseerr)",
+            r"(plex|jellyfin|emby|tautulli|jellyseerr|overseerr|sonarr|radarr|lidarr|readarr|prowlarr|bazarr|"
+            r"photoprism|immich|navidrome|audiobookshelf|metube|threadfin)\d*",
             App("media", "Media-platform", styles=("hs-media",)),
         ),
         (r"clusterforge", App("clusterforge", "ClusterForge", styles=("hs-clusterforge",))),
