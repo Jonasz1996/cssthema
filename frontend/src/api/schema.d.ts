@@ -607,6 +607,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hosts waar een app-update het thema breekt (of de app veranderde)
+         * @description Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.
+         */
+        get: operations["hosts_drift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hosts/drift/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** De huidige pagina aanvaarden als nieuwe basis (melding wissen) */
+        post: operations["hosts_drift_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/seen/{hostname}": {
         parameters: {
             query?: never;
@@ -1318,6 +1355,8 @@ export interface components {
              * @description Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null.
              */
             content_encoding?: string | null;
+            /** @description Alleen als de pagina zelf gelezen kon worden (geen login). */
+            drift?: components["schemas"]["HostDrift"] | null;
         };
         /** HostCheckStarted */
         HostCheckStarted: {
@@ -1326,6 +1365,109 @@ export interface components {
              * @description False als er al een controle loopt.
              */
             started: boolean;
+        };
+        /**
+         * HostDrift
+         * @description Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,
+         *     of de pagina die je laatst aanvaardde).
+         */
+        HostDrift: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+        };
+        /** HostDriftAccept */
+        HostDriftAccept: {
+            /**
+             * Hostnames
+             * @description null: alle hosts met een gebroken thema.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HostDriftAccepted */
+        HostDriftAccepted: {
+            /** Accepted */
+            accepted: string[];
+        };
+        /** HostDriftEntry */
+        HostDriftEntry: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
+        /**
+         * HostDriftOverview
+         * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
+         */
+        HostDriftOverview: {
+            /** Broken */
+            broken: components["schemas"]["HostDriftEntry"][];
+            /** Updated */
+            updated: components["schemas"]["HostDriftEntry"][];
+            /**
+             * Checked
+             * @description Hosts waarvan de pagina gelezen kon worden.
+             */
+            checked: number;
+            /** Check Finished At */
+            check_finished_at: string | null;
         };
         /** HostHealth */
         HostHealth: {
@@ -4441,6 +4583,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HostCheckStarted"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_drift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftOverview"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_drift_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostDriftAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

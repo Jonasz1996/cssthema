@@ -397,6 +397,17 @@ systemctl -q enable --now cssthema-backup.timer
 systemctl restart cssthema-api cssthema-worker
 services_gestopt=0
 
+# Zabbix-agent op deze container: items voor de thema-controle (cssthema.thema.*).
+for zabbix_dir in /etc/zabbix/zabbix_agent2.d /etc/zabbix/zabbix_agentd.d; do
+    [ -d "$zabbix_dir" ] || continue
+    install -m 0644 "$APP_DIR/deploy/debian/zabbix-cssthema.conf" "$zabbix_dir/cssthema.conf"
+    for agent in zabbix-agent2 zabbix-agent; do
+        systemctl -q is-active "$agent" 2>/dev/null && systemctl restart "$agent" || true
+    done
+    echo "Zabbix-items cssthema.thema.* in $zabbix_dir/cssthema.conf"
+    break
+done
+
 step "Controle"
 for _ in $(seq 1 30); do
     if curl -fsS http://127.0.0.1/readyz >/dev/null 2>&1; then
