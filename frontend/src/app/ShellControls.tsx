@@ -82,12 +82,13 @@ export function LanguageToggle() {
   );
 }
 
-/** Afmelden, alleen met een eigen login (AUTH_MODE=lokaal). */
+/** Afmelden, alleen als er aangemeld wordt (AUTH_MODE lokaal of oidc). */
 export function LogoutButton() {
   const { t } = useI18n();
   const client = useQueryClient();
   const { data } = useAuthState();
-  if (data?.mode !== "lokaal" || !data.user) return null;
+  if (!data || data.mode === "geen" || !data.user) return null;
+  const mode = data.mode;
   return (
     <Button
       variant="mini"
@@ -96,7 +97,7 @@ export function LogoutButton() {
         await api.POST("/api/v1/auth/logout").catch(() => undefined);
         client.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
         client.setQueryData(AUTH_KEY, {
-          mode: "lokaal",
+          mode,
           user: null,
           must_change_password: false,
           mfa_setup_required: false,
