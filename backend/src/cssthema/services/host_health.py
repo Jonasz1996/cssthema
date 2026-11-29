@@ -49,6 +49,9 @@ CHECK_LOCK_KEY = "hosts:check:lock"
 # Thema-drift (breekt een app-update het thema?): per host de basispagina en de laatst geziene.
 DRIFT_BASELINE_KEY = "hosts:drift:baseline"
 DRIFT_LAST_KEY = "hosts:drift:last"
+# Geschiedenis van meldingen (nieuwste eerst), begrensd.
+DRIFT_HISTORY_KEY = "hosts:drift:history"
+DRIFT_HISTORY_MAX = 500
 WEBHOOK_TIMEOUT_S = 5.0
 # Bundels van de app (voor single-page apps): alleen van de host zelf, begrensd.
 MAX_BUNDLES = 15
@@ -286,7 +289,8 @@ async def run_check(
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
             results = await apply_drift(redis, results, themes, bundles)
-        await notify(settings, previous, results, http=webhook_client)
+            await notify(settings, previous, results, http=webhook_client)
+            await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
         pipe.delete(CHECK_KEY)
         if results:
@@ -561,6 +565,7 @@ async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> 
         accepted.append(name)
     if accepted:
         await pipe.execute()
+        await record_history(redis, [(name, {"status": "accepted"}) for name in accepted])
     return accepted
 
 
@@ -645,3 +650,44 @@ async def run_check_if_due(
         if age is not None and age.total_seconds() < interval * 60 - 60:
             return 0
     return await run_check(sessionmaker, redis, settings)
+
+
+async def record_history(redis: Redis, events: list[tuple[str, dict[str, Any]]]) -> None:
+    """Zet meldingen (`broken`, `updated`, `accepted`) vooraan in de geschiedenis."""
+    if not events:
+        return
+    at = datetime.now(UTC).isoformat()
+    entries = [
+        json.dumps(
+            {
+                "hostname": name,
+                "status": drift.get("status"),
+                "missing": list(drift.get("missing", []))[: theme_drift.MAX_REPORTED],
+                "generator": drift.get("generator"),
+                "at": at,
+            }
+        )
+        for name, drift in events
+    ]
+    try:
+        pipe = redis.pipeline(transaction=True)
+        pipe.lpush(DRIFT_HISTORY_KEY, *reversed(entries))
+        pipe.ltrim(DRIFT_HISTORY_KEY, 0, DRIFT_HISTORY_MAX - 1)
+        await pipe.execute()
+    except Exception as exc:
+        log.warning("theme_drift_history_failed", error=repr(exc))
+
+
+async def history(redis: Redis, limit: int = 50) -> list[dict[str, Any]]:
+    try:
+        raw = await _r(redis.lrange(DRIFT_HISTORY_KEY, 0, max(limit, 1) - 1))
+    except Exception as exc:
+        log.warning("theme_drift_history_read_failed", error=repr(exc))
+        return []
+    out = []
+    for value in raw:
+        try:
+            out.append(json.loads(value))
+        except ValueError:
+            continue
+    return out

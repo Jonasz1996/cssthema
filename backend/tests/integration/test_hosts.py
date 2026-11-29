@@ -558,3 +558,6 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
     response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
     assert response.json() == {"accepted": [name]}
     assert (await run())["check"]["drift"]["status"] == "same"
+    events = (await api.client.get(f"{HOSTS}/drift")).json()["history"]
+    mine = [e["status"] for e in events if e["hostname"] == name]
+    assert mine == ["accepted", "broken"]

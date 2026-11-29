@@ -4996,6 +4996,54 @@
         ],
         "title": "HostDriftEntry"
       },
+      "HostDriftEvent": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "broken",
+              "updated",
+              "accepted"
+            ],
+            "title": "Status",
+            "description": "`broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "generator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "status",
+          "at"
+        ],
+        "title": "HostDriftEvent"
+      },
       "HostDriftOverview": {
         "properties": {
           "broken": {
@@ -5028,6 +5076,14 @@
               }
             ],
             "title": "Check Finished At"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HostDriftEvent"
+            },
+            "type": "array",
+            "title": "History",
+            "description": "De laatste 50 meldingen, nieuwste eerst."
           }
         },
         "type": "object",
