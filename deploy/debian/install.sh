@@ -6,8 +6,9 @@
 #   apt update && apt install -y git
 #   git clone https://github.com/Jonasz1996/cssthema.git /opt/cssthema
 # en dan een van deze twee (docs/ops/installatie-debian.md § 2):
-# - dashboard alleen op het LAN, op het IP van deze container (NPM serveert alleen de CSS):
-#   DASHBOARD_HOST=192.168.1.20 TRUSTED_PROXIES=192.168.1.0/24 \
+# - dashboard alleen op het LAN, op het IP van deze container (NPM serveert alleen de CSS).
+#   Het dashboard staat dan op http://<elk IP van deze machine>/, ook na een nieuw IP:
+#   TRUSTED_PROXIES=192.168.0.0/16 \
 #       PUBLIC_BASE_URL=https://css.jouwdomein.be bash /opt/cssthema/deploy/debian/install.sh
 # - dashboard via NPM, achter Authentik:
 #   DASHBOARD_HOST=cssthema.jouwdomein.be TRUSTED_PROXIES=192.168.1.10 \
@@ -17,8 +18,12 @@
 # Vóór elke update maakt het script een back-up (cssthema-backup lijst); terugzetten met
 # cssthema-backup terugzetten <map>. Daarnaast draait elke nacht een back-up (systemd-timer).
 # Opnieuw draaien is veilig: configuratie, geheimen en data blijven staan. Geef je
-# DASHBOARD_HOST, EXCLUDED_HOSTS, TRUSTED_PROXIES of PUBLIC_BASE_URL opnieuw mee, dan worden
-# die in de configuratie aangepast.
+# DASHBOARD_HOST, EXCLUDED_HOSTS, TRUSTED_PROXIES, PUBLIC_BASE_URL of AUTH_MODE opnieuw mee, dan
+# worden die in de configuratie aangepast.
+#
+# Aanmelden op het dashboard (standaard uit):
+#   AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
+# en daarna een account maken met cssthema-account nieuw (docs/ops/accounts.md).
 set -euo pipefail
 
 # Meegegeven bij het aanroepen; gaan voor op wat in de configuratie staat. Hostnamen mogen
@@ -28,6 +33,14 @@ ARG_TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
 ARG_PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
 ARG_DASHBOARD_HOST=$(hostlijst "${DASHBOARD_HOST:-}")
 ARG_EXCLUDED_HOSTS=$(hostlijst "${EXCLUDED_HOSTS:-}")
+ARG_AUTH_MODE=${AUTH_MODE:-}
+case $ARG_AUTH_MODE in
+    '' | geen | lokaal) ;;
+    *)
+        printf 'cssthema-install: AUTH_MODE moet geen of lokaal zijn, niet %s\n' "$ARG_AUTH_MODE" >&2
+        exit 1
+        ;;
+esac
 
 APP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 CONF_DIR=/etc/cssthema
@@ -69,14 +82,8 @@ trap afsluiten EXIT
 [ "$(id -u)" -eq 0 ] || die "draai dit script als root"
 command -v apt-get >/dev/null || die "alleen Debian (of Ubuntu) met apt wordt ondersteund"
 [ -f "$APP_DIR/backend/pyproject.toml" ] || die "repo niet gevonden in $APP_DIR"
-# Zonder DASHBOARD_HOST serveert nginx het dashboard nergens: stoppen vóór er iets verandert.
-if [ -z "$ARG_DASHBOARD_HOST" ] && ! grep -q '^DASHBOARD_HOST=.' "$ENV_FILE" 2>/dev/null; then
-    die "DASHBOARD_HOST ontbreekt: het adres waarop je het dashboard opent, het IP van deze
-container (alleen op het LAN) of een hostnaam in NPM achter Authentik. Alleen daar serveert nginx
-het dashboard en de api; op elke andere host alleen de publieke CSS en scripts. Er is nog niets
-aangepast. Draai het script opnieuw met dat adres, bv.:
-  DASHBOARD_HOST=192.168.10.154 TRUSTED_PROXIES=192.168.10.0/24 bash $APP_DIR/deploy/debian/install.sh"
-fi
+# DASHBOARD_HOST is optioneel: het dashboard staat altijd op elk IP van deze machine
+# (41-cssthema-dashboard-host.sh). Een naam is alleen nodig voor het dashboard via NPM.
 hostnamen_controleren DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 hostnamen_controleren EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
 export DEBIAN_FRONTEND=noninteractive
@@ -112,11 +119,11 @@ if [ ! -f "$ENV_FILE" ]; then
 # cssthema-configuratie. Na een wijziging: bash $APP_DIR/deploy/debian/install.sh
 ENVIRONMENT=production
 # Publiek CSS-domein (https, geen IP): de basis van de NPM-regel in elke proxy host.
-PUBLIC_BASE_URL=http://${ip:-localhost}
+PUBLIC_BASE_URL=http://localhost
 
-# Waar je het dashboard opent, komma-gescheiden: het IP van deze container (alleen op het
-# LAN, zonder NPM) of een hostnaam in NPM achter Authentik. Alleen daar serveert nginx het
-# dashboard en de api; via elke andere naam (het CSS-domein) geeft dat een 404.
+# Het dashboard staat altijd op http://<elk IP van deze machine>/ (alleen op het LAN). Open
+# je het ook via een naam in NPM (achter Authentik), zet die naam hier, komma-gescheiden. Via
+# elke andere naam (het CSS-domein) geeft het dashboard een 404.
 DASHBOARD_HOST=
 # Hosts die nooit thema's of scripts krijgen, naast het dashboard en het CSS-domein
 # (bv. Authentik en NPM zelf), komma-gescheiden.
@@ -136,6 +143,10 @@ REDIS_URL=redis://localhost:6379/0
 
 SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
+
+# Aanmelden op het dashboard: geen (iedereen in TRUSTED_PROXIES mag alles) of lokaal (eigen
+# accounts met wachtwoord en MFA; beheren met cssthema-account, zie docs/ops/accounts.md).
+AUTH_MODE=geen
 
 LOG_LEVEL=INFO
 LOG_JSON=true
@@ -157,6 +168,7 @@ set_conf() { # set_conf NAAM WAARDE: regel in de configuratie vervangen of toevo
 [ -z "$ARG_PUBLIC_BASE_URL" ] || set_conf PUBLIC_BASE_URL "$ARG_PUBLIC_BASE_URL"
 [ -z "$ARG_DASHBOARD_HOST" ] || set_conf DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 [ -z "$ARG_EXCLUDED_HOSTS" ] || set_conf EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
+[ -z "$ARG_AUTH_MODE" ] || set_conf AUTH_MODE "$ARG_AUTH_MODE"
 chown root:cssthema "$ENV_FILE"
 chmod 0640 "$ENV_FILE"
 set -a
@@ -166,9 +178,7 @@ set +a
 # Ook wat alleen in de configuratie staat (bv. met de hand aangepast) nu al controleren:
 # anders stopt het script pas bij nginx, na de back-up en de build, met een nginx-config die
 # naar een nog ontbrekende map verwijst.
-[ -n "${DASHBOARD_HOST:-}" ] ||
-    die "DASHBOARD_HOST is leeg in $ENV_FILE; zet daar het adres waarop je het dashboard opent: het IP van deze container (alleen op het LAN, bv. DASHBOARD_HOST=192.168.10.154) of een hostnaam in NPM achter Authentik (bv. DASHBOARD_HOST=cssthema.jbogaert.be), en draai het script opnieuw"
-hostnamen_controleren DASHBOARD_HOST "$DASHBOARD_HOST"
+hostnamen_controleren DASHBOARD_HOST "${DASHBOARD_HOST:-}"
 hostnamen_controleren EXCLUDED_HOSTS "${EXCLUDED_HOSTS:-}"
 # PUBLIC_BASE_URL mag niet het IP van het dashboard zijn. Dat adres komt in de regel van elke
 # app, en de variant voor het eigen domein (/alg-thema/) zou dan via elke app rechtstreeks het
@@ -178,7 +188,7 @@ basis=${PUBLIC_BASE_URL:-}
 basis=${basis#*://}
 basis=${basis%%/*}
 basis=$(printf %s "${basis%:*}" | tr '[:upper:]' '[:lower:]')
-case ",$(printf %s "$DASHBOARD_HOST" | tr ' ' ',' | tr '[:upper:]' '[:lower:]')," in
+case ",$(printf %s "${DASHBOARD_HOST:-}" | tr ' ' ',' | tr '[:upper:]' '[:lower:]')," in
     *",$basis,"*)
         case $basis in
             127.0.0.1) ;;
@@ -193,7 +203,7 @@ esac
 controle=$(mktemp -d)
 if ! { TRUSTED_PROXIES=$TRUSTED_PROXIES CSSTHEMA_REAL_IP_CONF=$controle/real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh" &&
-    DASHBOARD_HOST=$DASHBOARD_HOST CSSTHEMA_DASHBOARD_HOST_CONF=$controle/dashboard-host.conf \
+    DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=$controle/dashboard-host.conf \
         sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"; }; then
     rm -rf "$controle"
     die "pas $ENV_FILE aan (zie de melding hierboven) en draai het script opnieuw; database, code en nginx zijn nog niet aangepast"
@@ -278,6 +288,8 @@ step "Backend: Python-venv in $VENV"
     UV_PROJECT_ENVIRONMENT=$VENV UV_PYTHON_DOWNLOADS=never \
         "$VENV/bin/uv" sync --frozen --no-dev --inexact --python "$VENV/bin/python"
 )
+sed -e "s|@VENV@|$VENV|g" "$APP_DIR/deploy/debian/cssthema-account.sh" >/usr/local/sbin/cssthema-account
+chmod 0755 /usr/local/sbin/cssthema-account
 
 step "Frontend bouwen (Node.js $NODE_MAJOR, alleen voor de build)"
 if [ "$("$NODE_DIR/bin/node" --version 2>/dev/null | cut -d. -f1)" != "v$NODE_MAJOR" ]; then
@@ -332,7 +344,7 @@ ln -sf /etc/nginx/sites-available/cssthema /etc/nginx/sites-enabled/cssthema
 rm -f /etc/nginx/sites-enabled/default
 TRUSTED_PROXIES=$TRUSTED_PROXIES CSSTHEMA_REAL_IP_CONF=/etc/nginx/conf.d/cssthema-real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh"
-DASHBOARD_HOST=$DASHBOARD_HOST CSSTHEMA_DASHBOARD_HOST_CONF=/etc/nginx/conf.d/cssthema-dashboard-host.conf \
+DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=/etc/nginx/conf.d/cssthema-dashboard-host.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"
 nginx -t -q
 systemctl -q enable nginx
@@ -401,11 +413,19 @@ echo "$ready"
 git -C "$APP_DIR" rev-parse HEAD >"$DATA_DIR/geinstalleerde-commit" 2>/dev/null || true
 
 ip=$(hostname -I 2>/dev/null | awk '{print $1}' || true)
-case $DASHBOARD_HOST in
-    *,*) dashboard_url="$DASHBOARD_HOST (DASHBOARD_HOST)" ;;
-    # Een IP-adres eindigt op een cijfer, een domeinnaam nooit (HOSTNAAM_RE: geen [ ]).
-    *[0-9]) dashboard_url="http://$DASHBOARD_HOST/ (alleen op het LAN; via NPM geeft het een 404)" ;;
-    *) dashboard_url="https://$DASHBOARD_HOST/ via NPM (achter Authentik; niet op http://${ip:-<ip>}/)" ;;
+dashboard_url="http://${ip:-<ip>}/ (elk IP van deze machine, alleen op het LAN; via NPM geeft het een 404)"
+# Het IP uit PUBLIC_BASE_URL krijgt het dashboard niet (41-cssthema-dashboard-host.sh).
+case " $(hostname -I 2>/dev/null || true) " in
+    *" $basis "*) case ",${DASHBOARD_HOST:-}," in
+        *",$basis,"*) ;;
+        *) dashboard_url="http://localhost/ op deze machine; op http://$basis/ niet zolang PUBLIC_BASE_URL dat IP is (zet daar je CSS-domein, zie hieronder)" ;;
+    esac ;;
+esac
+case ${DASHBOARD_HOST:-} in
+    "" | *[0-9]) ;;
+    # Een domeinnaam eindigt nooit op een cijfer (HOSTNAAM_RE).
+    *) dashboard_url="$dashboard_url
+                    en via NPM: https://${DASHBOARD_HOST%%,*}/ (achter Authentik)" ;;
 esac
 cat <<EOF
 
@@ -416,7 +436,18 @@ cssthema draait.
   Configuratie:     $ENV_FILE
   Back-ups:         ${BACKUP_DIR:-/var/backups/cssthema} (cssthema-backup lijst)
   Logs:             journalctl -u cssthema-api -u cssthema-worker -f
+  Aanmelden:        AUTH_MODE=${AUTH_MODE:-geen} (accounts: cssthema-account lijst)
 EOF
+if [ "${AUTH_MODE:-geen}" = lokaal ]; then
+    accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
+    if [ "$accounts" = 0 ]; then
+        echo
+        printf '\033[1;33mLet op: AUTH_MODE=lokaal, maar er is nog geen account: niemand kan zich aanmelden.\033[0m\n'
+        echo "Maak je eerste account. Zet op de eerste regel je eigen e-mailadres in plaats van het voorbeeld:"
+        echo "  EMAIL=naam@voorbeeld.be"
+        echo '  cssthema-account nieuw "$EMAIL"'
+    fi
+fi
 branch=$(git -C "$APP_DIR" branch --show-current 2>/dev/null || true)
 if [ -n "$branch" ] && [ "$branch" != main ] &&
     git -C "$APP_DIR" cat-file -e origin/main:backend/pyproject.toml 2>/dev/null; then
@@ -442,8 +473,8 @@ if [ -n "${TRUSTED_PROXIES:-}" ] && [ "$ander_adres" = 0 ]; then
     echo
     echo "Let op: TRUSTED_PROXIES=$TRUSTED_PROXIES is alleen deze machine zelf. Tot je dat aanpast, geeft de"
     echo "api (thema's, Hosts) elke browser een 403."
-    case $DASHBOARD_HOST in
-        *,* | *[0-9])
+    case ${DASHBOARD_HOST:-} in
+        "" | *,* | *[0-9])
             netwerk=192.168.1.0/24
             case $ip in *.*.*.*) netwerk=${ip%.*}.0/24 ;; esac
             echo "Dashboard op het LAN: zet het netwerk van je pc (kijk met ipconfig), bv.:"
