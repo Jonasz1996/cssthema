@@ -132,6 +132,8 @@ chmod -R u=rwX,go=rX /var/lib/cssthema/css-files/*
 
 3. *Hosts* → *Importeren*: plak `themes/hosts-modules.conf`. Dat maakt de koppelingen per host én `*` (de lichte stapel modules met script `algemeen`, zie [themes/README.md](../../themes/README.md#de-koppeling-)). Bestond `*` al (bv. op `algemeen`), vink dan *Bestaande overschrijven* aan. Zet `*` niet op het thema `algemeen`: dat maakt grote apps traag.
 
+**Korter, met de huisstijl:** *Hosts* → **Huisstijl op alle hosts** doet punt 1 en 3 in één keer: het publiceert wat nog ontbreekt uit `themes/` (ook `themes/huisstijl/`), maakt de koppelingen uit `themes/hosts-modules.conf` en zet er de huisstijl in. Eerst toont het een droge run per host; pas na *Toepassen* verandert er iets. Authentik krijgt de huisstijl apart (zie [themes/huisstijl/README.md](../../themes/huisstijl/README.md)).
+
 - **Controle:**
 
   ```bash

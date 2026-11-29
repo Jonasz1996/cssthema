@@ -544,6 +544,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/huisstijl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huisstijl op alle hosts: eerst een droge run, dan toepassen */
+        post: operations["hosts_huisstijl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/import": {
         parameters: {
             query?: never;
@@ -1306,6 +1323,75 @@ export interface components {
              * @description Hosts die nooit iets krijgen (DASHBOARD_HOST, de host van PUBLIC_BASE_URL en EXCLUDED_HOSTS): de regel hoort daar niet.
              */
             excluded_hosts?: string[];
+        };
+        /** HuisstijlHost */
+        HuisstijlHost: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Action
+             * @description `create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden).
+             * @enum {string}
+             */
+            action: "create" | "update" | "unchanged" | "skip";
+            /**
+             * App
+             * @description Herkende app (bv. Proxmox VE), anders null.
+             */
+            app: string | null;
+            /** @description Nu; null zonder eigen koppeling. */
+            before: components["schemas"]["HuisstijlStack"] | null;
+            /** @description Met de huisstijl; null bij `skip`. */
+            after: components["schemas"]["HuisstijlStack"] | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** HuisstijlPlan */
+        HuisstijlPlan: {
+            /**
+             * Applied
+             * @description True als de wijzigingen zijn doorgevoerd.
+             */
+            applied: boolean;
+            /**
+             * Hosts
+             * @description `*` eerst, dan op naam.
+             */
+            hosts: components["schemas"]["HuisstijlHost"][];
+            /**
+             * Publish
+             * @description Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd).
+             */
+            publish: string[];
+            /**
+             * Missing
+             * @description Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt.
+             */
+            missing: string[];
+        };
+        /**
+         * HuisstijlRequest
+         * @description Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts.
+         */
+        HuisstijlRequest: {
+            /**
+             * Apply
+             * @description False: alleen tonen wat er zou veranderen (droge run). True: toepassen.
+             * @default false
+             */
+            apply: boolean;
+            /**
+             * Hostnames
+             * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HuisstijlStack */
+        HuisstijlStack: {
+            /** Styles */
+            styles: string[];
+            /** Scripts */
+            scripts: string[];
         };
         /** ImportedTheme */
         ImportedTheme: {
@@ -4156,6 +4242,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HostBulkResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_huisstijl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuisstijlRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuisstijlPlan"];
                 };
             };
             /** @description Validation Error */

@@ -502,3 +502,46 @@ async def test_import_refreshes_in_the_background_and_keeps_trying(
     calls = await api.refreshed()
     assert calls.count(f"/host/{first}.css") + calls.count(f"/host/{first}.js") == 8
     assert api.refresh_statuses == []
+
+
+async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    host = await create(api, hostname=name, styles=["alg-kern", "alg-proxmox"], scripts=[])
+
+    dry = await api.client.post(f"{HOSTS}/huisstijl", json={})
+    assert dry.status_code == 200, dry.text
+    plan = dry.json()
+    assert plan["applied"] is False
+    mine = next(h for h in plan["hosts"] if h["hostname"] == name)
+    assert mine["action"] == "update"
+    assert mine["after"]["styles"] == [
+        "alg-kern",
+        "huisstijl",
+        "alg-fw-extjs",
+        "alg-proxmox",
+        "hs-proxmox",
+    ]
+    assert any(
+        h["hostname"] == "authentik.jbogaert.be" or h["action"] != "skip" for h in plan["hosts"]
+    )
+    # droge run verandert niets
+    unchanged = (await api.client.get(HOSTS)).json()
+    assert next(h for h in unchanged if h["id"] == host["id"])["styles"] == [
+        "alg-kern",
+        "alg-proxmox",
+    ]
+
+    done = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert done.status_code == 200, done.text
+    result = done.json()
+    assert result["applied"] is True
+    assert [h["hostname"] for h in result["hosts"]] == [name]
+    assert "hs-proxmox" in result["publish"] or "hs-proxmox" not in result["missing"]
+
+    after = (await api.client.get(HOSTS)).json()
+    assert next(h for h in after if h["id"] == host["id"])["styles"][-1] == "hs-proxmox"
+    bundle = await api.client.get(f"/host/{name}.css")
+    assert "--hs-geladen" in bundle.text
+
+    again = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert again.json()["hosts"][0]["action"] == "unchanged"

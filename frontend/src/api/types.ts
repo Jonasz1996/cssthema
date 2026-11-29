@@ -75,6 +75,9 @@ export interface Locked<T> {
 export type HostBulkRequest = Schemas["HostBulkRequest"];
 export type HostBulkAction = HostBulkRequest["action"];
 export type HostBulkResult = Schemas["HostBulkResult"];
+export type HuisstijlRequest = Schemas["HuisstijlRequest"];
+export type HuisstijlPlan = Schemas["HuisstijlPlan"];
+export type HuisstijlHost = Schemas["HuisstijlHost"];
 
 /** Preview in de editor: de stapel van een host rond het bewerkte thema (`/preview/stack`). */
 export type PreviewStack = Schemas["PreviewStack"];
