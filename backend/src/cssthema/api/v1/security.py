@@ -46,7 +46,7 @@ async def list_api_keys(request: Request, ctx: Ctx, user: CurrentUser) -> list[A
     response_model=ApiKeyCreated,
     status_code=status.HTTP_201_CREATED,
     operation_id="api_keys_create",
-    responses={422: {"model": Problem}},
+    responses={422: {"model": Problem, "description": "Ongeldige naam, scopes of vervaldatum"}},
 )
 async def create_api_key(
     body: ApiKeyCreate, request: Request, ctx: Ctx, user: CurrentUser
@@ -62,7 +62,7 @@ async def create_api_key(
     "/api-keys/{key_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     operation_id="api_keys_revoke",
-    responses={404: {"model": Problem}},
+    responses={404: {"model": Problem, "description": "Key niet gevonden"}},
 )
 async def revoke_api_key(
     key_id: uuid.UUID, request: Request, ctx: Ctx, user: CurrentUser
