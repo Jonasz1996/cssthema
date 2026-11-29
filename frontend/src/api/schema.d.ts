@@ -5393,7 +5393,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyCreated"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Ongeldige naam, scopes of vervaldatum */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5431,7 +5431,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not Found */
+            /** @description Key niet gevonden */
             404: {
                 headers: {
                     [name: string]: unknown;
