@@ -411,7 +411,7 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
         is_excluded = binding.hostname in excluded
         active = binding.enabled and not is_excluded
         check = _check_view(checks.get(binding.hostname)) if active else None
-        level: HealthLevel = check.level if check else "unknown"
+        level: HealthLevel = _with_drift(check.level, check) if check else "unknown"
         if missing_styles or missing_scripts:
             level = _at_least(level, "warn")
         last_seen = seen_at.get(binding.hostname)
@@ -452,7 +452,7 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
                 hostname=name,
                 bound=False,
                 enabled=True,
-                level=check.level if check else "unknown",
+                level=_with_drift(check.level, check) if check else "unknown",
                 last_seen=seen_at.get(name),
                 missing_styles=[],
                 missing_scripts=[],
@@ -470,6 +470,43 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
 
 def _timestamp(moment: datetime | None) -> float:
     return moment.timestamp() if moment else 0.0
+
+
+def _with_drift(level: HealthLevel, check: schemas.HostCheck) -> HealthLevel:
+    """Een app-update die het thema breekt is rood, een gewone app-update oranje."""
+    if check.drift is None:
+        return level
+    if check.drift.status == "broken":
+        return "error"
+    if check.drift.status == "updated":
+        return _at_least(level, "warn")
+    return level
+
+
+async def drift_overview(ctx: ServiceContext) -> schemas.HostDriftOverview:
+    checks, meta = await host_health.check_results(ctx.delivery.redis)
+    broken: list[schemas.HostDriftEntry] = []
+    updated: list[schemas.HostDriftEntry] = []
+    checked = 0
+    for name in sorted(checks):
+        view = _check_view(checks[name])
+        if view is None or view.drift is None:
+            continue
+        checked += 1
+        entry = schemas.HostDriftEntry(
+            hostname=name, checked_at=view.checked_at, **view.drift.model_dump()
+        )
+        if view.drift.status == "broken":
+            broken.append(entry)
+        elif view.drift.status == "updated":
+            updated.append(entry)
+    finished = meta.get("finished_at")
+    return schemas.HostDriftOverview(
+        broken=broken,
+        updated=updated,
+        checked=checked,
+        check_finished_at=datetime.fromisoformat(finished) if finished else None,
+    )
 
 
 def _check_view(raw: dict[str, Any] | None) -> schemas.HostCheck | None:

@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from cssthema import __version__
 from cssthema.config import Settings
 from cssthema.domain import host_health as domain
+from cssthema.domain import theme_drift
 from cssthema.domain.hosts import DEFAULT_HOST, HOSTNAME_RE
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
@@ -45,6 +46,10 @@ SEEN_UNKNOWN_MAX_AGE_S = 30 * 24 * 3600
 CHECK_KEY = "hosts:check"
 CHECK_META_KEY = "hosts:check:meta"
 CHECK_LOCK_KEY = "hosts:check:lock"
+# Thema-drift (breekt een app-update het thema?): per host de basispagina en de laatst geziene.
+DRIFT_BASELINE_KEY = "hosts:drift:baseline"
+DRIFT_LAST_KEY = "hosts:drift:last"
+WEBHOOK_TIMEOUT_S = 5.0
 CHECK_LOCK_TTL_S = 600
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
@@ -235,11 +240,14 @@ async def run_check(
     settings: Settings,
     *,
     fetch: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
+    theme_css: Callable[[str], Awaitable[str]] | None = None,
+    webhook_client: httpx.AsyncClient | None = None,
     lock_held: bool = False,
 ) -> int:
     """Controleert de hosts van `check_hostnames`; geeft het aantal terug.
 
-    `fetch` is voor tests (hostnaam → resultaat); standaard een echte HTTP-controle.
+    `fetch` (hostnaam → resultaat) en `theme_css` (hostnaam → CSS) zijn voor tests; standaard
+    een echte HTTP-controle en de bundel die `/host/<host>.css` ook geeft.
     """
     if not lock_held and not await redis.set(CHECK_LOCK_KEY, "1", nx=True, ex=CHECK_LOCK_TTL_S):
         return 0
@@ -270,6 +278,10 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
+        previous, _ = await check_results(redis)
+        themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
+        results = await apply_drift(redis, results, themes)
+        await notify(settings, previous, results, http=webhook_client)
         pipe = redis.pipeline(transaction=True)
         pipe.delete(CHECK_KEY)
         if results:
@@ -326,6 +338,12 @@ async def check_host(
                 body = await _read_limited(response)  # httpx pakt gzip/deflate al uit
                 encoding = response.headers.get("content-encoding")
                 status = response.status_code
+                is_html = "html" in response.headers.get("content-type", "").lower()
+                page = (
+                    theme_drift.parse_page(body, urlsplit(public_base_url).hostname)
+                    if is_html and status < 400
+                    else None
+                )
                 verdict = domain.classify(
                     hostname,
                     public_base_url,
@@ -342,8 +360,8 @@ async def check_host(
                 and await _theme_without_compression(http, url, hostname, public_base_url)
             ):
                 verdict = domain.no_rule_compressed(str(encoding))
-                return _result(verdict, status, content_encoding=encoding)
-            return _result(verdict, status)
+                return _result(verdict, status, content_encoding=encoding, page=page)
+            return _result(verdict, status, page=page)
         verdict = domain.Verdict(domain.Level.ERROR, domain.Code.HTTP_ERROR, "Te veel redirects.")
         return _result(verdict, None)
     except httpx.HTTPError as exc:
@@ -380,10 +398,199 @@ async def _read_limited(response: httpx.Response) -> str:
 
 
 def _result(
-    verdict: domain.Verdict, status: int | None, *, content_encoding: str | None = None
+    verdict: domain.Verdict,
+    status: int | None,
+    *,
+    content_encoding: str | None = None,
+    page: theme_drift.Page | None = None,
 ) -> dict[str, Any]:
     data: dict[str, Any] = {k: str(v) for k, v in asdict(verdict).items()}
     data["http_status"] = status
     data["checked_at"] = datetime.now(UTC).isoformat()
     data["content_encoding"] = content_encoding or None
+    if page is not None:
+        data[PAGE_FIELD] = page.to_json()  # run_check haalt dit er weer uit (zie apply_drift)
     return data
+
+
+PAGE_FIELD = "_page"
+
+
+# --- thema-drift: breekt een app-update het thema? ---------------------------------------------
+
+
+async def _host_css(
+    sessionmaker: async_sessionmaker[AsyncSession], redis: Redis, settings: Settings, name: str
+) -> str:
+    """De CSS die de host via `/host/<host>.css` krijgt (eigen koppeling of `*`)."""
+    from cssthema.services import host_service
+    from cssthema.services.css_delivery import CssDelivery
+
+    delivery = CssDelivery(redis, None, "", sessionmaker)
+    return await host_service.render(delivery, settings, name, kind="css")
+
+
+async def _load_pages(redis: Redis, key: str) -> dict[str, theme_drift.Page]:
+    raw = await _r(redis.hgetall(key))
+    pages: dict[str, theme_drift.Page] = {}
+    for name, value in raw.items():
+        try:
+            host = name.decode() if isinstance(name, bytes) else str(name)
+            pages[host] = theme_drift.Page.from_json(json.loads(value))
+        except (ValueError, UnicodeDecodeError, AttributeError):
+            continue
+    return pages
+
+
+async def apply_drift(
+    redis: Redis,
+    results: list[tuple[str, dict[str, Any]]],
+    theme_css: Callable[[str], Awaitable[str]],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij."""
+    baselines = await _load_pages(redis, DRIFT_BASELINE_KEY)
+    new_baselines: dict[str, str] = {}
+    last: dict[str, str] = {}
+    out: list[tuple[str, dict[str, Any]]] = []
+    for name, result in results:
+        raw_page = result.pop(PAGE_FIELD, None)
+        if raw_page is None:
+            out.append((name, result))
+            continue
+        page = theme_drift.Page.from_json(raw_page)
+        try:
+            tokens = theme_drift.theme_tokens(await theme_css(name))
+        except Exception as exc:
+            log.warning("theme_drift_css_failed", hostname=name, error=repr(exc))
+            tokens = frozenset()
+        baseline = baselines.get(name)
+        drift = (
+            theme_drift.compare(baseline, page, tokens)
+            if baseline is not None
+            else theme_drift.first(page, tokens)
+        )
+        result["drift"] = drift.to_json()
+        new_baselines[name] = json.dumps(theme_drift.next_baseline(baseline, page, drift).to_json())
+        last[name] = json.dumps(page.to_json())
+        out.append((name, result))
+    if new_baselines:
+        pipe = redis.pipeline(transaction=True)
+        pipe.hset(DRIFT_BASELINE_KEY, mapping=new_baselines)
+        pipe.hset(DRIFT_LAST_KEY, mapping=last)
+        await pipe.execute()
+    return out
+
+
+async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> list[str]:
+    """Aanvaardt de huidige pagina als nieuwe basis (na het thema aangepast te hebben, of als
+    de melding vals was). None: alle hosts met een gebroken thema. Geeft de hosts terug."""
+    checks, _ = await check_results(redis)
+    if hostnames is None:
+        names = [n for n, r in checks.items() if (r.get("drift") or {}).get("status") == "broken"]
+    else:
+        names = list(dict.fromkeys(hostnames))
+    if not names:
+        return []
+    raw_last = await _r(redis.hmget(DRIFT_LAST_KEY, names))
+    pipe = redis.pipeline(transaction=True)
+    accepted: list[str] = []
+    for name, value in zip(names, raw_last, strict=True):
+        if value is None:
+            continue
+        pipe.hset(DRIFT_BASELINE_KEY, name, value)
+        result = checks.get(name)
+        if result and result.get("drift"):
+            result["drift"].update(
+                status="same",
+                missing=[],
+                baseline_fingerprint=result["drift"].get("fingerprint"),
+                baseline_generator=result["drift"].get("generator"),
+            )
+            pipe.hset(CHECK_KEY, name, json.dumps(result))
+        accepted.append(name)
+    if accepted:
+        await pipe.execute()
+    return accepted
+
+
+def drift_changes(
+    previous: dict[str, dict[str, Any]], results: list[tuple[str, dict[str, Any]]]
+) -> list[tuple[str, dict[str, Any]]]:
+    """Hosts waarvan de drift nu iets te melden heeft dat er vorige keer niet was."""
+    changes = []
+    for name, result in results:
+        drift = result.get("drift") or {}
+        status = drift.get("status")
+        if status not in ("broken", "updated"):
+            continue
+        before = (previous.get(name) or {}).get("drift") or {}
+        already = before.get("status") == "broken" and set(drift.get("missing", [])) <= set(
+            before.get("missing", [])
+        )
+        if status == "broken" and already:
+            continue  # al gemeld
+        changes.append((name, drift))
+    return changes
+
+
+async def notify(
+    settings: Settings,
+    previous: dict[str, dict[str, Any]],
+    results: list[tuple[str, dict[str, Any]]],
+    *,
+    http: httpx.AsyncClient | None = None,
+) -> int:
+    """POST naar HOST_CHECK_WEBHOOK_URL bij nieuwe meldingen; geeft het aantal terug.
+
+    De body werkt met de meeste ontvangers: `text` (Slack, Mattermost, Gotify via `message`),
+    `content` (Discord), `message`/`title` (Gotify), en de lijst per host voor eigen scripts.
+    """
+    url = settings.host_check_webhook_url
+    changes = drift_changes(previous, results)
+    for name, drift in changes:
+        log.warning(
+            "theme_drift",
+            hostname=name,
+            status=drift.get("status"),
+            missing=drift.get("missing", []),
+        )
+    if not url or not changes:
+        return len(changes)
+    lines = [theme_drift.summary_text(name, drift) for name, drift in changes]
+    text = "cssthema: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
+    body = {
+        "title": "cssthema: thema-controle",
+        "text": text,
+        "content": text[:1900],
+        "message": text,
+        "hosts": [{"hostname": name, **drift} for name, drift in changes],
+    }
+    try:
+        if http is not None:
+            await http.post(url, json=body, timeout=WEBHOOK_TIMEOUT_S)
+        else:
+            async with httpx.AsyncClient(timeout=WEBHOOK_TIMEOUT_S) as client:
+                await client.post(url, json=body)
+    except httpx.HTTPError as exc:
+        log.warning("theme_drift_webhook_failed", error=repr(exc))
+    return len(changes)
+
+
+async def run_check_if_due(
+    sessionmaker: async_sessionmaker[AsyncSession], redis: Redis, settings: Settings
+) -> int:
+    """Voor de cron van de worker: controleert alleen als HOST_CHECK_INTERVAL_MINUTES voorbij is
+    sinds de vorige controle (0 = alleen met de knop)."""
+    interval = settings.host_check_interval_minutes
+    if interval <= 0:
+        return 0
+    _, meta = await check_results(redis)
+    finished = meta.get("finished_at")
+    if finished:
+        try:
+            age = datetime.now(UTC) - datetime.fromisoformat(finished)
+        except ValueError:
+            age = None
+        if age is not None and age.total_seconds() < interval * 60 - 60:
+            return 0
+    return await run_check(sessionmaker, redis, settings)

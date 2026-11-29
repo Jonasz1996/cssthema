@@ -24,6 +24,8 @@
 # Aanmelden op het dashboard (standaard uit):
 #   AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
 # en daarna een account maken met cssthema-account nieuw (docs/ops/accounts.md).
+# Via Authentik (OIDC), met de lokale accounts als noodweg (docs/ops/authentik-login.md):
+#   AUTH_MODE=oidc OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 set -euo pipefail
 
 # Meegegeven bij het aanroepen; gaan voor op wat in de configuratie staat. Hostnamen mogen
@@ -35,12 +37,20 @@ ARG_DASHBOARD_HOST=$(hostlijst "${DASHBOARD_HOST:-}")
 ARG_EXCLUDED_HOSTS=$(hostlijst "${EXCLUDED_HOSTS:-}")
 ARG_AUTH_MODE=${AUTH_MODE:-}
 case $ARG_AUTH_MODE in
-    '' | geen | lokaal) ;;
+    '' | geen | lokaal | oidc) ;;
     *)
-        printf 'cssthema-install: AUTH_MODE moet geen of lokaal zijn, niet %s\n' "$ARG_AUTH_MODE" >&2
+        printf 'cssthema-install: AUTH_MODE moet geen, lokaal of oidc zijn, niet %s\n' "$ARG_AUTH_MODE" >&2
         exit 1
         ;;
 esac
+# Authentik (AUTH_MODE=oidc); groepen komma-gescheiden, zonder spaties in de namen.
+ARG_OIDC_ISSUER=${OIDC_ISSUER:-}
+ARG_OIDC_CLIENT_ID=${OIDC_CLIENT_ID:-}
+ARG_OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET:-}
+ARG_OIDC_REDIRECT_URI=${OIDC_REDIRECT_URI:-}
+ARG_OIDC_ADMIN_GROUPS=$(hostlijst "${OIDC_ADMIN_GROUPS:-}")
+ARG_OIDC_EDITOR_GROUPS=$(hostlijst "${OIDC_EDITOR_GROUPS:-}")
+ARG_OIDC_VIEWER_GROUPS=$(hostlijst "${OIDC_VIEWER_GROUPS:-}")
 
 APP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 CONF_DIR=/etc/cssthema
@@ -144,9 +154,17 @@ REDIS_URL=redis://localhost:6379/0
 SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
-# Aanmelden op het dashboard: geen (iedereen in TRUSTED_PROXIES mag alles) of lokaal (eigen
-# accounts met wachtwoord en MFA; beheren met cssthema-account, zie docs/ops/accounts.md).
+# Aanmelden op het dashboard: geen (iedereen in TRUSTED_PROXIES mag alles), lokaal (eigen
+# accounts met wachtwoord en MFA; beheren met cssthema-account, zie docs/ops/accounts.md) of
+# oidc (via Authentik, lokale accounts als noodweg; zie docs/ops/authentik-login.md).
 AUTH_MODE=geen
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+# Authentik-groepen per rol (komma-gescheiden); wie in geen enkele zit, komt er niet in.
+OIDC_ADMIN_GROUPS=cssthema-admins
+OIDC_EDITOR_GROUPS=cssthema-editors
+OIDC_VIEWER_GROUPS=cssthema-viewers
 
 LOG_LEVEL=INFO
 LOG_JSON=true
@@ -162,13 +180,34 @@ set_conf() { # set_conf NAAM WAARDE: regel in de configuratie vervangen of toevo
     else
         printf '%s=%s\n' "$1" "$2" >>"$ENV_FILE"
     fi
-    echo "$1=$2"
+    case $1 in *SECRET*) echo "$1=(verborgen)" ;; *) echo "$1=$2" ;; esac
 }
+# AUTH_MODE=oidc zonder issuer, client ID of secret: de api start dan niet. Eerst controleren,
+# vóór er iets in de configuratie verandert.
+conf_waarde() { grep -m1 "^$1=" "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true; }
+if [ "${ARG_AUTH_MODE:-$(conf_waarde AUTH_MODE)}" = oidc ]; then
+    for naam in OIDC_ISSUER OIDC_CLIENT_ID OIDC_CLIENT_SECRET; do
+        arg=ARG_$naam
+        waarde=${!arg:-$(conf_waarde "$naam")}
+        [ -n "$waarde" ] || die "AUTH_MODE=oidc vraagt ook $naam (zie docs/ops/authentik-login.md); er is niets veranderd"
+    done
+    case ${ARG_OIDC_ISSUER:-$(conf_waarde OIDC_ISSUER)} in
+        http://* | https://*) ;;
+        *) die "OIDC_ISSUER moet met https:// beginnen; er is niets veranderd" ;;
+    esac
+fi
 [ -z "$ARG_TRUSTED_PROXIES" ] || set_conf TRUSTED_PROXIES "$ARG_TRUSTED_PROXIES"
 [ -z "$ARG_PUBLIC_BASE_URL" ] || set_conf PUBLIC_BASE_URL "$ARG_PUBLIC_BASE_URL"
 [ -z "$ARG_DASHBOARD_HOST" ] || set_conf DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 [ -z "$ARG_EXCLUDED_HOSTS" ] || set_conf EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
 [ -z "$ARG_AUTH_MODE" ] || set_conf AUTH_MODE "$ARG_AUTH_MODE"
+[ -z "$ARG_OIDC_ISSUER" ] || set_conf OIDC_ISSUER "$ARG_OIDC_ISSUER"
+[ -z "$ARG_OIDC_CLIENT_ID" ] || set_conf OIDC_CLIENT_ID "$ARG_OIDC_CLIENT_ID"
+[ -z "$ARG_OIDC_CLIENT_SECRET" ] || set_conf OIDC_CLIENT_SECRET "$ARG_OIDC_CLIENT_SECRET"
+[ -z "$ARG_OIDC_REDIRECT_URI" ] || set_conf OIDC_REDIRECT_URI "$ARG_OIDC_REDIRECT_URI"
+[ -z "$ARG_OIDC_ADMIN_GROUPS" ] || set_conf OIDC_ADMIN_GROUPS "$ARG_OIDC_ADMIN_GROUPS"
+[ -z "$ARG_OIDC_EDITOR_GROUPS" ] || set_conf OIDC_EDITOR_GROUPS "$ARG_OIDC_EDITOR_GROUPS"
+[ -z "$ARG_OIDC_VIEWER_GROUPS" ] || set_conf OIDC_VIEWER_GROUPS "$ARG_OIDC_VIEWER_GROUPS"
 chown root:cssthema "$ENV_FILE"
 chmod 0640 "$ENV_FILE"
 set -a
@@ -397,6 +436,17 @@ systemctl -q enable --now cssthema-backup.timer
 systemctl restart cssthema-api cssthema-worker
 services_gestopt=0
 
+# Zabbix-agent op deze container: items voor de thema-controle (cssthema.thema.*).
+for zabbix_dir in /etc/zabbix/zabbix_agent2.d /etc/zabbix/zabbix_agentd.d; do
+    [ -d "$zabbix_dir" ] || continue
+    install -m 0644 "$APP_DIR/deploy/debian/zabbix-cssthema.conf" "$zabbix_dir/cssthema.conf"
+    for agent in zabbix-agent2 zabbix-agent; do
+        systemctl -q is-active "$agent" 2>/dev/null && systemctl restart "$agent" || true
+    done
+    echo "Zabbix-items cssthema.thema.* in $zabbix_dir/cssthema.conf"
+    break
+done
+
 step "Controle"
 for _ in $(seq 1 30); do
     if curl -fsS http://127.0.0.1/readyz >/dev/null 2>&1; then
@@ -438,6 +488,15 @@ cssthema draait.
   Logs:             journalctl -u cssthema-api -u cssthema-worker -f
   Aanmelden:        AUTH_MODE=${AUTH_MODE:-geen} (accounts: cssthema-account lijst)
 EOF
+if [ "${AUTH_MODE:-geen}" = oidc ]; then
+    echo
+    echo "Aanmelden via Authentik staat aan. Redirect-URI om in Authentik in te vullen:"
+    echo "  ${OIDC_REDIRECT_URI:-http://${ip:-<ip-van-deze-machine>}/api/v1/auth/oidc/callback}"
+    accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
+    if [ "$accounts" = 0 ]; then
+        echo "Tip: maak ook een lokaal noodaccount voor als Authentik plat ligt (cssthema-account nieuw)."
+    fi
+fi
 if [ "${AUTH_MODE:-geen}" = lokaal ]; then
     accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
     if [ "$accounts" = 0 ]; then
