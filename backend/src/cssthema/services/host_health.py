@@ -50,6 +50,9 @@ CHECK_LOCK_KEY = "hosts:check:lock"
 DRIFT_BASELINE_KEY = "hosts:drift:baseline"
 DRIFT_LAST_KEY = "hosts:drift:last"
 WEBHOOK_TIMEOUT_S = 5.0
+# Bundels van de app (voor single-page apps): alleen van de host zelf, begrensd.
+MAX_BUNDLES = 15
+MAX_BUNDLE_BYTES = 4 * 1024 * 1024
 CHECK_LOCK_TTL_S = 600
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
@@ -242,6 +245,7 @@ async def run_check(
     fetch: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
     theme_css: Callable[[str], Awaitable[str]] | None = None,
     webhook_client: httpx.AsyncClient | None = None,
+    bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
     lock_held: bool = False,
 ) -> int:
     """Controleert de hosts van `check_hostnames`; geeft het aantal terug.
@@ -278,9 +282,10 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
-        previous, _ = await check_results(redis)
-        themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
-        results = await apply_drift(redis, results, themes)
+            previous, _ = await check_results(redis)
+            themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
+            bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
+            results = await apply_drift(redis, results, themes, bundles)
         await notify(settings, previous, results, http=webhook_client)
         pipe = redis.pipeline(transaction=True)
         pipe.delete(CHECK_KEY)
@@ -446,8 +451,13 @@ async def apply_drift(
     redis: Redis,
     results: list[tuple[str, dict[str, Any]]],
     theme_css: Callable[[str], Awaitable[str]],
+    bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
-    """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij."""
+    """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij.
+
+    `bundle_texts` geeft de scripts/stylesheets van de app; die halen we alleen op als de app
+    veranderde (of de basis ze nog niet had), anders nemen we over wat de basis vond.
+    """
     baselines = await _load_pages(redis, DRIFT_BASELINE_KEY)
     new_baselines: dict[str, str] = {}
     last: dict[str, str] = {}
@@ -464,6 +474,19 @@ async def apply_drift(
             log.warning("theme_drift_css_failed", hostname=name, error=repr(exc))
             tokens = frozenset()
         baseline = baselines.get(name)
+        if bundle_texts is not None and tokens:
+            if (
+                baseline is not None
+                and baseline.asset_tokens is not None
+                and baseline.fingerprint == page.fingerprint
+            ):
+                page = page.with_asset_tokens(baseline.asset_tokens)
+            else:
+                try:
+                    texts = await bundle_texts(name, page)
+                    page = page.with_asset_tokens(theme_drift.tokens_in_text(tokens, texts))
+                except Exception as exc:
+                    log.warning("theme_drift_bundles_failed", hostname=name, error=repr(exc))
         drift = (
             theme_drift.compare(baseline, page, tokens)
             if baseline is not None
@@ -479,6 +502,34 @@ async def apply_drift(
         pipe.hset(DRIFT_LAST_KEY, mapping=last)
         await pipe.execute()
     return out
+
+
+async def fetch_bundles(
+    http: httpx.AsyncClient, hostname: str, page: theme_drift.Page
+) -> list[str]:
+    """De scripts/stylesheets van de app op `hostname` (alleen die host, begrensd)."""
+    base = f"https://{hostname}/"
+    texts: list[str] = []
+    for asset in page.assets[:MAX_BUNDLES]:
+        url = urljoin(base, asset)
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or (parts.hostname or "").lower() != hostname:
+            continue
+        try:
+            async with http.stream("GET", url, headers={"Accept": "*/*"}) as response:
+                if response.status_code != 200:
+                    continue
+                chunks: list[bytes] = []
+                size = 0
+                async for chunk in response.aiter_bytes():
+                    chunks.append(chunk)
+                    size += len(chunk)
+                    if size >= MAX_BUNDLE_BYTES:
+                        break
+                texts.append(b"".join(chunks).decode("utf-8", errors="replace"))
+        except httpx.HTTPError:
+            continue
+    return texts
 
 
 async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> list[str]:

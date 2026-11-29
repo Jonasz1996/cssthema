@@ -193,3 +193,22 @@ def test_drift_changes_reports_new_things_once() -> None:
     worse = {"drift": {"status": "broken", "missing": [".a", ".b"]}}
     assert drift_changes({"h": broken}, [("h", worse)]) == [("h", worse["drift"])]
     assert drift_changes({}, [("h", {"drift": {"status": "same"}})]) == []
+
+
+async def test_fetch_bundles_only_reads_the_own_host() -> None:
+    from cssthema.domain.theme_drift import parse_page
+    from cssthema.services.host_health import fetch_bundles
+
+    seen: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, text='cls("sidebar")')
+
+    page = parse_page(
+        '<script src="/app.1.js"></script><script src="https://cdn.example/x.js"></script>'
+    )
+    async with client(httpx.MockTransport(handle)) as http:
+        texts = await fetch_bundles(http, "app.jbogaert.be", page)
+    assert texts == ['cls("sidebar")']
+    assert seen == ["https://app.jbogaert.be/app.1.js"]
