@@ -36,6 +36,7 @@ dev = [
 [project.scripts]
 cssthema-openapi = "cssthema.openapi:main"
 cssthema-account = "cssthema.account_cli:main"
+cssthema-ontdek = "cssthema.discover_cli:main"
 
 [build-system]
 requires = ["hatchling"]

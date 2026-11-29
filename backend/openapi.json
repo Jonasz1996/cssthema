@@ -3959,6 +3959,49 @@
         ],
         "title": "AnalysisItem"
       },
+      "AppDetection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "proxmox, pbs, opnsense, authentik, nextcloud, …"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Hoe zeker: punten van de herkenning (minstens 3)."
+          },
+          "pitfalls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pitfalls",
+            "description": "Bekende valkuilen bij een thema voor deze app."
+          },
+          "root_selectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Root Selectors",
+            "description": "Goede startpunten voor selectors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "score",
+          "pitfalls",
+          "root_selectors"
+        ],
+        "title": "AppDetection"
+      },
       "AuthState": {
         "properties": {
           "mode": {
@@ -6331,6 +6374,17 @@
             "type": "string",
             "title": "Hostname"
           },
+          "app": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppDetection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Herkende app (fase 2.8), of null."
+          },
           "frameworks": {
             "items": {
               "type": "string"
@@ -6394,6 +6448,7 @@
         "required": [
           "id",
           "hostname",
+          "app",
           "frameworks",
           "class_count",
           "id_count",
@@ -6517,6 +6572,18 @@
             },
             "type": "array",
             "title": "Frameworks"
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "Herkende app (sleutel), of null."
           },
           "class_count": {
             "type": "integer",

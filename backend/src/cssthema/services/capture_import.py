@@ -446,7 +446,7 @@ async def _import_pages(
         if document is not None:
             result.snapshots += 1
             await snapshot_analysis.analyse_and_store(
-                ctx.session, snapshot, html, [], keep_frameworks=True
+                ctx.session, snapshot, html, [], keep_frameworks=True, service=service
             )
         service.last_crawled_at = imported_at
 

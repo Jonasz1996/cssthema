@@ -290,6 +290,8 @@ step "Backend: Python-venv in $VENV"
 )
 sed -e "s|@VENV@|$VENV|g" "$APP_DIR/deploy/debian/cssthema-account.sh" >/usr/local/sbin/cssthema-account
 chmod 0755 /usr/local/sbin/cssthema-account
+sed -e "s|@VENV@|$VENV|g" "$APP_DIR/deploy/debian/cssthema-ontdek.sh" >/usr/local/sbin/cssthema-ontdek
+chmod 0755 /usr/local/sbin/cssthema-ontdek
 
 step "Frontend bouwen (Node.js $NODE_MAJOR, alleen voor de build)"
 if [ "$("$NODE_DIR/bin/node" --version 2>/dev/null | cut -d. -f1)" != "v$NODE_MAJOR" ]; then

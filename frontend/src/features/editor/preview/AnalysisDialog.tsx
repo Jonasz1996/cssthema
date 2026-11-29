@@ -33,6 +33,27 @@ export function AnalysisDialog({ snapshotId, name, open, onClose }: AnalysisDial
               variables: data.variable_count,
             })}
           </p>
+          {data.app ? (
+            <Section title={t("editor.analysisApp", { name: data.app.name })}>
+              {data.app.pitfalls.length > 0 && (
+                <ul className="m-0 list-disc pl-5">
+                  {data.app.pitfalls.map((pitfall) => (
+                    <li key={pitfall}>{pitfall}</li>
+                  ))}
+                </ul>
+              )}
+              {data.app.root_selectors.length > 0 && (
+                <p className="m-0 mt-1 flex flex-wrap items-center gap-1 text-muted">
+                  {t("editor.analysisRoots")}
+                  {data.app.root_selectors.map((selector) => (
+                    <Code key={selector}>{selector}</Code>
+                  ))}
+                </p>
+              )}
+            </Section>
+          ) : (
+            <p className="m-0 text-dim">{t("editor.analysisNoApp")}</p>
+          )}
           <Section title={t("editor.analysisFrameworks")}>
             <Names names={data.frameworks} />
           </Section>
