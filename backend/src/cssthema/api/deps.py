@@ -15,6 +15,7 @@ from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts
+from cssthema.services import api_keys as api_key_service
 from cssthema.services.context import Actor, ServiceContext
 from cssthema.services.errors import PreconditionRequiredError
 from cssthema.services.locking import LockExpectation
@@ -44,7 +45,11 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
     AUTH_MODE=geen: geen login, elke request is de geseede ontwikkelgebruiker (admin).
     AUTH_MODE=lokaal: de gebruiker uit de sessiecookie (services/accounts.py).
     AUTH_MODE=oidc: idem, een Authentik-gebruiker of (noodweg) een lokaal account.
+    Met `Authorization: Bearer ct_…` (elke modus): de eigenaar van die API-key.
     """
+    authorization = request.headers.get("authorization")
+    if authorization:
+        return await _api_key_user(request, session, authorization)
     if settings.login_required:
         claims = session_token.read(
             settings.secret_key.get_secret_value(), request.cookies.get(session_token.COOKIE_NAME)
@@ -70,6 +75,30 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
             detail="De ontwikkelgebruiker ontbreekt; draai eerst `alembic upgrade head`.",
         )
     return user
+
+
+async def _api_key_user(request: Request, session: AsyncSession, authorization: str) -> User:
+    scheme, _, token = authorization.partition(" ")
+    found = (
+        await api_key_service.authenticate(session, token) if scheme.lower() == "bearer" else None
+    )
+    if found is None:
+        raise ProblemError(
+            401,
+            "invalid_api_key",
+            "Ongeldige API-key",
+            detail="De key bestaat niet, is ingetrokken of verlopen.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    key, user = found
+    request.state.api_key_id = key.id
+    request.state.api_key_scopes = list(key.scopes)
+    return user
+
+
+def api_key_scopes(request: Request) -> list[str] | None:
+    """Scopes van de API-key van deze request, of `None` als er geen key gebruikt werd."""
+    return getattr(request.state, "api_key_scopes", None)
 
 
 def _may_log_in(user: User, settings: Settings) -> bool:
@@ -99,9 +128,12 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 async def require_login(request: Request, user: CurrentUser) -> None:
     """Op elke api-router behalve /auth: met AUTH_MODE lokaal of oidc alleen na aanmelden.
 
-    Een Viewer mag alles bekijken maar niets wijzigen (rol uit de Authentik-groepen).
+    Een Viewer mag alles bekijken maar niets wijzigen (rol uit de Authentik-groepen); een
+    API-key zonder schrijf-scope ook niet.
     """
-    if request.method not in SAFE_METHODS and user.role == UserRole.VIEWER:
+    scopes = api_key_scopes(request)
+    role = user.role if scopes is None else api_key_service.effective_role(user, scopes)
+    if request.method not in SAFE_METHODS and role == UserRole.VIEWER:
         raise ProblemError(
             403,
             "forbidden_role",
@@ -207,6 +239,7 @@ def get_service_context(
             ip=client_ip(request),
             user_agent=user_agent[:MAX_USER_AGENT] if user_agent else None,
             request_id=getattr(request.state, "request_id", None),
+            api_key_id=getattr(request.state, "api_key_id", None),
         ),
         delivery=request.app.state.css_delivery,
     )

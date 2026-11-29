@@ -413,6 +413,7 @@ pct set <id> -mp0 /srv/backup/cssthema,mp=/mnt/backup/cssthema   # daarna de con
 | Nu een back-up maken | `cssthema-backup` |
 | Back-ups bekijken | `cssthema-backup lijst` |
 | Terugzetten | `cssthema-backup terugzetten <map>` |
+| Proefterugzetten in een aparte database (ook elke nacht) | `cssthema-backup controleren` |
 | Wanneer draait de volgende | `systemctl list-timers cssthema-backup.timer` |
 
 Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.

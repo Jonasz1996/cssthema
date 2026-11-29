@@ -23,6 +23,7 @@ def record(
     ctx.session.add(
         AuditLog(
             actor_user_id=actor.user_id,
+            actor_api_key_id=actor.api_key_id,
             action=action,
             entity_type=entity_type,
             entity_id=entity_id,
