@@ -278,7 +278,6 @@
   "templateAppend": "Add at the bottom",
   "templateCancel": "Cancel",
   "templateFailed": "The template could not be made",
-
   "selectorUnmatched": "{selector} matches nothing on the snapshot {snapshot}",
   "previewCompare": "Published alongside",
   "previewCompareHint": "Show the published version next to the draft, on the same page",
@@ -305,8 +304,26 @@
   "analysisVariables": "CSS variables",
   "analysisCounts": "{classes} classes, {ids} ids, {variables} variables",
   "analysisNone": "Nothing found.",
-
   "analysisApp": "Detected: {name}",
   "analysisRoots": "Good starting points:",
-  "analysisNoApp": "No known app detected."
+  "analysisNoApp": "No known app detected.",
+  "aiButton": "AI proposal",
+  "aiHint": "Let Claude propose CSS for the app in the preview, based on the page analysis and your palette",
+  "aiTitle": "AI proposal for this page",
+  "aiIntro": "Claude receives the page analysis (detected app, components, classes, ids, CSS variables), the screenshot if there is one, your palette and the current draft, and writes CSS for it. Nothing is saved until you put the proposal in the editor.",
+  "aiStyle": "Style",
+  "aiNote": "Wish (optional)",
+  "aiNoteHint": "E.g. \"only the sidebar and buttons\" or \"more contrast\"",
+  "aiRun": "Make proposal",
+  "aiBusy": "Claude is writing CSS… (up to a minute)",
+  "aiAgain": "Again",
+  "aiReview": "Review the proposal in the preview: selectors that match nothing show up under problems.",
+  "aiFailed": "No proposal",
+  "aiStyle_huisstijl": "House style (dark gray)",
+  "aiStyle_nord": "Nord",
+  "aiStyle_dracula": "Dracula",
+  "aiStyle_catppuccin": "Catppuccin",
+  "aiStyle_gruvbox": "Gruvbox",
+  "aiStyle_solarized": "Solarized",
+  "aiStyle_glassmorphism": "Glassmorphism"
 }

@@ -1557,6 +1557,89 @@
         }
       }
     },
+    "/api/v1/themes/{theme_id}/ai-voorstel": {
+      "post": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "CSS-voorstel van Claude voor de app op een snapshot (slaat niets op)",
+        "operationId": "themes_ai_proposal",
+        "parameters": [
+          {
+            "name": "theme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Theme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProposal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thema niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}/lint": {
       "post": {
         "tags": [
@@ -3916,6 +3999,69 @@
   },
   "components": {
     "schemas": {
+      "AiProposal": {
+        "properties": {
+          "css": {
+            "type": "string",
+            "title": "Css"
+          },
+          "uitleg": {
+            "type": "string",
+            "title": "Uitleg"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "css",
+          "uitleg",
+          "model"
+        ],
+        "title": "AiProposal"
+      },
+      "AiProposalRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "huisstijl",
+              "nord",
+              "dracula",
+              "catppuccin",
+              "gruvbox",
+              "solarized",
+              "glassmorphism"
+            ],
+            "title": "Style",
+            "default": "huisstijl"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "AiProposalRequest"
+      },
       "AnalysisComponent": {
         "properties": {
           "name": {
@@ -5769,6 +5915,11 @@
           "css_max_bytes": {
             "type": "integer",
             "title": "Css Max Bytes"
+          },
+          "ai_enabled": {
+            "type": "boolean",
+            "title": "Ai Enabled",
+            "default": false
           }
         },
         "type": "object",

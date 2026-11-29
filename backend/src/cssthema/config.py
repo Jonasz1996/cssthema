@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("change-me")
     encryption_key: SecretStr | None = None
 
+    # AI-voorstellen (stappenplan D6): zonder sleutel staat de knop in de editor uit.
+    anthropic_api_key: SecretStr | None = None
+    ai_model: str = "claude-opus-5-5"
+
     # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
     # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
     # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server.

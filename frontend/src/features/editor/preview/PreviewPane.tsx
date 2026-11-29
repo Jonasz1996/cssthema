@@ -20,6 +20,8 @@ import {
   type ViewportPreset,
   viewportSize,
 } from "../store";
+import { useMeta } from "@/features/themes/hooks/use-meta";
+import { AiProposalDialog } from "./AiProposalDialog";
 import { AnalysisDialog } from "./AnalysisDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
@@ -114,6 +116,8 @@ export function PreviewPane({
   const [frameKey, setFrameKey] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const aiEnabled = useMeta().data?.ai_enabled === true;
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   const publishedNumber = theme?.published_version?.version_number ?? null;
@@ -405,6 +409,16 @@ export function PreviewPane({
             data-testid="preview-analysis"
           >
             🔍 {t("editor.previewAnalysis")}
+          </Button>
+        )}
+        {theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at && (
+          <Button
+            variant="mini"
+            onClick={() => setAiOpen(true)}
+            title={t("editor.aiHint")}
+            data-testid="preview-ai"
+          >
+            ✨ {t("editor.aiButton")}
           </Button>
         )}
         {theme && (
@@ -704,6 +718,15 @@ export function PreviewPane({
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
       />
+      {theme && onTemplate && source.snapshotId && (
+        <AiProposalDialog
+          themeId={theme.id}
+          snapshotId={source.snapshotId}
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          onUse={onTemplate}
+        />
+      )}
     </section>
   );
 }
