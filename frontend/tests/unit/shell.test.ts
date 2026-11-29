@@ -23,7 +23,7 @@ describe("routeCommand()", () => {
 describe("navigatie", () => {
   const item = (to: string) => mainNav.find((n) => n.to === to)!;
 
-  it("bevat precies dashboard, thema's, paletten, hosts, services en import", () => {
+  it("bevat precies dashboard, thema's, paletten, hosts, services, import en (admin) gebruikers", () => {
     expect(mainNav.map((n) => n.to)).toEqual([
       "/",
       "/themes",
@@ -31,8 +31,10 @@ describe("navigatie", () => {
       "/hosts",
       "/services",
       "/import",
+      "/users",
     ]);
-    expect(mainNav.map((n) => n.emoji)).toEqual(["📊", "🎨", "🖌️", "🌐", "📸", "📥"]);
+    expect(mainNav.map((n) => n.emoji)).toEqual(["📊", "🎨", "🖌️", "🌐", "📸", "📥", "👥"]);
+    expect(mainNav.filter((n) => n.adminOnly).map((n) => n.to)).toEqual(["/users"]);
   });
 
   it("markeert dashboard alleen exact op /", () => {

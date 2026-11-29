@@ -6,6 +6,8 @@ export interface NavItem {
   labelKey: MessageKey;
   /** Extra padvoorvoegsels waarop dit item actief is (bv. de editor hoort bij Thema's). */
   alsoActiveOn?: readonly string[];
+  /** Alleen zichtbaar voor een aangemelde Admin (AUTH_MODE lokaal of oidc). */
+  adminOnly?: boolean;
 }
 
 /**
@@ -19,6 +21,7 @@ export const mainNav: readonly NavItem[] = [
   { to: "/hosts", emoji: "🌐", labelKey: "nav.hosts" },
   { to: "/services", emoji: "📸", labelKey: "nav.services" },
   { to: "/import", emoji: "📥", labelKey: "nav.import" },
+  { to: "/users", emoji: "👥", labelKey: "nav.users", adminOnly: true },
 ];
 
 function underPath(pathname: string, prefix: string): boolean {

@@ -79,6 +79,7 @@ describe("vertaalbestanden", () => {
         "hosts",
         "services",
         "auth",
+        "users",
       ]),
     );
   });
