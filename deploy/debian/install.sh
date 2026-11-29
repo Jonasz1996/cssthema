@@ -552,3 +552,17 @@ if [ -n "$slecht_adres" ]; then
     echo "login) en draai dit script opnieuw, bv.:"
     echo "  PUBLIC_BASE_URL=https://css.jbogaert.be bash $APP_DIR/deploy/debian/install.sh"
 fi
+
+# Zabbix-agent op deze container: items voor werking, versie en back-ups (cssthema.gezond,
+# cssthema.versie, cssthema.backup.*; docs/ops/monitoring.md).
+for zabbix_dir in /etc/zabbix/zabbix_agent2.d /etc/zabbix/zabbix_agentd.d; do
+    [ -d "$zabbix_dir" ] || continue
+    if ! cmp -s "$APP_DIR/deploy/debian/zabbix-cssthema-beheer.conf" "$zabbix_dir/cssthema-beheer.conf"; then
+        install -m 0644 "$APP_DIR/deploy/debian/zabbix-cssthema-beheer.conf" "$zabbix_dir/cssthema-beheer.conf"
+        for agent in zabbix-agent2 zabbix-agent; do
+            if systemctl -q is-active "$agent" 2>/dev/null; then systemctl restart "$agent" || true; fi
+        done
+        echo "Zabbix-items cssthema.gezond, cssthema.versie en cssthema.backup.* in $zabbix_dir/cssthema-beheer.conf"
+    fi
+    break
+done

@@ -1,7 +1,7 @@
 # Release 1.0.0: hardening, versie en uitbrengen
 
 Wat fase 4 (docs/07 § 7) aan cssthema toevoegde, hoe je bijwerkt naar 1.0.0 en hoe een volgende
-versie uitkomt. Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md).
+versie uitkomt. Monitoring (Zabbix, Uptime Kuma) staat in [monitoring.md](monitoring.md). Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md).
 
 ## Bijwerken naar 1.0.0 (je LXC 192.168.114.154)
 
