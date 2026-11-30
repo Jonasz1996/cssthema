@@ -30,7 +30,12 @@ from cssthema import __version__
 from cssthema.config import Settings
 from cssthema.domain import host_health as domain
 from cssthema.domain import theme_drift
-from cssthema.domain.hosts import DEFAULT_HOST, HOSTNAME_RE
+from cssthema.domain.hosts import (
+    DEFAULT_HOST,
+    HOSTNAME_RE,
+    per_app_fingerprint,
+    per_app_marker,
+)
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 
@@ -285,6 +290,9 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
+            results = per_app_check(
+                results, {b.hostname: (b.styles, b.scripts) for b in bindings}
+            )
             previous, _ = await check_results(redis)
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
@@ -370,7 +378,10 @@ async def check_host(
             ):
                 verdict = domain.no_rule_compressed(str(encoding))
                 return _result(verdict, status, content_encoding=encoding, page=page)
-            return _result(verdict, status, page=page)
+            result = _result(verdict, status, page=page)
+            if verdict.code is domain.Code.PER_APP_RULE:
+                result[PER_APP_FIELD] = per_app_marker(body)
+            return result
         verdict = domain.Verdict(domain.Level.ERROR, domain.Code.HTTP_ERROR, "Te veel redirects.")
         return _result(verdict, None)
     except httpx.HTTPError as exc:
@@ -423,6 +434,31 @@ def _result(
 
 
 PAGE_FIELD = "_page"
+PER_APP_FIELD = "per_app"
+
+
+def per_app_check(
+    results: Iterable[tuple[str, dict[str, Any]]],
+    bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
+
+    `bindings`: hostnaam → (thema's, scripts). De vingerafdruk in de pagina komt van het blok
+    dat je kopieerde; is de koppeling sindsdien veranderd, dan wordt het oordeel een
+    waarschuwing.
+    """
+    out: list[tuple[str, dict[str, Any]]] = []
+    for name, result in results:
+        found = result.get(PER_APP_FIELD)
+        binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
+        if found and binding is not None:
+            styles, scripts = (list(map(str, part)) for part in binding)
+            expected = per_app_fingerprint(styles, scripts)
+            if found != expected:
+                verdict = domain.per_app_outdated(str(found), expected)
+                result = {**result, "level": str(verdict.level), "detail": verdict.detail}
+        out.append((name, result))
+    return out
 
 
 # --- thema-drift: breekt een app-update het thema? ---------------------------------------------

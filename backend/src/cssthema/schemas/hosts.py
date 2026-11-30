@@ -149,8 +149,8 @@ class HostDrift(BaseModel):
 class HostCheck(BaseModel):
     level: HealthLevel
     code: str = Field(
-        description="rule_active, old_rule, no_rule, csp_blocked, login, not_html, http_error, "
-        "unreachable"
+        description="rule_active, per_app_rule, old_rule, no_rule, csp_blocked, login, not_html, "
+        "http_error, unreachable"
     )
     detail: str
     http_status: int | None
@@ -162,6 +162,10 @@ class HostCheck(BaseModel):
     )
     drift: HostDrift | None = Field(
         default=None, description="Alleen als de pagina zelf gelezen kon worden (geen login)."
+    )
+    per_app: str | None = Field(
+        default=None,
+        description="Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina.",
     )
 
 
@@ -302,6 +306,48 @@ class HostBulkResult(BaseModel):
     skipped: list[HostBulkSkipped] = Field(
         description="Niet aangepast: geen koppeling, uitgesloten host of te veel namen."
     )
+
+
+NpmVariant = Literal["main", "own_domain", "own_domain_script"]
+
+
+class HostNpmConfig(BaseModel):
+    """Het vaste Advanced-blok voor één proxy host (knop "NPM-config kopiëren")."""
+
+    hostname: str
+    matched: str | None = Field(
+        description="De koppeling die geldt: de host zelf, `*`, of null (geen koppeling)."
+    )
+    enabled: bool
+    excluded: bool = Field(description="DASHBOARD_HOST, CSS-domein of EXCLUDED_HOSTS.")
+    variant: NpmVariant
+    styles: list[str]
+    scripts: list[str] = Field(
+        description="Wat de koppeling heeft; zie `block` voor wat erin staat."
+    )
+    fingerprint: str = Field(description="Staat in het blok; de hostcontrole vergelijkt hem.")
+    block: str = Field(
+        description="Het blok voor Advanced (server-niveau), tussen `# cssthema…` en "
+        "`# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
+    )
+    reason: str = ""
+
+
+class HostResolved(BaseModel):
+    hostname: str
+    enabled: bool
+    styles: list[str]
+    scripts: list[str]
+    fingerprint: str
+
+
+class HostNpmOverview(BaseModel):
+    """Alle koppelingen zoals `regel.py --per-app` ze nodig heeft."""
+
+    public_base_url: str
+    default: HostResolved | None = Field(description="De koppeling `*`, of null.")
+    hosts: list[HostResolved] = Field(description="Elke eigen koppeling (zonder `*`).")
+    excluded_hosts: list[str]
 
 
 class HuisstijlRequest(BaseModel):
