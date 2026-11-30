@@ -33,10 +33,14 @@ export function HostStatus({ health, enabled, name }: HostStatusProps) {
     } else if (drift?.status === "updated") {
       lines.push(t("hosts.driftUpdatedLine"));
     }
-    if (drift && drift.generator !== drift.baseline_generator && drift.generator) {
+    if (drift?.version && drift.baseline_version && drift.version !== drift.baseline_version) {
+      lines.push(t("hosts.driftVersionLine", { from: drift.baseline_version, to: drift.version }));
+    } else if (drift && drift.generator !== drift.baseline_generator && drift.generator) {
       lines.push(
         t("hosts.driftVersionLine", { from: drift.baseline_generator ?? "?", to: drift.generator }),
       );
+    } else if (drift?.version) {
+      lines.push(t("hosts.driftVersionNow", { version: drift.version }));
     }
     if (drift) lines.push(t("hosts.driftChecked", { count: drift.checked_tokens }));
     if (health.check.content_encoding) {

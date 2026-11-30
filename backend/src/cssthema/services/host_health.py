@@ -580,6 +580,7 @@ async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> 
                 missing=[],
                 baseline_fingerprint=result["drift"].get("fingerprint"),
                 baseline_generator=result["drift"].get("generator"),
+                baseline_version=result["drift"].get("version"),
             )
             pipe.hset(CHECK_KEY, name, json.dumps(result))
         accepted.append(name)
@@ -684,6 +685,8 @@ async def record_history(redis: Redis, events: list[tuple[str, dict[str, Any]]])
                 "status": drift.get("status"),
                 "missing": list(drift.get("missing", []))[: theme_drift.MAX_REPORTED],
                 "generator": drift.get("generator"),
+                "version": drift.get("version"),
+                "baseline_version": drift.get("baseline_version"),
                 "at": at,
             }
         )

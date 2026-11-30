@@ -2135,6 +2135,16 @@ export interface components {
             generator?: string | null;
             /** Baseline Generator */
             baseline_generator?: string | null;
+            /**
+             * Version
+             * @description Herkende app-versie (generator-meta of versienummer in de asset-URL's).
+             */
+            version?: string | null;
+            /**
+             * Baseline Version
+             * @description App-versie van de basispagina.
+             */
+            baseline_version?: string | null;
         };
         /** HostDriftAccept */
         HostDriftAccept: {
@@ -2179,6 +2189,16 @@ export interface components {
             generator?: string | null;
             /** Baseline Generator */
             baseline_generator?: string | null;
+            /**
+             * Version
+             * @description Herkende app-versie (generator-meta of versienummer in de asset-URL's).
+             */
+            version?: string | null;
+            /**
+             * Baseline Version
+             * @description App-versie van de basispagina.
+             */
+            baseline_version?: string | null;
             /** Hostname */
             hostname: string;
             /**
@@ -2201,6 +2221,10 @@ export interface components {
             missing?: string[];
             /** Generator */
             generator?: string | null;
+            /** Version */
+            version?: string | null;
+            /** Baseline Version */
+            baseline_version?: string | null;
             /**
              * At
              * Format: date-time

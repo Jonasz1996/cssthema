@@ -279,5 +279,6 @@
   "huisstijlLight_keep": "Laten zoals het is",
   "huisstijlLight_auto": "Volgens de systeeminstelling",
   "huisstijlLight_licht": "Altijd licht",
-  "huisstijlLight_uit": "Altijd donker"
+  "huisstijlLight_uit": "Altijd donker",
+  "driftVersionNow": "App-versie: {version}"
 }

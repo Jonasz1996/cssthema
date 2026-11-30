@@ -7141,6 +7141,30 @@
               }
             ],
             "title": "Baseline Generator"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Herkende app-versie (generator-meta of versienummer in de asset-URL's)."
+          },
+          "baseline_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Version",
+            "description": "App-versie van de basispagina."
           }
         },
         "type": "object",
@@ -7248,6 +7272,30 @@
             ],
             "title": "Baseline Generator"
           },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Herkende app-versie (generator-meta of versienummer in de asset-URL's)."
+          },
+          "baseline_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Version",
+            "description": "App-versie van de basispagina."
+          },
           "hostname": {
             "type": "string",
             "title": "Hostname"
@@ -7301,6 +7349,28 @@
               }
             ],
             "title": "Generator"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "baseline_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Version"
           },
           "at": {
             "type": "string",

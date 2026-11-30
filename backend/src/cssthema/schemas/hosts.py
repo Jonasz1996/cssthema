@@ -144,6 +144,11 @@ class HostDrift(BaseModel):
     baseline_fingerprint: str
     generator: str | None = None
     baseline_generator: str | None = None
+    version: str | None = Field(
+        default=None,
+        description="Herkende app-versie (generator-meta of versienummer in de asset-URL's).",
+    )
+    baseline_version: str | None = Field(default=None, description="App-versie van de basispagina.")
 
 
 class HostCheck(BaseModel):
@@ -215,6 +220,8 @@ class HostDriftEvent(BaseModel):
     )
     missing: list[str] = Field(default_factory=list)
     generator: str | None = None
+    version: str | None = None
+    baseline_version: str | None = None
     at: datetime
 
 

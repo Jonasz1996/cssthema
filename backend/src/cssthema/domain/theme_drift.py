@@ -48,6 +48,17 @@ class Page:
     asset_tokens: frozenset[str] | None = None
 
     @property
+    def version(self) -> str | None:
+        """De versie van de app, zo goed als we ze zien (B3).
+
+        Eerst `<meta name="generator">` als daar een versienummer in staat (bv. "Grafana v11.2.0"),
+        anders het versienummer dat het vaakst in de URL's van de scripts en stylesheets staat
+        (`?v=8.2.4`, `/static/10.10.3/`, `main-2.1.0.js`). Geen nummer gevonden: None. Telt niet
+        mee in de vingerafdruk (die blijft zoals hij was).
+        """
+        return app_version(self.generator, self.assets)
+
+    @property
     def fingerprint(self) -> str:
         data = "\n".join([self.generator or "", *self.assets])
         return hashlib.sha256(data.encode()).hexdigest()[:16]
@@ -86,6 +97,8 @@ class Drift:
     checked_tokens: int = 0
     generator: str | None = None
     baseline_generator: str | None = None
+    version: str | None = None
+    baseline_version: str | None = None
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -96,6 +109,8 @@ class Drift:
             "checked_tokens": self.checked_tokens,
             "generator": self.generator,
             "baseline_generator": self.baseline_generator,
+            "version": self.version,
+            "baseline_version": self.baseline_version,
         }
 
 
@@ -146,6 +161,28 @@ def parse_page(html: str, public_host: str | None = None) -> Page:
     )
 
 
+# Een versienummer: 1.2, 1.2.3 of 1.2.3.4, eventueel met een v ervoor (ook 2024.01.05: bij
+# veel apps is dat de versie). Alleen pad en query tellen, zodat een IP-adres als host niet
+# als versie meetelt.
+_VERSION_RE = re.compile(r"(?<![\w.])v?(\d{1,4}\.\d{1,4}(?:\.\d{1,6}){0,2})(?![\w.]*\d)")
+_GENERATOR_VERSION_RE = re.compile(r"v?(\d+\.\d+(?:\.\d+){0,2})")
+
+
+def app_version(generator: str | None, assets: Iterable[str]) -> str | None:
+    """Versie van de app uit de generator-meta of de asset-URL's (zie `Page.version`)."""
+    if generator and (match := _GENERATOR_VERSION_RE.search(generator)):
+        return match.group(1)
+    counts: dict[str, int] = {}
+    for url in assets:
+        path = re.sub(r"^[a-z]+://[^/]+", "", url, flags=re.IGNORECASE)
+        for found in dict.fromkeys(_VERSION_RE.findall(path)):
+            counts[found] = counts.get(found, 0) + 1
+    if not counts:
+        return None
+    # Meest gevonden; bij gelijkspel het langste (1.2.3 boven 1.2), dan het hoogste.
+    return max(counts, key=lambda v: (counts[v], v.count("."), [int(x) for x in v.split(".")]))
+
+
 _TOKEN_RE = re.compile(r"([.#])(-?[_a-zA-Z][_a-zA-Z0-9-]*)")
 
 
@@ -192,6 +229,8 @@ def compare(baseline: Page, current: Page, theme: frozenset[str]) -> Drift:
         checked_tokens=len(relevant),
         generator=current.generator,
         baseline_generator=baseline.generator,
+        version=current.version,
+        baseline_version=baseline.version,
     )
 
 
@@ -203,6 +242,8 @@ def first(current: Page, theme: frozenset[str]) -> Drift:
         checked_tokens=len(theme & (current.tokens | (current.asset_tokens or frozenset()))),
         generator=current.generator,
         baseline_generator=current.generator,
+        version=current.version,
+        baseline_version=current.version,
     )
 
 
@@ -241,12 +282,23 @@ def tokens_in_text(theme: Iterable[str], texts: Iterable[str]) -> frozenset[str]
     return frozenset(wanted[name] for name in found)
 
 
+def version_change(drift: dict[str, Any]) -> str | None:
+    """ "10.10.3 → 10.11.0" als de versie veranderde en we beide kennen, anders None."""
+    before, after = drift.get("baseline_version"), drift.get("version")
+    if before and after and before != after:
+        return f"{before} → {after}"
+    return None
+
+
 def summary_text(hostname: str, drift: dict[str, Any]) -> str:
     """Eén regel voor een webhook of log."""
+    change = version_change(drift)
+    label = f"app-update {change}" if change else "app-update"
     if drift.get("status") == DriftStatus.BROKEN:
         names = ", ".join(drift.get("missing", [])[:10])
-        return f"{hostname}: app-update breekt het thema ({names})"
-    return f"{hostname}: app bijgewerkt, het thema vindt nog alles terug"
+        return f"{hostname}: {label} breekt het thema ({names})"
+    done = f"app bijgewerkt ({change})" if change else "app bijgewerkt"
+    return f"{hostname}: {done}, het thema vindt nog alles terug"
 
 
 __all__ = [
@@ -254,6 +306,7 @@ __all__ = [
     "Drift",
     "DriftStatus",
     "Page",
+    "app_version",
     "compare",
     "first",
     "next_baseline",
@@ -261,4 +314,5 @@ __all__ = [
     "summary_text",
     "theme_tokens",
     "tokens_in_text",
+    "version_change",
 ]
