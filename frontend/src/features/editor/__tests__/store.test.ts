@@ -69,6 +69,12 @@ describe("editor store (tabs + layout, persisted)", () => {
     expect(normalizeLayout({}).wordWrap).toBe(false);
   });
 
+  it("shows the minimap by default and remembers turning it off (R10-2)", () => {
+    expect(DEFAULT_LAYOUT.minimap).toBe(true);
+    expect(normalizeLayout({}).minimap).toBe(true);
+    expect(normalizeLayout({ minimap: false }).minimap).toBe(false);
+  });
+
   it("clamps layout values (also from a tampered localStorage)", () => {
     const layout = normalizeLayout({
       explorerWidth: 5000,

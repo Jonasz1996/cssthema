@@ -47,6 +47,8 @@ export interface EditorLayout {
   problemsOpen: boolean;
   /** Lange regels laten teruglopen in de editor (Alt+Z, R8-3). */
   wordWrap: boolean;
+  /** Minimap rechts in de editor (R10-2); op een smal scherm staat ze altijd uit. */
+  minimap: boolean;
   viewport: ViewportPreset;
   customViewport: ViewportSize;
 }
@@ -59,6 +61,7 @@ export const DEFAULT_LAYOUT: EditorLayout = {
   previewSize: PREVIEW_SIZE.default,
   problemsOpen: false,
   wordWrap: false,
+  minimap: true,
   viewport: "desktop",
   customViewport: { width: 1024, height: 768 },
 };
@@ -101,6 +104,7 @@ export function normalizeLayout(layout: Partial<EditorLayout> | undefined): Edit
     previewSize: clamp(merged.previewSize, PREVIEW_SIZE.min, PREVIEW_SIZE.max),
     problemsOpen: Boolean(merged.problemsOpen),
     wordWrap: Boolean(merged.wordWrap),
+    minimap: merged.minimap !== false,
     viewport: (["desktop", "tablet", "mobile", "custom"] as const).includes(merged.viewport)
       ? merged.viewport
       : "desktop",

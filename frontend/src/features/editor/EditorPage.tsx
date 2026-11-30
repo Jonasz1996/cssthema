@@ -390,6 +390,12 @@ export function EditorPage() {
           run: () => setLayout({ wordWrap: !current.wordWrap }),
         },
         {
+          id: "minimap",
+          label: current.minimap ? t("editor.minimapOff") : t("editor.minimapOn"),
+          keywords: "minimap overzicht kaart rechts",
+          run: () => setLayout({ minimap: !current.minimap }),
+        },
+        {
           id: "go-to-line",
           label: t("editor.goToLine"),
           hint: "Ctrl+G",

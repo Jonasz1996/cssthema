@@ -393,5 +393,7 @@
   "settingsTagsAdd": "Tag {tag} toevoegen",
   "goToLine": "Ga naar regel…",
   "keyGoToLine": "Ga naar regel",
-  "previewSourceChanged": "{label} · veranderd na publicatie"
+  "previewSourceChanged": "{label} · veranderd na publicatie",
+  "minimapOn": "Minimap tonen",
+  "minimapOff": "Minimap verbergen"
 }

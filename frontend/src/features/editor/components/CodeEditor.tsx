@@ -71,6 +71,7 @@ export function CodeEditor(props: CodeEditorProps) {
   // Monaco animeert scrollen en sprongen (125 ms); bij "minder beweging" niet.
   const reducedMotion = useReducedMotion();
   const wordWrap = useEditorStore((state) => state.layout.wordWrap);
+  const minimap = useEditorStore((state) => state.layout.minimap);
   const editorRef = useRef<MonacoEditor | null>(null);
   const [mounted, setMounted] = useState(false);
   const latest = useRef(props);
@@ -229,7 +230,7 @@ export function CodeEditor(props: CodeEditorProps) {
         tabSize: 2,
         insertSpaces: true,
         detectIndentation: true,
-        minimap: { enabled: !compact, renderCharacters: false, scale: 1 },
+        minimap: { enabled: minimap && !compact, renderCharacters: false, scale: 1 },
         wordWrap: wordWrap ? "on" : "off",
         scrollBeyondLastLine: false,
         smoothScrolling: !reducedMotion,

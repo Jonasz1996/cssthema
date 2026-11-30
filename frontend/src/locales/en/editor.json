@@ -393,5 +393,7 @@
   "settingsTagsAdd": "Add tag {tag}",
   "goToLine": "Go to line…",
   "keyGoToLine": "Go to line",
-  "previewSourceChanged": "{label} · changed after publish"
+  "previewSourceChanged": "{label} · changed after publish",
+  "minimapOn": "Show minimap",
+  "minimapOff": "Hide minimap"
 }
