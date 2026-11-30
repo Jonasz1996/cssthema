@@ -4032,6 +4032,16 @@
               }
             }
           },
+          "409": {
+            "description": "Al 20 agent-pagina's voor deze host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Zip groter dan 4 MB",
             "content": {

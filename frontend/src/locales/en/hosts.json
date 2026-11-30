@@ -273,5 +273,7 @@
   "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}",
   "driftBrokenSummary_one": "{count} theme broken by an app update: {names}",
   "driftBrokenSummary_other": "{count} themes broken by an app update: {names}",
-  "driftAcceptAll": "Accept all as new baseline"
+  "driftAcceptAll": "Accept all as new baseline",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }

@@ -176,6 +176,45 @@ export function filterServices(
   });
 }
 
+// --- sorteren ------------------------------------------------------------------------------
+
+export const SERVICE_SORTS = ["address", "name", "changed"] as const;
+export type ServiceSort = (typeof SERVICE_SORTS)[number];
+
+/** De sortering uit de URL; een onbekende waarde wordt "address" (zoals de server). */
+export function parseServiceSort(value: string | null): ServiceSort {
+  return (SERVICE_SORTS as readonly string[]).includes(value ?? "")
+    ? (value as ServiceSort)
+    : "address";
+}
+
+/**
+ * Laatste verandering van een dienst: wanneer ClusterForge de pagina zag veranderen, anders de
+ * opname of import van de nieuwste snapshot. `0` zonder snapshots.
+ */
+export function lastChange(service: ServiceSummary): number {
+  let last = 0;
+  const changed = lastPageChange(service);
+  if (changed) last = Date.parse(changed) || 0;
+  for (const snapshot of service.snapshots) {
+    const at = Date.parse(snapshotTime(snapshot).iso);
+    if (Number.isFinite(at) && at > last) last = at;
+  }
+  return last;
+}
+
+/** Op adres (zoals de server), op naam, of het laatst veranderd eerst (gelijke tijden op naam). */
+export function sortServices(
+  services: readonly ServiceSummary[],
+  sort: ServiceSort,
+): ServiceSummary[] {
+  const byName = (a: ServiceSummary, b: ServiceSummary) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+  if (sort === "address") return [...services];
+  if (sort === "name") return [...services].sort(byName);
+  return [...services].sort((a, b) => lastChange(b) - lastChange(a) || byName(a, b));
+}
+
 // --- status ---------------------------------------------------------------------------------
 
 /**

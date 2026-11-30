@@ -135,8 +135,17 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert pushed.status_code == 200, pushed.text
-    for method, path in (("GET", "/api/v1/services"), ("GET", "/api/v1/themes")):
-        denied = await api.client.request(method, path, headers=headers)
+    snapshot = pushed.json()["snapshot_id"]
+    service = pushed.json()["service_id"]
+    for method, path in (
+        ("GET", "/api/v1/services"),
+        ("GET", "/api/v1/themes"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/document"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/changes"),
+        ("POST", "/api/v1/services/agent-cleanup"),
+        ("DELETE", f"/api/v1/services/{service}"),
+    ):
+        denied = await api.client.request(method, path, headers=headers, json={"days": 30})
         assert denied.status_code == 403, path
         assert denied.json()["code"] == "forbidden_scope"
     upload = await api.client.post(
@@ -146,6 +155,19 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert upload.status_code == 403
+
+
+async def test_read_only_key_cannot_clean_up(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "lezer", "scopes": ["services:read"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    assert (await api.client.get("/api/v1/services", headers=headers)).status_code == 200
+    denied = await api.client.post(
+        "/api/v1/services/agent-cleanup", json={"days": 30}, headers=headers
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "forbidden_role"
 
 
 async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
@@ -365,3 +387,23 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     assert again.json() == {"snapshots": 0, "services": 0}
     too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
     assert too_short.status_code == 422
+
+
+async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cssthema.services import page_upload
+
+    monkeypatch.setattr(page_upload, "MAX_AGENT_PAGES", 3)
+    name = host()
+    for page in ("start", "login", "instellingen"):
+        await push(api, name, agent_zip(), page=page)
+    # Een bestaande pagina bijwerken (ook met een vorige versie) blijft mogen.
+    await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": name, "page": "vierde"},
+    )
+    assert response.status_code == 409, response.text
+    assert "3 pagina's" in response.json()["detail"]
+    # Een andere host heeft zijn eigen grens.
+    await push(api, host(), agent_zip(), page="vierde")
