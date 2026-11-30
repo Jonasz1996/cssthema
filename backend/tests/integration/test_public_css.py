@@ -218,8 +218,12 @@ async def test_rate_limited_refresh_is_retried(api: Api, monkeypatch: pytest.Mon
     api.refresh_statuses = [429, 429]
     await api.publish(theme)
     calls = await api.refreshed()
-    # Elke URL kreeg eerst een 429 en lukte bij de tweede poging.
-    assert Counter(calls) == {f"/{theme['slug']}.css": 2, f"/themes/{theme['slug']}.css": 2}
+    # De eerste twee URL's kregen een 429 en lukten bij de tweede poging, de derde meteen.
+    assert Counter(calls) == {
+        f"/{theme['slug']}.css": 2,
+        f"/themes/{theme['slug']}.css": 2,
+        f"/themes/{theme['slug']}.user.css": 1,
+    }
 
 
 async def test_fixed_versions_are_refreshed_in_the_background(
@@ -233,7 +237,7 @@ async def test_fixed_versions_are_refreshed_in_the_background(
     calls = await api.refreshed()
     fixed = {path for path in calls if "@" in path}
     assert fixed == {f"/themes/{slug}@{n}.css" for n in range(1, 31)}
-    assert len(calls) == 32 + 5  # elke 429 één keer opnieuw
+    assert len(calls) == 33 + 5  # 3 vaste paden + 30 versies; elke 429 één keer opnieuw
 
 
 @pytest.fixture

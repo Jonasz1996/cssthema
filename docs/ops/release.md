@@ -30,8 +30,9 @@ staat **🔐 Beheer** met de versie.
 | Audit-log van elke wijziging | Beheer → Logboek, `GET /api/v1/audit` (Admin) | Wijzig een thema en kijk in Logboek |
 | Geheimen gemaskeerd in de logs | `backend/src/cssthema/logging.py` | `journalctl -u cssthema-api` toont `***` waar een wachtwoord of token stond |
 | Hoogstens 10 aanmeldpogingen per minuut per IP | nginx-zone `login` | De 11e poging binnen een minuut geeft 429 |
-| Extra security headers | `docker/nginx/snippets/security-headers.conf` | `curl -sI http://127.0.0.1/healthz` |
+| Extra security headers, CSP op het dashboard | `docker/nginx/snippets/security-headers.conf`, `dashboard-csp.conf` | `curl -sI http://127.0.0.1/` toont `Content-Security-Policy` |
 | Back-up proefterugzetten | `cssthema-backup controleren`, ook elke nacht | Zie "Back-ups" hieronder |
+| Bekende kwetsbaarheden in afhankelijkheden | Workflow **Audit** (`pip-audit`, `pnpm audit`), ook elke maandag | Actions → Audit |
 | Versie in `/healthz` en `/readyz` | `api/health.py` | `curl -s http://127.0.0.1/readyz` |
 | Audit-log blijft 2 jaar, daarna elke nacht opgeruimd | `AUDIT_RETENTION_DAYS=730` in `/etc/cssthema/cssthema.env` (0 = alles bewaren) | Logboek toont `audit.prune` na een opruiming |
 

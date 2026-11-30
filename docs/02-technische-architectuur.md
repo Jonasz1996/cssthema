@@ -291,7 +291,7 @@ sequenceDiagram
     E->>P: onChange (CSS)
     P->>F: postMessage({type:"css", css}) (requestAnimationFrame-throttled)
     F->>F: ct-live.textContent = css (+ adoptedStyleSheets in shadow roots)
-    F-->>P: postMessage({type:"click", selectorPath}) (inspector-modus)
+    F-->>P: postMessage({type:"cssthema:picked", selector, path, styles}) (elementkiezer)
 ```
 
 - iframe attribuut `sandbox="allow-scripts"` **zonder** `allow-same-origin` → de snapshot draait in een opaque origin en kan niet bij cookies of de API.
