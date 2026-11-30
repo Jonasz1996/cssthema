@@ -257,6 +257,7 @@ export function HostsPage() {
     {
       key: "host",
       header: t("hosts.colHost"),
+      sortValue: (host) => host.hostname,
       cell: (host) => (
         <span className={cn("block min-w-[12ch]", !host.enabled && "opacity-60")}>
           <b className="break-words text-heading">{nameOf(host)}</b>
@@ -267,6 +268,12 @@ export function HostsPage() {
     {
       key: "status",
       header: t("hosts.colStatus"),
+      // R6-7: oplopend = problemen eerst (fout, waarschuwing, onbekend, ok, uit).
+      sortValue: (host) => {
+        if (!host.enabled) return 5;
+        const health = healthByHost.get(host.hostname);
+        return { error: 0, warn: 1, unknown: 2, ok: 3 }[health?.level ?? "unknown"] ?? 4;
+      },
       cell: (host) => (
         <HostStatus
           health={healthByHost.get(host.hostname)}
@@ -333,6 +340,7 @@ export function HostsPage() {
     {
       key: "enabled",
       header: t("hosts.colEnabled"),
+      sortValue: (host) => (host.enabled ? 0 : 1),
       className: "w-[70px]",
       cell: (host) => (
         <Button

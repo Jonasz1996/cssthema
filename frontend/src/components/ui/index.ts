@@ -26,7 +26,7 @@ export { Checkbox, Field, Input, Label, Select, Textarea } from "./field";
 export { type ItemSeverity, ItemRow, type ItemRowProps } from "./item-row";
 export { Kpi, KpiGrid, type KpiTone } from "./kpi";
 export { useRipple } from "./ripple";
-export { Table, type TableColumn } from "./table";
+export { Table, type TableColumn, type TableSort } from "./table";
 export { type TabItem, TabPanel, tabIds, Tabs } from "./tabs";
 export { Tag, type TagTone } from "./tag";
 export { MAX_TOASTS, toast, Toaster, type ToastTone, useToastStore } from "./toast";
