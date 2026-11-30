@@ -81,6 +81,13 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   kleurvariant (Nord, Dracula, …) per host in één klik (#103).
 - Afmelden meldt een Authentik-gebruiker ook af bij Authentik (`OIDC_LOGOUT_AT_PROVIDER`) (#105).
 - Beheer: de audit-log als CSV downloaden, met filter op actie en periode (#108).
+- Hosts: alle koppelingen als JSON exporteren en terugzetten via Importeren (#112); zoekterm
+  en "alleen problemen" staan in de URL, de dashboardtegel opent die lijst (#114).
+- Thema's tonen op hoeveel hosts ze live staan, op de kaart en in de statusbalk van de
+  editor (#113); zoeken in de CSS van alle thema's ("Ook in de CSS") (#118).
+- Editor: knop Opmaken (Shift+Alt+F) (#115).
+- Beheer: "Overal afmelden" maakt alle sessies van je account ongeldig (#116); kaart
+  Systeem met PostgreSQL, Redis, migratie en vrije schijfruimte (#119).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
@@ -94,6 +101,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - `docs/ops/snelstart.md`: je eerste thema in 5 minuten (#97).
 - E2E-tests voor drafts in bulk en alles exporteren (#84) en voor de verplichte login, met een
   tweede api met `AUTH_MODE=lokaal` (#99).
+- `docs/ops/na-de-merge.md`: de server bijwerken na de grote merge, en hoe terug (#111).
+- CI meet de testdekking van de backend en faalt onder 80 % (#117).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
