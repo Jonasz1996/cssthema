@@ -7,6 +7,7 @@ import {
   tokenKind,
   tokenValue,
   tokenVar,
+  rowError,
 } from "./tokens";
 
 describe("palet-tokens", () => {
@@ -59,5 +60,21 @@ describe("palet-tokens", () => {
     expect(tokenValue({ tokens: { bg: "#123" } }, "bg")).toBe("#123");
     expect(tokenValue({ tokens: {} }, "bg")).toBe(DEFAULT_TOKENS.bg);
     expect(tokenValue(null, "radius")).toBe("10px");
+  });
+});
+
+describe("rowError", () => {
+  it("volgt de regels van de server", () => {
+    expect(rowError([{ name: "bg", value: "#000" }])).toBeNull();
+    expect(rowError([{ name: "Bg", value: "#000" }])).toBe("name:Bg");
+    expect(rowError([{ name: "bg", value: "red; } body {" }])).toBe("value:bg");
+    expect(rowError([{ name: "bg", value: " " }])).toBe("value:bg");
+    expect(rowError([{ name: "bg", value: "/* x */" }])).toBe("value:bg");
+    expect(
+      rowError([
+        { name: "bg", value: "#000" },
+        { name: "bg ", value: "#111" },
+      ]),
+    ).toBe("double:bg");
   });
 });

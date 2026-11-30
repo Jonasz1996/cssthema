@@ -19,18 +19,20 @@ import base64
 import ipaddress
 import re
 import socket
+import uuid
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from cssthema.db.models import DomSnapshot, Service
 from cssthema.db.models.enums import SnapshotOrigin
 from cssthema.logging import get_logger
 from cssthema.schemas import captures as schemas
 from cssthema.services import page_upload
 from cssthema.services.capture_import import _text
 from cssthema.services.context import ServiceContext
-from cssthema.services.errors import InvalidInputError
+from cssthema.services.errors import InvalidInputError, NotFoundError
 
 log = get_logger(__name__)
 
@@ -366,6 +368,7 @@ async def import_url(
         extra_info={
             "url": url[:2048],
             "eind_url": fetched.final_url[:2048],
+            **({"onveilig": True} if not verify_tls else {}),
             **({"status": "inlogpagina"} if login else {}),
         },
     )
@@ -376,4 +379,29 @@ async def import_url(
         redirected=redirected,
         login_page=login,
         failed_stylesheets=fetched.failed[:50],
+    )
+
+
+async def refetch_snapshot(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.UrlImportResult:
+    """Haalt een via URL geïmporteerde pagina opnieuw op, met dezelfde URL, hostnaam en pagina."""
+    snapshot = await ctx.session.get(DomSnapshot, snapshot_id)
+    if snapshot is None:
+        raise NotFoundError(
+            "Snapshot niet gevonden", detail=f"Er is geen snapshot met id {snapshot_id}."
+        )
+    info = snapshot.capture_info or {}
+    url = info.get("url")
+    if snapshot.origin != SnapshotOrigin.URL_IMPORT or not isinstance(url, str) or not url:
+        raise InvalidInputError(
+            "Niet opnieuw op te halen",
+            detail="Alleen een via haar URL geïmporteerde pagina kan opnieuw opgehaald worden.",
+        )
+    service = await ctx.session.get(Service, snapshot.service_id)
+    page = info.get("pagina")
+    return await import_url(
+        ctx,
+        url,
+        urlsplit(service.base_url).hostname if service else None,
+        page if isinstance(page, str) else None,
+        verify_tls=not info.get("onveilig", False),
     )
