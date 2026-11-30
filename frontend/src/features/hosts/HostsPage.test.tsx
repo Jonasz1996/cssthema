@@ -468,6 +468,20 @@ describe("HostsPage", () => {
       expect(currentUrl(router)).toBe("/hosts?problemen=1");
     });
 
+    it("sorteert op status: problemen eerst, en terug (R6-7)", async () => {
+      renderPage(<HostsPage />, { path: "/hosts", server: server(undefined, health) });
+      await screen.findByRole("table", { name: "Host-koppelingen" });
+      const names = () => rows().map((row) => within(row).getAllByRole("cell")[1]!.textContent);
+      const header = screen.getByRole("columnheader", { name: "Status" });
+      fireEvent.click(within(header).getByRole("button"));
+      expect(header).toHaveAttribute("aria-sort", "ascending");
+      await waitFor(() => expect(names()[0]).toContain("proxmox.example"));
+      expect(names().at(-1)).toContain("vault.example");
+      fireEvent.click(within(header).getByRole("button"));
+      expect(header).toHaveAttribute("aria-sort", "descending");
+      expect(names()[0]).toContain("vault.example");
+    });
+
     it("leest zoekterm en 'alleen problemen' uit de URL (R4-5)", async () => {
       const { router } = renderPage(<HostsPage />, {
         path: "/hosts?q=proxmox&problemen=1",
