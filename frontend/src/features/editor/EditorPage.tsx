@@ -20,6 +20,7 @@ import { t as translate, useI18n } from "@/lib/i18n";
 import { useDocumentTitle } from "@/lib/use-document-title";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/features/themes/lib/clipboard";
+import { linkTag } from "@/features/themes/lib/link-tag";
 import { errorText } from "@/features/themes/lib/errors";
 import type { SaveState, SessionSnapshot } from "./autosave/draft-session";
 import {
@@ -344,6 +345,12 @@ export function EditorPage() {
     saveBlob(blob, `${theme.slug}.draft.css`);
   };
 
+  const copyLink = async () => {
+    if (!theme) return;
+    if (await copyText(linkTag(theme.public_url))) toast.ok(t("editor.linkTagCopied"));
+    else toast.err(t("editor.urlCopyFailed"));
+  };
+
   const copyUrl = async () => {
     if (!theme) return;
     // copyText valt over http op een LAN-adres terug op execCommand (geen navigator.clipboard).
@@ -622,6 +629,12 @@ export function EditorPage() {
                 label: t("editor.copyUrl"),
                 hint: theme.public_url,
                 onSelect: () => void copyUrl(),
+              },
+              {
+                id: "link-tag",
+                label: t("editor.copyLinkTag"),
+                hint: t("editor.copyLinkTagHint"),
+                onSelect: () => void copyLink(),
               },
             ]}
           />

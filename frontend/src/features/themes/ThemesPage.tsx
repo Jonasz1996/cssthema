@@ -187,6 +187,9 @@ export function ThemesPage() {
       case "copy-url":
         void commands.copyUrl(theme);
         break;
+      case "copy-link":
+        void commands.copyLinkTag(theme);
+        break;
       case "delete":
         setPendingDelete({ theme, card, hard: false });
         break;

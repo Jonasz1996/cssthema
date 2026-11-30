@@ -192,5 +192,7 @@
   "largeHint": "Groter dan 500 KB: elke app laadt dit bij elke pagina. Overweeg ongebruikte regels te schrappen of het thema op te splitsen.",
   "filterByTag": "Alleen thema's met #{tag}",
   "tagFilter": "Tag #{tag}",
-  "tagFilterClear": "Filter op tag #{tag} weghalen"
+  "tagFilterClear": "Filter op tag #{tag} weghalen",
+  "actionCopyLink": "<link>-tag kopiëren",
+  "linkCopied": "<link>-tag gekopieerd. Plak die in de <head> van de app."
 }

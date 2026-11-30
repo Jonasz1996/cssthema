@@ -6,6 +6,7 @@ import { fx } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
 import { exportFilename } from "../lib/actions";
 import { copyText } from "../lib/clipboard";
+import { linkTag } from "../lib/link-tag";
 import { errorText } from "../lib/errors";
 
 type CommandTheme = Pick<Theme, "id" | "slug" | "name" | "public_url">;
@@ -15,6 +16,8 @@ export interface ThemeCommands {
   busyIds: ReadonlySet<string>;
   exportTheme: (theme: CommandTheme, format: "css" | "bundle") => Promise<boolean>;
   copyUrl: (theme: CommandTheme) => Promise<boolean>;
+  /** `<link rel="stylesheet" href="…">` naar het klembord (R8-4). */
+  copyLinkTag: (theme: CommandTheme) => Promise<boolean>;
   /** Soft delete (of `hard`), met bliksem op `card`; bij soft delete een toast met "ongedaan maken". */
   remove: (
     theme: CommandTheme,
@@ -85,6 +88,17 @@ export function useThemeCommands(): ThemeCommands {
     [t],
   );
 
+  const copyLinkTag = useCallback<ThemeCommands["copyLinkTag"]>(
+    async (theme) => {
+      const tag = linkTag(theme.public_url);
+      const ok = await copyText(tag);
+      if (ok) toast.ok(t("themes.linkCopied"));
+      else toast.err(t("themes.copyFailed", { url: tag }));
+      return ok;
+    },
+    [t],
+  );
+
   const restore = useCallback<ThemeCommands["restore"]>(
     async (theme, card) => {
       try {
@@ -138,5 +152,5 @@ export function useThemeCommands(): ThemeCommands {
     [deleteAsync, i18n, restore, t, track],
   );
 
-  return { busyIds, exportTheme, copyUrl, remove, restore };
+  return { busyIds, exportTheme, copyUrl, copyLinkTag, remove, restore };
 }

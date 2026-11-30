@@ -39,7 +39,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R8-1 | BACKLOG ronde 8. | docs | ✅ | #153 |
 | R8-2 | Thema's: klik op een tag om de lijst op die tag te filteren (`/themes?tag=media`). | UX | ✅ | #154 |
 | R8-3 | Editor: regelterugloop aan/uit (Alt+Z), onthouden per browser. | editor | ✅ | #155 |
-| R8-4 | Thema's: een kant-en-klare `<link>`-tag kopiëren (voor apps waar je de HTML zelf aanpast). | feature | ⏳ | |
+| R8-4 | Thema's: een kant-en-klare `<link>`-tag kopiëren (voor apps waar je de HTML zelf aanpast). | feature | ✅ | #PRNR |
 | R8-5 | Login: wachtwoord tonen/verbergen met een knop (👁). | UX / toegankelijkheid | ⏳ | |
 | R8-6 | Versies: één versie als `.css` downloaden. | feature | ⏳ | |
 | R8-7 | Hosts: zoeken ook op thema- en scriptnaam ("welke hosts krijgen `alg-jellyfin`?"). | UX | ⏳ | |

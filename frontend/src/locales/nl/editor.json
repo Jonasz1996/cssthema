@@ -382,5 +382,8 @@
   "importantTitle": "Aantal !important-declaraties. Veel !important maakt een thema moeilijk te overschrijven.",
   "wordWrapOn": "Regelterugloop aanzetten",
   "wordWrapOff": "Regelterugloop uitzetten",
-  "keyWordWrap": "Regelterugloop aan/uit"
+  "keyWordWrap": "Regelterugloop aan/uit",
+  "copyLinkTag": "<link>-tag kopiëren",
+  "copyLinkTagHint": "Voor apps waar je zelf de HTML of een custom-head-veld aanpast.",
+  "linkTagCopied": "<link>-tag gekopieerd."
 }

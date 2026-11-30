@@ -382,5 +382,8 @@
   "importantTitle": "Number of !important declarations. Many !important make a theme hard to override.",
   "wordWrapOn": "Turn word wrap on",
   "wordWrapOff": "Turn word wrap off",
-  "keyWordWrap": "Toggle word wrap"
+  "keyWordWrap": "Toggle word wrap",
+  "copyLinkTag": "Copy <link> tag",
+  "copyLinkTagHint": "For apps where you edit the HTML or a custom head field yourself.",
+  "linkTagCopied": "<link> tag copied."
 }

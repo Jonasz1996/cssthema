@@ -192,5 +192,7 @@
   "largeHint": "Larger than 500 KB: every app loads this on every page. Consider removing unused rules or splitting the theme.",
   "filterByTag": "Only themes tagged #{tag}",
   "tagFilter": "Tag #{tag}",
-  "tagFilterClear": "Remove tag filter #{tag}"
+  "tagFilterClear": "Remove tag filter #{tag}",
+  "actionCopyLink": "Copy <link> tag",
+  "linkCopied": "<link> tag copied. Paste it in the app's <head>."
 }
