@@ -21,8 +21,9 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
 | Ga naar regel | Editor › Ctrl+G of Ctrl+K › Ga naar regel | — | — |
 | Zoekveld van een lijst (Thema's, Hosts, Gebruikers, Services, Paletten) met `/` | overal | — | — |
-| Lijst als CSV: thema's, hosts, gebruikers | 🎨 Thema's, 🌐 Hosts, 👥 Gebruikers › ⬇ CSV | — | — |
-| Regelterugloop aan/uit, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
+| Lijst als CSV: thema's, hosts, services, gebruikers | 🎨 Thema's, 🌐 Hosts, 📸 Services, 👥 Gebruikers › ⬇ CSV | — | — |
+| Thema's sorteren (gewijzigd, naam, aangemaakt, grootte) | 🎨 Thema's › Sorteren | — | — |
+| Regelterugloop, minimap en lettergrootte, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
 | Kant-en-klare `<link>`-tag kopiëren voor apps waar je de HTML zelf aanpast | Thema-kaart › ⋯, Editor › ⤓ | — | — |
 | CSS opmaken (inspringen) | Editor › Opmaken, Shift+Alt+F | — | — |
 | Aantal `!important` (oranje vanaf 50) en waarschuwing voor thema's vanaf 500 KB | Editor › statusbalk, 🎨 Thema's (kaart) | — | — |
@@ -80,10 +81,10 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Lokale accounts met MFA (ook als noodweg); sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
-| Gebruikers: rol, uitschakelen, aanmeldlog; zoeken en filteren op rol (`/users?rol=editor`) | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
+| Gebruikers: rol, uitschakelen, aanmeldlog; zoeken, filteren op rol (`/users?rol=editor`) en sorteren | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
 | Systeem: versies, database, Redis, vrije schijfruimte, laatste back-up; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
-| API-keys met scopes (ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.` of op wie (klik op een naam), als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| API-keys met scopes (hernoemen; ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.`, periode of wie (klik op een naam), als CSV met dezelfde filters), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 
