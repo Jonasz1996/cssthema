@@ -157,3 +157,26 @@ async def test_local_account_still_works_as_fallback(
     assert login.status_code == 200
     state = login.json()
     assert state["mode"] == "oidc" and state["must_change_password"] is True
+
+
+async def test_admin_manages_users_and_sees_logins(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    # Eerst een editor, dan een admin (in dezelfde browser: de laatste cookie telt).
+    await _login(client, authentik, ["cssthema-editors"])
+    assert (await client.get("/api/v1/users")).status_code == 403
+    await _login(client, authentik, ["cssthema-admins"])
+    users = (await client.get("/api/v1/users")).json()
+    me = next(u for u in users if u["is_me"])
+    editor = next(
+        u for u in users if u["source"] == "oidc" and not u["is_me"] and u["role"] == "editor"
+    )
+    assert me["role"] == "admin" and editor["follows_groups"] is True
+    own = await client.patch(f"/api/v1/users/{me['id']}", json={"is_active": False})
+    assert own.status_code == 409
+    fixed = await client.patch(f"/api/v1/users/{editor['id']}", json={"role": "viewer"})
+    assert fixed.json()["role"] == "viewer" and fixed.json()["follows_groups"] is False
+    back = await client.patch(f"/api/v1/users/{editor['id']}", json={"follows_groups": True})
+    assert back.json()["follows_groups"] is True
+    logins = (await client.get("/api/v1/users/logins")).json()
+    assert {"account.oidc_login", "user.update"} <= {event["action"] for event in logins}
