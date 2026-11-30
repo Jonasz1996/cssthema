@@ -284,3 +284,23 @@ async def test_changed_page_starts_the_drift_check(
     assert len(started) == 1
     await push(api, name, agent_zip(".kaart{color:blue}"))
     assert len(started) == 2
+
+
+async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) -> None:
+    html = (
+        '<html><head><title>x</title></head><body onload="steel()">'
+        '<a href="javascript:alert(1)" class="knop">a</a>'
+        "<img src=x.png onerror='steel()' alt=\"onerror=bewaard\">"
+        '<button ONCLICK=steel() class="kaart">b</button>'
+        '<a href="/gewoon">c</a></body></html>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("index.html", html)
+    out = await push(api, host(), buffer.getvalue())
+    document = (await api.client.get(f"/api/v1/snapshots/{out['snapshot_id']}/document")).json()
+    body = document["html"]
+    assert "steel()" not in body and "javascript:" not in body
+    assert 'href="#" class="knop"' in body
+    assert 'href="/gewoon"' in body and 'class="kaart"' in body
+    assert 'alt="onerror=bewaard"' in body
