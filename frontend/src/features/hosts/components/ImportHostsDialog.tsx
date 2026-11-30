@@ -77,6 +77,21 @@ function ImportHostsContent({ onClose }: Omit<ImportHostsDialogProps, "open">) {
             disabled={busy}
           />
         </Field>
+        <div className="mt-2">
+          <label className="text-[12px] text-muted">
+            {t("hosts.importFile")}{" "}
+            <input
+              type="file"
+              accept=".json,.conf,.txt,application/json,text/plain"
+              disabled={busy}
+              className="text-[12px]"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (file) setText(await file.text());
+              }}
+            />
+          </label>
+        </div>
         <div className="mt-3">
           <Checkbox
             label={t("hosts.importReplace")}

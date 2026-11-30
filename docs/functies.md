@@ -26,6 +26,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | `.css`, `.cssthema.zip` of een zip met losse bestanden importeren | 📥 Import › Uploaden | — | — |
 | Handgemaakte CSS uit `CSS_FILES_DIR` overnemen | 📥 Import | — | — |
 | Eén thema exporteren als `.css`, bundel of Stylus-userstyle | Thema › Exporteren | — | [huisstijl](ops/huisstijl.md) |
+| Alle host-koppelingen als JSON exporteren en terugzetten | Hosts › Exporteren; terug via Hosts › Importeren | — | — |
 | Alle thema's in één zip exporteren en terugzetten | Thema's › Alles exporteren; terug via Import › Uploaden | — | [runbook § 6](ops/runbook.md) |
 
 ## Apps en pagina's van apps

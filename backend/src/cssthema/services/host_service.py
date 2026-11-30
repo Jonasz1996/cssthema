@@ -162,7 +162,11 @@ async def _flush(ctx: ServiceContext, hostname: str) -> None:
 async def import_config(
     ctx: ServiceContext, data: schemas.HostImportRequest
 ) -> schemas.HostImportResult:
-    imported, skipped = domain.parse_npm_config(data.text)
+    imported, skipped = (
+        domain.parse_export(data.text)
+        if domain.looks_like_export(data.text)
+        else domain.parse_npm_config(data.text)
+    )
     created: list[str] = []
     updated: list[str] = []
     unchanged: list[str] = []
@@ -170,14 +174,29 @@ async def import_config(
         binding = await host_repo.get_by_hostname(ctx.session, host.hostname)
         if binding is None:
             ctx.session.add(
-                HostBinding(hostname=host.hostname, styles=host.styles, scripts=host.scripts)
+                HostBinding(
+                    hostname=host.hostname,
+                    styles=host.styles,
+                    scripts=host.scripts,
+                    enabled=True if host.enabled is None else host.enabled,
+                    note=host.note,
+                )
             )
             created.append(host.hostname)
-        elif list(binding.styles) == host.styles and list(binding.scripts) == host.scripts:
+        elif (
+            list(binding.styles) == host.styles
+            and list(binding.scripts) == host.scripts
+            and (host.enabled is None or binding.enabled == host.enabled)
+            and (host.note is None or binding.note == host.note)
+        ):
             unchanged.append(host.hostname)
         elif data.replace:
             binding.styles = host.styles
             binding.scripts = host.scripts
+            if host.enabled is not None:
+                binding.enabled = host.enabled
+            if host.note is not None:
+                binding.note = host.note
             updated.append(host.hostname)
         else:
             unchanged.append(host.hostname)
@@ -199,6 +218,30 @@ async def import_config(
         unchanged=unchanged,
         skipped=[schemas.HostImportSkipped(line=s.line, reason=s.reason) for s in skipped],
     )
+
+
+async def export_bindings(ctx: ServiceContext) -> dict[str, object]:
+    """Alle koppelingen als JSON (R4-3); terug te zetten via de import van de Hosts-pagina."""
+    bindings = await host_repo.list_bindings(ctx.session)
+    audit.record(
+        ctx, "host.export", entity_type="host", entity_id=None, changes={"hosts": len(bindings)}
+    )
+    await ctx.session.commit()
+    return {
+        "format": domain.EXPORT_FORMAT,
+        "version": domain.EXPORT_VERSION,
+        "exported_at": datetime.now(UTC).isoformat(),
+        "hosts": [
+            {
+                "hostname": b.hostname,
+                "styles": list(b.styles),
+                "scripts": list(b.scripts),
+                "enabled": b.enabled,
+                "note": b.note,
+            }
+            for b in bindings
+        ],
+    }
 
 
 async def bulk_update(ctx: ServiceContext, data: schemas.HostBulkRequest) -> schemas.HostBulkResult:

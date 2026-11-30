@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { json, noContent, problem } from "@/api/testing/fetch-mock";
 import {
   makeHost,
@@ -244,6 +244,30 @@ describe("HostsPage", () => {
     );
   });
 
+  it("exporteert alle koppelingen als JSON (R4-3)", async () => {
+    const urls = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const api = server().on(
+      "GET",
+      "/api/v1/hosts/export",
+      () =>
+        new Response('{"format":"cssthema-hosts"}', {
+          headers: {
+            "content-type": "application/json",
+            "content-disposition": 'attachment; filename="cssthema-hosts-1.json"',
+          },
+        }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.click(screen.getByRole("button", { name: "Exporteren" }));
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
+    expect(api.callsTo("GET", "/api/v1/hosts/export")).toHaveLength(1);
+    URL.createObjectURL = urls.create;
+    URL.revokeObjectURL = urls.revoke;
+  });
+
   it("verwijdert na bevestiging", async () => {
     const api = server().on("DELETE", "/api/v1/hosts/:id", () => noContent());
     renderPage(<HostsPage />, { path: "/hosts", server: api });
@@ -278,7 +302,9 @@ describe("HostsPage", () => {
     renderPage(<HostsPage />, { path: "/hosts", server: api });
     await screen.findByRole("table", { name: "Host-koppelingen" });
     fireEvent.click(screen.getByRole("button", { name: "Importeren uit NPM-config" }));
-    const dialog = within(await screen.findByRole("dialog", { name: "Importeren uit NPM-config" }));
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Importeren uit NPM-config of een export" }),
+    );
 
     // Leeg: eerst plakken.
     fireEvent.click(dialog.getByRole("button", { name: "Importeren" }));

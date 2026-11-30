@@ -84,8 +84,8 @@
   "saved": "{host} opgeslagen.",
   "errorHostConflict": "Die hostnaam heeft al een koppeling.",
   "errorNotFound": "Die koppeling bestaat niet (meer).",
-  "importTitle": "Importeren uit NPM-config",
-  "importDescription": "Plak de inhoud van themes/hosts-modules.conf of npm-sub_filter-per-dienst.conf: een regel # hostnaam boven elke sub_filter-regel, of # * voor alle hosts zonder eigen koppeling.",
+  "importTitle": "Importeren uit NPM-config of een export",
+  "importDescription": "Plak de inhoud van themes/hosts-modules.conf of npm-sub_filter-per-dienst.conf (een regel # hostnaam boven elke sub_filter-regel, of # * voor alle hosts zonder eigen koppeling), of het JSON-bestand van Exporteren.",
   "fieldImportText": "NPM-config",
   "importReplace": "Bestaande overschrijven",
   "importSubmit": "Importeren",
@@ -313,6 +313,8 @@
   "color_catppuccin": "Catppuccin",
   "color_gruvbox": "Gruvbox",
   "color_oceaan": "Oceaan",
+  "export": "Exporteren",
+  "importFile": "Of kies een bestand (NPM-config of de JSON van Exporteren):",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

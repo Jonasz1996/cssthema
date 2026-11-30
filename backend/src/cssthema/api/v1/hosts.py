@@ -4,7 +4,9 @@ In NPM staat in elke proxy host dezelfde `sub_filter`-regel met `$host`; wat een
 regel je hier (zie `services/host_service.py`).
 """
 
+import json
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Request, Response, status
@@ -260,11 +262,29 @@ async def create_host(data: HostBindingInput, ctx: Ctx) -> HostBinding:
     return await host_service.create_binding(ctx, data)
 
 
+@router.get(
+    "/export",
+    operation_id="hosts_export",
+    response_class=Response,
+    responses={200: {"content": {"application/json": {}}, "description": "Alle koppelingen"}},
+    summary="Alle koppelingen als JSON-bestand (terug via de import)",
+)
+async def export_hosts(ctx: Ctx) -> Response:
+    data = await host_service.export_bindings(ctx)
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M")
+    return Response(
+        content=json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="cssthema-hosts-{stamp}.json"'},
+    )
+
+
 @router.post(
     "/import",
     response_model=HostImportResult,
     operation_id="hosts_import",
-    summary="Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter)",
+    summary="Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter) of uit "
+    "een JSON-export van `GET /hosts/export`",
 )
 async def import_hosts(data: HostImportRequest, ctx: Ctx) -> HostImportResult:
     return await host_service.import_config(ctx, data)

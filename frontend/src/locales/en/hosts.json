@@ -84,8 +84,8 @@
   "saved": "{host} saved.",
   "errorHostConflict": "That hostname already has a binding.",
   "errorNotFound": "That binding no longer exists.",
-  "importTitle": "Import from NPM config",
-  "importDescription": "Paste the contents of themes/hosts-modules.conf or npm-sub_filter-per-dienst.conf: a # hostname line above each sub_filter line, or # * for every host without its own binding.",
+  "importTitle": "Import from NPM config or an export",
+  "importDescription": "Paste the contents of themes/hosts-modules.conf or npm-sub_filter-per-dienst.conf: a # hostname line above each sub_filter line, or # * for every host without its own binding, or the JSON file from Export.",
   "fieldImportText": "NPM config",
   "importReplace": "Overwrite existing",
   "importSubmit": "Import",
@@ -313,6 +313,8 @@
   "color_catppuccin": "Catppuccin",
   "color_gruvbox": "Gruvbox",
   "color_oceaan": "Ocean",
+  "export": "Export",
+  "importFile": "Or choose a file (NPM config or the JSON from Export):",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }

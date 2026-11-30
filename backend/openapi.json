@@ -3827,12 +3827,39 @@
         }
       }
     },
+    "/api/v1/hosts/export": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Alle koppelingen als JSON-bestand (terug via de import)",
+        "operationId": "hosts_export",
+        "responses": {
+          "200": {
+            "description": "Alle koppelingen",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/import": {
       "post": {
         "tags": [
           "hosts"
         ],
-        "summary": "Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter)",
+        "summary": "Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter) of uit een JSON-export van `GET /hosts/export`",
         "operationId": "hosts_import",
         "requestBody": {
           "content": {

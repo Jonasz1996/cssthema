@@ -37,7 +37,7 @@ integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #6
 |---|---|---|---|---|
 | R4-1 | CHANGELOG: ronde 3 in "Nog niet uitgebracht"; BACKLOG ronde 4. | docs | ✅ | #110 |
 | R4-2 | Docs: "Bijwerken naar 1.1" voor na de merge: wat verandert er (login verplicht, nieuwe instellingen, Authentik-blueprints), in welke volgorde, en hoe terug. Werd `docs/ops/na-de-merge.md` (de versie komt uit de release-workflow). | docs / release | ✅ | #111 |
-| R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ⏳ | |
+| R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ✅ | #112 |
 | R4-4 | Thema's: op de kaart en in de editor tonen welke hosts het thema gebruiken. | UX | ⏳ | |
 | R4-5 | Hosts: zoekterm en "alleen problemen" in de URL; de dashboard-tegel met hostfouten opent die lijst. | UX | ⏳ | |
 | R4-6 | Editor: CSS opmaken (knop en Shift+Alt+F). | feature | ⏳ | |

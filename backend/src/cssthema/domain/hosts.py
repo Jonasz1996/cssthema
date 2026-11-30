@@ -231,6 +231,9 @@ class ImportedHost:
     hostname: str
     styles: list[str] = field(default_factory=list)
     scripts: list[str] = field(default_factory=list)
+    # Alleen uit een JSON-export (R4-3); None = laten zoals het is.
+    enabled: bool | None = None
+    note: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -456,3 +459,56 @@ def per_app_marker(html: str) -> str | None:
     """De vingerafdruk van een vaste regel in de pagina, of None."""
     match = PER_APP_RE.search(html)
     return match.group(1).lower() if match else None
+
+
+EXPORT_FORMAT = "cssthema-hosts"
+EXPORT_VERSION = 1
+
+
+def looks_like_export(text: str) -> bool:
+    """Is dit een JSON-export van de Hosts-pagina (in plaats van NPM-config)?"""
+    return text.lstrip().startswith("{") and f'"{EXPORT_FORMAT}"' in text[:2000]
+
+
+def parse_export(text: str) -> tuple[list[ImportedHost], list[SkippedLine]]:
+    """Leest een JSON-export van `GET /hosts/export` (R4-3).
+
+    `{"format": "cssthema-hosts", "version": 1, "hosts": [{"hostname", "styles", "scripts",
+    "enabled", "note"}]}`. Een ongeldige host komt in `skipped`, met zijn plaats (1 = eerste).
+    """
+    import json
+
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        return [], [SkippedLine(0, f"Geen geldige JSON: {exc}")]
+    if not isinstance(data, dict) or data.get("format") != EXPORT_FORMAT:
+        return [], [SkippedLine(0, "Geen export van cssthema-hosts.")]
+    if data.get("version") != EXPORT_VERSION:
+        return [], [SkippedLine(0, f"Onbekende versie {data.get('version')!r} (verwacht 1).")]
+    raw_hosts = data.get("hosts")
+    if not isinstance(raw_hosts, list):
+        return [], [SkippedLine(0, "Geen lijst 'hosts'.")]
+    hosts: dict[str, ImportedHost] = {}
+    skipped: list[SkippedLine] = []
+    for index, raw in enumerate(raw_hosts, start=1):
+        try:
+            if not isinstance(raw, dict):
+                raise ValueError("Geen object.")
+            hostname = normalize_hostname(str(raw.get("hostname", "")))
+            styles = normalize_names([str(n) for n in raw.get("styles") or []], kind="styles")
+            scripts = normalize_names([str(n) for n in raw.get("scripts") or []], kind="scripts")
+            if len(styles) > MAX_STYLES or len(scripts) > MAX_SCRIPTS:
+                raise ValueError(f"Hoogstens {MAX_STYLES} thema's en {MAX_SCRIPTS} scripts.")
+            enabled = raw.get("enabled")
+            note = raw.get("note")
+            hosts[hostname] = ImportedHost(
+                hostname,
+                styles,
+                scripts,
+                enabled=enabled if isinstance(enabled, bool) else None,
+                note=str(note)[:500] if isinstance(note, str) and note else None,
+            )
+        except ValueError as exc:
+            skipped.append(SkippedLine(index, str(exc)))
+    return list(hosts.values()), skipped
