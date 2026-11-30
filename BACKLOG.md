@@ -41,6 +41,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R9-3 | Thema's: de (gefilterde) lijst als CSV downloaden (naam, slug, tags, grootte, live-versie). | feature | ✅ | #169 |
 | R9-4 | Gebruikers: de (gefilterde) lijst als CSV downloaden. | feature | ✅ | #170 |
 | R9-5 | Paletten: zoeken op naam. | UX | ✅ | #172 |
+| R9-5b | Tussendoor: de nieuwe ClusterForge-PR's (#142, #161, #165, #167, #168, #171) via #67 in de keten opnemen. | release | ✅ | #PRNR |
 | R9-6 | Thema-instellingen: bestaande tags voorstellen tijdens het typen. | UX | ⏳ | |
 | R9-7 | Auditlog: filteren op wie het deed (klik op een naam). | feature | ⏳ | |
 | R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ⏳ | |

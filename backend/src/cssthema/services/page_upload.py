@@ -73,6 +73,14 @@ HTML_SUFFIXES = (".html", ".htm", ".xhtml")
 
 _SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
 _LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
+# Een starttag; `on*`-handlers en `javascript:`-links gaan eruit, zodat de bewaarde HTML ook
+# buiten de preview (met zijn CSP) geen code meer draagt.
+_OPEN_TAG_RE = re.compile(r"<[A-Za-z][^<>]*>")
+_HANDLER_ATTR_RE = re.compile(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)""", re.I)
+_JS_URL_ATTR_RE = re.compile(
+    r"""(\s(?:href|src|action|formaction|xlink:href)\s*=\s*)(["']?)\s*javascript:[^"'>]*\2""",
+    re.I,
+)
 _STYLE_BLOCK_RE = re.compile(r"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
 _ATTR_RE = re.compile(r"""([^\s"'<>/=]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
 # Attributen buiten `<style>`; `href` alleen als het naar een afbeelding wijst (SVG `<image>`,
@@ -308,6 +316,16 @@ def _srcset(value: str, base_dir: str, files: _Files) -> str:
     return ", ".join(candidates)
 
 
+def _strip_code(html: str) -> str:
+    """Scripts, `on*`-handlers en `javascript:`-links eruit; de opmaak blijft."""
+
+    def clean(match: re.Match[str]) -> str:
+        tag = _HANDLER_ATTR_RE.sub("", match.group(0))
+        return _JS_URL_ATTR_RE.sub(lambda m: f'{m.group(1)}"#"', tag)
+
+    return _OPEN_TAG_RE.sub(clean, _SCRIPT_RE.sub("", html))
+
+
 def _rewrite_html(
     html: str, base_dir: str, files: _Files
 ) -> tuple[str, list[tuple[str, str]], list[str]]:
@@ -316,7 +334,7 @@ def _rewrite_html(
     Geeft de HTML, de stylesheets (naam, CSS) in paginavolgorde en de CSS-links die niet in de
     upload zaten.
     """
-    html = _SCRIPT_RE.sub("", html)
+    html = _strip_code(html)
     sheets: dict[str, str] = {}
     missing: list[str] = []
 

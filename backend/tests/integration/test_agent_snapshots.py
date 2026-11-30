@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from cssthema.services import host_health
 from tests.integration.api_helpers import Api
@@ -25,12 +27,12 @@ def host() -> str:
     return f"cf-{uuid.uuid4().hex[:8]}.example.be"
 
 
-def agent_zip(css: str = ".kaart{color:red}") -> bytes:
+def agent_zip(css: str = ".kaart{color:red}", body: str = '<div class="kaart">x</div>') -> bytes:
     """Zoals cf-agent hem maakt: index.html + index_files/ met de gelinkte CSS."""
     html = (
         '<!DOCTYPE html><html><head><title>NPM</title><link rel="stylesheet" '
         'href="index_files/a.css"><script src="index_files/app.js"></script></head>'
-        '<body><div class="kaart">x</div></body></html>'
+        f"<body>{body}</body></html>"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -273,6 +275,22 @@ async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> 
     assert "-color:red;" in changes["unified"] and "+color:blue;" in changes["unified"]
     assert " margin:0" in changes["unified"]
     assert changes["truncated"] is False
+    assert changes["classes_added"] == [] and changes["classes_removed"] == []
+
+
+async def test_changes_list_classes_that_came_and_went_in_the_html(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip(body='<div class="kaart oud">x</div>'))
+    await push(
+        api,
+        name,
+        agent_zip(body="<div class='kaart nieuw  ook-nieuw'>x</div>"),
+        app_version="2.13.0",
+    )
+    changes = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")).json()
+    assert changes["classes_added"] == ["nieuw", "ook-nieuw"]
+    assert changes["classes_removed"] == ["oud"]
+    assert changes["unified"] == ""
 
 
 async def test_a_changed_page_starts_the_theme_check(
@@ -321,3 +339,56 @@ async def test_version_from_the_agent_goes_into_the_theme_check(api: Api) -> Non
     results = [(name, {host_health.PAGE_FIELD: page.to_json()})]
     out = await host_health.apply_drift(api.app.state.redis, results, css, None, versions)
     assert out[0][1]["drift"]["version"] == "2.13.0"
+
+
+async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) -> None:
+    html = (
+        '<html><head><title>x</title></head><body onload="steel()">'
+        '<a href="javascript:alert(1)" class="knop">a</a>'
+        "<img src=x.png onerror='steel()' alt=\"onerror=bewaard\">"
+        '<button ONCLICK=steel() class="kaart">b</button>'
+        '<a href="/gewoon">c</a></body></html>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("index.html", html)
+    out = await push(api, host(), buffer.getvalue())
+    document = (await api.client.get(f"/api/v1/snapshots/{out['snapshot_id']}/document")).json()
+    body = document["html"]
+    assert "steel()" not in body and "javascript:" not in body
+    assert 'href="#" class="knop"' in body
+    assert 'href="/gewoon"' in body and 'class="kaart"' in body
+    assert 'alt="onerror=bewaard"' in body
+
+
+async def _age(engine: AsyncEngine, hostname: str) -> None:
+    """Laat ClusterForge deze host lang geleden voor het laatst gezien hebben."""
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE dom_snapshots d SET capture_info = jsonb_set(d.capture_info, "
+                "'{agent,gecontroleerd}', '\"2020-01-01T00:00:00+00:00\"') "
+                "FROM services s WHERE s.id = d.service_id AND s.base_url LIKE :url"
+            ),
+            {"url": f"%{hostname}%"},
+        )
+
+
+async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: AsyncEngine) -> None:
+    old, fresh = host(), host()
+    await push(api, old, agent_zip())
+    await push(api, old, agent_zip(".kaart{color:blue}"))  # met een -vorige
+    await push(api, fresh, agent_zip())
+    await _age(engine, old)
+
+    response = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["snapshots"] >= 2 and result["services"] >= 1
+    names = {s["hostname"] for s in (await api.client.get("/api/v1/services")).json()}
+    assert old not in names and fresh in names
+
+    again = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
+    assert again.json() == {"snapshots": 0, "services": 0}
+    too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
+    assert too_short.status_code == 422

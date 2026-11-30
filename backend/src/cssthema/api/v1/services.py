@@ -12,6 +12,8 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.logging import get_logger
 from cssthema.schemas.captures import (
+    AgentCleanupRequest,
+    AgentCleanupResult,
     AgentSnapshotResult,
     CaptureImportResult,
     PageUploadResult,
@@ -227,6 +229,16 @@ async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
 )
 async def list_services(ctx: Ctx) -> list[ServiceSummary]:
     return await service_catalog.list_services(ctx)
+
+
+@router.post(
+    "/services/agent-cleanup",
+    response_model=AgentCleanupResult,
+    operation_id="services_agent_cleanup",
+    summary="Agent-snapshots die ClusterForge al lang niet meer zag opruimen",
+)
+async def agent_cleanup(body: AgentCleanupRequest, ctx: Ctx) -> AgentCleanupResult:
+    return await service_catalog.cleanup_agent_snapshots(ctx, body.days)
 
 
 @router.delete(

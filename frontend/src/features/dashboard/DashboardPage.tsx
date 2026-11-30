@@ -20,6 +20,7 @@ import {
   Tag,
 } from "@/components/ui";
 import { healthSummary } from "@/features/hosts/lib/hosts";
+import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
 import { ThemeStatusTags } from "@/features/themes/components/ThemeStatusTags";
 import { editorPath } from "@/features/themes/lib/actions";
 import { errorText } from "@/features/themes/lib/errors";
@@ -262,6 +263,8 @@ export function DashboardPage() {
           {t("dashboard.localFilesText", { dir: localDir })}
         </Callout>
       )}
+
+      <AgentQuietCallout link />
 
       {dashboard.isError && (
         <Callout

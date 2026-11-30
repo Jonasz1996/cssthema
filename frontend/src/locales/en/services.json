@@ -161,5 +161,16 @@
   "changesSummary": "Version {from} → {to}: {added} lines added, {removed} removed",
   "changesLabel": "CSS difference with the previous version",
   "changesNone": "The CSS did not change; only the HTML.",
-  "changesTruncated": "The difference is large and cut off here."
+  "changesTruncated": "The difference is large and cut off here.",
+  "changesClasses": "Classes in the HTML",
+  "changesNoneCss": "The CSS did not change, but the classes in the HTML did.",
+  "cleanup": "🧹 Clean up ({n})",
+  "cleanupHint": "Remove pages ClusterForge has not seen for {days} days",
+  "cleanupTitle": "Clean up old ClusterForge pages",
+  "cleanupText": "Pages ClusterForge has not checked for {days} days are removed, with their previous version. A service left empty is removed too. This concerns: {names}.",
+  "cleanupConfirm": "Clean up",
+  "cleanedUp": "Cleaned up {snapshots} pages and {services} services.",
+  "agentQuietTitle": "ClusterForge has delivered nothing for a day",
+  "agentQuietText": "ClusterForge last checked a page {when}; normally every page comes back within six hours. In ClusterForge, check Publish → Pages to cssthema: is the link on and has the key not been revoked (Admin → API keys)?",
+  "agentQuietAction": "Pages from ClusterForge"
 }

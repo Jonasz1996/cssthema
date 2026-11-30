@@ -1041,7 +1041,14 @@ function SourcePicker({ source }: { source: PreviewSource }) {
         </option>
       )}
       {source.groups.map((group) => (
-        <optgroup key={group.serviceId} label={group.hostname}>
+        <optgroup
+          key={group.serviceId}
+          label={
+            group.fromAgent
+              ? t("editor.previewSourceAgent", { host: group.hostname })
+              : group.hostname
+          }
+        >
           {group.snapshots.map((snapshot) => (
             <option key={snapshot.id} value={snapshot.id}>
               {snapshotLabel(snapshot)}
