@@ -21,12 +21,29 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B5 | SSO via Authentik zonder klikwerk: een Authentik-**blueprint** die de OIDC-provider, de applicatie en de groepen `cssthema-admins/-editors/-viewers` in één keer aanmaakt. | SSO / docs | ✅ | #73 |
 | B6 | Security: Content-Security-Policy voor het dashboard (de andere headers staan er al), getest met de preview-iframe en Monaco. | security | 🟰 | #64 (andere werkstroom) |
 | B7 | Export als **userstyle** (`.user.css` voor Stylus) per host, voor apps waar proxy-injectie niet kan (CSP, Shadow DOM). Vergelijkbare tools (Stylus, theme.park) bieden dat ook. | feature | 🟰 | #68 (andere werkstroom) |
-| B8 | Performance: de publieke CSS gecomprimeerd opslaan (gzip) zodat nginx hem niet bij elke aanvraag opnieuw comprimeert; meten met een test. | performance | ⏳ | |
+| B8 | Performance: gzip van de publieke CSS. Gemeten: het grootste thema (algemeen.css, 463 KB) comprimeren kost 10 ms, en browsers krijgen daarna een 304 dankzij de ETag. Geen winst te halen; niet gebouwd. | performance | 🟰 | gemeten 30/11 |
 | B9 | ClusterForge: levert een agent een veranderde pagina aan (bv. na een app-update), dan start de thema-controle meteen in plaats van pas na 6 uur. | integratie | ✅ | #82 |
 | B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ✅ | #78 |
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) heeft al unit- en integratietests; een e2e daarvoor vraagt een tweede api met login en staat bij de volgende ronde. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 2
+
+De eerste backlog is af. Volgende punten, op dezelfde manier: elk een eigen PR, gestapeld.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R2-1 | CHANGELOG: een sectie "Nog niet uitgebracht" met alles uit deze backlog, klaar voor versie 1.1.0. | docs | ✅ | #85 |
+| R2-2 | Versie-check: de app-versie die een ClusterForge-agent meestuurt (die kent hij exact) gaat voor op de geraden versie. | integratie | ⏳ | |
+| R2-3 | Licht/donker: ook hs-clusterforge en de kleine details van de huisstijl (selectie, schaduwen) volgen de lichte variant. | bug / UX | ⏳ | |
+| R2-4 | E-mailvoorbeeld in het dashboard: de drie Authentik-mails bekijken met voorbeeldgegevens vóór je ze installeert. | UX | ⏳ | |
+| R2-5 | Zabbix: item per host met de app-versie en of het thema gebroken is (sjabloon + docs). | monitoring | ⏳ | |
+| R2-6 | Security: `pip-audit` en `pnpm audit` in CI, zodat bekende lekken in afhankelijkheden de build rood maken. | security | ⏳ | |
+| R2-7 | Tests: e2e voor de verplichte login op het LAN (#60), met een tweede api met `AUTH_MODE=lokaal`. | tests | ⏳ | |
+| R2-8 | Docs: snelstart "je eerste thema in 5 minuten", van installatie tot een app met de huisstijl. | docs | ⏳ | |
+| R2-9 | UX: op de Hosts-pagina per host in één klik licht/donker kiezen, zonder het huisstijlvenster. | UX | ⏳ | |
+| R2-10 | Authentik: de blueprint bindt ook het themapakket (brand met Custom CSS), zodat het loginscherm meteen de huisstijl heeft. | SSO | ⏳ | |
 
 ## Stand van de PR's die al openstaan
 

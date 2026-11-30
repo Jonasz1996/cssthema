@@ -54,6 +54,26 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Services: aantallen in de filterknoppen en zoeken op node, cluster en app (#218, #220).
 - Docs "Thema nakijken na een app-update" en e2e voor ronde 8 (#204, #224).
 
+## [Nog niet uitgebracht]
+
+Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra ze gemerged
+zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
+
+### Nieuw
+- Licht/donker volgens de systeeminstelling van het toestel, of altijd licht, voor het
+  algemene thema en de huisstijl: keuze in "Huisstijl op alle hosts" (#69).
+- Publiceervenster: "Eerst naast elkaar bekijken" toont draft en live naast elkaar (#70).
+- Thema-controle herkent de app-versie en meldt "app-update 10.10.3 → 10.11.0 breekt het
+  thema" (#71); een veranderde pagina van een ClusterForge-agent start de controle meteen (#82).
+- Themapakket: e-mailtemplates voor Authentik in de huisstijl, de Authentik-CSS en de
+  Stylus-stijl voor NPM in één zip (#72).
+- Authentik-blueprint die groepen, OIDC-provider en applicatie in één keer aanmaakt (#73).
+- Alle thema's in één zip exporteren en via Import terugzetten (#76).
+
+### Docs en tests
+- `docs/functies.md`: alle functies op één pagina (#78).
+- E2E-tests voor drafts in bulk en alles exporteren (#84).
+
 ## [1.0.0] - 2026-12-01
 
 Eerste stabiele versie (de MVP uit docs/07): één centraal platform voor de CSS-thema's van alle
