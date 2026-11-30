@@ -44,7 +44,7 @@ Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
 | R3-8 | Tests: toegankelijkheidscontrole (axe) in de e2e op de hoofdpagina's. | tests | ✅ | #106 |
 | R3-9 | Tests: e2e voor licht/donker per host (R2-9) en het e-mailvoorbeeld (R2-4). Ook de kleurvariant (R3-4). | tests | ✅ | #107 |
 | R3-10 | Beheer: de audit-log als CSV downloaden (filter op actie en periode). | feature | ✅ | #108 |
-| R3-11 | ClusterForge: op Services per app zien wanneer de agent laatst aanleverde en een waarschuwing als dat > 1 dag geleden is. | integratie | ⏳ | |
+| R3-11 | ClusterForge: op Services per app zien wanneer de agent laatst aanleverde en een waarschuwing als dat > 1 dag geleden is. | integratie | ✅ | #PRNR |
 
 ## Ronde 2
 

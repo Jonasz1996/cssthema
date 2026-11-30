@@ -150,6 +150,7 @@
   "urlBusy": "Ophalen…",
   "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
   "urlFailed": "Niet op te halen:",
-
-  "appDetected": "Herkende app (uit de pagina)"
+  "appDetected": "Herkende app (uit de pagina)",
+  "agentSilent": "agent stil",
+  "agentSilentHint": "ClusterForge leverde deze pagina al meer dan een dag niet meer aan. Draait de agent op die node nog, en mag zijn API-key nog aanleveren (scope snapshots:push)?"
 }

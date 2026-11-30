@@ -150,6 +150,7 @@
   "urlBusy": "Fetching…",
   "urlLogin": "Note: the server was redirected to {url}, which looks like a login page. Use the app's LAN address.",
   "urlFailed": "Could not fetch:",
-
-  "appDetected": "Detected app (from the page)"
+  "appDetected": "Detected app (from the page)",
+  "agentSilent": "agent silent",
+  "agentSilentHint": "ClusterForge has not delivered this page for more than a day. Is the agent on that node still running, and may its API key still push (scope snapshots:push)?"
 }

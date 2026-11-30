@@ -26,6 +26,8 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
 - Een key met scope `snapshots:push` of `services:write` mag aanleveren; een key met alleen
   `snapshots:push` krijgt op elk ander endpoint 403 `forbidden_scope`.
 - Elke aanlevering staat in de audit-log als `page.agent`.
+- Leverde de agent een pagina al meer dan een dag niet meer aan, dan toont Services bij die app
+  **⚠ agent stil**: kijk of de agent op die node nog draait en of zijn API-key nog geldig is.
 - De thema-controle op **Hosts** toont en meldt de `app_version` van de agent in plaats van de
   versie die ze uit de pagina raadt ("Jellyfin 10.10.3 → 10.11.0 brak het thema"): de agent
   kent de versie exact.

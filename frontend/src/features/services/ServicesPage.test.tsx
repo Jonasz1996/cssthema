@@ -193,6 +193,36 @@ describe("ServicesPage", () => {
     expect(tag.getAttribute("title")).toContain("node npm1 (cluster npm), pad /login");
     expect(npmCard.getByText(/ClusterForge controleerde 10 min/)).toBeInTheDocument();
     expect(card("Proxmox").queryByText(/ClusterForge/)).not.toBeInTheDocument();
+    expect(npmCard.queryByText(/agent stil/)).not.toBeInTheDocument();
+  });
+
+  it("waarschuwt als de ClusterForge-agent een dag niets aanleverde (R3-11)", async () => {
+    const npm = makeServiceSummary({
+      id: testId(4),
+      name: "NPM",
+      slug: "npm",
+      hostname: "nginx.example",
+      snapshots: [
+        makeSnapshotSummary({
+          id: testId(41),
+          screenshots: {},
+          agent: {
+            system: "clusterforge",
+            app: "npm",
+            app_version: "2.12.3",
+            node: "npm1",
+            cluster: "npm",
+            path: "/login",
+            checked_at: minutesAgo(26 * 60),
+            changed_at: minutesAgo(30 * 60),
+          },
+        }),
+      ],
+    });
+    renderPage(<ServicesPage />, { path: "/services", server: server([npm, proxmox]) });
+    await screen.findByRole("article", { name: "NPM" });
+    const warning = card("NPM").getByText(/agent stil/);
+    expect(warning.closest("[title]")?.getAttribute("title")).toContain("snapshots:push");
   });
 
   it("zoekt op naam en hostnaam en filtert op met of zonder snapshot", async () => {

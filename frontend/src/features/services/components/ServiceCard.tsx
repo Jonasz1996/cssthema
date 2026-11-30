@@ -161,6 +161,14 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                   })}
                 </span>
               )}
+              {latest?.agent?.checked_at && agentSilent(latest.agent.checked_at) && (
+                // R3-11: de agent levert elke ronde aan; een dag niets is verdacht.
+                <span className="ml-1.5 inline-block">
+                  <Tag tone="warn" title={t("services.agentSilentHint")}>
+                    ⚠ {t("services.agentSilent")}
+                  </Tag>
+                </span>
+              )}
               {meta.map((part) => (
                 <span key={part}> · {part}</span>
               ))}
@@ -322,4 +330,11 @@ function SnapshotList({
       </ul>
     </Details>
   );
+}
+
+/** Leverde de ClusterForge-agent al meer dan een dag niets aan (R3-11)? */
+const AGENT_SILENT_MS = 24 * 60 * 60 * 1000;
+function agentSilent(checkedAt: string, now: number = Date.now()): boolean {
+  const at = Date.parse(checkedAt);
+  return Number.isFinite(at) && now - at > AGENT_SILENT_MS;
 }
