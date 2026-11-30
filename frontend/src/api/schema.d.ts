@@ -529,7 +529,8 @@ export interface paths {
          */
         get: operations["palettes_list"];
         put?: never;
-        post?: never;
+        /** Palet maken of dupliceren (`from_palette_id`) */
+        post: operations["palettes_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -547,10 +548,12 @@ export interface paths {
         get: operations["palettes_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Eigen palet verwijderen (niet als een thema het gebruikt) */
+        delete: operations["palettes_delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Naam of tokens van een eigen palet wijzigen */
+        patch: operations["palettes_update"];
         trace?: never;
     };
     "/api/v1/scripts": {
@@ -2079,6 +2082,37 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PaletteCreate */
+        PaletteCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Slug
+             * @description Leeg: uit de naam.
+             */
+            slug?: string | null;
+            /**
+             * Tokens
+             * @description Leeg met `from_palette_id`: de tokens van dat palet.
+             */
+            tokens?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * From Palette Id
+             * @description Dupliceren.
+             */
+            from_palette_id?: string | null;
+        };
+        /** PaletteUpdate */
+        PaletteUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Tokens */
+            tokens?: {
+                [key: string]: string;
+            } | null;
         };
         /** PasswordChange */
         PasswordChange: {
@@ -4564,6 +4598,66 @@ export interface operations {
             };
         };
     };
+    palettes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaletteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Palette"];
+                };
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     palettes_get: {
         parameters: {
             query?: never;
@@ -4600,6 +4694,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                palette_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                palette_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaletteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Palette"];
+                };
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
