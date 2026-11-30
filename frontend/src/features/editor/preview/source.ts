@@ -26,6 +26,8 @@ export interface SnapshotOption {
   status: string | null;
   /** Via URL geïmporteerd: met één klik opnieuw op te halen. */
   refetchable: boolean;
+  /** ClusterForge: wanneer de HTML of CSS van de app het laatst veranderde (`null` = onbekend). */
+  changedAt: string | null;
 }
 
 /** Eén dienst met de snapshots waartegen je kunt previewen (nieuwste eerst). */
@@ -37,6 +39,18 @@ export interface SnapshotGroup {
 }
 
 /** Diensten met minstens één snapshot met document, op hostnaam gesorteerd. */
+/**
+ * De app-pagina (door ClusterForge aangeleverd) veranderde na de publicatie van het thema: het
+ * live thema is dan nog niet op de nieuwe pagina getest.
+ */
+export function changedSincePublish(
+  snapshot: Pick<SnapshotOption, "changedAt"> | null | undefined,
+  publishedAt: string | null | undefined,
+): boolean {
+  if (!snapshot?.changedAt || !publishedAt) return false;
+  return Date.parse(snapshot.changedAt) > Date.parse(publishedAt);
+}
+
 export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGroup[] {
   return services
     .map((service) => ({
@@ -53,6 +67,7 @@ export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGro
           capturedAt: snapshot.document_captured_at ?? snapshot.captured_at,
           status: snapshot.status,
           refetchable: snapshot.refetchable,
+          changedAt: snapshot.agent?.changed_at ?? null,
         })),
     }))
     .filter((group) => group.snapshots.length > 0)
