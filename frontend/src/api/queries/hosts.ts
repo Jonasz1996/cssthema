@@ -16,6 +16,7 @@ import type {
   HostHealthOverview,
   HostImportRequest,
   HostImportResult,
+  HostNpmConfig,
   HostOptions,
 } from "../types";
 import { hostKeys } from "./keys";
@@ -67,6 +68,19 @@ export async function deleteHost(id: string): Promise<void> {
 
 export async function importHosts(body: HostImportRequest): Promise<HostImportResult> {
   const { data } = await send(api.POST("/api/v1/hosts/import", { body }));
+  return data;
+}
+
+export type NpmVariant = HostNpmConfig["variant"];
+
+export async function fetchNpmConfig(
+  hostname: string,
+  variant: NpmVariant,
+  signal?: AbortSignal,
+): Promise<HostNpmConfig> {
+  const { data } = await send(
+    api.GET("/api/v1/hosts/npm-config", { params: { query: { hostname, variant } }, signal }),
+  );
   return data;
 }
 
@@ -161,6 +175,16 @@ export function useHosts(options: QueryHookOptions = {}) {
 /** Te kiezen thema's en scripts, en de `sub_filter`-regel voor NPM. */
 export function useHostOptions(options: QueryHookOptions = {}) {
   return useQuery({ ...hostQueries.options(), ...options });
+}
+
+/** Het vaste Advanced-blok voor één host (knop "NPM-config kopiëren"). */
+export function useNpmConfig(hostname: string | null, variant: NpmVariant) {
+  return useQuery({
+    queryKey: hostKeys.npmConfig(hostname ?? "", variant),
+    queryFn: ({ signal }) => fetchNpmConfig(hostname ?? "", variant, signal),
+    enabled: hostname !== null,
+    retry: shouldRetry,
+  });
 }
 
 /** Per host: laatst geladen, ontbrekende onderdelen en de laatste controle. */

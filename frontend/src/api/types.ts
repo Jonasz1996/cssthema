@@ -33,6 +33,7 @@ export type ScriptFile = Schemas["ScriptFile"];
 export type HostBinding = Schemas["HostBinding"];
 export type HostBindingInput = Schemas["HostBindingInput"];
 export type HostOptions = Schemas["HostOptions"];
+export type HostNpmConfig = Schemas["HostNpmConfig"];
 export type HostImportRequest = Schemas["HostImportRequest"];
 export type HostImportResult = Schemas["HostImportResult"];
 export type HostHealthOverview = Schemas["HostHealthOverview"];

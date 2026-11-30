@@ -29,6 +29,7 @@ import { HostCheckBar } from "./components/HostCheckBar";
 import { HostDialog, type HostDialogTarget } from "./components/HostDialog";
 import { HostStatus } from "./components/HostStatus";
 import { ImportHostsDialog } from "./components/ImportHostsDialog";
+import { NpmConfigDialog } from "./components/NpmConfigDialog";
 import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
 import { filterHosts, HOST_ERROR_KEYS, isDefaultHost, toInput } from "./lib/hosts";
@@ -56,6 +57,7 @@ export function HostsPage() {
   const [toggling, setToggling] = useState<ReadonlySet<string>>(() => new Set());
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [npmConfigHost, setNpmConfigHost] = useState<string | null>(null);
 
   const defaultLabel = t("hosts.defaultLabel");
   const nameOf = (host: HostBinding) =>
@@ -247,6 +249,15 @@ export function HostsPage() {
           >
             JS ↗
           </a>
+          {!isDefaultHost(host.hostname) && (
+            <Button
+              variant="mini"
+              aria-label={t("hosts.npmConfigNamed", { host: nameOf(host) })}
+              onClick={() => setNpmConfigHost(host.hostname)}
+            >
+              ⧉ {t("hosts.npmConfig")}
+            </Button>
+          )}
           <Button
             variant="mini"
             aria-label={t("hosts.editNamed", { host: nameOf(host) })}
@@ -401,6 +412,8 @@ export function HostsPage() {
           toast.ok(t(created ? "hosts.created" : "hosts.saved", { host: nameOf(host) }));
         }}
       />
+
+      <NpmConfigDialog hostname={npmConfigHost} onClose={() => setNpmConfigHost(null)} />
 
       <ImportHostsDialog open={importOpen} onClose={() => setImportOpen(false)} />
 

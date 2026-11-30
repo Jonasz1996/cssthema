@@ -205,5 +205,21 @@
   "driftVersionLine": "Version: {from} → {to}",
   "driftChecked": "Theme check: following {count} theme classes/ids in the page",
   "driftAccept": "Accept as new baseline",
-  "driftAccepted": "New baseline saved."
+  "driftAccepted": "New baseline saved.",
+  "npmConfig": "NPM config",
+  "npmConfigNamed": "Copy NPM config for {host}",
+  "npmConfigTitle": "NPM config for {host}",
+  "npmConfigDescription": "A fixed block for this proxy host's Advanced tab, with one link per theme and script. Alternative to the $host rule above: pick one per host.",
+  "npmConfigVariant": "Variant",
+  "npmVariant_main": "Via the CSS domain (normal)",
+  "npmVariant_own_domain": "Via the app's own domain, CSS only (CSP apps)",
+  "npmVariant_own_domain_script": "Via the app's own domain, CSS and script",
+  "npmConfigCopy": "Copy block",
+  "npmConfigError": "The block could not be loaded",
+  "npmConfigEmpty": "No block for this host",
+  "npmConfigFromOwn": "Themes and scripts of this host's own binding, in load order.",
+  "npmConfigFromDefault": "This host has no row of its own: these are the themes and scripts of Default (*).",
+  "npmConfigWhy": "Paste it in Advanced (Custom Nginx Configuration), at server level and never inside a location /, replacing any earlier cssthema rule. If you change this host's themes here, copy the block again: the host check reports an outdated block. For many hosts at once: scripts/npm/regel.py --per-app.",
+  "checkPerAppRule": "Fixed block active",
+  "checkPerAppOutdated": "Fixed block outdated"
 }

@@ -19,6 +19,7 @@ import type { DiffRef, ThemeListFilters } from "../types";
  * ["scripts", "content", name]                 inhoud van één script
  * ["hosts", "list"] / ["hosts", "options"]     host-koppelingen en de keuzes ervoor
  * ["hosts", "health"]                          laatst geladen en laatste controle per host
+ * ["hosts", "npm-config", host, variant]       vast Advanced-blok voor één host
  * ["services", "list"]                         diensten met hun snapshots (capture-zips)
  * ["services", "document", snapshotId]         HTML + CSS van een snapshot (preview)
  * ["dashboard"]
@@ -69,6 +70,8 @@ export const hostKeys = {
   list: () => [...hostKeys.all, "list"] as const,
   options: () => [...hostKeys.all, "options"] as const,
   health: () => [...hostKeys.all, "health"] as const,
+  npmConfig: (hostname: string, variant: string) =>
+    [...hostKeys.all, "npm-config", hostname, variant] as const,
 };
 
 export const serviceKeys = {

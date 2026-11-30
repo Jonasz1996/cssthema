@@ -24,7 +24,10 @@ from cssthema.schemas.hosts import (
     HostHealthOverview,
     HostImportRequest,
     HostImportResult,
+    HostNpmConfig,
+    HostNpmOverview,
     HostOptions,
+    NpmVariant,
 )
 from cssthema.services import host_health, host_service
 
@@ -56,6 +59,31 @@ async def list_hosts(ctx: Ctx) -> list[HostBinding]:
 )
 async def host_options(ctx: Ctx) -> HostOptions:
     return await host_service.options(ctx)
+
+
+@router.get(
+    "/npm-config",
+    response_model=HostNpmConfig,
+    operation_id="hosts_npm_config",
+    summary="Vast Advanced-blok voor één proxy host: de thema's van zijn koppeling als losse links",
+    description=(
+        "Alternatief voor de regel met `$host`: het blok noemt elk thema en script van de "
+        "koppeling (of `*`) bij naam, zoals `<basis>/proxmox.css`. Na een wijziging op Hosts "
+        "opnieuw kopiëren; de hostcontrole meldt een verouderd blok."
+    ),
+)
+async def host_npm_config(ctx: Ctx, hostname: str, variant: NpmVariant = "main") -> HostNpmConfig:
+    return await host_service.npm_config(ctx, hostname, variant)
+
+
+@router.get(
+    "/npm-config/overview",
+    response_model=HostNpmOverview,
+    operation_id="hosts_npm_overview",
+    summary="Alle koppelingen voor `scripts/npm/regel.py --per-app`",
+)
+async def host_npm_overview(ctx: Ctx) -> HostNpmOverview:
+    return await host_service.npm_overview(ctx)
 
 
 @router.get(
