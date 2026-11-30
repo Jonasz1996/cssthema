@@ -1,5 +1,6 @@
 """Een agent (ClusterForge) levert de pagina van zijn app aan (/api/v1/agent-snapshots)."""
 
+import asyncio
 import io
 import uuid
 import zipfile
@@ -447,3 +448,37 @@ async def test_services_filter_on_source_and_changed_since(api: Api) -> None:
     assert name in [s["hostname"] for s in response.json()]
     bad = await api.client.get("/api/v1/services", params={"source": "vastleggen"})
     assert bad.status_code == 422
+
+
+async def test_service_list_uses_a_fixed_number_of_queries(api: Api) -> None:
+    """Meer diensten en snapshots mogen geen extra queries kosten (geen N+1)."""
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine
+
+    statements: list[str] = []
+
+    def count(*args: Any) -> None:
+        statements.append(args[2])
+
+    async def queries() -> int:
+        # Een veranderde pagina start de drift-check op de achtergrond, met dezelfde engine:
+        # die eerst laten aflopen, anders telt de luisteraar zijn queries mee.
+        await asyncio.gather(*list(api.app.state.background_tasks), return_exceptions=True)
+        statements.clear()
+        event.listen(Engine, "before_cursor_execute", count)
+        try:
+            response = await api.client.get("/api/v1/services")
+        finally:
+            event.remove(Engine, "before_cursor_execute", count)
+        assert response.status_code == 200
+        return len(statements)
+
+    await push(api, host(), agent_zip())
+    await queries()  # de eerste vraag laadt nog instellingen in de cache
+    few = await queries()
+    for _ in range(8):
+        name = host()
+        await push(api, name, agent_zip(), page="start")
+        await push(api, name, agent_zip(), page="login")
+        await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
+    assert await queries() == few
