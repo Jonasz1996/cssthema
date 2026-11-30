@@ -325,5 +325,13 @@
   "aiStyle_catppuccin": "Catppuccin",
   "aiStyle_gruvbox": "Gruvbox",
   "aiStyle_solarized": "Solarized",
-  "aiStyle_glassmorphism": "Glassmorphism"
+  "aiStyle_glassmorphism": "Glassmorphism",
+  "pick": "Pick element",
+  "pickActive": "Click an element…",
+  "pickHint": "Click an element in the preview: the editor jumps to its rule, or creates one with the current colors as comments (Escape stops)",
+  "matchInvalid": "invalid selector",
+  "matchCount_one": "{count} element in the preview",
+  "matchCount_other": "{count} elements in the preview",
+  "pickAdded": "Rule for {selector} added",
+  "pickFound": "Jumped to the rule for {selector}"
 }

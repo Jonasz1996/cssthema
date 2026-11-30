@@ -10,6 +10,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { type I18n, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession } from "../autosave/draft-session";
+import type { PickedElement } from "../lib/rule-at-cursor";
 import type { EditorShortcut } from "../lib/shortcuts";
 import { paletteCss } from "../palette";
 import {
@@ -61,6 +62,13 @@ export interface PreviewPaneProps {
    * van de editor of komt eronder. Zonder deze functie geen knop.
    */
   onTemplate?: (css: string, mode: "replace" | "append") => void;
+  /**
+   * Live editor: een element in de preview aangeklikt met de elementkiezer. Zonder deze functie
+   * geen knop "Element kiezen".
+   */
+  onPick?: (pick: PickedElement) => void;
+  /** De selector van de regel onder de cursor: licht kort op in de preview (`null`: niets). */
+  highlightSelector?: string | null;
   className?: string;
 }
 
@@ -102,10 +110,12 @@ export function PreviewPane({
   onShortcut,
   theme,
   onTemplate,
+  onPick,
+  highlightSelector = null,
   className,
 }: PreviewPaneProps) {
   const i18n = useI18n();
-  const { t, locale } = i18n;
+  const { t, tc, locale } = i18n;
   const source = usePreviewSource(theme);
   const layout = useEditorStore((state) => state.layout);
   const setLayout = useEditorStore((state) => state.setLayout);
@@ -254,9 +264,14 @@ export function PreviewPane({
   const ready = appliedKey === documentKey || tooLargeMax !== null;
 
   const onShortcutRef = useRef(onShortcut);
+  const onPickRef = useRef(onPick);
   useLayoutEffect(() => {
     onShortcutRef.current = onShortcut;
+    onPickRef.current = onPick;
   });
+  // Aan voor één document: een nieuw document (herladen, andere snapshot) zet de kiezer uit.
+  const [inspectingKey, setInspectingKey] = useState<string | null>(null);
+  const [matches, setMatches] = useState<{ selector: string; count: number } | null>(null);
 
   useEffect(() => {
     const channel = new PreviewChannel({
@@ -267,6 +282,9 @@ export function PreviewPane({
       },
       onTooLarge: (_kind, max) => setTooLarge({ key: documentKeyRef.current, max }),
       onShortcut: (action) => onShortcutRef.current?.(action),
+      onPicked: (pick) => onPickRef.current?.(pick),
+      onInspectEnd: () => setInspectingKey(null),
+      onHighlighted: (selector, count) => setMatches({ selector, count }),
     });
     channelRef.current = channel;
     const onMessage = (event: MessageEvent) => channel.handleMessage(event);
@@ -283,6 +301,20 @@ export function PreviewPane({
     documentKeyRef.current = documentKey;
     channelRef.current?.reset();
   }, [documentKey, srcdoc]);
+
+  // Live editor: de regel onder de cursor kort oplichten (pas als de bridge klaar is).
+  useEffect(() => {
+    if (!ready) return;
+    channelRef.current?.highlight(highlightSelector);
+  }, [highlightSelector, ready]);
+
+  const inspecting = inspectingKey !== null && inspectingKey === documentKey;
+  const toggleInspect = () => {
+    const next = !inspecting;
+    setInspectingKey(next ? documentKey : null);
+    channelRef.current?.setInspect(next);
+  };
+  const matchCount = matches && matches.selector === highlightSelector ? matches.count : null;
 
   // CSS rechtstreeks uit de sessie, zonder de component bij elke toets te renderen.
   useEffect(() => {
@@ -400,6 +432,27 @@ export function PreviewPane({
               ? t("editor.previewLinked", { host: linkHost ?? "" })
               : t("editor.previewLink")}
           </Button>
+        )}
+        {onPick && (
+          <Button
+            variant="mini"
+            aria-pressed={inspecting}
+            disabled={!ready}
+            onClick={toggleInspect}
+            title={t("editor.pickHint")}
+            data-testid="preview-pick"
+          >
+            🎯 {inspecting ? t("editor.pickActive") : t("editor.pick")}
+          </Button>
+        )}
+        {highlightSelector && matchCount !== null && (
+          <span
+            className="text-[11.5px] text-muted [overflow-wrap:anywhere]"
+            data-testid="preview-matches"
+            title={highlightSelector}
+          >
+            {matchCount < 0 ? t("editor.matchInvalid") : tc("editor.matchCount", matchCount)}
+          </span>
         )}
         {theme && source.snapshotId && (
           <Button
