@@ -14,7 +14,7 @@ test("hosts als CSV downloaden", async ({ page, request }) => {
   await page.getByRole("button", { name: /CSV \(1\)/ }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^cssthema-hosts-\d{4}-\d{2}-\d{2}\.csv$/);
-  const text = (await readFile(await file.path())).toString("utf8").replace(/^﻿/, "");
+  const text = (await readFile(await file.path())).toString("utf8").replace(/^\uFEFF/, "");
   const lines = text.trimEnd().split("\r\n");
   expect(lines[0]).toBe("host;aan;status;themas;scripts;notitie;laatst_gezien");
   expect(lines).toHaveLength(2);
