@@ -242,6 +242,7 @@ describe("otherVersion", () => {
     capturedAt: null,
     status: "ok",
     changedAt: null,
+    refetchable: false,
   });
   const group = {
     serviceId: "s",
