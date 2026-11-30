@@ -163,6 +163,7 @@ class Koppeling:
     scripts: list[str]
     aan: bool = True
     bron: str = ""  # de hostnaam van de koppeling, of "*"
+    ontbreekt: list[str] = field(default_factory=list)  # niet op de server: link geeft 404
 
 
 @dataclass
@@ -187,6 +188,7 @@ def koppelingen_lezen(data: Any) -> Koppelingen:
             [str(n) for n in item.get("scripts") or []],
             bool(item.get("enabled", True)),
             bron,
+            [str(n) for n in item.get("missing") or []],
         )
 
     if not isinstance(data, dict) or "hosts" not in data:
@@ -666,6 +668,7 @@ class Plan:
     oud: str = ""
     nieuw: str = ""
     links: list[str] = field(default_factory=list)
+    ontbreekt: list[str] = field(default_factory=list)  # --per-app: links die 404 geven
 
     @property
     def naam(self) -> str:
@@ -736,6 +739,8 @@ def plan_maken(hosts: list[dict[str, Any]], args: argparse.Namespace) -> list[Pl
                     p.reden = _variant(r) + (
                         f", vaste links ({per_app[1].bron})" if per_app else ""
                     )
+                if per_app and per_app[1].ontbreekt and r.nieuw is not None:
+                    p.ontbreekt = list(per_app[1].ontbreekt)
         plannen.append(p)
     plannen.sort(key=lambda p: p.namen[0])
     return plannen
@@ -784,6 +789,16 @@ def plan_tonen(plannen: list[Plan]) -> None:
     breedte = max((len(p.naam) for p in over), default=0)
     for p in over:
         print(f"    {p.naam:<{breedte}}  {p.reden}")
+    gaten = [p for p in plannen if p.ontbreekt]
+    if gaten:
+        print(
+            f"\nLet op: links naar thema's of scripts die niet op cssthema staan "
+            f"({aantal_hosts(len(gaten))}). Die links geven 404: publiceer ze, of haal ze weg "
+            "op de pagina Hosts en draai dit opnieuw."
+        )
+        breedte = max(len(p.naam) for p in gaten)
+        for p in gaten:
+            print(f"    {p.naam:<{breedte}}  {', '.join(p.ontbreekt)}")
 
 
 def hosts_conf_schrijven(pad: Path, plannen: list[Plan]) -> int:
