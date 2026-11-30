@@ -59,6 +59,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta
 | --- | --- | --- |
 | `fout` · http 401, "API-key is ongeldig" | Key ingetrokken, verlopen of verkeerd geplakt | Nieuwe key met scope `snapshots:push` maken en in ClusterForge plakken |
 | `fout` · http 403, "geweigerd" | Key zonder `snapshots:push` of `services:write`, of ClusterForge staat niet in `TRUSTED_PROXIES` | Scope nakijken; `TRUSTED_PROXIES=192.168.0.0/16` meegeven aan `install.sh` |
+| `fout` · http 429 | Meer dan 600 pagina's per 5 minuten van dezelfde key (een lus?) | ClusterForge probeert later vanzelf opnieuw; blijft het, kijk de extra pagina's en het aantal hosts na |
 | `fout` · http 413 | Zip groter dan 4 MB | Komt niet voor met de agent (grens 640 kB); anders een bug melden |
 | `fout` · http 404/405 bij **Verbinding testen** | cssthema is te oud | `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` |
 | `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |

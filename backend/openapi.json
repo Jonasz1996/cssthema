@@ -3999,6 +3999,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Te veel pagina's van deze key; zie Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }

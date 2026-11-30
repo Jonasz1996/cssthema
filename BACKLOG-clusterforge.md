@@ -4,6 +4,24 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 2 (30/11 avond)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 13 | Grens per key op `/agent-snapshots` (600 per 5 min, 429 met Retry-After); ClusterForge wacht dan | beide | security | ☑ deze PR |
+| 14 | Een pagina met `fout` na 30 minuten opnieuw proberen in plaats van na zes uur | ClusterForge | bug | ☐ |
+| 15 | Services: zoekterm en filter in de URL (`?q=…&filter=clusterforge`) zodat je ernaar kunt linken | cssthema | UX | ☐ |
+| 16 | Link "Open in cssthema" per rij in het ClusterForge-venster (gebruikt punt 15) | ClusterForge | UX | ☐ |
+| 17 | Services: dienst die ClusterForge drie dagen niet meer controleerde krijgt "niet meer gezien" | cssthema | UX | ☐ |
+| 18 | Toon welke key bewaard is (begin `ct_xxxx…`) zodat je weet welke je moet intrekken | ClusterForge | security | ☐ |
+| 19 | Services: "Wat veranderde" — CSS-verschil tussen `<pagina>` en `<pagina>-vorige` | cssthema | feature | ☐ |
+| 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☐ |
+| 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☐ |
+| 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☐ |
+| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☐ |
+
+## Ronde 1
+
 | # | Punt | Repo | Soort | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Eigen scope `snapshots:push` (kan enkel aanleveren) en 4 MB-grens op `/agent-snapshots` | cssthema | security | ☑ #65 |
@@ -15,6 +33,6 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 7 | Extra pagina's per host (bv. `/login`, `/settings`) | ClusterForge | feature | ☑ CF #222 |
 | 8 | Aandacht/melding als leveren aan cssthema een dag blijft mislukken | ClusterForge | monitoring | ☑ CF #224 |
 | 9 | Vorige versie van een agent-snapshot bewaren (voor/na een app-update vergelijken) | cssthema | feature | ☑ #77 |
-| 10 | Tests: contracttest ClusterForge-zip ↔ cssthema-import (vaste fixture in beide repo's) | beide | tests | ☑ deze PR + CF #226 |
-| 11 | Docs: uitrolstap in docs/ops/uitrol.md en troubleshooting-tabel | beide | docs | ☑ deze PR + CF |
+| 10 | Tests: contracttest ClusterForge-zip ↔ cssthema-import (vaste fixture in beide repo's) | beide | tests | ☑ #79 + CF #226 |
+| 11 | Docs: uitrolstap in docs/ops/uitrol.md en troubleshooting-tabel | beide | docs | ☑ #80 + CF #228 |
 | 12 | Prestaties: hoogstens 4 pagina's tegelijk ophalen in plaats van na elkaar | ClusterForge | performance | ☑ CF #219 |
