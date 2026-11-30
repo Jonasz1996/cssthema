@@ -280,7 +280,6 @@
   "templateAppend": "Onderaan toevoegen",
   "templateCancel": "Annuleren",
   "templateFailed": "Het template kon niet gemaakt worden",
-
   "selectorUnmatched": "{selector} matcht niets op de snapshot {snapshot}",
   "previewCompare": "Gepubliceerd ernaast",
   "previewCompareHint": "De gepubliceerde versie naast de draft tonen, op dezelfde pagina",
@@ -308,5 +307,8 @@
   "analysisCounts": "{classes} classes, {ids} id's, {variables} variabelen",
   "analysisNone": "Niets gevonden.",
   "previewSourceAgent": "{host} · van ClusterForge",
-  "previewSourceChanged": "{label} · veranderd na publicatie"
+  "previewSourceChanged": "{label} · veranderd na publicatie",
+  "analysisApp": "Herkend: {name}",
+  "analysisRoots": "Goede startpunten:",
+  "analysisNoApp": "Geen bekende app herkend."
 }
