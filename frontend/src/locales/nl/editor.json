@@ -362,5 +362,12 @@
   "cmdShowPreview": "Preview tonen",
   "cmdHidePreview": "Preview verbergen",
   "cmdShowProblems": "Problemen tonen",
-  "cmdHideProblems": "Problemen verbergen"
+  "cmdHideProblems": "Problemen verbergen",
+  "publishCompare": "Eerst naast elkaar bekijken",
+  "publishCompareHint": "Sluit dit venster en toont de draft en de live versie naast elkaar in de preview, op dezelfde pagina.",
+  "previewSourceAgent": "{host} · van ClusterForge",
+  "previewSourceChanged": "{label} · veranderd na publicatie",
+  "showPrevious": "◐ Vorige versie van de pagina",
+  "showCurrent": "↺ Terug naar de huidige versie",
+  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update)."
 }

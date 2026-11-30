@@ -11,6 +11,7 @@ import { type MessageKey, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession } from "../autosave/draft-session";
 import { useSessionSnapshot } from "../autosave/sessions";
+import { useEditorStore } from "../store";
 import { publishChecks } from "../lib/publish-checks";
 import { UnifiedDiff } from "./UnifiedDiff";
 
@@ -40,6 +41,7 @@ function PublishDialogContent({ onClose, theme, session, onPublished }: PublishD
   const [failure, setFailure] = useState<{ text: string; issues: LintIssue[] } | null>(null);
   const publishRef = useRef<HTMLButtonElement>(null);
   const publish = usePublishTheme();
+  const requestCompare = useEditorStore((state) => state.requestCompare);
 
   const state = snapshot?.state.kind ?? "saved";
   const synced = state === "saved";
@@ -126,6 +128,20 @@ function PublishDialogContent({ onClose, theme, session, onPublished }: PublishD
           <Button variant="alt" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
+          {live !== null && (
+            <Button
+              variant="alt"
+              disabled={busy}
+              title={t("editor.publishCompareHint")}
+              data-testid="publish-compare"
+              onClick={() => {
+                requestCompare();
+                onClose();
+              }}
+            >
+              {t("editor.publishCompare")}
+            </Button>
+          )}
           {blocked && (
             <span role="status" className="text-[12.5px] text-mid">
               {t(blocked, { n: live ?? 0 })}

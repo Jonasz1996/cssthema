@@ -73,6 +73,12 @@ interface EditorState {
   closeTab: (id: string) => string | null;
   setLayout: (patch: Partial<EditorLayout>) => void;
   resetLayout: () => void;
+  /**
+   * "Naast elkaar bekijken" vanuit het publiceervenster (B2): telt op bij elke vraag, de preview
+   * zet dan vergelijken aan. Niet bewaard.
+   */
+  compareRequest: number;
+  requestCompare: () => void;
 }
 
 export function clamp(value: number, min: number, max: number): number {
@@ -126,6 +132,12 @@ export const useEditorStore = create<EditorState>()(
     (set, get) => ({
       tabs: [],
       layout: DEFAULT_LAYOUT,
+      compareRequest: 0,
+      requestCompare: () =>
+        set((state) => ({
+          compareRequest: state.compareRequest + 1,
+          layout: normalizeLayout({ ...state.layout, previewOpen: true }),
+        })),
       openTab: (tab, activeId = tab.id, keep = () => false) => {
         const state = get();
         const index = state.tabs.findIndex((item) => item.id === tab.id);

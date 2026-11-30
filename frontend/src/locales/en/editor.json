@@ -362,5 +362,12 @@
   "cmdShowPreview": "Show preview",
   "cmdHidePreview": "Hide preview",
   "cmdShowProblems": "Show problems",
-  "cmdHideProblems": "Hide problems"
+  "cmdHideProblems": "Hide problems",
+  "publishCompare": "Compare side by side first",
+  "publishCompareHint": "Closes this dialog and shows the draft and the live version side by side in the preview, on the same page.",
+  "previewSourceAgent": "{host} · from ClusterForge",
+  "previewSourceChanged": "{label} · changed after publish",
+  "showPrevious": "◐ Previous version of the page",
+  "showCurrent": "↺ Back to the current version",
+  "viewingPrevious": "You are viewing the previous version of the page (before the app update)."
 }
