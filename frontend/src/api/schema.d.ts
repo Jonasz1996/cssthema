@@ -1107,7 +1107,7 @@ export interface paths {
         };
         /**
          * Diensten met hun snapshots (nieuwste eerst)
-         * @description Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.
+         * @description Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import); met `node` alleen diensten met een pagina van de agent op die node. Handig voor scripts en Zabbix.
          */
         get: operations["services_list"];
         put?: never;
@@ -3745,14 +3745,14 @@ export interface components {
              * Format: date-time
              */
             imported_at: string;
-            /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
-            agent?: components["schemas"]["AgentSource"] | null;
             /**
              * Refetchable
              * @description Via URL geïmporteerd: opnieuw op te halen met één klik.
              * @default false
              */
             refetchable: boolean;
+            /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
+            agent?: components["schemas"]["AgentSource"] | null;
         };
         /** StackPart */
         StackPart: {
@@ -7688,6 +7688,8 @@ export interface operations {
                 source?: "clusterforge" | null;
                 /** @description ISO-tijd, bv. 2026-12-01T00:00:00Z */
                 changed_since?: string | null;
+                /** @description Alleen pagina's van de agent op deze node */
+                node?: string | null;
             };
             header?: never;
             path?: never;
