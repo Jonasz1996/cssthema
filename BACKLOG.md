@@ -38,7 +38,7 @@ Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R
 | R6-2 | Thema's: een selectie in één keer naar de prullenbak (met bevestiging; terug via "Verwijderd"). Handig samen met het filter "Op geen enkele host". | feature | ✅ | #131 |
 | R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ✅ | #132 |
 | R6-4 | Beheer: API-keys die 90 dagen niet gebruikt zijn, markeren (kandidaat om in te trekken). | security | ✅ | #133 |
-| R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ⏳ | |
+| R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ✅ | #PRNR |
 | R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ⏳ | |
 | R6-7 | Hosts: kolommen sorteren (naam, status, aan/uit). | UX | ⏳ | |
 | R6-8 | Tests: toegankelijkheidstest (axe) ook op de editor en de versiepagina. | tests | ⏳ | |

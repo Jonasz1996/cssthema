@@ -32,3 +32,12 @@ def test_session_token() -> None:
     assert session_token.read("andere-sleutel", token) is None
     assert session_token.read("s", token[:-2] + "xx") is None
     assert session_token.read("s", token, now=claims.expires_at + 1) is None
+
+
+def test_common_passwords_are_refused() -> None:
+    """R6-5: bekende wachtwoorden en hun varianten met cijfers/leestekens rondom."""
+    for weak in ("Wachtwoord2024!", "azertyuiop", "1234567890", "Welkom123!!", "welkomwelkom"):
+        problem = passwords.password_problem(weak)
+        assert problem is not None and "te bekend" in problem, weak
+    for fine in ("Een-nieuw-wachtwoord-7", "paard-batterij-nietje-correct", "geheim-wachtwoord"):
+        assert passwords.password_problem(fine) is None, fine

@@ -59,6 +59,76 @@ def temporary_password() -> str:
     return "-".join(chars[i : i + 4] for i in range(0, 16, 4))
 
 
+# Veelgebruikte wachtwoorden en hun kern (R6-5). Een wachtwoord dat, zonder hoofdletters en
+# zonder cijfers en leestekens aan het begin of einde, hierin staat, is te raden. Kort en vast
+# (geen download): wat lekte en ≥ 10 tekens haalt, plus Nederlandse en Belgische klassiekers.
+_COMMON = frozenset(
+    {
+        "password",
+        "passwoord",
+        "paswoord",
+        "wachtwoord",
+        "welkom",
+        "welcome",
+        "letmein",
+        "iloveyou",
+        "sunshine",
+        "princess",
+        "football",
+        "baseball",
+        "dragon",
+        "monkey",
+        "master",
+        "shadow",
+        "superman",
+        "batman",
+        "trustno1",
+        "starwars",
+        "whatever",
+        "qwerty",
+        "qwertyuiop",
+        "qwertz",
+        "azerty",
+        "azertyuiop",
+        "asdfghjkl",
+        "zxcvbnm",
+        "1234567890",
+        "0123456789",
+        "abcdefghij",
+        "abc123",
+        "admin",
+        "administrator",
+        "root",
+        "changeme",
+        "cssthema",
+        "proxmox",
+        "homelab",
+        "geheim",
+        "zomer",
+        "winter",
+        "lente",
+        "herfst",
+        "voetbal",
+        "bonjour",
+        "hallo",
+    }
+)
+
+
+def _core(password: str) -> str:
+    """`Wachtwoord2024!` → `wachtwoord`: zonder hoofdletters, cijfers en leestekens rondom."""
+    return password.lower().strip("0123456789!@#$%^&*()_+-=.,;:?/\\|'\"`~ ")
+
+
+def is_common(password: str) -> bool:
+    lowered = password.lower()
+    core = _core(password)
+    if lowered in _COMMON or core in _COMMON:
+        return True
+    # Eén woord herhaald (`welkomwelkom`) of een reeks van hetzelfde teken.
+    return any(core == word * (len(core) // len(word)) for word in _COMMON if len(core) > len(word))
+
+
 def password_problem(password: str) -> str | None:
     """Waarom een nieuw wachtwoord niet mag, of `None`."""
     if len(password) < MIN_LENGTH:
@@ -67,4 +137,9 @@ def password_problem(password: str) -> str | None:
         return f"Hoogstens {MAX_LENGTH} tekens."
     if len(set(password)) < 4:
         return "Dit wachtwoord is te eenvoudig."
+    if is_common(password):
+        return (
+            "Dit wachtwoord is te bekend en makkelijk te raden. "
+            "Kies iets eigens, bv. vier losse woorden."
+        )
     return None
