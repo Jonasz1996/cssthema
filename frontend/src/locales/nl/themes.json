@@ -165,5 +165,8 @@
   "selectedCount_other": "{count} geselecteerd",
   "selectVisibleDirty": "Alle zichtbare drafts",
   "selectClear": "Selectie wissen",
-  "bulkSelected": "Bulk-actie op selectie"
+  "bulkSelected": "Bulk-actie op selectie",
+  "exportAll": "Alles exporteren",
+  "exportAllBusy": "Bezig…",
+  "exportAllHint": "Eén zip met alle thema's (elk als .cssthema.zip met alle versies). Terugzetten: Import › Uploaden en de zip kiezen."
 }

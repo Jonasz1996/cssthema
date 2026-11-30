@@ -170,6 +170,40 @@ async def export_bundle(ctx: ServiceContext, theme_id: uuid.UUID) -> tuple[str, 
     return f"{theme.slug}{BUNDLE_SUFFIX}", data
 
 
+EXPORT_ALL_PREFIX = "cssthema-alle-themas"
+
+
+def _zip_bundles(bundles: list[tuple[str, bytes]]) -> bytes:
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    # De bundels zijn zelf al gecomprimeerd: opslaan zonder nog eens te comprimeren.
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as archive:
+        for name, data in bundles:
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+async def export_all(ctx: ServiceContext) -> tuple[str, bytes]:
+    """Alle thema's (niet in de prullenbak) als zip met één `.cssthema.zip` per thema (B13).
+
+    Terugzetten: Import > Uploaden pakt de zip uit en importeert elke bundel.
+    """
+    ids = (
+        await ctx.session.scalars(
+            select(Theme.id).where(Theme.deleted_at.is_(None)).order_by(Theme.slug)
+        )
+    ).all()
+    bundles = [await export_bundle(ctx, theme_id) for theme_id in ids]
+    data = await run_in_threadpool(_zip_bundles, bundles)
+    audit.record(
+        ctx, "theme.export_all", entity_type="theme", entity_id=None, changes={"themes": len(ids)}
+    )
+    await ctx.session.commit()
+    return f"{EXPORT_ALL_PREFIX}-{utcnow():%Y%m%d-%H%M}.zip", data
+
+
 # --- import van een upload ---------------------------------------------------------------
 
 

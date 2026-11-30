@@ -327,3 +327,26 @@ async def test_export_userstyle_needs_a_domain_and_a_publication(api: Api) -> No
         f"{THEMES}/{draft['id']}/export", params={"format": "userstyle", "domain": "a.be"}
     )
     assert unpublished.status_code == 409
+
+
+async def test_export_all_has_one_bundle_per_theme_that_imports_again(api: Api) -> None:
+    theme = await api.published_theme(css="a { color: red }")
+    response = await api.client.get(f"{THEMES}/export-all")
+    assert response.status_code == 200, response.text
+    assert response.headers["Content-Type"] == "application/zip"
+    assert 'filename="cssthema-alle-themas-' in response.headers["Content-Disposition"]
+    archive = zipfile.ZipFile(io.BytesIO(response.content))
+    name = f"{theme['slug']}.cssthema.zip"
+    assert name in archive.namelist()
+    assert all(n.endswith(".cssthema.zip") for n in archive.namelist())
+
+    # Terugzetten = de bundel weer importeren (de browser pakt de buitenste zip uit).
+    restored = await api.client.post(
+        f"{THEMES}/import",
+        files={"file": (name, archive.read(name), "application/zip")},
+        data={"on_conflict": "rename"},
+    )
+    assert restored.status_code in (200, 201), restored.text
+    audit = await api.client.get("/api/v1/audit", params={"action": "theme.export_all"})
+    assert audit.status_code == 200, audit.text
+    assert audit.json()["items"][0]["action"] == "theme.export_all"

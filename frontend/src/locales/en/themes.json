@@ -165,5 +165,8 @@
   "selectedCount_other": "{count} selected",
   "selectVisibleDirty": "All visible drafts",
   "selectClear": "Clear selection",
-  "bulkSelected": "Bulk action on selection"
+  "bulkSelected": "Bulk action on selection",
+  "exportAll": "Export all",
+  "exportAllBusy": "Working…",
+  "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip."
 }
