@@ -482,3 +482,10 @@ class NpmFetchResult(BaseModel):
     requires_2fa: bool = Field(description="True: stuur hetzelfde verzoek met `code` en dit token.")
     challenge_token: str | None
     hosts: list[NpmProxyHost]
+
+
+class EmailPreview(BaseModel):
+    """Een e-mailtemplate van het themapakket, ingevuld met voorbeeldgegevens (R2-4)."""
+
+    name: str = Field(description="Bestandsnaam, bv. cssthema-wachtwoord-vergeten.html")
+    html: str = Field(description="De mail als HTML, met voorbeeldgegevens in plaats van {{ }}.")

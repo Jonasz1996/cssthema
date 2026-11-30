@@ -860,6 +860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/huisstijl/pakket/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** De e-mails van het themapakket, ingevuld met voorbeeldgegevens */
+        get: operations["hosts_huisstijl_emails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/huisstijl/pakket": {
         parameters: {
             query?: never;
@@ -1917,6 +1934,22 @@ export interface components {
             slug?: string | null;
             /** Service Id */
             service_id?: string | null;
+        };
+        /**
+         * EmailPreview
+         * @description Een e-mailtemplate van het themapakket, ingevuld met voorbeeldgegevens (R2-4).
+         */
+        EmailPreview: {
+            /**
+             * Name
+             * @description Bestandsnaam, bv. cssthema-wachtwoord-vergeten.html
+             */
+            name: string;
+            /**
+             * Html
+             * @description De mail als HTML, met voorbeeldgegevens in plaats van {{ }}.
+             */
+            html: string;
         };
         /**
          * EtagState
@@ -6638,6 +6671,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_huisstijl_emails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailPreview"][];
                 };
             };
             /** @description Interne fout */

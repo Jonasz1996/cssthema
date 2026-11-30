@@ -283,3 +283,32 @@ def build_package(themes_dir: Path) -> bytes:
 
 async def package(ctx: ServiceContext) -> bytes:
     return await run_in_threadpool(build_package, ctx.settings.themes_dir)
+
+
+# Voorbeeldgegevens voor de e-mailvoorbeelden (R2-4): zo ziet de mail eruit bij een gebruiker.
+_EMAIL_SAMPLE = {
+    "{{ url }}": "https://authentik.voorbeeld.be/if/flow/herstel/?flow_token=voorbeeld",
+    "{{ user.name|default:user.username }}": "Jonas",
+    "{{ expires|date:'d/m/Y H:i' }}": "01/12/2026 18:30",
+}
+
+
+def email_previews(themes_dir: Path) -> list[schemas.EmailPreview]:
+    """De e-mailtemplates van het themapakket, ingevuld met voorbeeldgegevens."""
+    email_dir = themes_dir / "pakket" / "authentik" / "email"
+    previews: list[schemas.EmailPreview] = []
+    if not email_dir.is_dir():
+        return previews
+    for path in sorted(email_dir.glob("*.html")):
+        data = _read(path)
+        if data is None:
+            continue
+        html = data.decode("utf-8", "replace")
+        for tag, value in _EMAIL_SAMPLE.items():
+            html = html.replace(tag, value)
+        previews.append(schemas.EmailPreview(name=path.name, html=html))
+    return previews
+
+
+async def emails(ctx: ServiceContext) -> list[schemas.EmailPreview]:
+    return await run_in_threadpool(email_previews, ctx.settings.themes_dir)

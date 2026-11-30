@@ -276,10 +276,6 @@ export function useBulkHosts() {
   });
 }
 
-/**
- * `POST /hosts/huisstijl`: zonder `apply` een droge run (verandert niets), met `apply` de
- * huisstijl op de gekozen hosts zetten en ontbrekende thema's uit de repo publiceren.
- */
 /** Themapakket (B4): huisstijl voor Authentik (login en e-mails) en NPM, als zip. */
 export async function downloadHuisstijlPackage(): Promise<void> {
   const file = await sendDownload(
@@ -289,6 +285,22 @@ export async function downloadHuisstijlPackage(): Promise<void> {
   saveBlob(file.blob, file.filename);
 }
 
+/** De e-mails van het themapakket met voorbeeldgegevens (R2-4); alleen als `enabled`. */
+export function useHuisstijlEmails(enabled: boolean) {
+  return useQuery({
+    queryKey: hostKeys.emails(),
+    queryFn: ({ signal }) =>
+      send(api.GET("/api/v1/hosts/huisstijl/pakket/emails", { signal })).then((r) => r.data),
+    enabled,
+    retry: shouldRetry,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/**
+ * `POST /hosts/huisstijl`: zonder `apply` een droge run (verandert niets), met `apply` de
+ * huisstijl op de gekozen hosts zetten en ontbrekende thema's uit de repo publiceren.
+ */
 export function useHuisstijlHosts() {
   const queryClient = useQueryClient();
   return useMutation<HuisstijlPlan, ApiError, HuisstijlRequest>({

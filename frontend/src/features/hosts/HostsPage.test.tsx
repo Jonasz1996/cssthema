@@ -577,6 +577,31 @@ describe("HostsPage", () => {
     });
   });
 
+  it("huisstijl: de e-mails van het themapakket bekijken", async () => {
+    const api = server()
+      .on("POST", "/api/v1/hosts/huisstijl", () =>
+        json({ applied: false, hosts: [], publish: [], missing: [] }),
+      )
+      .on("GET", "/api/v1/hosts/huisstijl/pakket/emails", () =>
+        json([
+          { name: "cssthema-wachtwoord-vergeten.html", html: "<p>Hallo Jonas</p>" },
+          { name: "cssthema-uitnodiging.html", html: "<p>Uitnodiging</p>" },
+        ]),
+      );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.click(screen.getByRole("button", { name: /Huisstijl op alle hosts/ }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Huisstijl op alle hosts" }));
+    fireEvent.click(dialog.getByRole("button", { name: "E-mails bekijken" }));
+    const frame = await screen.findByTitle("Voorbeeld van cssthema-wachtwoord-vergeten.html");
+    expect(frame.getAttribute("sandbox")).toBe("");
+    expect(frame.getAttribute("srcdoc")).toContain("Hallo Jonas");
+    fireEvent.change(screen.getByTestId("email-choice"), {
+      target: { value: "cssthema-uitnodiging.html" },
+    });
+    expect(screen.getByTitle("Voorbeeld van cssthema-uitnodiging.html")).toBeInTheDocument();
+  });
+
   it("huisstijl: droge run, dan toepassen op de getoonde hosts", async () => {
     const plan = {
       applied: false,

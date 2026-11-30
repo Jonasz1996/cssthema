@@ -282,5 +282,11 @@
   "huisstijlLight_uit": "Always dark",
   "driftVersionNow": "App version: {version}",
   "huisstijlPackage": "Pack for Authentik login, emails and NPM ⬇",
-  "huisstijlPackageHint": "Zip with the CSS for Authentik (Brands › Custom CSS), email templates for Authentik and the Stylus style for NPM: the places the NPM rule does not reach. Instructions are in LEESMIJ.txt."
+  "huisstijlPackageHint": "Zip with the CSS for Authentik (Brands › Custom CSS), email templates for Authentik and the Stylus style for NPM: the places the NPM rule does not reach. Instructions are in LEESMIJ.txt.",
+  "emailsOpen": "View emails",
+  "emailsTitle": "Emails in the theme pack",
+  "emailsDescription": "This is how the Authentik emails look with the house style, filled in with sample data. To install: see LEESMIJ.txt in the pack.",
+  "emailsLoading": "Loading emails…",
+  "emailsChoose": "Email",
+  "emailsFrame": "Preview of {name}"
 }
