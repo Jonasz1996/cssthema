@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
 import { useUrlText } from "@/lib/use-url-text";
+import { useThemes } from "@/api/queries/themes";
 import type { ServiceSummary } from "@/api/types";
 import {
   Button,
@@ -29,6 +30,7 @@ import {
   AGENT_CLEANUP_DAYS,
   cleanupCandidates,
   filterServices,
+  lastPublishByService,
   parseSnapshotFilter,
   SERVICE_ERROR_KEYS,
   SNAPSHOT_FILTERS,
@@ -40,6 +42,7 @@ const FILTER_LABELS: Record<SnapshotFilter, MessageKey> = {
   with: "services.filterWith",
   without: "services.filterWithout",
   clusterforge: "services.filterClusterforge",
+  changed: "services.filterChanged",
 };
 
 /**
@@ -79,7 +82,10 @@ export function ServicesPage() {
   const [askCleanup, setAskCleanup] = useState(false);
 
   const list = listOf(services.data);
-  const visible = filterServices(list, query, filter);
+  // Alleen voor de filter "veranderd na publicatie": de thema's met hun dienst.
+  const themes = useThemes({ limit: 200 }, { enabled: filter === "changed" });
+  const published = lastPublishByService(themes.data?.items ?? [], list);
+  const visible = filterServices(list, query, filter, published);
   const filtered = query.trim() !== "" || filter !== "all";
   const oldAgents = filter === "clusterforge" ? cleanupCandidates(list) : [];
 

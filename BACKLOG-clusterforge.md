@@ -4,6 +4,24 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 4 (1/12 nacht)
+
+CI op GitHub draait traag (Free-plan, 20 jobs voor zes projecten): lokaal getest, de CI moet
+per PR nog lopen.
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 35 | Editor: knop "Wat veranderde" in de melding "pagina veranderd" | cssthema | UX | ☑ #173 |
+| 36 | Services: filter "veranderd na publicatie" (pagina nieuwer dan het gekoppelde thema) | cssthema | UX | ☑ #175 |
+| 37 | Thema's: tag "pagina veranderd" op de themakaart | cssthema | UX | ☑ #174 |
+| 38 | `/snapshots/{id}/changes` met ETag en 304, zoals het document | cssthema | performance | ☑ #176 |
+| 39 | E2E: klassen in "Wat veranderde", knop in de editor, filter en tag "veranderd na publicatie" (Opruimen zit in de backendtests: e2e kan geen oude pagina maken) | cssthema | tests | ☑ #178 |
+| 40 | Docs: API-specificatie (docs/05) met agent-snapshots, changes en agent-cleanup | cssthema | docs | ☑ #179 |
+| 41 | "Verbinding testen" waarschuwt als de key meer mag dan pagina's aanleveren | ClusterForge | security | ☑ CF #330 |
+| 42 | Duidelijke uitleg bij 413 (pagina te groot) en 422 (zip ongeldig) van cssthema | ClusterForge | UX | ☑ CF #331 |
+| 43 | Keuze van de pagina's per ronde als pure functie met unittests (startpad, page, uit) | ClusterForge | tests | ☑ CF #332 |
+| 44 | Eventcatalogus aanvullen: actions via `s.event(...)` ontbraken, de test zag ze niet | ClusterForge | bug | ☑ CF #333 |
+
 ## Ronde 3 (30/11 nacht)
 
 CI op GitHub draaide op dat moment niet (wachtrij vol): elke PR is lokaal getest en meldt
@@ -21,7 +39,7 @@ in de beschrijving dat de CI nog moet lopen.
 | 31 | Editor: snapshotkeuze met een eigen groep "Van ClusterForge" | cssthema | UX | ☑ #167 |
 | 32 | Melding op Dashboard en Services als ClusterForge een dag niets meer controleerde | cssthema | monitoring | ☑ #168 |
 | 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☑ CF #323 |
-| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ◐ deze PR + CF |
+| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ☑ #171 + CF #326 |
 
 ## Ronde 2 (30/11 avond)
 
