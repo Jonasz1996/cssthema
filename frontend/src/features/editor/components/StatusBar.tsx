@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession, SaveState } from "../autosave/draft-session";
 import { useSessionValue } from "../autosave/sessions";
+import { cssStats } from "../lib/css-stats";
 import { createByteCounter, type SizeTone, sizeTone } from "../lib/css-size";
 import { countImportant, IMPORTANT_WARN_FROM } from "../lib/important";
 import { formatBytes } from "../lib/format";
@@ -85,6 +86,9 @@ export function StatusBar({
   const bytes = useSyncExternalStore(counter.subscribe, counter.getBytes);
   const maxBytes = useMeta().data?.css_max_bytes;
   const important = useSessionValue(session, (snapshot) => countImportant(snapshot.css), 0);
+  const rules = useSessionValue(session, (snapshot) => cssStats(snapshot.css).rules, 0);
+  const selectors = useSessionValue(session, (snapshot) => cssStats(snapshot.css).selectors, 0);
+  const lines = useSessionValue(session, (snapshot) => cssStats(snapshot.css).lines, 1);
   const view = saveStatusView(state, locale);
   const counts = lintCounts(lint);
   const actionKey =
@@ -169,6 +173,11 @@ export function StatusBar({
       ) : (
         <Cell>{formatBytes(bytes, locale)}</Cell>
       )}
+      <Cell title={tc("editor.lines", lines)}>
+        <span data-css-stats>
+          {tc("editor.rules", rules)} · {tc("editor.selectors", selectors)}
+        </span>
+      </Cell>
       {important > 0 && (
         <Cell
           className={important >= IMPORTANT_WARN_FROM ? "text-mid" : undefined}

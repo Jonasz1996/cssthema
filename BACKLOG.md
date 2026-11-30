@@ -41,7 +41,7 @@ elk een eigen PR, gestapeld op R10-10b (#213). Elke PR is lokaal getest; de CI m
 | R11-4 | Editor: "Kleuren in dit thema" (Ctrl+K): alle kleuren met een staal, klik springt naar het eerste gebruik. | editor | ✅ | #217 |
 | R11-5 | Themakaart: wie de draft het laatst wijzigde, en wanneer. | UX | ✅ | #219 |
 | R11-6 | Hosts: een hostnaam met één klik kopiëren. | UX | ✅ | #221 |
-| R11-7 | Editor: aantal regels en selectors in de statusbalk. | editor | ⏳ | |
+| R11-7 | Editor: aantal regels en selectors in de statusbalk. | editor | ✅ | #PRNR |
 | R11-8 | 404-pagina: knoppen naar de hoofdpagina's in plaats van alleen "terug". | UX | ⏳ | |
 | R11-9 | Tests: e2e voor ronde 11. | tests | ⏳ | |
 | R11-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 11. | docs | ⏳ | |
