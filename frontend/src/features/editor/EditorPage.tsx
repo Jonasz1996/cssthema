@@ -61,7 +61,7 @@ import { disposeThemeModel } from "./monaco/load";
 import type { ModelSnapshot } from "./monaco/providers";
 import { PreviewPane } from "./preview/PreviewPane";
 import { usePreviewSource } from "./preview/use-preview-source";
-import { EXPLORER_WIDTH, PREVIEW_SIZE, useEditorStore } from "./store";
+import { EXPLORER_WIDTH, nextFontSize, PREVIEW_SIZE, useEditorStore } from "./store";
 
 /** Het monolithische basisthema en de kernmodule die er (via modules.py) uit gemaakt is. */
 const GENERAL_THEME = "algemeen";
@@ -388,6 +388,24 @@ export function EditorPage() {
           hint: "Alt+Z",
           keywords: "wrap terugloop regels lang",
           run: () => setLayout({ wordWrap: !current.wordWrap }),
+        },
+        {
+          id: "font-bigger",
+          label: t("editor.fontBigger", { size: nextFontSize(current.fontSize, "bigger") }),
+          keywords: "lettergrootte groter zoom tekst font",
+          run: () => setLayout({ fontSize: nextFontSize(current.fontSize, "bigger") }),
+        },
+        {
+          id: "font-smaller",
+          label: t("editor.fontSmaller", { size: nextFontSize(current.fontSize, "smaller") }),
+          keywords: "lettergrootte kleiner zoom tekst font",
+          run: () => setLayout({ fontSize: nextFontSize(current.fontSize, "smaller") }),
+        },
+        {
+          id: "font-reset",
+          label: t("editor.fontReset"),
+          keywords: "lettergrootte standaard zoom tekst font",
+          run: () => setLayout({ fontSize: nextFontSize(current.fontSize, "reset") }),
         },
         {
           id: "minimap",

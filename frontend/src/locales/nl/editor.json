@@ -395,5 +395,8 @@
   "keyGoToLine": "Ga naar regel",
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "minimapOn": "Minimap tonen",
-  "minimapOff": "Minimap verbergen"
+  "minimapOff": "Minimap verbergen",
+  "fontBigger": "Letters groter ({size} px)",
+  "fontSmaller": "Letters kleiner ({size} px)",
+  "fontReset": "Lettergrootte standaard"
 }

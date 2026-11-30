@@ -395,5 +395,8 @@
   "keyGoToLine": "Go to line",
   "previewSourceChanged": "{label} · changed after publish",
   "minimapOn": "Show minimap",
-  "minimapOff": "Hide minimap"
+  "minimapOff": "Hide minimap",
+  "fontBigger": "Larger text ({size} px)",
+  "fontSmaller": "Smaller text ({size} px)",
+  "fontReset": "Default text size"
 }

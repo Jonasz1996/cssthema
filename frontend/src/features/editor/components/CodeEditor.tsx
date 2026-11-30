@@ -72,6 +72,7 @@ export function CodeEditor(props: CodeEditorProps) {
   const reducedMotion = useReducedMotion();
   const wordWrap = useEditorStore((state) => state.layout.wordWrap);
   const minimap = useEditorStore((state) => state.layout.minimap);
+  const fontSize = useEditorStore((state) => state.layout.fontSize);
   const editorRef = useRef<MonacoEditor | null>(null);
   const [mounted, setMounted] = useState(false);
   const latest = useRef(props);
@@ -224,8 +225,9 @@ export function CodeEditor(props: CodeEditorProps) {
         automaticLayout: true,
         fixedOverflowWidgets: true,
         fontFamily: MONACO_FONT_FAMILY,
-        fontSize: MONACO_FONT_SIZE,
-        lineHeight: MONACO_LINE_HEIGHT,
+        fontSize,
+        // Regelhoogte schaalt mee, in dezelfde verhouding als de standaard (R10-8).
+        lineHeight: Math.round((fontSize * MONACO_LINE_HEIGHT) / MONACO_FONT_SIZE),
         fontLigatures: false,
         tabSize: 2,
         insertSpaces: true,
