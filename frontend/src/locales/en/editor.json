@@ -394,6 +394,8 @@
   "settingsTags": "Tags",
   "settingsTagsHint": "Separated by commas, e.g. media, light. Click a tag on the theme card to filter by it.",
   "previewSourceAgent": "{host} · from ClusterForge",
+  "settingsTagsSuggest": "Existing tags:",
+  "settingsTagsAdd": "Add tag {tag}",
   "previewSourceChanged": "{label} · changed after publish",
   "showPrevious": "◐ Previous version of the page",
   "showCurrent": "↺ Back to the current version",

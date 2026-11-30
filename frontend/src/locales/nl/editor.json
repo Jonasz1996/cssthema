@@ -394,6 +394,8 @@
   "settingsTags": "Tags",
   "settingsTagsHint": "Gescheiden door komma's, bv. media, licht. Klik later op een tag op de themakaart om erop te filteren.",
   "previewSourceAgent": "{host} · van ClusterForge",
+  "settingsTagsSuggest": "Bestaande tags:",
+  "settingsTagsAdd": "Tag {tag} toevoegen",
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "showPrevious": "◐ Vorige versie van de pagina",
   "showCurrent": "↺ Terug naar de huidige versie",

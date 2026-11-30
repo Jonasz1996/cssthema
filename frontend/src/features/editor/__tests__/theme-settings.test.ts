@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeTheme, testId } from "@/api/testing/fixtures";
-import { themeSettingsForm, themeSettingsPatch } from "../lib/theme-settings";
+import { addTag, suggestTags, themeSettingsForm, themeSettingsPatch } from "../lib/theme-settings";
 
 const theme = makeTheme({
   name: "Proxmox",
@@ -50,5 +50,26 @@ describe("themeSettingsPatch", () => {
     expect(themeSettingsPatch(tagged, { ...themeSettingsForm(tagged), tags: "" })).toEqual({
       tags: [],
     });
+  });
+});
+
+describe("suggestTags en addTag (R9-6)", () => {
+  const themes = [{ tags: ["media", "licht"] }, { tags: ["media"] }, { tags: ["netwerk"] }];
+
+  it("stelt de meest gebruikte tags voor die nog niet in het veld staan", () => {
+    expect(suggestTags(themes, "")).toEqual(["media", "licht", "netwerk"]);
+    expect(suggestTags(themes, "media, ")).toEqual(["licht", "netwerk"]);
+    expect(suggestTags(themes, "media")).toEqual(["licht", "netwerk"]);
+  });
+
+  it("filtert op wat je na de laatste komma typt", () => {
+    expect(suggestTags(themes, "licht, ne")).toEqual(["netwerk"]);
+    expect(suggestTags(themes, "x, m")).toEqual(["media"]);
+  });
+
+  it("vervangt het begonnen woord en zet een komma klaar", () => {
+    expect(addTag("licht, ne", "netwerk")).toBe("licht, netwerk, ");
+    expect(addTag("", "media")).toBe("media, ");
+    expect(addTag("licht", "media")).toBe("licht, media, ");
   });
 });
