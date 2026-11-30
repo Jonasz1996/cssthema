@@ -8,6 +8,7 @@ import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/compon
 import { PageUpload } from "@/features/services/components/PageUpload";
 import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
+import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { type I18n, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession } from "../autosave/draft-session";
@@ -33,7 +34,12 @@ import { demoBodyHtml } from "./demo-page";
 import { demoTexts } from "./demo-texts";
 import { PreviewError, previewErrorText } from "./errors";
 import { buildSnapshotDocument, type SnapshotStack } from "./snapshot-document";
-import { DEMO_SOURCE, type PreviewSourceTheme, type SnapshotOption } from "./source";
+import {
+  changedSincePublish,
+  DEMO_SOURCE,
+  type PreviewSourceTheme,
+  type SnapshotOption,
+} from "./source";
 import { buildPreviewDocument } from "./srcdoc";
 import { templateFromDocument } from "../template/render";
 import { useBridge } from "./use-bridge";
@@ -741,6 +747,24 @@ export function PreviewPane({
             {errorText(stackError, i18n)}
           </Callout>
         )}
+        {srcdoc &&
+          source.selected &&
+          theme?.published_version &&
+          changedSincePublish(source.selected.snapshot, theme.published_version.created_at) && (
+            <Callout
+              tone="mid"
+              role="status"
+              className="mb-2"
+              data-testid="page-changed"
+              title={t("editor.pageChangedTitle")}
+            >
+              {t("editor.pageChangedBody", {
+                changed: formatRelativeTime(source.selected.snapshot.changedAt ?? "", locale),
+                published: formatDateTime(theme.published_version.created_at, locale),
+                n: theme.published_version.version_number,
+              })}
+            </Callout>
+          )}
         {srcdoc && tooLargeMax && (
           <Callout tone="mid" role="status" title={t("editor.previewTooLarge")}>
             {t("editor.previewTooLargeBody", {
