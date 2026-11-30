@@ -3,6 +3,7 @@ import { HealthError } from "@/api/client";
 import { useDashboard } from "@/api/queries/dashboard";
 import { useHealth } from "@/api/queries/health";
 import { useHostHealth } from "@/api/queries/hosts";
+import { useSystemInfo } from "@/api/queries/security";
 import type { Theme } from "@/api/types";
 import {
   Button,
@@ -33,6 +34,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { countOf, listOf } from "@/features/themes/lib/list";
 import { themeSeverity } from "@/features/themes/lib/status";
+import { lowDisks } from "./disks";
 import { type I18n, intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 
 /** Getal voor een KPI-tegel; "—" zolang het (nog) niet bekend is. */
@@ -88,6 +90,42 @@ function HealthRow({
     >
       {state === "error" ? healthErrorText(error, i18n) : t(hint)}
     </ItemRow>
+  );
+}
+
+/** Waarschuwing "schijf bijna vol" uit Beheer › Systeem (R4-10); alleen voor een Admin. */
+function DiskWarning() {
+  const { t, locale } = useI18n();
+  const info = useSystemInfo();
+  const low = lowDisks(info.data);
+  if (low.length === 0) return null;
+  return (
+    <Callout
+      tone="err"
+      data-disk-warning=""
+      title={`💾 ${t("dashboard.diskLowTitle")}`}
+      actions={
+        <ButtonLink variant="alt" size="sm" to="/settings">
+          {t("dashboard.diskLowAction")}
+        </ButtonLink>
+      }
+    >
+      <ul className="m-0 list-none p-0">
+        {low.map((disk) => (
+          <li key={disk.name}>
+            {t("dashboard.diskLowLine", {
+              name: disk.name,
+              path: disk.path,
+              percent: new Intl.NumberFormat(intlLocale(locale), {
+                style: "percent",
+                maximumFractionDigits: 0,
+              }).format((disk.free_bytes ?? 0) / (disk.total_bytes ?? 1)),
+            })}
+          </li>
+        ))}
+      </ul>
+      <p className="m-0 mt-1">{t("dashboard.diskLowHelp")}</p>
+    </Callout>
   );
 }
 
@@ -221,6 +259,8 @@ export function DashboardPage() {
           </>
         }
       />
+
+      <DiskWarning />
 
       {importable > 0 && (
         <Callout
