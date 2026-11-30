@@ -319,5 +319,8 @@
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst",
   "copyHost": "Hostnaam kopiëren",
   "copyHostNamed": "Kopieer {host}",
-  "hostCopied": "{host} gekopieerd"
+  "hostCopied": "{host} gekopieerd",
+  "onlyBare": "Zonder thema ({count})",
+  "onlyBareHint": "Hosts zonder stijlen: die krijgen niets van cssthema.",
+  "noBare": "Elke host heeft minstens één thema."
 }
