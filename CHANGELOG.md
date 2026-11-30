@@ -46,6 +46,13 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   Services sorteren op adres, naam of laatst veranderd (#183, #190, #191).
 - Hoogstens 20 agent-pagina's per dienst (409 voor een nieuwe daarboven) (#192).
 - Rechtentests voor push-keys, uitrol stap 9 en e2e voor rondes 4-6 (#178, #185, #188, #193).
+- Aangeleverde en geüploade pagina's verliezen ook `<meta http-equiv="refresh">`, `<base>`,
+  `<iframe>`, `<object>` en `<embed>` (#197).
+- `GET /api/v1/services` met `source=clusterforge`, `changed_since=` en `node=` voor scripts
+  en Zabbix; de lijst kost een vast aantal queries (#198, #203, #222).
+- Editor: met één klik de preview op de vorige versie van de pagina (#201).
+- Services: aantallen in de filterknoppen en zoeken op node, cluster en app (#218, #220).
+- Docs "Thema nakijken na een app-update" en e2e voor ronde 8 (#204, #224).
 
 ## [Nog niet uitgebracht]
 
