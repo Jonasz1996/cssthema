@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from cssthema.domain.hosts import normalize_hostname
+from cssthema.domain.hosts import normalize_hostname, per_app_marker
 
 RuleState = Literal["active", "old", "none"]
 
@@ -25,9 +25,10 @@ class NpmHost:
 
 
 def rule_state(advanced: str) -> RuleState:
-    """`active`: de regel van cssthema (`/host/$host.css`); `old`: een eigen sub_filter naar een
-    .css/.js (zoals vroeger); `none`: niets."""
-    if _HOST_RULE.search(advanced):
+    """`active`: de regel van cssthema (`/host/$host.css`) of het vaste blok per host (knop
+    NPM-config, `data-cssthema="vast-…"`); `old`: een eigen sub_filter naar een .css/.js (zoals
+    vroeger); `none`: niets."""
+    if _HOST_RULE.search(advanced) or per_app_marker(advanced):
         return "active"
     if _OLD_RULE.search(advanced):
         return "old"

@@ -4,6 +4,7 @@ import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
 import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
+import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
 import { exportAllThemes, useThemesInfinite } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -90,6 +91,13 @@ export function ThemesPage() {
   const themes = useThemesInfinite(apiFilters);
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
+  // Wanneer ClusterForge de app-pagina van de dienst van een thema het laatst zag veranderen
+  // (gekoppeld, of geraden uit de slug zoals in de editor).
+  const serviceList = listOf(useServices().data);
+  const pageChangedOf = (theme: Theme) => {
+    const service = serviceOfTheme(theme, serviceList);
+    return service ? lastPageChange(service) : null;
+  };
   // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
   // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.
   const hostList = useHosts().data;
@@ -102,7 +110,7 @@ export function ThemesPage() {
   }
 
   const shotsByService = new Map<string, ThemeShots>();
-  for (const service of useServices().data ?? []) {
+  for (const service of serviceList) {
     const snapshot = service.snapshots.find(
       (item) => item.screenshots.origineel || item.screenshots.met_thema,
     );
@@ -416,6 +424,7 @@ export function ThemesPage() {
                   theme={theme}
                   palette={theme.palette_id ? paletteById.get(theme.palette_id) : null}
                   busy={commands.busyIds.has(theme.id)}
+                  pageChangedAt={pageChangedOf(theme)}
                   onAction={onAction}
                   shots={theme.service_id ? shotsByService.get(theme.service_id) : null}
                   selectable={selecting}
