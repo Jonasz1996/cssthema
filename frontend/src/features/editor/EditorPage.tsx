@@ -40,6 +40,7 @@ import { MenuButton } from "./components/MenuButton";
 import { ProblemsPanel } from "./components/ProblemsPanel";
 import { PublishDialog } from "./components/PublishDialog";
 import { Splitter } from "./components/Splitter";
+import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
@@ -257,6 +258,7 @@ export function EditorPage() {
   // commando's mee, met de toestand van dat moment.
   const [paletteItems, setPaletteItems] = useState<PaletteItem[] | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
   const editorCommands = useRef<() => PaletteItem[]>(() => []);
 
@@ -382,6 +384,12 @@ export function EditorPage() {
           label: current.previewOpen ? t("editor.cmdHidePreview") : t("editor.cmdShowPreview"),
           hint: "Ctrl+\\",
           run: togglePreview,
+        },
+        {
+          id: "shortcuts",
+          label: t("editor.shortcuts"),
+          keywords: "sneltoetsen toetsen keyboard help",
+          run: () => setShortcutsOpen(true),
         },
         {
           id: "toggle-problems",
@@ -537,6 +545,15 @@ export function EditorPage() {
           <ButtonLink to={`/editor/${theme.id}/versions`} variant="alt" size="sm">
             {t("editor.versions")}
           </ButtonLink>
+          <Button
+            variant="alt"
+            size="sm"
+            onClick={() => setShortcutsOpen(true)}
+            aria-label={t("editor.shortcuts")}
+            title={t("editor.shortcuts")}
+          >
+            ?
+          </Button>
           <Button
             variant="alt"
             size="sm"
@@ -792,6 +809,7 @@ export function EditorPage() {
         empty={t("editor.paletteEmpty")}
       />
       <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       <StatusBar
         session={session}

@@ -660,6 +660,15 @@ describe("EditorPage", () => {
     expect(revealCalls).toEqual([[1, 21]]);
   });
 
+  it("shows the keyboard shortcuts from the ? button (R5-9)", async () => {
+    setup();
+    await editorTextarea();
+    fireEvent.click(screen.getByRole("button", { name: "Sneltoetsen" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sneltoetsen" });
+    expect(within(dialog).getByText("Shift+Alt+F")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Publiceren");
+  });
+
   it("formats the CSS with the Opmaken button (R4-6)", async () => {
     formatCalls.count = 0;
     setup();
