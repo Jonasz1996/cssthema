@@ -960,6 +960,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/services/agent-cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agent-snapshots die ClusterForge al lang niet meer zag opruimen */
+        post: operations["services_agent_cleanup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services/{service_id}": {
         parameters: {
             query?: never;
@@ -1280,6 +1297,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentCleanupRequest */
+        AgentCleanupRequest: {
+            /**
+             * Days
+             * @description Niet meer gezien door ClusterForge sinds.
+             * @default 30
+             */
+            days: number;
+        };
+        /**
+         * AgentCleanupResult
+         * @description Wat het opruimen van oude agent-snapshots weghaalde.
+         */
+        AgentCleanupResult: {
+            /**
+             * Snapshots
+             * @description Verwijderde snapshots (met hun vorige versies).
+             */
+            snapshots: number;
+            /**
+             * Services
+             * @description Diensten die daarna leeg waren en ook weg zijn.
+             */
+            services: number;
+        };
         /** AgentSnapshotResult */
         AgentSnapshotResult: {
             /**
@@ -6893,6 +6935,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceSummary"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    services_agent_cleanup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCleanupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentCleanupResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

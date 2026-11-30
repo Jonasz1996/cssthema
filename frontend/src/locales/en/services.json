@@ -163,5 +163,11 @@
   "changesTruncated": "The difference is large and cut off here.",
   "changesClasses": "Classes in the HTML",
   "changesNoneCss": "The CSS did not change, but the classes in the HTML did.",
+  "cleanup": "🧹 Clean up ({n})",
+  "cleanupHint": "Remove pages ClusterForge has not seen for {days} days",
+  "cleanupTitle": "Clean up old ClusterForge pages",
+  "cleanupText": "Pages ClusterForge has not checked for {days} days are removed, with their previous version. A service left empty is removed too. This concerns: {names}.",
+  "cleanupConfirm": "Clean up",
+  "cleanedUp": "Cleaned up {snapshots} pages and {services} services.",
   "appDetected": "Detected app (from the page)"
 }

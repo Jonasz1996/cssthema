@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useDeleteService, useServices } from "@/api/queries/services";
+import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
 import type { ServiceSummary } from "@/api/types";
 import {
   Button,
@@ -24,6 +24,8 @@ import { ChangesDialog, type ChangesTarget } from "./components/ChangesDialog";
 import { ScreenshotDialog, type ScreenshotTarget } from "./components/ScreenshotDialog";
 import { ServiceCard } from "./components/ServiceCard";
 import {
+  AGENT_CLEANUP_DAYS,
+  cleanupCandidates,
   filterServices,
   parseSnapshotFilter,
   SERVICE_ERROR_KEYS,
@@ -71,10 +73,28 @@ export function ServicesPage() {
   const [zoom, setZoom] = useState<ScreenshotTarget | null>(null);
   const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ServiceSummary | null>(null);
+  const cleanup = useAgentCleanup();
+  const [askCleanup, setAskCleanup] = useState(false);
 
   const list = listOf(services.data);
   const visible = filterServices(list, query, filter);
   const filtered = query.trim() !== "" || filter !== "all";
+  const oldAgents = filter === "clusterforge" ? cleanupCandidates(list) : [];
+
+  const confirmCleanup = () => {
+    cleanup.mutate(AGENT_CLEANUP_DAYS, {
+      onSuccess: (result) => {
+        setAskCleanup(false);
+        toast.ok(
+          t("services.cleanedUp", { snapshots: result.snapshots, services: result.services }),
+        );
+      },
+      onError: (error) => {
+        setAskCleanup(false);
+        toast.err(errorText(error, i18n, SERVICE_ERROR_KEYS));
+      },
+    });
+  };
 
   const confirmDelete = () => {
     const service = pendingDelete;
@@ -152,6 +172,16 @@ export function ServicesPage() {
           >
             ⟳ {t("services.refresh")}
           </Button>
+          {oldAgents.length > 0 && (
+            <Button
+              variant="mini"
+              data-testid="agent-cleanup"
+              title={t("services.cleanupHint", { days: AGENT_CLEANUP_DAYS })}
+              onClick={() => setAskCleanup(true)}
+            >
+              {t("services.cleanup", { n: oldAgents.length })}
+            </Button>
+          )}
         </div>
 
         {services.isPending ? (
@@ -202,6 +232,22 @@ export function ServicesPage() {
 
       <ScreenshotDialog target={zoom} onClose={() => setZoom(null)} />
       {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
+
+      <ConfirmDialog
+        open={askCleanup}
+        tone="danger"
+        busy={cleanup.isPending}
+        command={`cssthema services cleanup --days ${AGENT_CLEANUP_DAYS}`}
+        title={t("services.cleanupTitle")}
+        confirmLabel={`⚡ ${t("services.cleanupConfirm")}`}
+        onConfirm={confirmCleanup}
+        onCancel={() => setAskCleanup(false)}
+      >
+        {t("services.cleanupText", {
+          days: AGENT_CLEANUP_DAYS,
+          names: oldAgents.map((service) => service.hostname).join(", "),
+        })}
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={pendingDelete !== null}
