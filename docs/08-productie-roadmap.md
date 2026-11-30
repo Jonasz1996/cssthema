@@ -64,7 +64,7 @@ flowchart LR
 | `/themes/{slug}.user.js` (userscript, injecteert in document + open shadow roots via `adoptedStyleSheets` en MutationObserver) | F-CD-09 |
 | `/themes/{slug}.ha.yaml` (Home Assistant theme: palet → HA-variabelen) | F-CD-09 |
 | Injectie-test-job (link aanwezig, CSS geladen, CSP-overtredingen gedetecteerd via Playwright console) | F-IN-03 |
-| Element-inspector in preview | F-ED-09 |
+| Element-inspector in preview — *gebouwd*: 🎯 Element kiezen (klik → regel in de editor met de huidige kleuren), regel onder de cursor licht op in de preview | F-ED-09 |
 | Selector health check na crawl + dashboard-waarschuwing | F-TM-10 |
 
 ## 5. v0.8 — Operations

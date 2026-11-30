@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
+import { useServices } from "@/api/queries/services";
 import { useThemesInfinite } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -20,7 +21,7 @@ import {
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
 import { NewThemeDialog } from "./components/NewThemeDialog";
-import { ThemeCard } from "./components/ThemeCard";
+import { ThemeCard, type ThemeShots } from "./components/ThemeCard";
 import { useDebouncedValue } from "./hooks/use-debounced-value";
 import { useThemeCommands } from "./hooks/use-theme-commands";
 import { editorPath, type ThemeAction } from "./lib/actions";
@@ -87,6 +88,20 @@ export function ThemesPage() {
   const themes = useThemesInfinite(apiFilters);
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
+  // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
+  const shotsByService = new Map<string, ThemeShots>();
+  for (const service of useServices().data ?? []) {
+    const snapshot = service.snapshots.find(
+      (item) => item.screenshots.origineel || item.screenshots.met_thema,
+    );
+    if (snapshot) {
+      shotsByService.set(service.id, {
+        hostname: service.hostname,
+        before: snapshot.screenshots.origineel,
+        after: snapshot.screenshots.met_thema,
+      });
+    }
+  }
   const commands = useThemeCommands();
 
   const filterKey = `${JSON.stringify(apiFilters)}|${filters.status}`;
@@ -310,6 +325,7 @@ export function ThemesPage() {
                   palette={theme.palette_id ? paletteById.get(theme.palette_id) : null}
                   busy={commands.busyIds.has(theme.id)}
                   onAction={onAction}
+                  shots={theme.service_id ? shotsByService.get(theme.service_id) : null}
                 />
               </li>
             ))}
