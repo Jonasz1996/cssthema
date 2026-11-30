@@ -168,6 +168,8 @@ export function UsersPage() {
           <div role="search" className="mb-2 flex flex-wrap items-center gap-2">
             <Input
               type="search"
+              data-slash-search
+              aria-keyshortcuts="/"
               value={query}
               onChange={(event) => setParam("q", event.target.value)}
               placeholder={t("users.searchPlaceholder")}

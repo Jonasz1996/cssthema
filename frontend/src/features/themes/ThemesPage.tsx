@@ -316,6 +316,8 @@ export function ThemesPage() {
       >
         <Input
           type="search"
+          data-slash-search
+          aria-keyshortcuts="/"
           value={filters.q}
           onChange={(event) => update({ q: event.target.value })}
           placeholder={t("themes.searchPlaceholder")}

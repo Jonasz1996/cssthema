@@ -497,6 +497,8 @@ export function HostsPage() {
         <div role="search" className="mb-2 flex flex-wrap items-center gap-2">
           <Input
             type="search"
+            data-slash-search
+            aria-keyshortcuts="/"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("hosts.searchPlaceholder")}
