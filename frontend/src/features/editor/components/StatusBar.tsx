@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { DraftSession, SaveState } from "../autosave/draft-session";
 import { useSessionValue } from "../autosave/sessions";
 import { createByteCounter, type SizeTone, sizeTone } from "../lib/css-size";
+import { countImportant, IMPORTANT_WARN_FROM } from "../lib/important";
 import { formatBytes } from "../lib/format";
 import { type SaveStatusView, saveStatusView } from "../lib/save-status";
 import { lintCounts } from "../lint-markers";
@@ -83,6 +84,7 @@ export function StatusBar({
   const counter = useMemo(() => createByteCounter(session), [session]);
   const bytes = useSyncExternalStore(counter.subscribe, counter.getBytes);
   const maxBytes = useMeta().data?.css_max_bytes;
+  const important = useSessionValue(session, (snapshot) => countImportant(snapshot.css), 0);
   const view = saveStatusView(state, locale);
   const counts = lintCounts(lint);
   const actionKey =
@@ -166,6 +168,14 @@ export function StatusBar({
         </Cell>
       ) : (
         <Cell>{formatBytes(bytes, locale)}</Cell>
+      )}
+      {important > 0 && (
+        <Cell
+          className={important >= IMPORTANT_WARN_FROM ? "text-mid" : undefined}
+          title={t("editor.importantTitle")}
+        >
+          <span data-important-count>{tc("editor.important", important)}</span>
+        </Cell>
       )}
       {cursor && (
         <Cell>{t("editor.cursorPosition", { line: cursor.line, column: cursor.column })}</Cell>
