@@ -45,7 +45,7 @@ lokaal getest (backend pytest, vitest, e2e waar relevant); de CI moet nog lopen 
 | R7-7 | Toegankelijkheid: 🟰 Hosts, Paletten en Beheer hadden al een axe-test (R3-8). Nieuw: axe ook met een open dialoog (Nieuwe host, Nieuw thema). | tests | ✅ | #148 |
 | R7-8 | Beheer: het audit log filteren op actie (bv. `theme.`), met de filter in de adresbalk zodat een gefilterde lijst te delen is. | UX | ✅ | #149 |
 | R7-9 | Tests: e2e voor CSV-download, palet exporteren/importeren en de wachtwoordmeter. | tests | ✅ | #150 |
-| R7-10 | Docs: `docs/functies.md`, runbook en CHANGELOG bij met ronde 7. | docs | ⏳ | |
+| R7-10 | Docs: `docs/functies.md`, runbook en CHANGELOG bij met ronde 7. | docs | ✅ | #151 |
 
 ## Ronde 6
 

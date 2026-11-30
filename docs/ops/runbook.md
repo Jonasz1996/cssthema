@@ -101,7 +101,8 @@ AUTH_MODE=oidc bash /opt/cssthema/deploy/debian/install.sh
 ## 5. Een API-key is uitgelekt
 
 1. 🔐 Beheer → API-keys → **Intrekken** bij die key. Vanaf dat moment geeft hij 401.
-2. Beheer → Logboek: zoek rijen met *via API-key* om te zien wat er met de key gebeurde.
+2. Beheer → Logboek: zoek rijen met *via API-key* om te zien wat er met de key gebeurde. Het
+   zoekveld filtert op actie (`apikey.`, `theme.`); de link (`/settings?audit=apikey.`) kan je delen.
 3. Maak een nieuwe key en zet die waar de oude stond (Uptime Kuma, `/etc/zabbix/cssthema-api.header`).
 
 Voorkomen: keys met *90 d ongebruikt* in de lijst heeft niets meer nodig; trek ze in.
