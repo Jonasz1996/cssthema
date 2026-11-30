@@ -7,7 +7,7 @@ from sqlalchemy import String, case, or_, select
 from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cssthema.db.models import HostBinding, Service
+from cssthema.db.models import DomSnapshot, HostBinding, Service
 from cssthema.domain.hosts import DEFAULT_HOST, normalize_hostname
 
 
@@ -65,6 +65,38 @@ async def service_hostnames(session: AsyncSession) -> list[str]:
             continue
     names.discard(DEFAULT_HOST)
     return sorted(names)
+
+
+async def agent_versions(session: AsyncSession) -> dict[str, str]:
+    """Per hostnaam de app-versie die een ClusterForge-agent het laatst meestuurde (R2-2).
+
+    De agent kent de versie exact (hij draait de app), dus die gaat voor op wat de thema-controle
+    uit de pagina raadt. Hosts zonder agent-snapshot met versie ontbreken.
+    """
+    rows = await session.execute(
+        select(Service.base_url, DomSnapshot.capture_info, DomSnapshot.created_at)
+        .join(DomSnapshot, DomSnapshot.service_id == Service.id)
+        .where(
+            Service.deleted_at.is_(None),
+            DomSnapshot.capture_info["bron"].astext == "clusterforge",
+        )
+    )
+    best: dict[str, tuple[str, str]] = {}
+    for base_url, info, created_at in rows:
+        agent = (info or {}).get("agent")
+        if not isinstance(agent, dict):
+            continue
+        version = agent.get("app_versie")
+        if not isinstance(version, str) or not version.strip():
+            continue
+        try:
+            name = normalize_hostname(base_url if "://" in base_url else f"https://{base_url}")
+        except ValueError:
+            continue
+        moment = str(agent.get("gecontroleerd") or created_at.isoformat())
+        if name not in best or moment > best[name][0]:
+            best[name] = (moment, version.strip()[:120])
+    return {name: version for name, (_, version) in best.items()}
 
 
 async def rename_style(session: AsyncSession, old: str, new: str) -> list[str]:

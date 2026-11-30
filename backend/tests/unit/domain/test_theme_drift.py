@@ -115,3 +115,13 @@ def test_version_change_lands_in_drift_and_webhook_text() -> None:
     assert text == "jellyfin.example.be: app-update 10.10.3 → 10.11.0 breekt het thema (.login)"
     same = d.compare(old, old, frozenset())
     assert d.version_change(same.to_json()) is None
+
+
+def test_version_from_an_agent_wins_and_survives_json() -> None:
+    page = d.parse_page('<script src="/web/10.10.3/main.js"></script>')
+    assert page.version == "10.10.3"
+    reported = page.with_reported_version("10.10.4")
+    assert reported.version == "10.10.4"
+    assert reported.fingerprint == page.fingerprint  # telt niet mee in de vingerafdruk
+    assert d.Page.from_json(reported.to_json()).version == "10.10.4"
+    assert page.with_reported_version("").version == "10.10.3"

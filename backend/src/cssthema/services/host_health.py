@@ -269,6 +269,7 @@ async def run_check(
         async with sessionmaker() as session:
             bindings = await host_repo.list_bindings(session)
             services = await host_repo.service_hostnames(session)
+            versions = await host_repo.agent_versions(session)
         hostnames = check_hostnames(
             [(b.hostname, b.enabled) for b in bindings], services, settings.never_inject_hosts
         )
@@ -295,7 +296,7 @@ async def run_check(
             previous, _ = await check_results(redis)
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
-            results = await apply_drift(redis, results, themes, bundles)
+            results = await apply_drift(redis, results, themes, bundles, versions)
             await notify(settings, previous, results, http=webhook_client)
             await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
@@ -491,8 +492,12 @@ async def apply_drift(
     results: list[tuple[str, dict[str, Any]]],
     theme_css: Callable[[str], Awaitable[str]],
     bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
+    agent_versions: dict[str, str] | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
     """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij.
+
+    `agent_versions` (hostnaam → versie) komt van ClusterForge-agents en gaat voor op de versie
+    die we uit de pagina raden.
 
     `bundle_texts` geeft de scripts/stylesheets van de app; die halen we alleen op als de app
     veranderde (of de basis ze nog niet had), anders nemen we over wat de basis vond.
@@ -516,6 +521,8 @@ async def apply_drift(
             out.append((name, result))
             continue
         page = theme_drift.Page.from_json(raw_page)
+        if agent_versions and agent_versions.get(name):
+            page = page.with_reported_version(agent_versions[name])
         try:
             tokens = await tokens_for(await theme_css(name))
         except Exception as exc:
