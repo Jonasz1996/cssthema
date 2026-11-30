@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import { api, saveBlob, send, sendDownload, shouldRetry } from "../client";
 import type { components } from "../schema";
 
@@ -88,15 +94,25 @@ export function useRevokeApiKey() {
   });
 }
 
-export function useAudit(pageSize = 50) {
+/** Audit log, nieuwste eerst; `action` filtert op het begin van de actie (bv. `theme.`). */
+export function useAudit(pageSize = 50, action = "") {
+  const prefix = action.trim();
   return useInfiniteQuery({
-    queryKey: [...securityKeys.audit, pageSize],
+    queryKey: [...securityKeys.audit, pageSize, prefix],
+    // Bij een andere filter de vorige lijst tonen tot de nieuwe er is (geen flits naar "laden").
+    placeholderData: keepPreviousData,
     initialPageParam: null as number | null,
     queryFn: async ({ pageParam, signal }) =>
       (
         await send(
           api.GET("/api/v1/audit", {
-            params: { query: { limit: pageSize, before_id: pageParam ?? undefined } },
+            params: {
+              query: {
+                limit: pageSize,
+                before_id: pageParam ?? undefined,
+                action: prefix || undefined,
+              },
+            },
             signal,
           }),
         )

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, Fragment, useState } from "react";
+import { useSearchParams } from "react-router";
 import { isApiError } from "@/api/client";
 import {
   API_KEY_SCOPES,
@@ -420,7 +421,20 @@ function AuditExport() {
 
 function AuditSection() {
   const { t } = useI18n();
-  const audit = useAudit();
+  // De filter staat in de adresbalk (R7-8): `/settings?audit=theme.` is te delen en blijft na F5.
+  const [params, setParams] = useSearchParams();
+  const filter = params.get("audit") ?? "";
+  const setFilter = (value: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set("audit", value);
+        else next.delete("audit");
+        return next;
+      },
+      { replace: true },
+    );
+  const audit = useAudit(50, filter);
   const rows = audit.data?.pages.flatMap((page) => page.items) ?? [];
   const columns: TableColumn<AuditEntry>[] = [
     { key: "at", header: t("beheer.at"), cell: (entry) => when(entry.at) },
@@ -440,8 +454,25 @@ function AuditSection() {
   ];
   const forbidden = isApiError(audit.error) && audit.error.status === 403;
   return (
-    <Category title={t("beheer.audit")} meta={t("beheer.auditHint")} defaultOpen={false}>
+    <Category
+      title={t("beheer.audit")}
+      meta={t("beheer.auditHint")}
+      defaultOpen={params.has("audit")}
+    >
       <div className="px-3.5 pb-3">
+        {!forbidden && (
+          <div role="search" className="mb-2.5">
+            <Input
+              type="search"
+              value={filter}
+              maxLength={80}
+              onChange={(event) => setFilter(event.target.value)}
+              placeholder={t("beheer.auditFilterPlaceholder")}
+              aria-label={t("beheer.auditFilter")}
+              className="max-w-[360px]"
+            />
+          </div>
+        )}
         {audit.isPending ? (
           <Loading />
         ) : forbidden ? (

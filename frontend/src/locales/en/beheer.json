@@ -61,5 +61,7 @@
   "staleCallout_other": "{count} keys have not been used for {days} days. Revoke them if nothing needs them.",
   "systemBackup": "Backup",
   "systemBackupLine": "last {backup} · test restore {check}",
-  "systemNever": "never"
+  "systemNever": "never",
+  "auditFilter": "Filter audit log by action",
+  "auditFilterPlaceholder": "Filter by action, e.g. theme. or auth.login"
 }
