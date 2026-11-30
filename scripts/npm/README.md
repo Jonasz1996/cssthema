@@ -69,6 +69,8 @@ python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
 - **Terug naar de regel met `$host`:** draai het script zonder `--per-app`. Een vast blok staat tussen `# cssthema` en `# /cssthema` en wordt dus gewoon vervangen.
 - **Overgeslagen** met `koppeling … staat uit in cssthema`, `geen koppeling in cssthema (ook geen *)` of `niets te laden`: zet de koppeling op *Hosts* aan of geef ze thema's, en draai opnieuw.
 
+Linkt een host naar een thema of script dat niet op cssthema staat (niet gepubliceerd, of een tikfout op *Hosts*), dan meldt de samenvatting dat onder *Let op* per host: die link geeft 404 in de app. De knop **⧉ NPM-config** toont hetzelfde.
+
 Na een wijziging van de thema's van een host op *Hosts* draai je het opnieuw: alleen de hosts waarvan het blok veranderde, worden *gewijzigd*. De controle op *Hosts* meldt een verouderd blok (*Vast blok verouderd*).
 
 ## Wat het verandert
