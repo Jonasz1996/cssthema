@@ -145,8 +145,17 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert pushed.status_code == 200, pushed.text
-    for method, path in (("GET", "/api/v1/services"), ("GET", "/api/v1/themes")):
-        denied = await api.client.request(method, path, headers=headers)
+    snapshot = pushed.json()["snapshot_id"]
+    service = pushed.json()["service_id"]
+    for method, path in (
+        ("GET", "/api/v1/services"),
+        ("GET", "/api/v1/themes"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/document"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/changes"),
+        ("POST", "/api/v1/services/agent-cleanup"),
+        ("DELETE", f"/api/v1/services/{service}"),
+    ):
+        denied = await api.client.request(method, path, headers=headers, json={"days": 30})
         assert denied.status_code == 403, path
         assert denied.json()["code"] == "forbidden_scope"
     upload = await api.client.post(
@@ -156,6 +165,19 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert upload.status_code == 403
+
+
+async def test_read_only_key_cannot_clean_up(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "lezer", "scopes": ["services:read"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    assert (await api.client.get("/api/v1/services", headers=headers)).status_code == 200
+    denied = await api.client.post(
+        "/api/v1/services/agent-cleanup", json={"days": 30}, headers=headers
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "forbidden_role"
 
 
 async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
@@ -277,6 +299,16 @@ async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> 
     assert changes["truncated"] is False
     assert changes["classes_added"] == [] and changes["classes_removed"] == []
 
+    # Zelfde paar: 304 zonder opnieuw te diffen; een nieuwe pagina geeft een nieuwe ETag.
+    etag = response.headers["ETag"]
+    url = f"/api/v1/snapshots/{first['snapshot_id']}/changes"
+    cached = await api.client.get(url, headers={"If-None-Match": f"W/{etag}"})
+    assert cached.status_code == 304 and cached.headers["ETag"] == etag
+    await push(api, name, agent_zip(".kaart{color:green;margin:0}"), app_version="2.14.0")
+    fresh = await api.client.get(url, headers={"If-None-Match": etag})
+    assert fresh.status_code == 200 and fresh.headers["ETag"] != etag
+    assert "+color:green;" in fresh.json()["unified"]
+
 
 async def test_changes_list_classes_that_came_and_went_in_the_html(api: Api) -> None:
     name = host()
@@ -361,6 +393,25 @@ async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) ->
     assert 'alt="onerror=bewaard"' in body
 
 
+async def test_agent_snapshot_keeps_no_redirects_base_or_embeds(api: Api) -> None:
+    html = (
+        '<html><head><title>x</title><meta http-equiv="Refresh" content="0; url=https://elders">'
+        '<meta charset="utf-8"><base href="https://elders/"></head><body>'
+        '<iframe src="https://elders/x"><p>binnen</p></iframe>'
+        '<object data="x.swf"><embed src="x.swf"></object><embed src="y.swf">'
+        '<div class="kaart">blijft</div></body></html>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("index.html", html)
+    out = await push(api, host(), buffer.getvalue())
+    document = (await api.client.get(f"/api/v1/snapshots/{out['snapshot_id']}/document")).json()
+    body = document["html"].lower()
+    for gone in ("refresh", "<base", "<iframe", "binnen", "<object", "<embed", "swf"):
+        assert gone not in body, gone
+    assert '<div class="kaart">blijft</div>' in body and "charset" in body
+
+
 async def _age(engine: AsyncEngine, hostname: str) -> None:
     """Laat ClusterForge deze host lang geleden voor het laatst gezien hebben."""
     async with engine.begin() as conn:
@@ -392,3 +443,75 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     assert again.json() == {"snapshots": 0, "services": 0}
     too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
     assert too_short.status_code == 422
+
+
+async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cssthema.services import page_upload
+
+    monkeypatch.setattr(page_upload, "MAX_AGENT_PAGES", 3)
+    name = host()
+    for page in ("start", "login", "instellingen"):
+        await push(api, name, agent_zip(), page=page)
+    # Een bestaande pagina bijwerken (ook met een vorige versie) blijft mogen.
+    await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": name, "page": "vierde"},
+    )
+    assert response.status_code == 409, response.text
+    assert "3 pagina's" in response.json()["detail"]
+    # Een andere host heeft zijn eigen grens.
+    await push(api, host(), agent_zip(), page="vierde")
+
+
+async def test_services_filter_on_source_and_changed_since(api: Api) -> None:
+    name = host()
+    await push(api, name, agent_zip())
+    response = await api.client.get("/api/v1/services", params={"source": "clusterforge"})
+    assert response.status_code == 200
+    listed = response.json()
+    assert name in [s["hostname"] for s in listed]
+    assert all(any(p["agent"] for p in s["snapshots"]) for s in listed)
+
+    later = "2999-01-01T00:00:00Z"
+    response = await api.client.get("/api/v1/services", params={"changed_since": later})
+    assert response.status_code == 200 and response.json() == []
+    response = await api.client.get(
+        "/api/v1/services",
+        params={"source": "clusterforge", "changed_since": "2000-01-01T00:00:00"},
+    )
+    assert name in [s["hostname"] for s in response.json()]
+    bad = await api.client.get("/api/v1/services", params={"source": "vastleggen"})
+    assert bad.status_code == 422
+
+
+async def test_service_list_uses_a_fixed_number_of_queries(api: Api) -> None:
+    """Meer diensten en snapshots mogen geen extra queries kosten (geen N+1)."""
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine
+
+    statements: list[str] = []
+
+    def count(*args: Any) -> None:
+        statements.append(args[2])
+
+    async def queries() -> int:
+        statements.clear()
+        event.listen(Engine, "before_cursor_execute", count)
+        try:
+            response = await api.client.get("/api/v1/services")
+        finally:
+            event.remove(Engine, "before_cursor_execute", count)
+        assert response.status_code == 200
+        return len(statements)
+
+    await push(api, host(), agent_zip())
+    await queries()  # de eerste vraag laadt nog instellingen in de cache
+    few = await queries()
+    for _ in range(8):
+        name = host()
+        await push(api, name, agent_zip(), page="start")
+        await push(api, name, agent_zip(), page="login")
+        await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
+    assert await queries() == few

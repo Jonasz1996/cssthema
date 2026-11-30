@@ -15,7 +15,7 @@ PARAM publieke_url string https://cssthema.jbogaert.be   # het CSS-domein in NPM
 PARAM vertrouwd string 192.168.0.0/16 # wie de api mag gebruiken: je LAN en NPM (TRUSTED_PROXIES)
 # Hosts die nooit een thema krijgen (Authentik en de NPM-beheerpagina's), komma-gescheiden.
 PARAM nooit_thema string authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be
-PARAM aanmelden string geen           # geen, lokaal of oidc (AUTH_MODE)
+PARAM aanmelden string lokaal         # lokaal, oidc of geen (AUTH_MODE); geen = open, afgeraden
 
 APT git ca-certificates curl
 

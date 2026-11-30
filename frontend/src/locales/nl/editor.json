@@ -25,7 +25,7 @@
   "downloadDraft": "Draft",
   "downloadDraftHint": "wat nu in de editor staat",
   "downloadUserstyle": "Userstyle voor Stylus (.user.css)",
-  "downloadUserstyleHint": "De live versie, alleen op de gekoppelde dienst: voor apps waar NPM niets kan injecteren",
+  "downloadUserstyleHint": "De live versie, alleen op de gekoppelde dienst; Stylus werkt hem daarna zelf bij. Voor apps waar NPM niets kan injecteren",
   "downloadUserstyleNoService": "Koppel het thema eerst aan een dienst (🔗 in de preview)",
   "downloadBundle": "Bundel (.zip)",
   "downloadBundleHint": "CSS, metadata en alle versies",
@@ -392,5 +392,9 @@
   "settingsTagsSuggest": "Bestaande tags:",
   "settingsTagsAdd": "Tag {tag} toevoegen",
   "goToLine": "Ga naar regel…",
-  "keyGoToLine": "Ga naar regel"
+  "keyGoToLine": "Ga naar regel",
+  "previewSourceChanged": "{label} · veranderd na publicatie",
+  "showPrevious": "◐ Vorige versie van de pagina",
+  "showCurrent": "↺ Terug naar de huidige versie",
+  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update)."
 }
