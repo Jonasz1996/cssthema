@@ -4,7 +4,7 @@ import { useEffect } from "react";
 export const SLASH_SEARCH_ATTR = "data-slash-search";
 
 /** Typt de gebruiker in een veld, dan is `/` gewoon een teken. */
-function isEditable(target: EventTarget | null): boolean {
+export function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
