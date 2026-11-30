@@ -43,7 +43,7 @@ Ronde 4 is af (#110 → #119). Volgende punten, elk een eigen PR, gestapeld op R
 | R5-7 | Tests: testdekking voor de frontend in CI, met een drempel (zoals R4-8 voor de backend). | tests | ✅ | #126 |
 | R5-8 | Docs: `docs/functies.md` en het runbook bijwerken met ronde 3 en 4 (Overal afmelden, Systeem, CSS zoeken, hosts exporteren). | docs | ✅ | #127 |
 | R5-9 | Editor: overzicht van de sneltoetsen (knop `?` en in het commandopalet). | UX | ✅ | #128 |
-| R5-10 | Zabbix: items voor databasegrootte en vrije ruimte van `storage`, uit `GET /api/v1/system`. | monitoring | ✅ | #PRNR |
+| R5-10 | Zabbix: items voor databasegrootte en vrije ruimte van `storage`, uit `GET /api/v1/system`. | monitoring | ✅ | #129 |
 
 ## Ronde 4
 
