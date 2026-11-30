@@ -41,3 +41,20 @@ test("commandopalet, snel openen en de preview zonder thema", async ({ page, api
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`/editor/${other.id}`));
 });
+
+/** R4-6: "Opmaken" zet ingedikte CSS netjes onder elkaar (de CSS-formatter van Monaco). */
+test("opmaken zet de CSS onder elkaar", async ({ page, api }) => {
+  const slug = uniqueSlug("opmaak");
+  const theme = await api.createTheme({
+    name: `E2E opmaak ${slug.slice(-8)}`,
+    slug,
+    css: ".a{color:red;background:blue}",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+  const lines = page.locator(".monaco-editor .view-lines .view-line");
+  await expect(lines).toHaveCount(1);
+  await page.getByRole("button", { name: "Opmaken" }).click();
+  await expect(lines).toHaveCount(4);
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText(/color:\s+red;/);
+});

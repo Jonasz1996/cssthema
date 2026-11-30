@@ -359,5 +359,7 @@
   "cmdShowProblems": "Problemen tonen",
   "cmdHideProblems": "Problemen verbergen",
   "publishCompare": "Eerst naast elkaar bekijken",
-  "publishCompareHint": "Sluit dit venster en toont de draft en de live versie naast elkaar in de preview, op dezelfde pagina."
+  "publishCompareHint": "Sluit dit venster en toont de draft en de live versie naast elkaar in de preview, op dezelfde pagina.",
+  "format": "Opmaken",
+  "formatHint": "De CSS netjes inspringen en uitlijnen (Shift+Alt+F); Ctrl+Z maakt het ongedaan"
 }

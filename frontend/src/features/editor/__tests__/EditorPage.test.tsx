@@ -22,7 +22,7 @@ import { fx } from "@/lib/fx";
 import { createMemoryBuffer, draftBuffer } from "../autosave/buffer";
 import { ensureSession, hasUnsavedChanges, peekSession, resetSessions } from "../autosave/sessions";
 import { EditorPage } from "../EditorPage";
-import { revealCalls } from "./mocks/reveal-calls";
+import { formatCalls, revealCalls } from "./mocks/reveal-calls";
 import { resetBridgeCache } from "../preview/bridge";
 import { usePreviewSourceStore } from "../preview/source";
 import { DEFAULT_LAYOUT, MAX_TABS, useEditorStore } from "../store";
@@ -650,6 +650,16 @@ describe("EditorPage", () => {
     useEditorStore.getState().setLayout({ problemsOpen: true });
     fireEvent.click(await screen.findByRole("button", { name: /unknown-property/ }));
     expect(revealCalls).toEqual([[1, 21]]);
+  });
+
+  it("formats the CSS with the Opmaken button (R4-6)", async () => {
+    formatCalls.count = 0;
+    setup();
+    await editorTextarea();
+    const button = screen.getByRole("button", { name: "Opmaken" });
+    expect(button).toHaveAttribute("title", expect.stringContaining("Shift+Alt+F"));
+    fireEvent.click(button);
+    expect(formatCalls.count).toBe(1);
   });
 
   it("offers the Stylus userstyle only once the theme is linked to a service", async () => {
