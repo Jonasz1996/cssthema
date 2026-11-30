@@ -21,9 +21,9 @@
 # DASHBOARD_HOST, EXCLUDED_HOSTS, TRUSTED_PROXIES, PUBLIC_BASE_URL of AUTH_MODE opnieuw mee, dan
 # worden die in de configuratie aangepast.
 #
-# Aanmelden op het dashboard (standaard uit):
-#   AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
-# en daarna een account maken met cssthema-account nieuw (docs/ops/accounts.md).
+# Aanmelden op het dashboard is verplicht (AUTH_MODE=lokaal, ook op het LAN). Zonder account
+# maakt dit script een admin-account (ADMIN_EMAIL, standaard admin@cssthema) en toont het
+# tijdelijke wachtwoord. Open dashboard zonder login (afgeraden): AUTH_MODE=geen bash install.sh
 # Via Authentik (OIDC), met de lokale accounts als noodweg (docs/ops/authentik-login.md):
 #   AUTH_MODE=oidc OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 set -euo pipefail
@@ -47,6 +47,10 @@ case $ARG_AUTH_MODE in
         exit 1
         ;;
 esac
+# E-mailadres van het admin-account dat dit script maakt als er nog geen lokaal account is.
+ARG_ADMIN_EMAIL=${ADMIN_EMAIL:-admin@cssthema}
+[[ $ARG_ADMIN_EMAIL =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] ||
+    { printf 'cssthema-install: ongeldig ADMIN_EMAIL: %s\n' "$ARG_ADMIN_EMAIL" >&2; exit 1; }
 # Authentik (AUTH_MODE=oidc); groepen komma-gescheiden, zonder spaties in de namen.
 ARG_OIDC_ISSUER=${OIDC_ISSUER:-}
 ARG_OIDC_CLIENT_ID=${OIDC_CLIENT_ID:-}
@@ -158,10 +162,10 @@ REDIS_URL=redis://localhost:6379/0
 SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
-# Aanmelden op het dashboard: geen (iedereen in TRUSTED_PROXIES mag alles), lokaal (eigen
-# accounts met wachtwoord en MFA; beheren met cssthema-account, zie docs/ops/accounts.md) of
-# oidc (via Authentik, lokale accounts als noodweg; zie docs/ops/authentik-login.md).
-AUTH_MODE=geen
+# Aanmelden op het dashboard: lokaal (eigen accounts met wachtwoord en MFA; beheren met
+# cssthema-account, zie docs/ops/accounts.md), oidc (via Authentik, lokale accounts als noodweg;
+# zie docs/ops/authentik-login.md) of geen (open: iedereen in TRUSTED_PROXIES mag alles).
+AUTH_MODE=lokaal
 OIDC_ISSUER=
 OIDC_CLIENT_ID=
 OIDC_CLIENT_SECRET=
@@ -228,7 +232,14 @@ if [ -n "$ARG_HOST_CHECK_WEBHOOK_URL" ]; then
         echo "HOST_CHECK_WEBHOOK_URL gezet (de waarde staat in $ENV_FILE)"
     fi
 fi
-[ -z "$ARG_AUTH_MODE" ] || set_conf AUTH_MODE "$ARG_AUTH_MODE"
+if [ -n "$ARG_AUTH_MODE" ]; then
+    set_conf AUTH_MODE "$ARG_AUTH_MODE"
+elif [ "$(conf_waarde AUTH_MODE)" = geen ] || [ -z "$(conf_waarde AUTH_MODE)" ]; then
+    # Vroeger de standaard: het dashboard stond open voor het hele LAN. Nu is aanmelden
+    # verplicht; wie het toch open wil, geeft AUTH_MODE=geen expliciet mee.
+    echo "Aanmelden wordt verplicht (was: geen login). Open laten: AUTH_MODE=geen meegeven."
+    set_conf AUTH_MODE lokaal
+fi
 [ -z "$ARG_OIDC_ISSUER" ] || set_conf OIDC_ISSUER "$ARG_OIDC_ISSUER"
 [ -z "$ARG_OIDC_CLIENT_ID" ] || set_conf OIDC_CLIENT_ID "$ARG_OIDC_CLIENT_ID"
 [ -z "$ARG_OIDC_CLIENT_SECRET" ] || set_conf OIDC_CLIENT_SECRET "$ARG_OIDC_CLIENT_SECRET"
@@ -522,19 +533,22 @@ if [ "${AUTH_MODE:-geen}" = oidc ]; then
     echo
     echo "Aanmelden via Authentik staat aan. Redirect-URI om in Authentik in te vullen:"
     echo "  ${OIDC_REDIRECT_URI:-http://${ip:-<ip-van-deze-machine>}/api/v1/auth/oidc/callback}"
-    accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
-    if [ "$accounts" = 0 ]; then
-        echo "Tip: maak ook een lokaal noodaccount voor als Authentik plat ligt (cssthema-account nieuw)."
-    fi
 fi
-if [ "${AUTH_MODE:-geen}" = lokaal ]; then
+if [ "${AUTH_MODE:-geen}" = geen ]; then
+    echo
+    printf '\033[1;31mLet op: AUTH_MODE=geen. Iedereen op het LAN (in TRUSTED_PROXIES) kan zonder login\033[0m\n'
+    printf '\033[1;31mthema'"'"'s en scripts wijzigen die in al je apps draaien. Login aanzetten:\033[0m\n'
+    echo "  AUTH_MODE=lokaal bash $APP_DIR/deploy/debian/install.sh"
+else
+    # Zonder lokaal account kan niemand binnen (lokaal) of is er geen noodweg (oidc): maak er één.
     accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
     if [ "$accounts" = 0 ]; then
         echo
-        printf '\033[1;33mLet op: AUTH_MODE=lokaal, maar er is nog geen account: niemand kan zich aanmelden.\033[0m\n'
-        echo "Maak je eerste account. Zet op de eerste regel je eigen e-mailadres in plaats van het voorbeeld:"
-        echo "  EMAIL=naam@voorbeeld.be"
-        echo '  cssthema-account nieuw "$EMAIL"'
+        printf '\033[1;33mEerste admin-account (lokaal, ook de noodweg naast Authentik):\033[0m\n'
+        if ! /usr/local/sbin/cssthema-account nieuw "$ARG_ADMIN_EMAIL" --rol admin; then
+            echo "Account maken lukte niet. Probeer zelf: cssthema-account nieuw $ARG_ADMIN_EMAIL --rol admin"
+        fi
+        echo "Meld je aan op $dashboard_url met e-mailadres $ARG_ADMIN_EMAIL en het wachtwoord hierboven."
     fi
 fi
 branch=$(git -C "$APP_DIR" branch --show-current 2>/dev/null || true)

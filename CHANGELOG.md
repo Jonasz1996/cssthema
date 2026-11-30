@@ -11,6 +11,16 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
 
 ## [Unreleased]
 
+### Gewijzigd
+- Aanmelden is verplicht, ook op het LAN: `AUTH_MODE=lokaal` is de standaard, en een installatie
+  die nog op `AUTH_MODE=geen` stond, schakelt bij de update over. De installer maakt dan
+  `admin@cssthema` met een tijdelijk wachtwoord. Open laten kan alleen nog met een expliciete
+  `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
+
+### Toegevoegd
+- Pagina Gebruikers (Admin): rollen vastzetten of uit Authentik-groepen laten komen, toegang
+  uitschakelen, recente aanmeldingen per gebruiker.
+
 ### Koppeling met ClusterForge
 De agents van ClusterForge halen de pagina van hun eigen app op en leveren ze hier aan; bij
 Services staan ze met het label ClusterForge en in de editor test je je thema op de echte,
