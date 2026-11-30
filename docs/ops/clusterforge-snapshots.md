@@ -117,7 +117,11 @@ Zo zie je binnen vijf minuten of een update je thema brak:
    alleen ter info en verdwijnt bij de volgende publicatie van dat thema.
 
 Voor scripts of Zabbix: `GET /api/v1/services?source=clusterforge&changed_since=<ISO-tijd>`
-geeft de diensten waarvan ClusterForge sinds dat moment een verandering zag.
+geeft de diensten waarvan ClusterForge sinds dat moment een verandering zag. Met `node=pve2`
+erbij alleen de diensten waarvan de agent op die node draait (hoofdletters tellen niet).
+
+Op Services zoekt het zoekveld ook op node, cluster en app: tik de naam van een node in om
+alle diensten te zien die daarop draaien. De filterknoppen tonen hoeveel diensten ze tonen.
 
 ## Problemen oplossen
 
