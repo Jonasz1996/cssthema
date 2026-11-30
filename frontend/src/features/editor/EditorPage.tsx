@@ -432,6 +432,14 @@ export function EditorPage() {
           run: () => window.setTimeout(() => editorHandle.current?.goToLine(), 50),
         },
         {
+          id: "toggle-comment",
+          label: t("editor.toggleComment"),
+          hint: "Ctrl+/",
+          keywords: "commentaar comment uitzetten regel selectie",
+          // Na het sluiten van het palet: dan heeft Monaco de selectie en de focus terug.
+          run: () => window.setTimeout(() => editorHandle.current?.toggleComment(), 50),
+        },
+        {
           id: "theme-colors",
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",

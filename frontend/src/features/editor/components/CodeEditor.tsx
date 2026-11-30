@@ -35,6 +35,8 @@ export interface CodeEditorHandle {
   format: () => void;
   /** "Ga naar regel" van Monaco openen (zelfde als Ctrl+G; R9-8). */
   goToLine: () => void;
+  /** Commentaar aan/uit voor de selectie of de huidige regel (zelfde als Ctrl+/; R12-8). */
+  toggleComment: () => void;
   focus: () => void;
 }
 
@@ -133,6 +135,10 @@ export function CodeEditor(props: CodeEditorProps) {
       goToLine: () => {
         editor.focus();
         void editor.getAction("editor.action.gotoLine")?.run();
+      },
+      toggleComment: () => {
+        editor.focus();
+        void editor.getAction("editor.action.commentLine")?.run();
       },
       setContent: (text, mode) => {
         const model = editor.getModel();
