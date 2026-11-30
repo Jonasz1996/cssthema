@@ -120,11 +120,11 @@ export function HostsPage() {
     (health.data?.hosts ?? []).map((item) => [item.hostname, item]),
   );
   const problems = list.filter((host) => hasProblem(healthByHost.get(host.hostname))).length;
-  const bare = list.filter((host) => host.styles.length === 0).length;
+  const bare = list.filter((host) => (host.styles ?? []).length === 0).length;
   const visible = filterHosts(list, query, defaultLabel).filter(
     (host) =>
       (!onlyProblems || hasProblem(healthByHost.get(host.hostname))) &&
-      (!onlyBare || host.styles.length === 0),
+      (!onlyBare || (host.styles ?? []).length === 0),
   );
   const hasDefault = list.some((host) => isDefaultHost(host.hostname));
   const defaultHost = list.find((host) => isDefaultHost(host.hostname));
