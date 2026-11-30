@@ -10,6 +10,8 @@ import { HOST_ERROR_KEYS } from "../lib/hosts";
 export interface HuisstijlDialogProps {
   open: boolean;
   onClose: () => void;
+  /** Extra hosts (bv. uit NPM) om in de droge run mee te nemen. */
+  extraHostnames?: string[];
 }
 
 const TONES: Record<HuisstijlHost["action"], TagTone> = {
@@ -30,12 +32,18 @@ const LABELS = {
  * "Huisstijl op alle hosts": opent met een droge run (`POST /hosts/huisstijl` zonder `apply`),
  * toont per host wat er verandert en past pas toe na de klik, alleen op de getoonde hosts.
  */
-export function HuisstijlDialog({ open, onClose }: HuisstijlDialogProps) {
+export function HuisstijlDialog({ open, onClose, extraHostnames }: HuisstijlDialogProps) {
   if (!open) return null;
-  return <HuisstijlContent onClose={onClose} />;
+  return <HuisstijlContent onClose={onClose} extraHostnames={extraHostnames} />;
 }
 
-function HuisstijlContent({ onClose }: { onClose: () => void }) {
+function HuisstijlContent({
+  onClose,
+  extraHostnames,
+}: {
+  onClose: () => void;
+  extraHostnames?: string[];
+}) {
   const i18n = useI18n();
   const { t, tc } = i18n;
   const formId = useId();
@@ -49,7 +57,7 @@ function HuisstijlContent({ onClose }: { onClose: () => void }) {
   const { mutate: runDry } = dryRun;
   useEffect(() => {
     runDry(
-      { apply: false },
+      { apply: false, extra_hostnames: extraHostnames ?? null },
       {
         onSuccess: setPlan,
         onError: (failure) => setError(errorText(failure, i18n, HOST_ERROR_KEYS)),
@@ -75,7 +83,11 @@ function HuisstijlContent({ onClose }: { onClose: () => void }) {
     if (busy || !plan || changing.length === 0) return;
     setError(null);
     apply.mutate(
-      { apply: true, hostnames: changing.map((h) => h.hostname) },
+      {
+        apply: true,
+        hostnames: changing.map((h) => h.hostname),
+        extra_hostnames: extraHostnames ?? null,
+      },
       {
         onSuccess: (result) => {
           const done = result.hosts.filter(
