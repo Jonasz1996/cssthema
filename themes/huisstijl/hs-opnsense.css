@@ -1,0 +1,88 @@
+/* ==========================================================================
+   hs-opnsense.css - huisstijl voor OPNsense
+   Host: firewall.jbogaert.be (en elke opnsense*)
+   Stapel: alg-kern, huisstijl, alg-fw-bootstrap, alg-opnsense, hs-opnsense.
+   CSP van OPNsense weigert een ander domein: die host gebruikt de
+   /alg-thema/-variant van de regel (zie themes/README.md); de huisstijl
+   verandert daar niets aan.
+
+   Login: het modale loginvak wordt de statuskaart van de homepage, de kop
+   ("OPNsense") een HOOFDLETTERKOP, de knop lichtgrijs met gloed. Na het
+   inloggen: de zijbalk, de widgets van het dashboard en de inhoudsvakken
+   als kaarten en tegels. Alleen de loginpagina is vastgelegd.
+   ========================================================================== */
+
+/* ---------- Login ------------------------------------------------------- */
+.page-login .login-modal-container {
+  background: var(--hs-kaart) !important;
+  border: 0 !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+  overflow: hidden;
+}
+
+.page-login .login-modal-head {
+  background: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+.page-login .login-modal-head .navbar-brand {
+  filter: grayscale(1) brightness(1.8);
+}
+
+.page-login .login-foot {
+  color: var(--alg-gedempt) !important;
+}
+
+/* ---------- Knoppen ----------------------------------------------------- */
+.btn-primary,
+.btn-default {
+  border-radius: var(--alg-radius-midden) !important;
+  font-weight: var(--hs-kop-gewicht);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* ---------- Na het inloggen -------------------------------------------- */
+#navigation.page-side,
+.page-side {
+  background: var(--hs-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart);
+}
+
+.content-box,
+.widget,
+.panel {
+  background: var(--hs-kaart) !important;
+  border: 0 !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+.content-box-head,
+.widget .content-box-head,
+.panel-heading,
+.widget-heading {
+  background: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+.content-box-head h3,
+.panel-heading .panel-title,
+.widget-heading h3,
+.page-content-head h1 {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht);
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.list-group-item.active,
+#mainmenu .list-group-item.active {
+  background: rgba(255, 255, 255, .12) !important;
+  border-radius: var(--alg-radius-midden);
+}

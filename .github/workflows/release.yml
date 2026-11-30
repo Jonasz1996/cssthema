@@ -1,0 +1,59 @@
+name: Release
+
+# Na een merge naar main met een nieuw versienummer (backend/pyproject.toml) maakt deze
+# workflow de tag v<versie> en een GitHub-release met de notities uit CHANGELOG.md.
+# Bestaat de tag al, dan gebeurt er niets. Met de hand opnieuw: Actions → Release → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: [backend/pyproject.toml, CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Versie lezen en controleren
+        id: versie
+        run: |
+          versie=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml | head -n 1)
+          test -n "$versie"
+          test "$(sed -n 's/^__version__ = "\(.*\)"/\1/p' backend/src/cssthema/__init__.py)" = "$versie"
+          test "$(jq -r .version frontend/package.json)" = "$versie"
+          grep -q "^## \[$versie\]" CHANGELOG.md
+          echo "versie=$versie" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$versie" >/dev/null; then
+            echo "bestaat=ja" >> "$GITHUB_OUTPUT"
+            echo "Tag v$versie bestaat al; niets te doen."
+          else
+            echo "bestaat=nee" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Releasenotities uit CHANGELOG.md
+        if: steps.versie.outputs.bestaat == 'nee'
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          awk -v v="$VERSIE" '
+            $0 ~ "^## \\[" v "\\]" { bezig = 1; next }
+            bezig && /^## \[/ { exit }
+            bezig { print }
+          ' CHANGELOG.md > notities.md
+          test -s notities.md
+      - name: Tag en release maken
+        if: steps.versie.outputs.bestaat == 'nee'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          gh release create "v$VERSIE" --target "$GITHUB_SHA" \
+            --title "cssthema $VERSIE" --notes-file notities.md --latest
