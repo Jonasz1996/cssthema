@@ -24,6 +24,8 @@ export interface SnapshotOption {
   capturedAt: string | null;
   /** Uit vastleggen.py: `ok`, `inlogpagina`, `http-502`, … (`null` = onbekend). */
   status: string | null;
+  /** ClusterForge: wanneer de HTML of CSS van de app het laatst veranderde (`null` = onbekend). */
+  changedAt: string | null;
   /** Via URL geïmporteerd: met één klik opnieuw op te halen. */
   refetchable: boolean;
 }
@@ -37,6 +39,18 @@ export interface SnapshotGroup {
 }
 
 /** Diensten met minstens één snapshot met document, op hostnaam gesorteerd. */
+/**
+ * De app-pagina (door ClusterForge aangeleverd) veranderde na de publicatie van het thema: het
+ * live thema is dan nog niet op de nieuwe pagina getest.
+ */
+export function changedSincePublish(
+  snapshot: Pick<SnapshotOption, "changedAt"> | null | undefined,
+  publishedAt: string | null | undefined,
+): boolean {
+  if (!snapshot?.changedAt || !publishedAt) return false;
+  return Date.parse(snapshot.changedAt) > Date.parse(publishedAt);
+}
+
 export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGroup[] {
   return services
     .map((service) => ({
@@ -52,6 +66,7 @@ export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGro
           // Een behouden snapshot (de nieuwe vastlegging mislukte): de tijd van het document.
           capturedAt: snapshot.document_captured_at ?? snapshot.captured_at,
           status: snapshot.status,
+          changedAt: snapshot.agent?.changed_at ?? null,
           refetchable: snapshot.refetchable,
         })),
     }))

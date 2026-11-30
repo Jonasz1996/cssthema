@@ -10,8 +10,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 2 | Knop "Verbinding testen" in het cssthema-venster (bereikbaar, key geldig, juiste scope) | ClusterForge | UX | ☑ CF #219 |
 | 3 | Lege SPA-pagina herkennen ("alleen een lege shell", tip vastleggen.py) | ClusterForge | UX | ☑ CF #219 |
 | 4 | Weggevallen proxy hosts opruimen uit de stand per host | ClusterForge | bug | ☑ CF #219 |
-| 5 | Services: "pagina veranderd" (gewijzigd-tijd) en filter "ClusterForge" | cssthema | UX | ☑ deze PR |
-| 6 | Editor: waarschuwing als de app-pagina veranderde na de laatste publicatie van het thema | cssthema | feature | ☐ |
+| 5 | Services: "pagina veranderd" (gewijzigd-tijd) en filter "ClusterForge" | cssthema | UX | ☑ #74 |
+| 6 | Editor: waarschuwing als de app-pagina veranderde na de laatste publicatie van het thema | cssthema | feature | ☑ deze PR |
 | 7 | Extra pagina's per host (bv. `/login`, `/settings`) | ClusterForge | feature | ☐ |
 | 8 | Aandacht/melding als leveren aan cssthema een dag blijft mislukken | ClusterForge | monitoring | ☐ |
 | 9 | Vorige versie van een agent-snapshot bewaren (voor/na een app-update vergelijken) | cssthema | feature | ☐ |

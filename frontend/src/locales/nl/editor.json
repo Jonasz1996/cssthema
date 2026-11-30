@@ -105,6 +105,8 @@
   "previewMoveRight": "Preview rechts zetten",
   "previewHide": "Preview verbergen",
   "previewUnavailable": "De preview kon niet geladen worden",
+  "pageChangedTitle": "De app-pagina veranderde na de publicatie",
+  "pageChangedBody": "ClusterForge zag de pagina {changed} veranderen, na versie {n} (live sinds {published}). Kijk of het thema nog klopt en publiceer opnieuw als je iets aanpast.",
   "previewTooLarge": "De CSS is te groot voor de live preview",
   "previewTooLargeBody": "De preview neemt CSS tot {max} aan. Maak het thema kleiner om de preview weer bij te werken.",
   "previewError_unexpected": "{path} gaf onverwachte inhoud terug (waarschijnlijk de SPA-pagina in plaats van het script).",
