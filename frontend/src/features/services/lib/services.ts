@@ -56,6 +56,27 @@ export function cleanupCandidates(
   );
 }
 
+/** Zo lang mag ClusterForge niets controleren voor we melden dat de koppeling stilvalt. */
+export const AGENT_QUIET_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Wanneer ClusterForge voor het laatst iets controleerde, als dat langer dan een dag geleden is:
+ * normaal komt elke pagina binnen zes uur terug. `null` = alles goed of geen ClusterForge.
+ */
+export function agentQuietSince(
+  services: readonly ServiceSummary[],
+  now: number = Date.now(),
+): string | null {
+  let last: string | null = null;
+  for (const service of services) {
+    for (const snapshot of service.snapshots) {
+      const at = snapshot.agent?.checked_at;
+      if (at && (last === null || Date.parse(at) > Date.parse(last))) last = at;
+    }
+  }
+  return last !== null && now - Date.parse(last) > AGENT_QUIET_MS ? last : null;
+}
+
 /** Na zoveel tijd zonder controle door ClusterForge geldt een dienst als "niet meer gezien". */
 export const AGENT_STALE_MS = 3 * 24 * 60 * 60 * 1000;
 

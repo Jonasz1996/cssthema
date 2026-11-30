@@ -168,5 +168,8 @@
   "cleanupTitle": "Oude ClusterForge-pagina's opruimen",
   "cleanupText": "De pagina's die ClusterForge al {days} dagen niet meer controleerde, gaan weg, met hun vorige versie. Een dienst die daarna leeg is, verdwijnt ook. Het gaat om: {names}.",
   "cleanupConfirm": "Opruimen",
-  "cleanedUp": "{snapshots} pagina's en {services} diensten opgeruimd."
+  "cleanedUp": "{snapshots} pagina's en {services} diensten opgeruimd.",
+  "agentQuietTitle": "ClusterForge levert al een dag niets",
+  "agentQuietText": "ClusterForge controleerde voor het laatst een pagina {when}; normaal komt elke pagina binnen zes uur terug. Kijk in ClusterForge bij Publicatie → Pagina's naar cssthema: staat de koppeling aan en is de key niet ingetrokken (Beheer → API-keys)?",
+  "agentQuietAction": "Pagina's van ClusterForge"
 }
