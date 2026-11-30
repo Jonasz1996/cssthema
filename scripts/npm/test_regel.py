@@ -843,3 +843,25 @@ def test_per_app_opties_horen_samen(monkeypatch: pytest.MonkeyPatch) -> None:
         with pytest.raises(SystemExit) as e:
             regel.main()
         assert e.value.code == 2
+
+
+def test_per_app_meldt_ontbrekende_themas(capsys: pytest.CaptureFixture[str]) -> None:
+    overzicht = {
+        "default": None,
+        "hosts": [
+            {
+                "hostname": "proxmox100.jbogaert.be",
+                "styles": ["huisstijl", "hs-weg"],
+                "scripts": ["weg"],
+                "missing": ["hs-weg", "weg.js"],
+            }
+        ],
+    }
+    k = regel.koppelingen_lezen(overzicht)
+    plannen = regel.plan_maken([host(1, "proxmox100.jbogaert.be", OUD)], opties(koppelingen_data=k))
+    assert plannen[0].status == "gewijzigd"
+    assert plannen[0].ontbreekt == ["hs-weg", "weg.js"]
+    regel.plan_tonen(plannen)
+    uit = capsys.readouterr().out
+    assert "Let op: links naar thema's of scripts die niet op cssthema staan (1 host)" in uit
+    assert "proxmox100.jbogaert.be  hs-weg, weg.js" in uit
