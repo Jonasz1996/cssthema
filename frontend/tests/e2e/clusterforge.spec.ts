@@ -68,6 +68,14 @@ test("pagina's uit ClusterForge: filter, verschil en melding in de editor", asyn
   await expect(dialog.getByTestId("changes-classes")).toContainText(".kaart-v2");
   await page.keyboard.press("Escape");
 
+  // Aantallen in de filterknoppen, zoeken op node en sorteren op "laatst veranderd".
+  await expect(page.getByTestId("filter-count-clusterforge")).toHaveText(/^[1-9]\d*$/);
+  await page.goto(`/services?q=node1&filter=clusterforge`);
+  await expect(page.getByRole("article").filter({ hasText: host })).toHaveCount(1);
+  await page.getByTestId("services-sort").selectOption("changed");
+  await expect(page).toHaveURL(/sort=changed/);
+  await expect(page.getByRole("article").first()).toContainText(host);
+
   // Filter "veranderd na publicatie" en de tag op de themakaart.
   await page.goto(`/services?q=${encodeURIComponent(host)}&filter=changed`);
   await expect(page.getByRole("article")).toHaveCount(1);
@@ -93,6 +101,12 @@ test("pagina's uit ClusterForge: filter, verschil en melding in de editor", asyn
   ]);
   expect(download.suggestedFilename()).toMatch(/\.diff$/);
   await page.keyboard.press("Escape");
+
+  // Met één klik de preview op de vorige versie van de pagina, en terug.
+  await page.getByTestId("version-switch").click();
+  await expect(page.getByTestId("viewing-previous")).toBeVisible();
+  await page.getByTestId("version-switch").click();
+  await expect(page.getByTestId("viewing-previous")).toHaveCount(0);
 
   // Dashboard: tegel "Van ClusterForge" met een link naar wat veranderde na publicatie.
   await page.goto("/");
