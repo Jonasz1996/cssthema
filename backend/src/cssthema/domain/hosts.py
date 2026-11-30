@@ -8,6 +8,7 @@ voor elke host zonder eigen koppeling.
 Puur: geen I/O. Namen zijn zo beperkt dat ze veilig in een CSS-/JS-commentaar passen.
 """
 
+import hashlib
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
@@ -366,6 +367,79 @@ def snippet_own_domain(public_base_url: str, *, script: bool = False) -> str:
         f"sub_filter '</head>' '{_tags(OWN_DOMAIN_PREFIX, script=script)}';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING_LINES}"
+        f"{_own_domain_location(base)}"
+        f"{SNIPPET_END}\n"
+    )
+
+
+# --- vaste regel per app (NPM-config per host) ------------------------------------------------
+
+# Staat op de eerste tag van het blok: de hostcontrole herkent er de vaste regel aan, en ziet
+# aan de vingerafdruk of het blok nog klopt met de Hosts-pagina.
+PER_APP_ATTR = "data-cssthema"
+PER_APP_PREFIX = "vast-"
+PER_APP_RE = re.compile(r'data-cssthema\s*=\s*\\?["\']vast-([0-9a-f]{8})\\?["\']', re.IGNORECASE)
+
+VARIANTS = ("main", "own_domain", "own_domain_script")
+
+
+def per_app_fingerprint(styles: Sequence[str], scripts: Sequence[str]) -> str:
+    """8 hextekens over de thema's en scripts, in volgorde: verandert er een, dan ook dit."""
+    raw = "\n".join(styles) + "\x00" + "\n".join(scripts)
+    return hashlib.sha256(raw.encode()).hexdigest()[:8]
+
+
+def snippet_per_app(
+    public_base_url: str,
+    hostname: str,
+    styles: Sequence[str],
+    scripts: Sequence[str],
+    *,
+    variant: str = "main",
+) -> str:
+    """Het Advanced-blok voor één proxy host, met een vaste link per thema en script.
+
+    Zelfde vorm als `snippet()` (markeringen, `sub_filter_once`, Accept-Encoding), maar de
+    links wijzen naar de losse bestanden (`<basis>/proxmox.css`, `<basis>/huisstijl.css`) in de
+    volgorde van de koppeling, zoals vroeger met de hand. Via het eigen domein (`/alg-thema/`)
+    komen de scripts er alleen bij met `own_domain_script`: een wachtwoordkluis krijgt zo nooit
+    cssthema-JavaScript. Leeg als er niets te laden is.
+    """
+    if variant not in VARIANTS:
+        raise ValueError(f"Onbekende variant: {variant}")
+    own = variant != "main"
+    base = OWN_DOMAIN_PREFIX if own else public_base_url.rstrip("/")
+    with_scripts = list(scripts) if variant != "own_domain" else []
+    if not styles and not with_scripts:
+        return ""
+    mark = f'{PER_APP_ATTR}="{PER_APP_PREFIX}{per_app_fingerprint(styles, scripts)}"'
+    tags: list[str] = []
+    for name in styles:
+        extra = f" {mark}" if not tags else ""
+        tags.append(f'<link rel="stylesheet" href="{base}/{name}.css"{extra}>')
+    for name in with_scripts:
+        extra = f" {mark}" if not tags else ""
+        tags.append(f'<script src="{base}/{name}.js" defer{extra}></script>')
+    label = {
+        "main": "vaste links",
+        "own_domain": "vaste links, eigen domein, alleen CSS",
+        "own_domain_script": "vaste links, eigen domein, CSS en script",
+    }[variant]
+    lines = [
+        f"{SNIPPET_START}: {hostname} ({label})\n",
+        "# Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.\n",
+        f"sub_filter '</head>' '{''.join(tags)}</head>';\n",
+        "sub_filter_once on;\n",
+        _ACCEPT_ENCODING_LINES,
+    ]
+    if own:
+        lines.append(_own_domain_location(public_base_url.rstrip("/")))
+    lines.append(f"{SNIPPET_END}\n")
+    return "".join(lines)
+
+
+def _own_domain_location(base: str) -> str:
+    return (
         f"location ^~ {OWN_DOMAIN_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
         '    proxy_set_header Cookie "";\n'
@@ -375,5 +449,10 @@ def snippet_own_domain(public_base_url: str, *, script: bool = False) -> str:
         "    proxy_ssl_server_name on;\n"
         f"    proxy_pass {base}/;\n"
         "}\n"
-        f"{SNIPPET_END}\n"
     )
+
+
+def per_app_marker(html: str) -> str | None:
+    """De vingerafdruk van een vaste regel in de pagina, of None."""
+    match = PER_APP_RE.search(html)
+    return match.group(1).lower() if match else None

@@ -263,6 +263,8 @@ Elke proxy host in NPM laadt met dezelfde regel `PUBLIC_BASE_URL/host/$host.css`
 | PUT | `/hosts/{id}` | E | `HostBindingInput` (alles vervangen) | 200 `HostBinding`, 404, 409 `host_conflict`, 422 |
 | DELETE | `/hosts/{id}` | E | Koppeling weg; de host volgt dan `*` | 204, 404 |
 | GET | `/hosts/options` | V | Te kiezen thema's en scripts, en de NPM-regel ingevuld met `PUBLIC_BASE_URL`: `{ styles, scripts, snippet, snippet_own_domain, … }` | 200 |
+| GET | `/hosts/npm-config?hostname=&variant=` | V | Vast Advanced-blok voor één host: een link per thema en script van zijn koppeling (of `*`). `variant`: `main`, `own_domain`, `own_domain_script` | 200 `HostNpmConfig { hostname, matched, styles, scripts, fingerprint, block, reason }`, 400 (`*` of geen hostnaam), 422 |
+| GET | `/hosts/npm-config/overview` | V | Alle koppelingen voor `regel.py --per-app` | 200 `{ public_base_url, default, hosts: [{ hostname, enabled, styles, scripts, fingerprint }], excluded_hosts }` |
 | POST | `/hosts/import` | E | `{ text, replace: false }`: een NPM-config met `# <host>` boven elke `sub_filter` (zoals `themes/hosts-modules.conf`) | 200 `{ created, updated, unchanged: [hostname], skipped: [{line, reason}] }` |
 | GET | `/hosts/health` | V | Per host: laatst geladen, ontbrekende thema's of scripts, laatste controle | 200 `{ hosts: [HostHealth], check_running, check_started_at, check_finished_at }` |
 | POST | `/hosts/check` | E | Elke host met een eigen koppeling controleren (op de achtergrond; ook elke dag om 06:15 door de worker) | 202 `{ started }` |
