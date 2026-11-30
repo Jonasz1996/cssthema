@@ -283,7 +283,7 @@ HostHealth:       { hostname, bound, enabled, level: ok|warn|error|unknown, last
 | Methode | Pad | Rol | Beschrijving | Responses |
 |---|---|---|---|---|
 | POST | `/captures` | E | multipart `file`: een zip (of een deel) van `vastleggen.py`, ≤ 25 MB. Elke app wordt een dienst met zijn snapshots, CSS en screenshots in storage | 200 `{ services_created: [hostname], services_updated: [hostname], snapshots, without_snapshot, skipped: [{path, reason}] }`, 413 (nginx), 422 `validation_error` (geen geldige capture-zip, of groter dan 25 MB) |
-| GET | `/services` | V | Diensten met hun snapshots, nieuwste eerst | 200 `[ServiceSummary]` |
+| GET | `/services` | V | Diensten met hun snapshots, nieuwste eerst. Query `source=clusterforge` (alleen pagina's van ClusterForge) en `changed_since=<ISO-tijd>` (een pagina veranderde sindsdien) | 200 `[ServiceSummary]` |
 | DELETE | `/services/{id}` | E | Dienst verwijderen (met zijn snapshots uit de lijst) | 204, 404 |
 | GET | `/snapshots/{id}/document` | V | HTML en stylesheets van een snapshot voor de preview in de editor (JSON) | 200 `{ id, service_id, hostname, title?, url, html, stylesheets: [string] }`, 404 |
 | GET | `/assets/{id}` | V | Een screenshot uit een capture (`Cache-Control: private, max-age=86400, immutable`, `Content-Security-Policy: default-src 'none'; sandbox`) | 200 `image/*`, 404 |

@@ -5,7 +5,7 @@ import json
 import re
 import uuid
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -115,6 +115,35 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
         )
         for s in services
     ]
+
+
+def _changed_at(snapshot: schemas.SnapshotSummary) -> datetime:
+    """Wanneer de pagina veranderde: volgens ClusterForge, anders de opname of import."""
+    if snapshot.agent is not None and snapshot.agent.changed_at is not None:
+        return snapshot.agent.changed_at
+    return snapshot.captured_at or snapshot.imported_at
+
+
+def filter_services(
+    services: list[schemas.ServiceSummary],
+    *,
+    source: str | None = None,
+    changed_since: datetime | None = None,
+) -> list[schemas.ServiceSummary]:
+    """Diensten met een pagina van `source` (alleen `clusterforge`) en/of die na
+    `changed_since` veranderde; zonder tijdzone geldt UTC."""
+    if changed_since is not None and changed_since.tzinfo is None:
+        changed_since = changed_since.replace(tzinfo=UTC)
+    out = []
+    for service in services:
+        pages = service.snapshots
+        if source == "clusterforge":
+            pages = [p for p in pages if p.agent is not None]
+        if changed_since is not None:
+            pages = [p for p in pages if _changed_at(p) > changed_since]
+        if (source is None and changed_since is None) or pages:
+            out.append(service)
+    return out
 
 
 async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
