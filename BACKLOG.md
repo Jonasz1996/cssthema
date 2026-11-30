@@ -43,7 +43,7 @@ integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #6
 | R4-6 | Editor: CSS opmaken (knop en Shift+Alt+F). | feature | ✅ | #115 |
 | R4-7 | Security: "Overal afmelden" voor je eigen account (alle sessies ongeldig). | security | ✅ | #116 |
 | R4-8 | Tests: minimale testdekking (coverage) voor de backend in CI. | tests | ✅ | #117 |
-| R4-9 | Thema's: zoeken in de CSS van alle thema's (bv. welk thema `.x-panel` gebruikt). | feature | ⏳ | |
+| R4-9 | Thema's: zoeken in de CSS van alle thema's (bv. welk thema `.x-panel` gebruikt). | feature | ✅ | #PRNR |
 | R4-10 | Beheer: systeeminfo (PostgreSQL, Redis, vrije schijfruimte voor CSS en snapshots). | beheer | ⏳ | |
 
 ## Ronde 3

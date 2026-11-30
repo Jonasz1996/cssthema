@@ -873,6 +873,75 @@
         }
       }
     },
+    "/api/v1/themes/search-css": {
+      "get": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "Zoeken in de CSS (draft) van alle thema's",
+        "description": "Welke thema's bevatten deze tekst (bv. `.x-panel`, `--ct-bg`)? Hoofdletterongevoelig, in\nde draft; per thema het aantal regels en de eerste vijf.",
+        "operationId": "themes_search_css",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "description": "Tekst om te zoeken.",
+              "title": "Q"
+            },
+            "description": "Tekst om te zoeken."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CssSearchResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/local-files": {
       "get": {
         "tags": [
@@ -6894,6 +6963,92 @@
           "reason"
         ],
         "title": "CaptureSkipped"
+      },
+      "CssSearchHit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "matches": {
+            "type": "integer",
+            "title": "Matches",
+            "description": "Aantal regels in de draft met de zoekterm."
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CssSearchLine"
+            },
+            "type": "array",
+            "title": "Lines",
+            "description": "De eerste regels met de zoekterm (max. 5)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "matches",
+          "lines"
+        ],
+        "title": "CssSearchHit"
+      },
+      "CssSearchLine": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line",
+            "description": "Regelnummer in de draft (vanaf 1)."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "De regel, ingekort tot 200 tekens."
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "text"
+        ],
+        "title": "CssSearchLine"
+      },
+      "CssSearchResult": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CssSearchHit"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "Er zijn meer thema's dan `limit` met de zoekterm."
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "items",
+          "truncated"
+        ],
+        "title": "CssSearchResult"
       },
       "Dashboard": {
         "properties": {

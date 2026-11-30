@@ -37,6 +37,7 @@ export const themeKeys = {
   infinite: (filters: ThemeListFilters = {}) =>
     [...themeKeys.lists(), "infinite", normalizeThemeFilters(filters)] as const,
   detail: (themeId: string) => [...themeKeys.all, "detail", themeId] as const,
+  searchCss: (query: string) => [...themeKeys.all, "search-css", query] as const,
   draft: (themeId: string) => [...themeKeys.all, "draft", themeId] as const,
   lintAll: (themeId: string) => [...themeKeys.all, "lint", themeId] as const,
   lint: (themeId: string, css: string | null) => [...themeKeys.lintAll(themeId), css] as const,

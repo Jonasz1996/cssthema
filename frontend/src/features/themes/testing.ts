@@ -35,6 +35,9 @@ export function createServer(): FetchMock {
     .on("GET", "/api/v1/palettes", () => json([]))
     .on("GET", "/api/v1/services", () => json([]))
     .on("GET", "/api/v1/hosts", () => json([]))
+    .on("GET", "/api/v1/themes/search-css", (request) =>
+      json({ query: request.url.searchParams.get("q") ?? "", items: [], truncated: false }),
+    )
     .on("GET", "/api/v1/dashboard", () => json(makeDashboard()))
     .on("GET", "/api/v1/themes/local-files", () => json([]))
     .on("GET", "/api/v1/scripts", () => json([]))

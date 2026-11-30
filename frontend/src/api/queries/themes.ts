@@ -28,6 +28,7 @@ import type { components } from "../schema";
 import type {
   BulkDraftRequest,
   BulkDraftResult,
+  CssSearchResult,
   DuplicateRequest,
   ExportFormat,
   ImportConflict,
@@ -329,6 +330,23 @@ export function useTheme(themeId: string | null | undefined, options: QueryHookO
     queryKey: themeKeys.detail(themeId ?? ""),
     queryFn: themeId ? ({ signal }) => fetchTheme(themeId, signal) : skipToken,
     retry: shouldRetry,
+    ...options,
+  });
+}
+
+/** Thema's waarvan de CSS (draft) `query` bevat (R4-9); onder 2 tekens: niet laden. */
+export function useCssSearch(query: string, options: QueryHookOptions = {}) {
+  const q = query.trim();
+  return useQuery<CssSearchResult, ApiError>({
+    queryKey: themeKeys.searchCss(q),
+    queryFn:
+      q.length >= 2
+        ? async ({ signal }) =>
+            (await send(api.GET("/api/v1/themes/search-css", { params: { query: { q } }, signal })))
+              .data
+        : skipToken,
+    retry: shouldRetry,
+    placeholderData: keepPreviousData,
     ...options,
   });
 }

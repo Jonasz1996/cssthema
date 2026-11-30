@@ -227,6 +227,25 @@ class VersionDiff(BaseModel):
     stats: DiffStats
 
 
+class CssSearchLine(BaseModel):
+    line: int = Field(description="Regelnummer in de draft (vanaf 1).")
+    text: str = Field(description="De regel, ingekort tot 200 tekens.")
+
+
+class CssSearchHit(BaseModel):
+    id: uuid.UUID
+    slug: str
+    name: str
+    matches: int = Field(description="Aantal regels in de draft met de zoekterm.")
+    lines: list[CssSearchLine] = Field(description="De eerste regels met de zoekterm (max. 5).")
+
+
+class CssSearchResult(BaseModel):
+    query: str
+    items: list[CssSearchHit]
+    truncated: bool = Field(description="Er zijn meer thema's dan `limit` met de zoekterm.")
+
+
 class LocalCssFile(BaseModel):
     name: str = Field(examples=["proxmox.css"])
     slug: str | None = Field(description="De slug die het thema zou krijgen (als geldig).")

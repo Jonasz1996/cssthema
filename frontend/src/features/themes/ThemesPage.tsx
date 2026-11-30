@@ -24,6 +24,7 @@ import { BulkDraftsDialog, type BulkScope } from "./components/BulkDraftsDialog"
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
 import { NewThemeDialog } from "./components/NewThemeDialog";
 import { ThemeCard, type ThemeShots } from "./components/ThemeCard";
+import { CssSearchResults } from "./components/CssSearchResults";
 import { useDebouncedValue } from "./hooks/use-debounced-value";
 import { useThemeCommands } from "./hooks/use-theme-commands";
 import { editorPath, type ThemeAction } from "./lib/actions";
@@ -367,6 +368,8 @@ export function ThemesPage() {
             </Button>
           </div>
         )}
+
+        <CssSearchResults query={debouncedQ} />
 
         {themes.isPending ? (
           <Loading label={t("themes.loading")} />

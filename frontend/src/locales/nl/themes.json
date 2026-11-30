@@ -172,5 +172,9 @@
   "usedBy_one": "gebruikt door {count} host",
   "usedBy_other": "gebruikt door {count} hosts",
   "usedByAll": "standaard op alle hosts",
-  "usedByNone": "op geen enkele host"
+  "usedByNone": "op geen enkele host",
+  "cssSearchTitle": "Ook in de CSS: “{query}”",
+  "cssSearchNone": "Geen enkel thema heeft die tekst in zijn CSS.",
+  "cssSearchLines_one": "{count} regel",
+  "cssSearchLines_other": "{count} regels"
 }
