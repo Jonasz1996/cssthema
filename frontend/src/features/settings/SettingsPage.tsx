@@ -35,6 +35,7 @@ import {
 import { type OwnLogin, logout, useAuthState, useRecentLogins } from "@/features/auth/queries";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
+import { isStaleKey, STALE_DAYS } from "./api-keys";
 import { cn } from "@/lib/utils";
 
 function when(value: string | null | undefined): string {
@@ -76,7 +77,7 @@ export function SettingsPage() {
 }
 
 function ApiKeysSection() {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const keys = useApiKeys();
   const create = useCreateApiKey();
   const revoke = useRevokeApiKey();
@@ -119,6 +120,10 @@ function ApiKeysSection() {
           <Tag tone="err">{t("beheer.revoked")}</Tag>
         ) : key.expires_at && new Date(key.expires_at) < new Date() ? (
           <Tag tone="mid">{t("beheer.expired")}</Tag>
+        ) : isStaleKey(key) ? (
+          <Tag tone="mid" title={t("beheer.staleHint", { days: STALE_DAYS })}>
+            {t("beheer.stale", { days: STALE_DAYS })}
+          </Tag>
         ) : (
           <Tag tone="ok">{t("beheer.active")}</Tag>
         ),
@@ -178,13 +183,22 @@ function ApiKeysSection() {
         ) : keys.isError ? (
           <Callout tone="err">{errorText(keys.error)}</Callout>
         ) : (
-          <Table
-            columns={columns}
-            rows={keys.data}
-            rowKey={(key) => key.id}
-            empty={t("beheer.noKeys")}
-            caption={t("beheer.apiKeys")}
-          />
+          <>
+            {keys.data.some((key) => isStaleKey(key)) && (
+              <Callout tone="mid" data-stale-keys="">
+                {tc("beheer.staleCallout", keys.data.filter((key) => isStaleKey(key)).length, {
+                  days: STALE_DAYS,
+                })}
+              </Callout>
+            )}
+            <Table
+              columns={columns}
+              rows={keys.data}
+              rowKey={(key) => key.id}
+              empty={t("beheer.noKeys")}
+              caption={t("beheer.apiKeys")}
+            />
+          </>
         )}
       </div>
       <ConfirmDialog

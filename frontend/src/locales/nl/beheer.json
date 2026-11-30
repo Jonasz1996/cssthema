@@ -54,5 +54,9 @@
   "loginOk": "aangemeld met wachtwoord",
   "loginOidc": "aangemeld via Authentik",
   "loginDenied": "geweigerd",
-  "loginLogoutEverywhere": "overal afgemeld"
+  "loginLogoutEverywhere": "overal afgemeld",
+  "stale": "{days} d ongebruikt",
+  "staleHint": "Actief, maar al {days} dagen niet gebruikt. Trek hem in als je hem niet meer nodig hebt.",
+  "staleCallout_one": "{count} key is al {days} dagen niet gebruikt. Trek hem in als niets hem nog nodig heeft.",
+  "staleCallout_other": "{count} keys zijn al {days} dagen niet gebruikt. Trek ze in als niets ze nog nodig heeft."
 }

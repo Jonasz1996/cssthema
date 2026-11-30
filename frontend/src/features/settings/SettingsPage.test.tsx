@@ -41,6 +41,19 @@ describe("SettingsPage (Beheer)", () => {
     });
   });
 
+  it("markeert keys die 90 dagen niet gebruikt zijn (R6-4)", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () =>
+        json([{ ...key, name: "oud", created_at: "2020-01-01T00:00:00Z", last_used_at: null }]),
+      )
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }));
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    expect(await screen.findByText("90 d ongebruikt")).toBeInTheDocument();
+    expect(document.querySelector("[data-stale-keys]")).toHaveTextContent(
+      "1 key is al 90 dagen niet gebruikt.",
+    );
+  });
+
   it("downloadt de audit-log als CSV met filters (R3-10)", async () => {
     const urls = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
     URL.createObjectURL = vi.fn(() => "blob:x");
