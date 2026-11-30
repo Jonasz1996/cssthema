@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { E2E } from "./tests/e2e/support/env";
+import { E2E, LOGIN_API_ENV } from "./tests/e2e/support/env";
 
 /**
  * End-to-end-tests (`pnpm e2e`, docs/07 § 4) tegen de productiebuild:
@@ -41,6 +41,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: /login\.spec\.ts$/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 900 },
@@ -51,6 +52,24 @@ export default defineConfig({
         },
       },
     },
+    // R2-7: de verplichte login, tegen een tweede api met AUTH_MODE=lokaal. Niet tegen een
+    // externe stack (E2E_BASE_URL): die heeft zijn eigen AUTH_MODE.
+    ...(external
+      ? []
+      : [
+          {
+            name: "login",
+            testMatch: /login\.spec\.ts$/,
+            use: {
+              ...devices["Desktop Chrome"],
+              baseURL: E2E.loginBaseURL,
+              viewport: { width: 1280, height: 900 },
+              launchOptions: {
+                executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+              },
+            },
+          },
+        ]),
   ],
   webServer: external
     ? undefined
@@ -84,6 +103,26 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
           timeout: 180_000,
           env: { VITE_BACKEND_URL: E2E.apiURL },
+        },
+        {
+          name: "api-login",
+          cwd: "../backend",
+          // De migraties deed de eerste api al (zelfde database).
+          command: `uv run uvicorn cssthema.main:app --host 127.0.0.1 --port ${E2E.loginApiPort}`,
+          url: `${E2E.loginApiURL}/readyz`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          stdout: "pipe",
+          env: { ...LOGIN_API_ENV },
+        },
+        {
+          name: "web-login",
+          // Zelfde build als "web" (die is dan al klaar); alleen de proxy wijst naar api-login.
+          command: `pnpm exec vite preview --port ${E2E.loginWebPort} --strictPort`,
+          url: E2E.loginBaseURL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000,
+          env: { VITE_BACKEND_URL: E2E.loginApiURL },
         },
       ],
 });
