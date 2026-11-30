@@ -21,6 +21,43 @@ export function parseTags(text: string): string[] {
   return tags;
 }
 
+/**
+ * Tags van andere thema's die nog niet in het veld staan (R9-6), meest gebruikt eerst, en die
+ * passen bij wat je na de laatste komma aan het typen bent.
+ */
+export function suggestTags(
+  themes: readonly { tags: readonly string[] }[],
+  text: string,
+  max = 8,
+): string[] {
+  const counts = new Map<string, number>();
+  for (const theme of themes) {
+    for (const tag of theme.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  const parts = text.split(",");
+  const chosen = new Set(parseTags(parts.slice(0, -1).join(",")));
+  let typing = parseTags(parts.at(-1) ?? "")[0] ?? "";
+  // Een volledig getypte, bestaande tag telt als gekozen.
+  if (counts.has(typing)) {
+    chosen.add(typing);
+    typing = "";
+  }
+  return [...counts]
+    .filter(([tag]) => !chosen.has(tag) && tag.startsWith(typing))
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .slice(0, max)
+    .map(([tag]) => tag);
+}
+
+/** Zet `tag` in het veld: vervangt het woord dat je na de laatste komma aan het typen bent. */
+export function addTag(text: string, tag: string): string {
+  const parts = text.split(",");
+  const kept = parseTags(parts.slice(0, -1).join(","));
+  const last = parseTags(parts.at(-1) ?? "")[0];
+  const before = last && !tag.startsWith(last) ? [...kept, last] : kept;
+  return [...before.filter((t) => t !== tag), tag].join(", ") + ", ";
+}
+
 export function themeSettingsForm(
   theme: Pick<Theme, "name" | "slug" | "description" | "palette_id"> & { tags?: string[] },
 ): ThemeSettingsForm {

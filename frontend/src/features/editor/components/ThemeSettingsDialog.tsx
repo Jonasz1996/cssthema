@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { fieldErrorsOf, isApiError } from "@/api/client";
 import { usePalettes } from "@/api/queries/palettes";
-import { useUpdateTheme } from "@/api/queries/themes";
+import { useThemes, useUpdateTheme } from "@/api/queries/themes";
 import type { Theme, ThemeUpdate } from "@/api/types";
-import { Callout, Field, Input, Select, Textarea, toast } from "@/components/ui";
+import { Button, Callout, Field, Input, Select, Textarea, toast } from "@/components/ui";
 import { FormDialog } from "@/features/themes/components/FormDialog";
 import { NameSlugFields } from "@/features/themes/components/NameSlugFields";
 import type { NameSlugState } from "@/features/themes/hooks/use-name-slug";
@@ -12,7 +12,7 @@ import { listOf } from "@/features/themes/lib/list";
 import { slugIssue } from "@/features/themes/lib/slug";
 import { useI18n } from "@/lib/i18n";
 import type { DraftSession } from "../autosave/draft-session";
-import { themeSettingsForm, themeSettingsPatch } from "../lib/theme-settings";
+import { addTag, suggestTags, themeSettingsForm, themeSettingsPatch } from "../lib/theme-settings";
 
 export interface ThemeSettingsDialogProps {
   open: boolean;
@@ -61,6 +61,8 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; slug?: string; general?: string }>({});
   const palettes = listOf(usePalettes().data);
+  // Tags die andere thema's al hebben, als voorstel (R9-6).
+  const tagSuggestions = suggestTags(useThemes({ limit: 200 }).data?.items ?? [], tags);
   const update = useUpdateTheme();
   const busy = sending || update.isPending;
   const newSlug = names.slug.trim();
@@ -184,6 +186,28 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
             placeholder="media, licht"
             disabled={busy}
           />
+          {tagSuggestions.length > 0 && (
+            <div
+              className="mt-1.5 flex flex-wrap items-center gap-1.5"
+              data-tag-suggestions
+              aria-label={t("editor.settingsTagsSuggest")}
+              role="group"
+            >
+              <span className="text-[11.5px] text-muted">{t("editor.settingsTagsSuggest")}</span>
+              {tagSuggestions.map((tag) => (
+                <Button
+                  key={tag}
+                  type="button"
+                  variant="mini"
+                  disabled={busy}
+                  onClick={() => setTags(addTag(tags, tag))}
+                  aria-label={t("editor.settingsTagsAdd", { tag })}
+                >
+                  #{tag}
+                </Button>
+              ))}
+            </div>
+          )}
         </Field>
         {errors.general && (
           <Callout tone="err" className="mt-4 mb-0" role="alert">
