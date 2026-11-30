@@ -21,6 +21,10 @@ export interface ThemeCardProps {
   onAction: (action: ThemeAction, theme: Theme, card: HTMLElement | null) => void;
   /** Voor/na-screenshots van de gekoppelde dienst (D5), als die er zijn. */
   shots?: ThemeShots | null;
+  /** Selectiemodus (bulk-actie op drafts): toont een vinkje op de kaart. */
+  selectable?: boolean;
+  selected?: boolean;
+  onSelectedChange?: (theme: Theme, selected: boolean) => void;
 }
 
 export interface ThemeShots {
@@ -60,7 +64,16 @@ function Shot({ url, label, name }: { url: string | undefined; label: string; na
  * en grootte, met `Openen` en een actiemenu (`⋯`). Is het thema aan een dienst met screenshots
  * gekoppeld, dan staan die erbij als voor/na (D5).
  */
-export function ThemeCard({ theme, palette, busy = false, onAction, shots }: ThemeCardProps) {
+export function ThemeCard({
+  theme,
+  palette,
+  busy = false,
+  onAction,
+  shots,
+  selectable = false,
+  selected = false,
+  onSelectedChange,
+}: ThemeCardProps) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   // Het element zelf (voor de effecten bij verwijderen/herstellen), als state zodat de
@@ -120,9 +133,19 @@ export function ThemeCard({ theme, palette, busy = false, onAction, shots }: The
         itemRowVariants({ severity: themeSeverity(theme) }),
         "mb-0 flex h-full min-w-0 flex-col py-3",
         deleted && "opacity-80",
+        selected && "ring-1 ring-white/40",
       )}
     >
       <div className="flex items-start gap-2">
+        {selectable && !deleted && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={(event) => onSelectedChange?.(theme, event.target.checked)}
+            aria-label={t("themes.selectTheme", { name: theme.name })}
+            className="mt-1 size-4 shrink-0 accent-[#bbb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <h3
             id={titleId}
