@@ -1,5 +1,6 @@
+import { saveBlob } from "@/api/client";
 import { useSnapshotChanges } from "@/api/queries/services";
-import { Callout, Dialog, Loading } from "@/components/ui";
+import { Button, Callout, Dialog, Loading } from "@/components/ui";
 import { UnifiedDiff } from "@/features/editor/components/UnifiedDiff";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
@@ -72,7 +73,23 @@ export function ChangesDialog({ target, onClose }: { target: ChangesTarget; onCl
         </div>
       )}
       {data && data.unified !== "" && (
-        <UnifiedDiff unified={data.unified} label={t("services.changesLabel")} />
+        <>
+          <div className="mb-2 flex justify-end">
+            <Button
+              variant="mini"
+              data-testid="changes-download"
+              onClick={() =>
+                saveBlob(
+                  new Blob([data.unified], { type: "text/x-diff" }),
+                  `${target.name}-${target.page}.diff`,
+                )
+              }
+            >
+              ⬇ {t("services.changesDownload")}
+            </Button>
+          </div>
+          <UnifiedDiff unified={data.unified} label={t("services.changesLabel")} />
+        </>
       )}
       {data?.truncated && (
         <p className="mt-2 text-[12px] text-muted">{t("services.changesTruncated")}</p>
