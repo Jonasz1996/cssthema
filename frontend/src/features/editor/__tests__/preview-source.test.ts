@@ -6,6 +6,7 @@ import {
   defaultPreviewSource,
   findSnapshot,
   MAX_REMEMBERED_SOURCES,
+  otherVersion,
   resolvePreviewSource,
   snapshotGroups,
   usePreviewSourceStore,
@@ -52,6 +53,32 @@ describe("snapshot groups", () => {
     ]);
     expect(findSnapshot(groups, older.id)?.group.hostname).toBe("proxmox.lan");
     expect(findSnapshot(groups, "onbekend")).toBeNull();
+  });
+
+  it("puts the services ClusterForge delivers after the ones captured by hand", () => {
+    const fromAgent = makeServiceSummary({
+      hostname: "aaa.agent.lan",
+      snapshots: [
+        makeSnapshotSummary({
+          agent: {
+            system: "clusterforge",
+            app: null,
+            app_version: null,
+            node: null,
+            cluster: null,
+            path: "/",
+            checked_at: null,
+            changed_at: null,
+          },
+        }),
+      ],
+    });
+    const mixed = snapshotGroups([fromAgent, proxmox, grafana]);
+    expect(mixed.map((group) => [group.hostname, group.fromAgent])).toEqual([
+      ["grafana.example.org", false],
+      ["proxmox.lan", false],
+      ["aaa.agent.lan", true],
+    ]);
   });
 });
 
@@ -204,5 +231,39 @@ describe("changedSincePublish", () => {
     expect(changedSincePublish({ changedAt: null }, published)).toBe(false);
     expect(changedSincePublish({ changedAt: "2026-11-30T12:00:00Z" }, null)).toBe(false);
     expect(changedSincePublish(null, published)).toBe(false);
+  });
+});
+
+describe("otherVersion", () => {
+  const option = (id: string, page: string) => ({
+    id,
+    page,
+    title: null,
+    capturedAt: null,
+    status: "ok",
+    changedAt: null,
+    refetchable: false,
+  });
+  const group = {
+    serviceId: "s",
+    slug: "npm",
+    hostname: "npm.example",
+    fromAgent: true,
+    snapshots: [option("a", "start"), option("b", "start-vorige"), option("c", "login")],
+  };
+
+  it("vindt de vorige versie en weer terug", () => {
+    expect(otherVersion(group, group.snapshots[0]!)).toEqual({
+      snapshot: group.snapshots[1],
+      previous: true,
+    });
+    expect(otherVersion(group, group.snapshots[1]!)).toEqual({
+      snapshot: group.snapshots[0],
+      previous: false,
+    });
+  });
+
+  it("geeft null zonder vorige versie", () => {
+    expect(otherVersion(group, group.snapshots[2]!)).toBeNull();
   });
 });
