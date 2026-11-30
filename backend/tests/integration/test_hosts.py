@@ -661,3 +661,18 @@ async def test_npm_fetch_with_2fa_and_huisstijl_extra(api: Api) -> None:
     assert names["jellyfin.example.be"]["action"] == "create"
     assert names["jellyfin.example.be"]["after"]["styles"][-1] == "hs-media"
     assert "oud.example.be" not in names
+
+
+async def test_huisstijl_remove(api: Api) -> None:
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    await create(api, hostname=name, styles=["alg-kern", "huisstijl", "alg-proxmox", "hs-proxmox"])
+    dry = (await api.client.post(f"{HOSTS}/huisstijl", json={"remove": True})).json()
+    mine = next(h for h in dry["hosts"] if h["hostname"] == name)
+    assert mine["action"] == "update"
+    assert dry["publish"] == []
+    done = await api.client.post(
+        f"{HOSTS}/huisstijl", json={"remove": True, "apply": True, "hostnames": [name]}
+    )
+    assert done.status_code == 200, done.text
+    hosts = (await api.client.get(HOSTS)).json()
+    assert next(h for h in hosts if h["hostname"] == name)["styles"] == ["alg-kern", "alg-proxmox"]

@@ -298,6 +298,10 @@ class HuisstijlRequest(BaseModel):
         default=False,
         description="False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
     )
+    remove: bool = Field(
+        default=False,
+        description="True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).",
+    )
     hostnames: list[str] | None = Field(
         default=None,
         max_length=5000,

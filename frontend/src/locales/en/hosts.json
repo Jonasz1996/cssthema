@@ -244,5 +244,11 @@
   "npmDisabled": "disabled in NPM",
   "npmExcluded": "never (excluded)",
   "npmHuisstijl": "House style dry run with these hosts",
-  "npmRegelHint": "Put the rule in every host with scripts/npm/regel.py (see docs/ops/uitrol.md, step 6)."
+  "npmRegelHint": "Put the rule in every host with scripts/npm/regel.py (see docs/ops/uitrol.md, step 6).",
+  "huisstijlRemoveTitle": "Remove house style",
+  "huisstijlRemoveDescription": "Takes huisstijl and every hs theme out of all bindings; everything else stays. Dry run first.",
+  "huisstijlSwitchRemove": "Remove the house style again…",
+  "huisstijlSwitchApply": "← Back to applying the house style",
+  "huisstijlRemoved_one": "House style removed from 1 host.",
+  "huisstijlRemoved_other": "House style removed from {count} hosts."
 }

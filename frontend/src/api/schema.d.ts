@@ -1716,6 +1716,12 @@ export interface components {
              */
             apply: boolean;
             /**
+             * Remove
+             * @description True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).
+             * @default false
+             */
+            remove: boolean;
+            /**
              * Hostnames
              * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
              */
