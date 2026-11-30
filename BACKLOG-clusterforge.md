@@ -19,9 +19,9 @@ in de beschrijving dat de CI nog moet lopen.
 | 29 | "Wat veranderde" toont ook klassen die in de HTML bijkwamen of verdwenen | cssthema | feature | ☑ #161 |
 | 30 | Agent-snapshots die 30 dagen niet meer gezien zijn in één keer opruimen | cssthema | feature | ☑ #165 |
 | 31 | Editor: snapshotkeuze met een eigen groep "Van ClusterForge" | cssthema | UX | ☑ #167 |
-| 32 | Melding op Dashboard en Services als ClusterForge een dag niets meer controleerde | cssthema | monitoring | ◐ deze PR |
+| 32 | Melding op Dashboard en Services als ClusterForge een dag niets meer controleerde | cssthema | monitoring | ☑ #168 |
 | 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☑ CF #323 |
-| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ☐ |
+| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ◐ deze PR + CF |
 
 ## Ronde 2 (30/11 avond)
 
