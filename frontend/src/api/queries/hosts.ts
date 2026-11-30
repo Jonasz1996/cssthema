@@ -19,6 +19,8 @@ import type {
   HostOptions,
   HuisstijlPlan,
   HuisstijlRequest,
+  NpmFetchRequest,
+  NpmFetchResult,
 } from "../types";
 import { hostKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
@@ -102,6 +104,11 @@ export async function bulkHosts(body: HostBulkRequest): Promise<HostBulkResult> 
 
 export async function huisstijlHosts(body: HuisstijlRequest): Promise<HuisstijlPlan> {
   const { data } = await send(api.POST("/api/v1/hosts/huisstijl", { body }));
+  return data;
+}
+
+export async function fetchNpmHosts(body: NpmFetchRequest): Promise<NpmFetchResult> {
+  const { data } = await send(api.POST("/api/v1/hosts/npm", { body }));
   return data;
 }
 
@@ -257,6 +264,14 @@ export function useHuisstijlHosts() {
       if (plan.applied) refreshHosts(queryClient);
     },
   });
+}
+
+/**
+ * `POST /hosts/npm`: inloggen bij NPM (met 2FA) en de proxy hosts lezen; niets wordt bewaard.
+ * Fouten: 422 `npm_login_failed`, 502 `npm_unavailable`.
+ */
+export function useNpmHosts() {
+  return useMutation<NpmFetchResult, ApiError, NpmFetchRequest>({ mutationFn: fetchNpmHosts });
 }
 
 /** `POST /hosts`. Fouten: 409 `host_conflict`, 422 `validation_error` (veldfouten). */

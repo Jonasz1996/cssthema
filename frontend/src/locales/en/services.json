@@ -173,5 +173,6 @@
   "agentQuietText": "ClusterForge last checked a page {when}; normally every page comes back within six hours. In ClusterForge, check Publish → Pages to cssthema: is the link on and has the key not been revoked (Admin → API keys)?",
   "agentQuietAction": "Pages from ClusterForge",
   "filterChanged": "Changed after publish",
-  "changesDownload": "Download as .diff"
+  "changesDownload": "Download as .diff",
+  "appDetected": "Detected app (from the page)"
 }
