@@ -63,3 +63,21 @@ snapshot van die app toont de hele stapel van de host.
 | Alles traag in een grote app | iemand zette `algemeen` op die host | haal `algemeen` weg, gebruik `alg-kern` + modules (de knop doet dat nooit) |
 | Kluis toont het netwerk | script op de kluis-host | huisstijl-knop opnieuw: kluizen krijgen geen script |
 | "Inloggen bij NPM mislukt" | verkeerde code of wachtwoord | nieuwe code afwachten (30 s) en opnieuw |
+
+## Licht of donker volgens het toestel
+
+In het venster **Huisstijl op alle hosts** kies je bij *Licht of donker*:
+
+- **Volgens de systeeminstelling**: elke host krijgt `alg-var-auto` als laatste thema. Staat je
+  telefoon of pc op licht, dan worden het algemene thema en de huisstijl licht; anders blijven ze
+  donker. Het wisselt meteen mee als je de instelling verandert, zonder herladen.
+- **Altijd licht**: `alg-var-licht` als laatste thema.
+- **Altijd donker**: haalt de lichte variant weer weg.
+- **Laten zoals het is** (standaard): verandert niets aan de lichte variant.
+
+Zoals altijd zie je eerst een droge run. Zonder huisstijl kan het ook: zet `alg-var-auto`
+onderaan de thema's van `*` (of van één host) op de pagina Hosts.
+
+Een app met vaste donkere kleuren in haar eigen thema volgt niet en blijft donker; alles wat
+met de `--alg-*`- en `--hs-*`-tokens tekent, volgt wel.
+

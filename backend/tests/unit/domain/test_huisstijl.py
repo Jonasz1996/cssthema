@@ -143,3 +143,30 @@ def test_removal_takes_out_only_huisstijl() -> None:
     assert plan.after.scripts == ["algemeen"]
     again = h.plan_removal("proxmox100.jbogaert.be", current=plan.after)
     assert again.action == "unchanged"
+
+
+def test_light_auto_comes_last_and_can_be_switched_or_removed() -> None:
+    current = stack(["alg-kern", "alg-proxmox"])
+    auto = h.plan_host("proxmox100.jbogaert.be", current=current, light="auto")
+    assert auto.after is not None
+    assert auto.after.styles[-1] == "alg-var-auto"
+    # Zonder keuze blijft de variant staan, ook achter het app-thema.
+    kept = h.plan_host("proxmox100.jbogaert.be", current=auto.after)
+    assert kept.action == "unchanged"
+    forced = h.plan_host("proxmox100.jbogaert.be", current=auto.after, light="licht")
+    assert forced.after is not None
+    assert forced.after.styles[-1] == "alg-var-licht"
+    assert "alg-var-auto" not in forced.after.styles
+    off = h.plan_host("proxmox100.jbogaert.be", current=auto.after, light="uit")
+    assert off.after is not None
+    assert not any(n.startswith("alg-var-") for n in off.after.styles)
+    assert off.after.styles[-1] == "hs-proxmox"
+
+
+def test_light_variants_lint_clean_and_auto_uses_the_media_query() -> None:
+    for name in h.LIGHT_STYLES.values():
+        text = (THEMES / "varianten" / f"{name}.css").read_text()
+        assert not lint(text, allowed_hosts=(), max_bytes=500_000).errors, name
+        assert "--alg-tekst:" in text and "--hs-kaart:" in text
+    auto = (THEMES / "varianten" / "alg-var-auto.css").read_text()
+    assert "@media (prefers-color-scheme: light)" in auto

@@ -275,5 +275,13 @@
   "huisstijlRemoved_other": "Huisstijl weggehaald op {count} hosts.",
   "driftBrokenSummary_one": "{count} thema gebroken door een app-update: {names}",
   "driftBrokenSummary_other": "{count} thema's gebroken door een app-update: {names}",
-  "driftAcceptAll": "Alle aanvaarden als nieuwe basis"
+  "driftAcceptAll": "Alle aanvaarden als nieuwe basis",
+  "huisstijlLight": "Licht of donker",
+  "huisstijlLightHint": "Volgens het toestel: licht als je telefoon of pc op licht staat, anders donker. Apps met vaste donkere kleuren blijven donker.",
+  "huisstijlLight_keep": "Laten zoals het is",
+  "huisstijlLight_auto": "Volgens de systeeminstelling",
+  "huisstijlLight_licht": "Altijd licht",
+  "huisstijlLight_uit": "Altijd donker",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

@@ -703,14 +703,25 @@ describe("HostsPage", () => {
     expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[0]?.body).toEqual({
       apply: false,
       remove: false,
+      light: null,
       extra_hostnames: null,
     });
 
-    fireEvent.click(dialog.getByRole("button", { name: "Toepassen op 1 host" }));
+    // Licht/donker volgens het toestel: nieuwe droge run met light=auto.
+    fireEvent.change(dialog.getByLabelText("Licht of donker"), { target: { value: "auto" } });
     await waitFor(() => expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")).toHaveLength(2));
-    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[1]?.body).toEqual({
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[1]?.body).toMatchObject({
+      apply: false,
+      light: "auto",
+    });
+    expect(await dialog.findByText("+hs-proxmox")).toBeInTheDocument();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Toepassen op 1 host" }));
+    await waitFor(() => expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")).toHaveLength(3));
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[2]?.body).toEqual({
       apply: true,
       remove: false,
+      light: "auto",
       hostnames: ["proxmox.example"],
       extra_hostnames: null,
     });

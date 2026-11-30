@@ -24,6 +24,8 @@ from cssthema.domain.hosts import DEFAULT_HOST, MAX_STYLES
 BASE = "huisstijl"
 KERN = "alg-kern"
 FULL = "algemeen"
+# Licht/donker (B1): de lichte variant komt als laatste in de stapel.
+LIGHT_STYLES = {"auto": "alg-var-auto", "licht": "alg-var-licht"}
 APP_PREFIX = "hs-"
 
 
@@ -133,9 +135,17 @@ def _without_huisstijl(styles: Sequence[str]) -> list[str]:
     return [name for name in styles if name != BASE and not name.startswith(APP_PREFIX)]
 
 
-def apply_to(stack: Stack, app: App | None) -> Stack:
-    """De stapel met de huisstijl erin (ook goed als hij er al in zat)."""
+def apply_to(stack: Stack, app: App | None, light: str | None = None) -> Stack:
+    """De stapel met de huisstijl erin (ook goed als hij er al in zat).
+
+    `light`: None laat een lichte variant staan zoals hij is; "auto" (volgens het toestel) of
+    "licht" (altijd) zet die variant als laatste; "uit" haalt hem weg.
+    """
     styles = _without_huisstijl(stack.styles)
+    variant = next((n for n in styles if n in LIGHT_STYLES.values()), None)
+    if light is not None:
+        variant = LIGHT_STYLES.get(light)
+    styles = [n for n in styles if n not in LIGHT_STYLES.values()]
     if KERN in styles:
         anchor = styles.index(KERN) + 1
     elif FULL in styles:
@@ -149,6 +159,8 @@ def apply_to(stack: Stack, app: App | None) -> Stack:
             missing = [fw for fw in app.frameworks if fw not in styles]
             styles[anchor + 1 : anchor + 1] = missing
         styles.extend(name for name in app.styles if name not in styles)
+    if variant is not None:
+        styles.append(variant)
     scripts = list(stack.scripts)
     if app is not None and not app.script:
         scripts = []
@@ -163,6 +175,7 @@ def plan_host(
     baseline: Stack | None = None,
     default: Stack | None = None,
     excluded: bool = False,
+    light: str | None = None,
 ) -> HostPlan:
     """Plan voor één host.
 
@@ -185,7 +198,7 @@ def plan_host(
     if current is not None and not current.styles:
         return skip("Koppeling zonder thema's (bewust leeg); pas hem zelf aan.")
     start = current or baseline or default or Stack()
-    after = apply_to(start, app)
+    after = apply_to(start, app, light)
     if len(after.styles) > MAX_STYLES:
         return skip(f"Meer dan {MAX_STYLES} thema's met de huisstijl erbij.")
     if current is None:

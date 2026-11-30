@@ -250,11 +250,140 @@ def render(name: str, p: dict[str, str]) -> str:
     return "\n".join(lines)
 
 
+# Licht (B1): één lichte set die het algemene thema én de huisstijl licht maakt. Twee
+# bestanden: alg-var-licht.css (altijd licht) en alg-var-auto.css (licht alleen als het toestel
+# op licht staat: prefers-color-scheme). Waarden volgen de lichte scope uit algemeen.css (01).
+LIGHT: dict[str, str] = {
+    "--alg-netwerk": "0",
+    "--alg-achtergrond": (
+        "radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f5f5 45%, #e6e8ea 100%) "
+        "center / cover no-repeat fixed"
+    ),
+    "--alg-achtergrond-kleur": "#f4f5f5",
+    "--alg-glas": "rgba(255, 255, 255, .92)",
+    "--alg-glas-sterk": "rgba(255, 255, 255, .98)",
+    "--alg-vlak": "#ffffff",
+    "--alg-vlak-2": "#f0f1f2",
+    "--alg-paneel": "rgba(0, 0, 0, .03)",
+    "--alg-rij": "rgba(0, 0, 0, .04)",
+    "--alg-rij-hover": "rgba(0, 0, 0, .07)",
+    "--alg-rij-actief": "rgba(0, 0, 0, .1)",
+    "--alg-zebra": "rgba(0, 0, 0, .025)",
+    "--alg-veld": "#ffffff",
+    "--alg-veld-uit": "rgba(0, 0, 0, .04)",
+    "--alg-autofill": "#ffffff",
+    "--alg-overlay": "rgba(0, 0, 0, .35)",
+    "--alg-rand": "rgba(0, 0, 0, .1)",
+    "--alg-rand-sterk": "rgba(0, 0, 0, .18)",
+    "--alg-rand-hover": "rgba(0, 0, 0, .28)",
+    "--alg-tekst": "#24292e",
+    "--alg-tekst-sterk": "#111111",
+    "--alg-gedempt": "#5f6368",
+    "--alg-zwak": "#8a8e92",
+    "--alg-placeholder": "#6b6f73",
+    "--alg-link": "#1f62e0",
+    "--alg-link-hover": "#1747a6",
+    "--alg-code": "#24292e",
+    "--alg-code-vlak": "rgba(0, 0, 0, .06)",
+    "--alg-pre-vlak": "rgba(0, 0, 0, .04)",
+    "--alg-knop": "#5a5e62",
+    "--alg-knop-hover": "#45494d",
+    "--alg-knop-tekst": "#ffffff",
+    "--alg-knop-tekst-hover": "#ffffff",
+    "--alg-knop-zacht": "rgba(0, 0, 0, .05)",
+    "--alg-knop-zacht-hover": "rgba(0, 0, 0, .1)",
+    "--alg-gloed": "0 0 0 transparent",
+    "--alg-accent": "90, 90, 90",
+    "--alg-focus-rand": "#111111",
+    "--alg-ok": "#1d7a3e",
+    "--alg-fout": "#b42318",
+    "--alg-waarschuwing": "#8a5a00",
+    "--alg-info": "#1f62e0",
+    "--alg-ok-vlak": "#1d7a3e",
+    "--alg-fout-vlak": "#b42318",
+    "--alg-waarschuwing-vlak": "#f5c46b",
+    "--alg-info-vlak": "#9cc9ff",
+    "--alg-ok-tint": "rgba(29, 122, 62, .1)",
+    "--alg-fout-tint": "rgba(180, 35, 24, .08)",
+    "--alg-waarschuwing-tint": "rgba(245, 196, 107, .18)",
+    "--alg-info-tint": "rgba(31, 98, 224, .08)",
+    "--alg-ok-rand": "rgba(29, 122, 62, .35)",
+    "--alg-fout-rand": "rgba(180, 35, 24, .35)",
+    "--alg-waarschuwing-rand": "rgba(138, 90, 0, .35)",
+    "--alg-info-rand": "rgba(31, 98, 224, .35)",
+    "--alg-schaduw": "0 30px 80px rgba(0, 0, 0, .18)",
+    "--alg-schaduw-midden": "0 10px 30px rgba(0, 0, 0, .12)",
+    "--alg-schaduw-klein": "0 4px 14px rgba(0, 0, 0, .1)",
+    "--alg-scrollbar": "#aaaaaa",
+    # huisstijl-tokens (doen niets als de huisstijl niet geladen is)
+    "--hs-kaart": "rgba(255, 255, 255, .95)",
+    "--hs-kaart-kop": "rgba(0, 0, 0, .025)",
+    "--hs-tegel": "rgba(0, 0, 0, .03)",
+    "--hs-tegel-hover": "rgba(0, 0, 0, .06)",
+    "--hs-tegel-rand": "rgba(0, 0, 0, .08)",
+    "--hs-lijn": "rgba(0, 0, 0, .12)",
+    "--hs-kop": "#555555",
+    "--hs-titel": "#111111",
+    "--hs-titel-gloed": "none",
+    "--hs-schaduw-kaart": "0 14px 40px rgba(0, 0, 0, .12), inset 0 0 0 1px rgba(0, 0, 0, .05)",
+    "--hs-schaduw-tegel": "0 4px 14px rgba(0, 0, 0, .08), inset 0 0 0 1px var(--hs-tegel-rand)",
+    "--hs-knop": "#5a5e62",
+    "--hs-knop-hover": "#45494d",
+    "--hs-knop-gloed": "0 0 0 transparent",
+}
+LIGHT_CHECKS = {
+    "tekst/vlak-2": ("--alg-tekst", "--alg-vlak-2"),
+    "gedempt/vlak": ("--alg-gedempt", "--alg-vlak"),
+    "link/vlak": ("--alg-link", "--alg-vlak"),
+    "knop": ("--alg-knop", "--alg-knop-tekst"),
+    "knop-hover": ("--alg-knop-hover", "--alg-knop-tekst"),
+    "ok/vlak": ("--alg-ok", "--alg-vlak"),
+    "fout/vlak": ("--alg-fout", "--alg-vlak"),
+    "waarschuwing/vlak": ("--alg-waarschuwing", "--alg-vlak"),
+    "kaartkop/vlak": ("--hs-kop", "--alg-vlak"),
+}
+
+
+def render_light(auto: bool) -> str:
+    checks = {label: contrast(LIGHT[a], LIGHT[b]) for label, (a, b) in LIGHT_CHECKS.items()}
+    failing = [label for label, value in checks.items() if value < 4.5]
+    if failing:
+        raise SystemExit(f"licht: te weinig contrast voor {', '.join(failing)}")
+    name = "auto" if auto else "licht"
+    what = (
+        "licht als het toestel op licht staat, anders blijft het thema donker"
+        if auto
+        else "altijd licht"
+    )
+    body = [f"  {key}: {value};" for key, value in LIGHT.items()] + ["  color-scheme: light;"]
+    rule = [":root {", *body, "}"]
+    if auto:
+        rule = [
+            "@media (prefers-color-scheme: light) {",
+            *("  " + line for line in rule),
+            "}",
+        ]
+    lines = [
+        f"/* alg-var-{name}.css: lichte variant van het algemene thema en de huisstijl, {what}.",
+        " * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.",
+        " * Laad als laatste, na algemeen.css (of alg-kern + modules), huisstijl en alg-<app>.css.",
+        " * Regels van een app met vaste donkere kleuren volgen niet; die blijven donker.",
+        " * Contrast (WCAG): "
+        + ", ".join(f"{label} {value:.1f}:1" for label, value in checks.items()),
+        " */",
+        *rule,
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="alleen controleren (CI)")
     args = parser.parse_args()
     expected = {f"alg-var-{name}.css": render(name, p) for name, p in PALETTES.items()}
+    expected["alg-var-licht.css"] = render_light(auto=False)
+    expected["alg-var-auto.css"] = render_light(auto=True)
     if args.check:
         stale = [
             n

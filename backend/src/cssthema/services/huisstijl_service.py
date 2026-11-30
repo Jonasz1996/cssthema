@@ -73,7 +73,7 @@ def _view(plan: domain.HostPlan) -> schemas.HuisstijlHost:
 
 
 async def _plans(
-    ctx: ServiceContext, extra: list[str] | None = None
+    ctx: ServiceContext, extra: list[str] | None = None, light: str | None = None
 ) -> tuple[list[domain.HostPlan], dict[str, HostBinding]]:
     themes_dir = ctx.settings.themes_dir
     bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
@@ -106,6 +106,7 @@ async def _plans(
                 baseline=baseline.get(hostname),
                 default=default,
                 excluded=hostname in excluded,
+                light=light,
             )
         )
     return plans, bindings
@@ -176,7 +177,7 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
             for name, b in sorted(bindings.items(), key=lambda kv: (kv[0] != "*", kv[0]))
         ]
     else:
-        plans, bindings = await _plans(ctx, data.extra_hostnames)
+        plans, bindings = await _plans(ctx, data.extra_hostnames, data.light)
     if data.apply and data.hostnames is not None:
         chosen = set(data.hostnames)
         plans = [p for p in plans if p.hostname in chosen]
@@ -216,7 +217,12 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
             "host.huisstijl",
             entity_type="host",
             entity_id=None,
-            changes={"hosts": len(changed), "published": publish, "remove": data.remove},
+            changes={
+                "hosts": len(changed),
+                "published": publish,
+                "remove": data.remove,
+                "light": data.light,
+            },
         )
     await ctx.session.commit()
     ctx.delivery.refresh_hosts_later(changed)

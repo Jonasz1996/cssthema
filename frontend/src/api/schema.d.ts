@@ -2606,6 +2606,11 @@ export interface components {
              * @description Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).
              */
             extra_hostnames?: string[] | null;
+            /**
+             * Light
+             * @description Licht/donker: `auto` volgt de systeeminstelling van het toestel (alg-var-auto), `licht` is altijd licht (alg-var-licht), `uit` haalt de lichte variant weg; null laat hem zoals hij is.
+             */
+            light?: ("auto" | "licht" | "uit") | null;
         };
         /** HuisstijlStack */
         HuisstijlStack: {

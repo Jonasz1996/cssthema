@@ -379,6 +379,14 @@ class HuisstijlRequest(BaseModel):
         max_length=5000,
         description="Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).",
     )
+    light: Literal["auto", "licht", "uit"] | None = Field(
+        default=None,
+        description=(
+            "Licht/donker: `auto` volgt de systeeminstelling van het toestel (alg-var-auto), "
+            "`licht` is altijd licht (alg-var-licht), `uit` haalt de lichte variant weg; "
+            "null laat hem zoals hij is."
+        ),
+    )
 
     @field_validator("extra_hostnames")
     @classmethod
