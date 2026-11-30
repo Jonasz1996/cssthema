@@ -161,6 +161,17 @@ export function healthSummary(hosts: readonly HostHealth[] | undefined): HealthS
   return summary;
 }
 
+/**
+ * Heeft deze host een probleem (R3-3: filter "alleen problemen")? Een waarschuwing of fout uit
+ * de controle, of een thema dat door een app-update brak. Uitgeschakeld of uitgesloten telt niet.
+ */
+export function hasProblem(health: HostHealth | undefined): boolean {
+  if (!health || health.excluded || !health.enabled) return false;
+  return (
+    health.level === "warn" || health.level === "error" || health.check?.drift?.status === "broken"
+  );
+}
+
 /** Hosts waar een app-update het thema brak (rood tot je de nieuwe pagina aanvaardt). */
 export function brokenByUpdate(hosts: readonly HostHealth[] | undefined): string[] {
   return (hosts ?? [])

@@ -36,6 +36,7 @@ import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
 import {
   filterHosts,
+  hasProblem,
   HOST_ERROR_KEYS,
   isDefaultHost,
   type LightMode,
@@ -62,6 +63,7 @@ export function HostsPage() {
   const listTitleId = useId();
 
   const [query, setQuery] = useState("");
+  const [onlyProblems, setOnlyProblems] = useState(false);
   const [dialog, setDialog] = useState<HostDialogTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<HostBinding | null>(null);
@@ -77,11 +79,14 @@ export function HostsPage() {
   const nameOf = (host: HostBinding) =>
     isDefaultHost(host.hostname) ? defaultLabel : host.hostname;
   const list = listOf(hosts.data);
-  const visible = filterHosts(list, query, defaultLabel);
-  const hasDefault = list.some((host) => isDefaultHost(host.hostname));
   const healthByHost = new Map<string, HostHealth>(
     (health.data?.hosts ?? []).map((item) => [item.hostname, item]),
   );
+  const problems = list.filter((host) => hasProblem(healthByHost.get(host.hostname))).length;
+  const visible = filterHosts(list, query, defaultLabel).filter(
+    (host) => !onlyProblems || hasProblem(healthByHost.get(host.hostname)),
+  );
+  const hasDefault = list.some((host) => isDefaultHost(host.hostname));
   const defaultHost = list.find((host) => isDefaultHost(host.hostname));
   // Alleen namen die nog bestaan (na verwijderen of een import blijft er niets hangen).
   const chosen = list.filter((host) => selected.has(host.hostname)).map((host) => host.hostname);
@@ -389,7 +394,7 @@ export function HostsPage() {
           </h2>
           {hosts.isSuccess && (
             <p role="status" className="m-0 text-[12px] text-muted">
-              {query.trim()
+              {query.trim() || onlyProblems
                 ? t("hosts.filtered", { shown: visible.length, total: list.length })
                 : tc("hosts.summary", list.length)}
             </p>
@@ -404,6 +409,14 @@ export function HostsPage() {
             aria-label={t("hosts.search")}
             className="max-w-[420px] min-w-[180px] flex-1"
           />
+          <Button
+            variant="mini"
+            aria-pressed={onlyProblems}
+            onClick={() => setOnlyProblems((on) => !on)}
+            className={cn(onlyProblems && "border-white/40 bg-white/16")}
+          >
+            ⚠ {t("hosts.onlyProblems", { count: problems })}
+          </Button>
           <Button
             variant="mini"
             onClick={() => void hosts.refetch()}
@@ -462,7 +475,11 @@ export function HostsPage() {
             {t("hosts.emptyText")}
           </Callout>
         ) : visible.length === 0 ? (
-          <Empty>{t("hosts.noMatch", { q: query.trim() })}</Empty>
+          <Empty>
+            {onlyProblems && !query.trim()
+              ? t("hosts.noProblems")
+              : t("hosts.noMatch", { q: query.trim() })}
+          </Empty>
         ) : (
           <Table
             columns={columns}
