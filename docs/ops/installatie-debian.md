@@ -443,6 +443,8 @@ Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 ## 7. Handige commando's en problemen
 
+Problemen met de preview, de URL-import, de live editor, AI-voorstellen of paletten: zie [preview-en-editor.md](preview-en-editor.md).
+
 | Wat | Commando |
 |---|---|
 | Status | `systemctl status cssthema-api cssthema-worker nginx` |
