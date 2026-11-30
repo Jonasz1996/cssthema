@@ -35,7 +35,7 @@ integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #6
 
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
-| R4-1 | CHANGELOG: ronde 3 in "Nog niet uitgebracht"; BACKLOG ronde 4. | docs | ✅ | #PRNR |
+| R4-1 | CHANGELOG: ronde 3 in "Nog niet uitgebracht"; BACKLOG ronde 4. | docs | ✅ | #110 |
 | R4-2 | Docs: "Bijwerken naar 1.1" voor na de merge: wat verandert er (login verplicht, nieuwe instellingen, Authentik-blueprints), in welke volgorde, en hoe terug. | docs / release | ⏳ | |
 | R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ⏳ | |
 | R4-4 | Thema's: op de kaart en in de editor tonen welke hosts het thema gebruiken. | UX | ⏳ | |
