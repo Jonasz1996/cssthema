@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/motion";
 import type { NetworkMode } from "@/lib/particles";
 import { useAuthState } from "@/features/auth/queries";
 import { isNavItemActive, isWideRoute, mainNav } from "./nav";
+import { OpenDashboardBanner } from "./OpenDashboardBanner";
 import { SessionExpiredBanner } from "./SessionExpired";
 import { routeCommand } from "./shell-command";
 import { BackgroundToggle, LanguageToggle, LogoutButton, SystemStatus } from "./ShellControls";
@@ -75,6 +76,7 @@ export function AppShell() {
               </div>
             </header>
             <SessionExpiredBanner />
+            <OpenDashboardBanner />
             <main id="main" tabIndex={-1} className="min-w-0 outline-none">
               <Outlet />
             </main>
