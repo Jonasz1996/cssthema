@@ -17,6 +17,8 @@ import type {
   HostImportRequest,
   HostImportResult,
   HostOptions,
+  HuisstijlPlan,
+  HuisstijlRequest,
 } from "../types";
 import { hostKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
@@ -95,6 +97,11 @@ export async function forgetAllSeenHosts(): Promise<void> {
 
 export async function bulkHosts(body: HostBulkRequest): Promise<HostBulkResult> {
   const { data } = await send(api.POST("/api/v1/hosts/bulk", { body }));
+  return data;
+}
+
+export async function huisstijlHosts(body: HuisstijlRequest): Promise<HuisstijlPlan> {
+  const { data } = await send(api.POST("/api/v1/hosts/huisstijl", { body }));
   return data;
 }
 
@@ -235,6 +242,20 @@ export function useBulkHosts() {
   return useMutation<HostBulkResult, ApiError, HostBulkRequest>({
     mutationFn: bulkHosts,
     onSuccess: () => refreshHosts(queryClient),
+  });
+}
+
+/**
+ * `POST /hosts/huisstijl`: zonder `apply` een droge run (verandert niets), met `apply` de
+ * huisstijl op de gekozen hosts zetten en ontbrekende thema's uit de repo publiceren.
+ */
+export function useHuisstijlHosts() {
+  const queryClient = useQueryClient();
+  return useMutation<HuisstijlPlan, ApiError, HuisstijlRequest>({
+    mutationFn: huisstijlHosts,
+    onSuccess: (plan) => {
+      if (plan.applied) refreshHosts(queryClient);
+    },
   });
 }
 

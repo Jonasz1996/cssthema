@@ -1,0 +1,207 @@
+"""Aanmelden via Authentik (OIDC, authorization code + PKCE) voor AUTH_MODE=oidc.
+
+Verloop: `/auth/oidc/start` stuurt de browser naar Authentik met state + code_challenge;
+Authentik stuurt hem terug naar `/auth/oidc/callback` met een code. Die ruilt cssthema zelf
+(server naar server, met client secret en code_verifier) in voor een access token, en daarmee
+haalt het de gebruiker op bij het userinfo-endpoint (sub, e-mail, naam, groepen).
+
+Het id_token gebruiken we niet: de gegevens komen rechtstreeks van Authentik over TLS, met
+het client secret (OIDC Core § 3.1.3.7), dus een JWT-bibliotheek is niet nodig.
+"""
+
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import urlencode
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from cssthema.config import Settings
+from cssthema.db.models import AuditLog, User
+from cssthema.domain.auth import oidc
+
+DISCOVERY_TTL = 3600
+TIMEOUT = httpx.Timeout(10.0)
+
+
+class OidcError(Exception):
+    """Mislukte aanmelding; `code` gaat naar de loginpagina (`?oidc_fout=<code>`)."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class Provider:
+    authorization_endpoint: str
+    token_endpoint: str
+    userinfo_endpoint: str
+
+
+_cache: dict[str, tuple[float, Provider]] = {}
+
+
+def client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=TIMEOUT, transport=transport, follow_redirects=False)
+
+
+async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
+    """De endpoints uit `<issuer>/.well-known/openid-configuration` (een uur bewaard)."""
+    issuer = settings.oidc_issuer.rstrip("/")
+    cached = _cache.get(issuer)
+    if cached and cached[0] > time.monotonic():
+        return cached[1]
+    try:
+        response = await http.get(f"{issuer}/.well-known/openid-configuration")
+        response.raise_for_status()
+        data = response.json()
+        found = Provider(
+            authorization_endpoint=str(data["authorization_endpoint"]),
+            token_endpoint=str(data["token_endpoint"]),
+            userinfo_endpoint=str(data["userinfo_endpoint"]),
+        )
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        raise OidcError(
+            "provider_onbereikbaar", f"OIDC-configuratie van {issuer} niet leesbaar: {exc}"
+        ) from exc
+    _cache[issuer] = (time.monotonic() + DISCOVERY_TTL, found)
+    return found
+
+
+def authorization_url(
+    settings: Settings, found: Provider, state: str, verifier: str, redirect_uri: str
+) -> str:
+    query = urlencode(
+        {
+            "response_type": "code",
+            "client_id": settings.oidc_client_id,
+            "redirect_uri": redirect_uri,
+            "scope": settings.oidc_scopes,
+            "state": state,
+            "code_challenge": oidc.challenge(verifier),
+            "code_challenge_method": "S256",
+        }
+    )
+    separator = "&" if "?" in found.authorization_endpoint else "?"
+    return f"{found.authorization_endpoint}{separator}{query}"
+
+
+async def fetch_claims(
+    settings: Settings, http: httpx.AsyncClient, code: str, flow: oidc.Flow
+) -> dict[str, Any]:
+    """Code inruilen en de gebruiker ophalen bij het userinfo-endpoint."""
+    found = await provider(settings, http)
+    try:
+        response = await http.post(
+            found.token_endpoint,
+            data={
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": flow.redirect_uri,
+                "code_verifier": flow.verifier,
+                "client_id": settings.oidc_client_id,
+                "client_secret": settings.oidc_client_secret.get_secret_value(),
+            },
+            headers={"Accept": "application/json"},
+        )
+        if response.status_code != 200:
+            raise OidcError(
+                "token_geweigerd",
+                f"Token-endpoint gaf {response.status_code}: {response.text[:300]}",
+            )
+        token = response.json().get("access_token")
+        if not isinstance(token, str) or not token:
+            raise OidcError("token_geweigerd", "Geen access_token in het antwoord")
+        info = await http.get(found.userinfo_endpoint, headers={"Authorization": f"Bearer {token}"})
+        info.raise_for_status()
+        claims = info.json()
+    except httpx.HTTPError as exc:
+        raise OidcError("provider_onbereikbaar", f"Authentik niet bereikbaar: {exc}") from exc
+    except ValueError as exc:
+        raise OidcError("token_geweigerd", f"Onleesbaar antwoord: {exc}") from exc
+    if not isinstance(claims, dict) or not isinstance(claims.get("sub"), str) or not claims["sub"]:
+        raise OidcError("token_geweigerd", "Userinfo zonder sub")
+    return claims
+
+
+async def login(
+    session: AsyncSession, settings: Settings, claims: dict[str, Any], *, ip: str | None
+) -> User:
+    """Gebruiker aanmaken of bijwerken; rol uit de groepen (tenzij role_override)."""
+    subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
+    groups = oidc.groups_from_claims(claims)
+    role = oidc.role_for_groups(
+        groups,
+        admin=settings.oidc_admin_groups,
+        editor=settings.oidc_editor_groups,
+        viewer=settings.oidc_viewer_groups,
+    )
+    result = await session.execute(select(User).where(User.oidc_subject == subject))
+    user = result.scalar_one_or_none()
+    email = claims.get("email") if isinstance(claims.get("email"), str) else None
+    name = next(
+        (
+            str(claims[key])
+            for key in ("name", "preferred_username", "email")
+            if isinstance(claims.get(key), str) and claims[key]
+        ),
+        str(claims["sub"]),
+    )[:120]
+    created = user is None
+    if user is None:
+        if role is None:
+            _audit(session, "account.oidc_denied", None, ip, {"sub": subject, "groups": groups})
+            await session.commit()
+            raise OidcError("geen_rol", f"{name} zit in geen enkele cssthema-groep")
+        user = User(
+            oidc_subject=subject,
+            email=email,
+            display_name=name,
+            role=role,
+            role_override=False,
+            is_active=True,
+            session_version=0,
+            failed_logins=0,
+        )
+        session.add(user)
+        await session.flush()
+    else:
+        if not user.is_active:
+            raise OidcError("uitgeschakeld", f"Account {name} is uitgeschakeld")
+        if not user.role_override:
+            if role is None:
+                _audit(session, "account.oidc_denied", user, ip, {"groups": groups})
+                await session.commit()
+                raise OidcError("geen_rol", f"{name} zit in geen enkele cssthema-groep meer")
+            user.role = role
+        user.email = email or user.email
+        user.display_name = name
+    user.last_login_at = datetime.now(UTC)
+    _audit(
+        session,
+        "account.oidc_login",
+        user,
+        ip,
+        {"role": user.role.value, "created": created, "groups": groups[:50]},
+    )
+    await session.commit()
+    return user
+
+
+def _audit(
+    session: AsyncSession, action: str, user: User | None, ip: str | None, changes: dict[str, Any]
+) -> None:
+    session.add(
+        AuditLog(
+            actor_user_id=user.id if user else None,
+            action=action,
+            entity_type="user",
+            entity_id=user.id if user else None,
+            ip=ip,
+            changes=changes,
+        )
+    )

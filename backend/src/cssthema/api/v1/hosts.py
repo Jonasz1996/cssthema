@@ -25,8 +25,10 @@ from cssthema.schemas.hosts import (
     HostImportRequest,
     HostImportResult,
     HostOptions,
+    HuisstijlPlan,
+    HuisstijlRequest,
 )
-from cssthema.services import host_health, host_service
+from cssthema.services import host_health, host_service, huisstijl_service
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 
@@ -145,6 +147,16 @@ async def forget_all_seen(ctx: Ctx) -> Response:
 )
 async def bulk_hosts(data: HostBulkRequest, ctx: Ctx) -> HostBulkResult:
     return await host_service.bulk_update(ctx, data)
+
+
+@router.post(
+    "/huisstijl",
+    response_model=HuisstijlPlan,
+    operation_id="hosts_huisstijl",
+    summary="Huisstijl op alle hosts: eerst een droge run, dan toepassen",
+)
+async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
+    return await huisstijl_service.run(ctx, data)
 
 
 @router.post(

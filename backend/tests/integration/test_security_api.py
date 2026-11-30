@@ -1,0 +1,107 @@
+"""API-keys (Bearer ct_…) en de audit-log."""
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from cssthema.config import Settings
+from cssthema.main import create_app
+from tests.integration.api_helpers import Api
+
+
+async def _new_key(api: Api, scopes: list[str], **extra: object) -> dict[str, object]:
+    response = await api.client.post(
+        "/api/v1/api-keys", json={"name": "it-monitoring", "scopes": scopes, **extra}
+    )
+    assert response.status_code == 201, response.text
+    body: dict[str, object] = response.json()
+    assert str(body["secret"]).startswith(f"ct_{body['prefix']}_")
+    return body
+
+
+def _bearer(key: dict[str, object]) -> dict[str, str]:
+    return {"Authorization": f"Bearer {key['secret']}"}
+
+
+async def test_read_key_reads_but_cannot_write(api: Api) -> None:
+    key = await _new_key(api, ["themes:read"])
+    assert (await api.client.get("/api/v1/themes", headers=_bearer(key))).status_code == 200
+    write = await api.client.post(
+        "/api/v1/themes", json={"name": "x", "slug": "it-key-ro"}, headers=_bearer(key)
+    )
+    assert write.status_code == 403
+    assert write.json()["code"] == "forbidden_role"
+
+
+async def test_write_key_writes_and_is_in_audit(api: Api) -> None:
+    key = await _new_key(api, ["themes:read", "themes:write"])
+    created = await api.client.post(
+        "/api/v1/themes", json={"name": "Key", "slug": "it-key-rw"}, headers=_bearer(key)
+    )
+    assert created.status_code == 201, created.text
+    audit = (await api.client.get("/api/v1/audit", params={"entity_type": "theme"})).json()
+    entry = next(e for e in audit["items"] if e["entity_id"] == created.json()["id"])
+    assert entry["actor_api_key_id"] == key["id"]
+
+
+async def test_bad_revoked_and_expired_keys_get_401(api: Api) -> None:
+    bad = await api.client.get(
+        "/api/v1/themes", headers={"Authorization": "Bearer ct_00000000_" + "x" * 40}
+    )
+    assert bad.status_code == 401
+    assert bad.json()["code"] == "invalid_api_key"
+    assert bad.headers["www-authenticate"] == "Bearer"
+
+    key = await _new_key(api, ["themes:read"])
+    assert (await api.client.delete(f"/api/v1/api-keys/{key['id']}")).status_code == 204
+    assert (await api.client.get("/api/v1/themes", headers=_bearer(key))).status_code == 401
+
+    past = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+    refused = await api.client.post(
+        "/api/v1/api-keys", json={"name": "oud", "scopes": ["themes:read"], "expires_at": past}
+    )
+    assert refused.status_code == 422
+
+
+async def test_key_cannot_manage_keys_and_secret_is_never_listed(api: Api) -> None:
+    key = await _new_key(api, ["themes:read", "themes:write", "audit:read"])
+    assert (await api.client.get("/api/v1/api-keys", headers=_bearer(key))).status_code == 403
+    listed = (await api.client.get("/api/v1/api-keys")).json()
+    mine = next(k for k in listed if k["id"] == key["id"])
+    assert "secret" not in mine
+    assert (await api.client.get("/api/v1/audit", headers=_bearer(key))).status_code == 200
+
+
+async def test_audit_needs_audit_scope_with_a_key(api: Api) -> None:
+    key = await _new_key(api, ["themes:read"])
+    assert (await api.client.get("/api/v1/audit", headers=_bearer(key))).status_code == 403
+
+
+async def test_audit_paginates(api: Api) -> None:
+    for _ in range(3):
+        await _new_key(api, ["themes:read"])
+    first = (await api.client.get("/api/v1/audit", params={"limit": 2})).json()
+    assert len(first["items"]) == 2 and first["next_before_id"]
+    second = (
+        await api.client.get(
+            "/api/v1/audit", params={"limit": 2, "before_id": first["next_before_id"]}
+        )
+    ).json()
+    assert second["items"][0]["id"] < first["items"][-1]["id"]
+
+
+@pytest.fixture
+async def viewer_client(settings: Settings) -> AsyncIterator[AsyncClient]:
+    app = create_app(settings.model_copy(update={"auth_mode": "lokaal"}))
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        yield client
+
+
+async def test_login_mode_still_closed_without_key(viewer_client: AsyncClient) -> None:
+    assert (await viewer_client.get("/api/v1/api-keys")).status_code == 401
+    assert (await viewer_client.get("/api/v1/audit")).status_code == 401

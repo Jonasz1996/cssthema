@@ -1,0 +1,70 @@
+/* ==========================================================================
+   hs-www.css - huisstijl voor de homepage zelf (www.jbogaert.be)
+   Stapel: alg-kern, huisstijl, alg-www, hs-www.
+
+   De homepage is de bron van de huisstijl. Dit bestand koppelt haar eigen
+   vaste kleuren aan de huisstijl-tokens, zodat een wijziging in
+   huisstijl.css (kaart, tegel, knop, koppen) ook hier landt en de homepage
+   en de apps nooit uit elkaar lopen. Het uitzicht blijft dat van nu:
+   ondoorzichtige kaarten (#242424), lichtere tegels, HOOFDLETTERKOPPEN.
+   ========================================================================== */
+
+:root {
+  --card-bg: var(--hs-kaart);
+  --bg-lighter: var(--hs-tegel);
+  --button-color: var(--hs-knop);
+  --button-color-hover: var(--hs-knop-hover);
+}
+
+/* kaarten (categorieën en statusoverzicht) */
+.service-category,
+.status-overview {
+  background: var(--hs-kaart);
+  border-radius: var(--hs-radius-kaart);
+  box-shadow: var(--hs-schaduw-kaart);
+}
+
+/* categoriekop: de kop van de huisstijl (de "# " van alg-www mag weg, de
+   homepage heeft hem niet) */
+.category-title {
+  color: var(--hs-kop);
+  font-weight: var(--hs-kop-gewicht);
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.category-title::before {
+  content: none;
+}
+
+/* tegels */
+.tile {
+  background: var(--hs-tegel);
+  border-radius: var(--hs-radius-tegel);
+  box-shadow: var(--hs-schaduw-tegel);
+}
+
+.tile:hover {
+  background: var(--hs-tegel-hover);
+  box-shadow: var(--hs-schaduw-tegel), var(--hs-knop-gloed);
+}
+
+/* knoppen (zoeken, APIs) */
+.search-section button,
+#api-toggle {
+  background: var(--hs-knop);
+  font-weight: var(--hs-kop-gewicht);
+}
+
+.search-section button:hover,
+#api-toggle:hover {
+  background: var(--hs-knop-hover);
+  box-shadow: var(--hs-knop-gloed);
+}
+
+/* titel */
+.header-left h1,
+.dashboard-header h1 {
+  color: var(--hs-titel);
+  text-shadow: var(--hs-titel-gloed);
+}

@@ -1,0 +1,80 @@
+# Release 1.0.0: hardening, versie en uitbrengen
+
+Wat fase 4 (docs/07 § 7) aan cssthema toevoegde, hoe je bijwerkt naar 1.0.0 en hoe een volgende
+versie uitkomt. Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md).
+
+## Bijwerken naar 1.0.0 (je LXC 192.168.114.154)
+
+Als root op de LXC, nadat de PR's gemerged zijn:
+
+```bash
+git -C /opt/cssthema checkout main && git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh
+```
+
+Of vast op de release (zodra de tag `v1.0.0` bestaat, zie onder):
+
+```bash
+git -C /opt/cssthema fetch --tags && git -C /opt/cssthema checkout --detach v1.0.0 && bash /opt/cssthema/deploy/debian/install.sh
+```
+
+Er is geen nieuwe databasemigratie; `install.sh` maakt toch eerst een back-up.
+
+Controle: `curl -s http://127.0.0.1/healthz` geeft `"version":"1.0.0"`, en op het dashboard
+staat **🔐 Beheer** met de versie.
+
+## Hardening
+
+| Wat | Waar | Hoe controleren |
+| --- | --- | --- |
+| API-keys `ct_…` met scopes | Beheer → API-keys, `GET/POST/DELETE /api/v1/api-keys` | Zie "API-keys" hieronder |
+| Audit-log van elke wijziging | Beheer → Logboek, `GET /api/v1/audit` (Admin) | Wijzig een thema en kijk in Logboek |
+| Geheimen gemaskeerd in de logs | `backend/src/cssthema/logging.py` | `journalctl -u cssthema-api` toont `***` waar een wachtwoord of token stond |
+| Hoogstens 10 aanmeldpogingen per minuut per IP | nginx-zone `login` | De 11e poging binnen een minuut geeft 429 |
+| Extra security headers | `docker/nginx/snippets/security-headers.conf` | `curl -sI http://127.0.0.1/healthz` |
+| Back-up proefterugzetten | `cssthema-backup controleren`, ook elke nacht | Zie "Back-ups" hieronder |
+| Versie in `/healthz` en `/readyz` | `api/health.py` | `curl -s http://127.0.0.1/readyz` |
+
+Wat al bestond en blijft: blokkering van een account na 10 foute aanmeldingen, CSRF-controle op
+`Origin`/`Sec-Fetch-Site`, de api alleen voor `TRUSTED_PROXIES`, rate limits op de api en de
+publieke CSS, `server_tokens off`, append-only audit-tabel.
+
+### API-keys
+
+Een key handelt als de gebruiker die hem maakte, met hoogstens de scopes van diens rol (Viewer:
+alleen `*:read`; Editor: alles behalve `audit:read`; Admin: alles). Een key zonder schrijf-scope
+(`themes:write`, `themes:publish`, `services:write`) mag alleen lezen. Keys beheren kan alleen
+in het dashboard, niet met een key. Met `AUTH_MODE=geen` werkt een key ook; nginx laat de api
+dan nog steeds alleen toe vanaf `TRUSTED_PROXIES`.
+
+Voorbeeld voor Uptime Kuma of een script (vervang de key door die uit Beheer):
+
+```bash
+# De key uit Beheer → API-keys (begint met ct_)
+CSSTHEMA_KEY=ct_0123abcd_plak-hier-de-rest
+curl -fsS -H "Authorization: Bearer $CSSTHEMA_KEY" http://192.168.114.154/api/v1/hosts/drift
+```
+
+### Back-ups
+
+```bash
+cssthema-backup controleren
+```
+
+zet de nieuwste back-up terug in een tijdelijke database `cssthema_controle`, leest de archieven
+en telt de rijen per tabel naast de live database; daarna verdwijnt de tijdelijke database. De
+nachtelijke back-up (`cssthema-backup.timer`) doet dit nu ook; mislukt het, dan staat
+`cssthema-backup.service` op *failed* (`systemctl status cssthema-backup`). Het tijdstip van de
+laatste geslaagde controle staat in `/var/lib/cssthema/laatste-controle`.
+
+## Een versie uitbrengen
+
+1. Zet het nieuwe nummer in `backend/pyproject.toml`, `backend/src/cssthema/__init__.py`,
+   `backend/uv.lock` (pakket `cssthema`) en `frontend/package.json`. Een test controleert dat ze
+   gelijk zijn.
+2. Voeg bovenaan `CHANGELOG.md` een blok `## [x.y.z] - datum` toe.
+3. Merge naar `main`. De workflow **Release** (`.github/workflows/release.yml`) maakt de tag
+   `vx.y.z` en de GitHub-release met de tekst uit de CHANGELOG. Bestaat de tag al, dan doet hij
+   niets. Opnieuw proberen: Actions → Release → Run workflow.
+
+De release `v1.0.0` ontstaat zo vanzelf zodra deze PR (de laatste in de mergelijst) in `main`
+zit.
