@@ -423,8 +423,10 @@ async def test_slug_change_redirects(api: Api, engine: AsyncEngine) -> None:
         f"/{old}.css",
         f"/themes/{old}.css",
         f"/themes/{old}@1.css",
+        f"/themes/{old}.user.css",
         f"/{new}.css",
         f"/themes/{new}.css",
+        f"/themes/{new}.user.css",
     }
     changes = (await audit_actions(engine, theme["id"]))[-1]
     assert changes == ("theme.update", {"slug": [old, new]})
