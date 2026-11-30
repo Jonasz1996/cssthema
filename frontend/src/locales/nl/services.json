@@ -153,5 +153,7 @@
   "urlImport": "Ophalen en importeren",
   "urlBusy": "Ophalen…",
   "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
-  "urlFailed": "Niet op te halen:"
+  "urlFailed": "Niet op te halen:",
+
+  "appDetected": "Herkende app (uit de pagina)"
 }

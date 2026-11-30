@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { useHuisstijlHosts } from "@/api/queries/hosts";
 import type { HuisstijlHost, HuisstijlPlan } from "@/api/types";
-import { Callout, Checkbox, Loading, Tag, type TagTone, toast } from "@/components/ui";
+import { Button, Callout, Checkbox, Loading, Tag, type TagTone, toast } from "@/components/ui";
 import { FormDialog } from "@/features/themes/components/FormDialog";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
@@ -10,6 +10,8 @@ import { HOST_ERROR_KEYS } from "../lib/hosts";
 export interface HuisstijlDialogProps {
   open: boolean;
   onClose: () => void;
+  /** Extra hosts (bv. uit NPM) om in de droge run mee te nemen. */
+  extraHostnames?: string[];
 }
 
 const TONES: Record<HuisstijlHost["action"], TagTone> = {
@@ -30,12 +32,18 @@ const LABELS = {
  * "Huisstijl op alle hosts": opent met een droge run (`POST /hosts/huisstijl` zonder `apply`),
  * toont per host wat er verandert en past pas toe na de klik, alleen op de getoonde hosts.
  */
-export function HuisstijlDialog({ open, onClose }: HuisstijlDialogProps) {
+export function HuisstijlDialog({ open, onClose, extraHostnames }: HuisstijlDialogProps) {
   if (!open) return null;
-  return <HuisstijlContent onClose={onClose} />;
+  return <HuisstijlContent onClose={onClose} extraHostnames={extraHostnames} />;
 }
 
-function HuisstijlContent({ onClose }: { onClose: () => void }) {
+function HuisstijlContent({
+  onClose,
+  extraHostnames,
+}: {
+  onClose: () => void;
+  extraHostnames?: string[];
+}) {
   const i18n = useI18n();
   const { t, tc } = i18n;
   const formId = useId();
@@ -44,20 +52,21 @@ function HuisstijlContent({ onClose }: { onClose: () => void }) {
   const [plan, setPlan] = useState<HuisstijlPlan | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [remove, setRemove] = useState(false);
   const busy = dryRun.isPending || apply.isPending;
 
   const { mutate: runDry } = dryRun;
   useEffect(() => {
     runDry(
-      { apply: false },
+      { apply: false, remove, extra_hostnames: remove ? null : (extraHostnames ?? null) },
       {
         onSuccess: setPlan,
         onError: (failure) => setError(errorText(failure, i18n, HOST_ERROR_KEYS)),
       },
     );
-    // eenmalig bij openen
+    // bij openen en bij wisselen tussen zetten en weghalen
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [remove]);
 
   const changing = useMemo(
     () => (plan?.hosts ?? []).filter((h) => h.action === "create" || h.action === "update"),
@@ -75,13 +84,18 @@ function HuisstijlContent({ onClose }: { onClose: () => void }) {
     if (busy || !plan || changing.length === 0) return;
     setError(null);
     apply.mutate(
-      { apply: true, hostnames: changing.map((h) => h.hostname) },
+      {
+        apply: true,
+        remove,
+        hostnames: changing.map((h) => h.hostname),
+        extra_hostnames: remove ? null : (extraHostnames ?? null),
+      },
       {
         onSuccess: (result) => {
           const done = result.hosts.filter(
             (h) => h.action === "create" || h.action === "update",
           ).length;
-          toast.ok(tc("hosts.huisstijlDone", done));
+          toast.ok(tc(remove ? "hosts.huisstijlRemoved" : "hosts.huisstijlDone", done));
           onClose();
         },
         onError: (failure) => setError(errorText(failure, i18n, HOST_ERROR_KEYS)),
@@ -96,13 +110,27 @@ function HuisstijlContent({ onClose }: { onClose: () => void }) {
       formId={formId}
       size="lg"
       command="cssthema hosts huisstijl"
-      title={t("hosts.huisstijlTitle")}
-      description={t("hosts.huisstijlDescription")}
+      title={t(remove ? "hosts.huisstijlRemoveTitle" : "hosts.huisstijlTitle")}
+      description={t(remove ? "hosts.huisstijlRemoveDescription" : "hosts.huisstijlDescription")}
       submitLabel={
         apply.isPending ? t("hosts.huisstijlApplying") : tc("hosts.huisstijlApply", changing.length)
       }
     >
       <form id={formId} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+        <div>
+          <Button
+            type="button"
+            variant="mini"
+            disabled={busy}
+            onClick={() => {
+              setPlan(null);
+              setError(null);
+              setRemove((value) => !value);
+            }}
+          >
+            {t(remove ? "hosts.huisstijlSwitchApply" : "hosts.huisstijlSwitchRemove")}
+          </Button>
+        </div>
         {dryRun.isPending && <Loading label={t("hosts.huisstijlLoading")} />}
         {error && (
           <p role="alert" className="m-0 text-[12px] text-err">
