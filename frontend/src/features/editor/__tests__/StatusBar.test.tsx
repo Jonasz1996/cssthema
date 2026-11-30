@@ -152,3 +152,39 @@ describe("StatusBar: login verlopen", () => {
     expect(onStatusAction).toHaveBeenCalledWith(state);
   });
 });
+
+describe("StatusBar: gebruik (R4-4)", () => {
+  function renderUsage(usage: { hostnames: string[]; default: boolean }) {
+    vi.stubGlobal("fetch", createFetchMock().fetch);
+    render(
+      <StatusBar
+        session={fakeSession("a{}").session}
+        lint={undefined}
+        lintPending={false}
+        cursor={null}
+        paletteName={null}
+        usage={{ theme: "proxmox", bound: [], ...usage }}
+        problemsOpen={false}
+        problemsId="problems"
+        onToggleProblems={() => {}}
+        onStatusAction={() => {}}
+      />,
+      { wrapper: createQueryWrapper() },
+    );
+    return document.querySelector("[data-theme-usage]");
+  }
+
+  it("shows on how many hosts the theme is live, with the names as title", () => {
+    const cell = renderUsage({ hostnames: ["a.example", "b.example"], default: false });
+    expect(cell).toHaveTextContent("gebruikt door 2 hosts");
+    expect(cell?.parentElement).toHaveAttribute("title", "a.example, b.example");
+  });
+
+  it("says default on all hosts, or on no host", () => {
+    expect(renderUsage({ hostnames: [], default: true })).toHaveTextContent(
+      "standaard op alle hosts",
+    );
+    cleanup();
+    expect(renderUsage({ hostnames: [], default: false })).toHaveTextContent("op geen enkele host");
+  });
+});

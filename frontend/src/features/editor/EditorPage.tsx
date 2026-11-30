@@ -107,6 +107,7 @@ export function EditorPage() {
   const exportTheme = useExportTheme();
   // De modules (alg-kern, alg-fw-*, alg-app-*) zijn losse kopieën van stukken van algemeen: een
   // wijziging hier bereikt de hosts op een modulestapel niet (review THM-3).
+  const usage = useThemeUsage(theme?.slug).data;
   const moduleHosts = useThemeUsage(theme?.slug === GENERAL_THEME ? MODULE_CORE : null).data
     ?.hostnames.length;
   // Dezelfde bron als de preview (gedeelde keuze en cache): autocomplete op de classes, id's en
@@ -756,6 +757,7 @@ export function EditorPage() {
         lintPending={lint.isFetching}
         cursor={cursor}
         paletteName={palette?.name ?? null}
+        usage={usage}
         problemsOpen={layout.problemsOpen}
         problemsId={problemsId}
         onToggleProblems={() => setLayout({ problemsOpen: !layout.problemsOpen })}

@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 import { AUTH_EXPIRED } from "@/api/client";
-import type { LintResult } from "@/api/types";
+import type { LintResult, ThemeUsage } from "@/api/types";
 import { Button } from "@/components/ui";
 import { useMeta } from "@/features/themes/hooks/use-meta";
 import { apiErrorText } from "@/features/themes/lib/errors";
@@ -52,6 +52,8 @@ export interface StatusBarProps {
   lintPending: boolean;
   cursor: CursorPosition | null;
   paletteName: string | null;
+  /** Op welke hosts het thema live staat (R4-4); `undefined` zolang het laadt. */
+  usage?: ThemeUsage | null;
   problemsOpen: boolean;
   problemsId: string;
   onToggleProblems: () => void;
@@ -69,6 +71,7 @@ export function StatusBar({
   lintPending,
   cursor,
   paletteName,
+  usage,
   problemsOpen,
   problemsId,
   onToggleProblems,
@@ -168,7 +171,18 @@ export function StatusBar({
         <Cell>{t("editor.cursorPosition", { line: cursor.line, column: cursor.column })}</Cell>
       )}
       <Cell>CSS</Cell>
-      <Cell className="ml-auto">
+      {usage && (
+        <Cell className="ml-auto" title={usage.hostnames.join(", ") || undefined}>
+          <span data-theme-usage>
+            {usage.default
+              ? t("themes.usedByAll")
+              : usage.hostnames.length
+                ? tc("themes.usedBy", usage.hostnames.length)
+                : t("themes.usedByNone")}
+          </span>
+        </Cell>
+      )}
+      <Cell className={usage ? undefined : "ml-auto"}>
         {paletteName ? t("editor.paletteName", { name: paletteName }) : t("editor.noPalette")}
       </Cell>
     </div>

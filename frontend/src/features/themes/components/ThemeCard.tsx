@@ -25,6 +25,8 @@ export interface ThemeCardProps {
   selectable?: boolean;
   selected?: boolean;
   onSelectedChange?: (theme: Theme, selected: boolean) => void;
+  /** Hostnamen waarop dit thema geladen wordt (pagina Hosts); `*` = de standaard voor alle hosts. */
+  usedBy?: readonly string[] | null;
 }
 
 export interface ThemeShots {
@@ -59,6 +61,30 @@ function Shot({ url, label, name }: { url: string | undefined; label: string; na
   );
 }
 
+type I18n = ReturnType<typeof useI18n>;
+
+/** "Gebruikt door 3 hosts" (titel = de namen), of "Op geen enkele host" (R4-4). */
+function UsedBy({ hosts, t, tc }: { hosts: readonly string[]; t: I18n["t"]; tc: I18n["tc"] }) {
+  const everywhere = hosts.includes("*");
+  const named = hosts.filter((host) => host !== "*");
+  const label = everywhere
+    ? t("themes.usedByAll")
+    : named.length === 0
+      ? t("themes.usedByNone")
+      : tc("themes.usedBy", named.length);
+  return (
+    <p
+      className="m-0 mt-1 truncate text-[12px] text-muted"
+      data-theme-used-by={everywhere ? "*" : named.length}
+      title={named.length > 0 ? named.join(", ") : undefined}
+    >
+      <span aria-hidden>🌐 </span>
+      {label}
+      {everywhere && named.length > 0 && ` (+${tc("themes.usedBy", named.length)})`}
+    </p>
+  );
+}
+
 /**
  * Kaart in de themabrowser (docs/04 § 3.5): naam, URL, status-badges, palet, laatste wijziging
  * en grootte, met `Openen` en een actiemenu (`⋯`). Is het thema aan een dienst met screenshots
@@ -73,8 +99,9 @@ export function ThemeCard({
   selectable = false,
   selected = false,
   onSelectedChange,
+  usedBy,
 }: ThemeCardProps) {
-  const { t, locale } = useI18n();
+  const { t, tc, locale } = useI18n();
   const navigate = useNavigate();
   // Het element zelf (voor de effecten bij verwijderen/herstellen), als state zodat de
   // handlers het mogen gebruiken.
@@ -196,6 +223,8 @@ export function ThemeCard({
           {theme.palette_id ? (palette?.name ?? t("themes.paletteUnknown")) : t("themes.noPalette")}
         </span>
       </p>
+
+      {usedBy && !deleted && <UsedBy hosts={usedBy} t={t} tc={tc} />}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11.5px] text-dim">
         <span className="min-w-0 truncate">

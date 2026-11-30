@@ -168,5 +168,9 @@
   "bulkSelected": "Bulk action on selection",
   "exportAll": "Export all",
   "exportAllBusy": "Working…",
-  "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip."
+  "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip.",
+  "usedBy_one": "used by {count} host",
+  "usedBy_other": "used by {count} hosts",
+  "usedByAll": "default on all hosts",
+  "usedByNone": "not on any host"
 }
