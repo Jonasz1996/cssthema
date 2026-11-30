@@ -19,6 +19,9 @@ export function ChangesDialog({ target, onClose }: { target: ChangesTarget; onCl
   const { t } = i18n;
   const changes = useSnapshotChanges(target.snapshotId);
   const data = changes.data;
+  const added = data?.classes_added ?? [];
+  const removed = data?.classes_removed ?? [];
+  const classesChanged = added.length + removed.length > 0;
   return (
     <Dialog
       open
@@ -38,7 +41,36 @@ export function ChangesDialog({ target, onClose }: { target: ChangesTarget; onCl
     >
       {changes.isPending && <Loading />}
       {changes.isError && <Callout tone="err">{errorText(changes.error, i18n)}</Callout>}
-      {data && data.unified === "" && <p className="text-muted">{t("services.changesNone")}</p>}
+      {data && data.unified === "" && (
+        <p className="text-muted">
+          {t(classesChanged ? "services.changesNoneCss" : "services.changesNone")}
+        </p>
+      )}
+      {classesChanged && (
+        <div className="mb-3 space-y-1 text-[13px]" data-testid="changes-classes">
+          <p className="font-medium">{t("services.changesClasses")}</p>
+          {added.length > 0 && (
+            <p>
+              <span className="text-ok">+ </span>
+              {added.map((c) => (
+                <code key={c} className="mr-1.5">
+                  .{c}
+                </code>
+              ))}
+            </p>
+          )}
+          {removed.length > 0 && (
+            <p>
+              <span className="text-err">− </span>
+              {removed.map((c) => (
+                <code key={c} className="mr-1.5">
+                  .{c}
+                </code>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
       {data && data.unified !== "" && (
         <UnifiedDiff unified={data.unified} label={t("services.changesLabel")} />
       )}

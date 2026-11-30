@@ -161,5 +161,7 @@
   "changesLabel": "CSS difference with the previous version",
   "changesNone": "The CSS did not change; only the HTML.",
   "changesTruncated": "The difference is large and cut off here.",
+  "changesClasses": "Classes in the HTML",
+  "changesNoneCss": "The CSS did not change, but the classes in the HTML did.",
   "appDetected": "Detected app (from the page)"
 }

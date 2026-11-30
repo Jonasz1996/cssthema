@@ -107,6 +107,14 @@ class SnapshotChanges(BaseModel):
     added: int
     removed: int
     truncated: bool = Field(description="Het verschil was te groot en is afgekapt.")
+    classes_added: list[str] = Field(
+        default_factory=list,
+        description="Klassen die in de HTML bijkwamen (hoogstens 200, alfabetisch).",
+    )
+    classes_removed: list[str] = Field(
+        default_factory=list,
+        description="Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch).",
+    )
 
 
 class PageUploadResult(BaseModel):
