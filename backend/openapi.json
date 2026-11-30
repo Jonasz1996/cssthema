@@ -920,6 +920,58 @@
         }
       }
     },
+    "/api/v1/themes/bulk-drafts": {
+      "post": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "Drafts in bulk publiceren of opruimen (standaard een droge run)",
+        "description": "Per thema: `publish` maakt van de draft een live versie (met lint), `discard` zet de\ndraft en het palet terug naar de live versie. Elk thema is een eigen transactie; wat niet\nkan (lint-fouten, nooit gepubliceerd, intussen gewijzigd) staat met een reden in `items`.\nZonder `dry_run: false` verandert er niets.",
+        "operationId": "themes_bulk_drafts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDraftResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}": {
       "get": {
         "tags": [
@@ -6416,6 +6468,214 @@
           "file"
         ],
         "title": "Body_themes_import"
+      },
+      "BulkDraftItem": {
+        "properties": {
+          "theme_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Theme Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "published",
+              "discarded",
+              "skipped",
+              "failed"
+            ],
+            "title": "Outcome",
+            "description": "`ready` (droge run: zou gebeuren), `published`, `discarded`, `skipped` (niets te doen of intussen gewijzigd) of `failed` (bv. lint-fouten)."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "lock_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Version",
+            "description": "Huidige lock_version (na de actie), voor een volgende stap."
+          },
+          "version_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Number",
+            "description": "Nieuwe versie bij publiceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "theme_id",
+          "slug",
+          "name",
+          "outcome"
+        ],
+        "title": "BulkDraftItem"
+      },
+      "BulkDraftRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "discard"
+            ],
+            "title": "Action",
+            "description": "`publish`: de draft wordt een nieuwe live versie. `discard`: de draft gaat terug naar de live versie (inclusief palet); er wordt niets gepubliceerd."
+          },
+          "themes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkDraftTarget"
+                },
+                "type": "array",
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Themes",
+            "description": "Welke thema's. Leeg (null) = alle actieve thema's met een gewijzigde draft."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "Alleen tonen wat er zou gebeuren (voor de bevestiging); standaard aan.",
+            "default": true
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Versiebericht bij publiceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "BulkDraftRequest"
+      },
+      "BulkDraftResult": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "discard"
+            ],
+            "title": "Action"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "ready": {
+            "type": "integer",
+            "title": "Ready"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulkDraftItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "dry_run",
+          "total",
+          "ready",
+          "done",
+          "skipped",
+          "failed",
+          "items"
+        ],
+        "title": "BulkDraftResult"
+      },
+      "BulkDraftTarget": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "lock_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Version",
+            "description": "lock_version die je in de bevestiging zag; wijkt het thema intussen af, dan wordt het overgeslagen. Leeg = de huidige draft, wat die ook is."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "BulkDraftTarget"
       },
       "CaptureImportResult": {
         "properties": {
