@@ -36,7 +36,7 @@ elke PR is lokaal getest, de CI moet nog lopen.
 
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
-| R10-1 | BACKLOG ronde 10. | docs | ✅ | #PRNR |
+| R10-1 | BACKLOG ronde 10. | docs | ✅ | #200 |
 | R10-2 | Editor: minimap aan/uit (Ctrl+K), onthouden per browser. | editor | ⏳ | |
 | R10-3 | Thema's: sorteren op grootte (grootste eerst). | UX | ⏳ | |
 | R10-4 | Services: de (gefilterde) lijst als CSV downloaden. | feature | ⏳ | |
