@@ -214,10 +214,10 @@ Back-ups: elke nacht om ± 03:30, en vóór elke update. Zet ze liefst buiten de
 ClusterForge haalt de pagina van elke gepubliceerde app op de node zelf op (zonder Authentik) en levert hem aan cssthema; na een app-update volgt binnen vijf minuten een nieuwe snapshot. Volledige uitleg: [clusterforge-snapshots.md](clusterforge-snapshots.md).
 
 1. In cssthema: **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope `snapshots:push`. Kopieer het geheim (`ct_…`).
-2. In ClusterForge: **Publicatie** → **Pagina's naar cssthema**: adres `http://192.168.114.154`, de key plakken, vinkje aan, **Bewaren**, dan **Verbinding testen**.
+2. In ClusterForge: **Publicatie** → **Pagina's naar cssthema**: adres `http://192.168.114.154`, de key plakken, vinkje aan, **Bewaren**, dan **Verbinding testen** (groen; blauw = de key mag te veel, maak er een met alleen `snapshots:push`).
 3. De agents moeten op protocol 58 staan. Na de update van ClusterForge werken ze zichzelf binnen een paar minuten bij; voor productieclusters vink je bij **Nodes** "Ook productie" aan en klik je op **Agents bijwerken**. Oudere agents worden overgeslagen.
 
-- **Controle:** in ClusterForge klik **Nu ophalen**; in cssthema toont **Services** → filter **Van ClusterForge** de diensten met het label "ClusterForge".
+- **Controle:** in ClusterForge klik **Nu ophalen** (onder de knoppen staat hoeveel er verstuurd zijn); in cssthema toont het Dashboard de tegel **Van ClusterForge** en **Services** → filter **Van ClusterForge** de diensten met het label "ClusterForge".
 - **Weg terug:** in ClusterForge het vinkje uitzetten, of in cssthema de key intrekken. De snapshots blijven staan.
 
 ## Daarna
