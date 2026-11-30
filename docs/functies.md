@@ -8,7 +8,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Thema's maken, dupliceren, verwijderen (prullenbak) en terugzetten; tags zetten (Instellingen) en erop filteren (klik op een tag, `/themes?tag=media`) | 🎨 Thema's, Editor › Instellingen | — | [04-ui-wireframes](04-ui-wireframes.md) |
+| Thema's maken, dupliceren, verwijderen (prullenbak) en terugzetten; tags zetten (Instellingen, met voorstellen van bestaande tags) en erop filteren (klik op een tag, `/themes?tag=media`) | 🎨 Thema's, Editor › Instellingen | — | [04-ui-wireframes](04-ui-wireframes.md) |
 | Editor met Monaco: autocomplete, lint, autosave, undo/redo, Ctrl+K commando's, Ctrl+P snel openen | Thema › Bewerken | — | [preview-en-editor](ops/preview-en-editor.md) |
 | Live preview op de demo-pagina of een snapshot van je app, desktop/tablet/mobiel | Editor, rechts | snapshot: zie Services | [preview-en-editor](ops/preview-en-editor.md) |
 | Element kiezen in de preview, regel onder de cursor licht op | Editor › preview | — | [preview-en-editor](ops/preview-en-editor.md) |
@@ -19,12 +19,15 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Zien op welke hosts een thema live staat; filter "Op geen enkele host" | 🎨 Thema's (kaart, status), editor › statusbalk | — | — |
 | Een selectie thema's in één keer naar de prullenbak (terug via "Verwijderd") | 🎨 Thema's › ☑ Selecteren | — | — |
 | Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
+| Ga naar regel | Editor › Ctrl+G of Ctrl+K › Ga naar regel | — | — |
+| Zoekveld van een lijst (Thema's, Hosts, Gebruikers, Services, Paletten) met `/` | overal | — | — |
+| Lijst als CSV: thema's, hosts, gebruikers | 🎨 Thema's, 🌐 Hosts, 👥 Gebruikers › ⬇ CSV | — | — |
 | Regelterugloop aan/uit, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
 | Kant-en-klare `<link>`-tag kopiëren voor apps waar je de HTML zelf aanpast | Thema-kaart › ⋯, Editor › ⤓ | — | — |
 | CSS opmaken (inspringen) | Editor › Opmaken, Shift+Alt+F | — | — |
 | Aantal `!important` (oranje vanaf 50) en waarschuwing voor thema's vanaf 500 KB | Editor › statusbalk, 🎨 Thema's (kaart) | — | — |
 | Editor op een regel openen | `/editor/<id>?regel=12` | — | — |
-| Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken, met contrastcontrole (WCAG AA); als JSON exporteren en importeren | 🖌️ Paletten | — | — |
+| Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken, met contrastcontrole (WCAG AA); als JSON exporteren en importeren; zoeken op naam | 🖌️ Paletten | — | — |
 | CSS-template maken uit een geüploade pagina | Preview › CSS-template | snapshot | [preview-en-editor](ops/preview-en-editor.md) |
 | AI-voorstellen (Claude schrijft CSS voor de app in de preview) | Preview › AI-voorstel, 🤖 AI-studio | `ANTHROPIC_API_KEY` | [preview-en-editor](ops/preview-en-editor.md) |
 
@@ -80,7 +83,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Gebruikers: rol, uitschakelen, aanmeldlog; zoeken en filteren op rol (`/users?rol=editor`) | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
 | Systeem: versies, database, Redis, vrije schijfruimte, laatste back-up; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
-| API-keys met scopes (ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.`, als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| API-keys met scopes (ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.` of op wie (klik op een naam), als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 

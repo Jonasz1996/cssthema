@@ -85,6 +85,17 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Login: wachtwoord tonen/verbergen met 👁 (#157).
 - Hosts: zoeken ook op thema- en scriptnaam (#159).
 - Gebruikers: zoeken op naam of e-mail en filteren op rol, in de adresbalk (#160).
+- Sneltoets `/` zet de cursor in het zoekveld van Thema's, Hosts, Gebruikers, Services en
+  Paletten (#166).
+- Thema's (#169) en Gebruikers (#170) als CSV downloaden, zoals Hosts.
+- Paletten: zoeken op naam (#172).
+- Thema-instellingen: bestaande tags als voorstel tijdens het typen (#180).
+- Beheer: het auditlog filteren op wie het deed, met een klik op de naam; ook in de CSV (#181).
+- Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht (#182).
+
+### Opgelost
+- Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
+- In de editor slikte Monaco na Ctrl+K de volgende toets in (#189).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
@@ -109,6 +120,8 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Toegankelijkheidstest ook met een open dialoog (#148); e2e voor CSV, palet-import en de
   wachtwoordmeter (#150).
 - E2E voor tags zetten en erop filteren, en hosts zoeken op thema (#162).
+- E2E voor `/`, CSV van thema's en gebruikers, paletten zoeken en Ga naar regel (#189), en
+  voor snel typen in de zoekvelden (#187).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
