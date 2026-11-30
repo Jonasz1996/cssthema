@@ -26,6 +26,8 @@ from cssthema.schemas.common import MAX_INT4, LintFailedProblem, PreconditionFai
 from cssthema.schemas.themes import (
     AiProposal,
     AiProposalRequest,
+    BulkDraftRequest,
+    BulkDraftResult,
     Draft,
     DraftReset,
     DraftUpdate,
@@ -50,6 +52,7 @@ from cssthema.schemas.themes import (
     VersionPage,
 )
 from cssthema.services import ai_proposal, import_export, publish_service, theme_service
+from cssthema.services import bulk_drafts as bulk_drafts_service
 from cssthema.services.errors import PayloadTooLargeError
 from cssthema.services.locking import lock_etag
 
@@ -225,6 +228,21 @@ async def list_local_files(ctx: Ctx) -> list[LocalCssFile]:
 )
 async def import_local_files(data: LocalImportRequest, ctx: Ctx) -> LocalImportResult:
     return await import_export.import_local_files(ctx, data)
+
+
+@router.post(
+    "/bulk-drafts",
+    response_model=BulkDraftResult,
+    operation_id="themes_bulk_drafts",
+    summary="Drafts in bulk publiceren of opruimen (standaard een droge run)",
+    responses={422: {"model": Problem, "description": "Ongeldige invoer"}},
+)
+async def bulk_drafts(data: BulkDraftRequest, ctx: Ctx) -> BulkDraftResult:
+    """Per thema: `publish` maakt van de draft een live versie (met lint), `discard` zet de
+    draft en het palet terug naar de live versie. Elk thema is een eigen transactie; wat niet
+    kan (lint-fouten, nooit gepubliceerd, intussen gewijzigd) staat met een reden in `items`.
+    Zonder `dry_run: false` verandert er niets."""
+    return await bulk_drafts_service.run(ctx, data)
 
 
 # --- één thema ----------------------------------------------------------------------------
