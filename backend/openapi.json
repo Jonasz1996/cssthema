@@ -4457,7 +4457,7 @@
           "services"
         ],
         "summary": "Diensten met hun snapshots (nieuwste eerst)",
-        "description": "Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
+        "description": "Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import); met `node` alleen diensten met een pagina van de agent op die node. Handig voor scripts en Zabbix.",
         "operationId": "services_list",
         "parameters": [
           {
@@ -4497,6 +4497,25 @@
               "title": "Changed Since"
             },
             "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z"
+          },
+          {
+            "name": "node",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen pagina's van de agent op deze node",
+              "title": "Node"
+            },
+            "description": "Alleen pagina's van de agent op deze node"
           }
         ],
         "responses": {
@@ -10920,6 +10939,12 @@
             "format": "date-time",
             "title": "Imported At"
           },
+          "refetchable": {
+            "type": "boolean",
+            "title": "Refetchable",
+            "description": "Via URL geïmporteerd: opnieuw op te halen met één klik.",
+            "default": false
+          },
           "agent": {
             "anyOf": [
               {
@@ -10930,12 +10955,6 @@
               }
             ],
             "description": "Gezet als een agent (ClusterForge) de pagina aanlevert."
-          },
-          "refetchable": {
-            "type": "boolean",
-            "title": "Refetchable",
-            "description": "Via URL geïmporteerd: opnieuw op te halen met één klik.",
-            "default": false
           }
         },
         "type": "object",
