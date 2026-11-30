@@ -590,7 +590,19 @@ async def drift_overview(ctx: ServiceContext) -> schemas.HostDriftOverview:
         updated=updated,
         checked=checked,
         check_finished_at=datetime.fromisoformat(finished) if finished else None,
+        history=[
+            event
+            for raw in await host_health.history(ctx.delivery.redis)
+            if (event := _event_view(raw)) is not None
+        ],
     )
+
+
+def _event_view(raw: dict[str, Any]) -> schemas.HostDriftEvent | None:
+    try:
+        return schemas.HostDriftEvent.model_validate(raw)
+    except ValueError:
+        return None
 
 
 def _check_view(raw: dict[str, Any] | None) -> schemas.HostCheck | None:

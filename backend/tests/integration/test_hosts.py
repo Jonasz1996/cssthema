@@ -572,10 +572,18 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
     state = api.app.state
     settings = state.settings.model_copy(update={"host_check_webhook_url": "https://hook.test/x"})
 
+    async def no_bundles(hostname: str, page: Any) -> list[str]:
+        return []
+
     async def run() -> dict[str, Any]:
         async with httpx.AsyncClient(transport=httpx.MockTransport(hook)) as webhook:
             await host_health.run_check(
-                state.sessionmaker, state.redis, settings, fetch=fetch, webhook_client=webhook
+                state.sessionmaker,
+                state.redis,
+                settings,
+                fetch=fetch,
+                webhook_client=webhook,
+                bundle_texts=no_bundles,
             )
         return entry(await health(api), name)
 
@@ -593,6 +601,9 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
     response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
     assert response.json() == {"accepted": [name]}
     assert (await run())["check"]["drift"]["status"] == "same"
+    events = (await api.client.get(f"{HOSTS}/drift")).json()["history"]
+    mine = [e["status"] for e in events if e["hostname"] == name]
+    assert mine == ["accepted", "broken"]
 
 
 async def test_npm_config_per_host_and_default(api: Api) -> None:
