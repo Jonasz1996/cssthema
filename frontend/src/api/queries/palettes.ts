@@ -1,10 +1,16 @@
-import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api, send, shouldRetry, type ApiError } from "../client";
-import type { Palette } from "../types";
+import type { Palette, PaletteCreate, PaletteUpdate } from "../types";
 import { paletteKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
 
-/** Paletten veranderen in fase 1 niet (alleen ingebouwde, alleen lezen). */
+/** Paletten veranderen zelden (alleen via deze pagina): na een wijziging wordt alles herladen. */
 const PALETTE_STALE_TIME = 5 * 60_000;
 
 export async function fetchPalettes(signal?: AbortSignal): Promise<Palette[]> {
@@ -54,5 +60,47 @@ export function usePalette(paletteId: string | null | undefined, options: QueryH
     staleTime: PALETTE_STALE_TIME,
     retry: shouldRetry,
     ...options,
+  });
+}
+
+// --- wijzigen (D8) --------------------------------------------------------------------------
+
+/** Maken of dupliceren (`from_palette_id`). */
+export function useCreatePalette() {
+  const queryClient = useQueryClient();
+  return useMutation<Palette, ApiError, PaletteCreate>({
+    mutationFn: async (body) => (await send(api.POST("/api/v1/palettes", { body }))).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: paletteKeys.all }),
+  });
+}
+
+export function useUpdatePalette() {
+  const queryClient = useQueryClient();
+  return useMutation<Palette, ApiError, { id: string; body: PaletteUpdate }>({
+    mutationFn: async ({ id, body }) =>
+      (
+        await send(
+          api.PATCH("/api/v1/palettes/{palette_id}", {
+            params: { path: { palette_id: id } },
+            body,
+          }),
+        )
+      ).data,
+    onSuccess: (palette) => {
+      queryClient.setQueryData(paletteKeys.detail(palette.id), palette);
+      return queryClient.invalidateQueries({ queryKey: paletteKeys.all });
+    },
+  });
+}
+
+export function useDeletePalette() {
+  const queryClient = useQueryClient();
+  return useMutation<void, ApiError, string>({
+    mutationFn: async (id) => {
+      await send(
+        api.DELETE("/api/v1/palettes/{palette_id}", { params: { path: { palette_id: id } } }),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: paletteKeys.all }),
   });
 }

@@ -111,3 +111,37 @@ async def test_non_html_is_refused(api: Api, site: str) -> None:
     )
     assert response.status_code == 422
     assert "geen HTML" in response.json()["detail"]
+
+
+async def test_refetch_uses_the_same_url_hostname_and_page(api: Api, site: str) -> None:
+    name = host()
+    body = {"url": f"{site}/app/index.html", "hostname": name, "page": "beheer"}
+    first = (await api.client.post("/api/v1/pages/url", json=body)).json()
+    services = (await api.client.get("/api/v1/services")).json()
+    summary = next(s for s in services if s["hostname"] == name)["snapshots"][0]
+    assert summary["refetchable"] is True
+
+    again = await api.client.post(f"/api/v1/snapshots/{first['snapshot_id']}/refetch")
+    assert again.status_code == 200, again.text
+    result = again.json()
+    assert result["snapshot_id"] == first["snapshot_id"]
+    assert result["hostname"] == name and result["page"] == "beheer"
+
+
+async def test_refetch_refuses_uploads_and_unknown_snapshots(api: Api) -> None:
+    name = host()
+    upload = await api.client.post(
+        "/api/v1/pages",
+        files={"file": ("pagina.html", b"<html><body class='a'>x</body></html>", "text/html")},
+        data={"hostname": name},
+    )
+    assert upload.status_code == 200, upload.text
+    snapshot_id = upload.json()["snapshot_id"]
+    services = (await api.client.get("/api/v1/services")).json()
+    summary = next(s for s in services if s["hostname"] == name)["snapshots"][0]
+    assert summary["refetchable"] is False
+
+    refused = await api.client.post(f"/api/v1/snapshots/{snapshot_id}/refetch")
+    assert refused.status_code == 422, refused.text
+    missing = await api.client.post(f"/api/v1/snapshots/{uuid.uuid4()}/refetch")
+    assert missing.status_code == 404, missing.text

@@ -19,6 +19,11 @@
 | 10 | [Theme-injectie](10-theme-injectie.md) | Injectiemethodes per app (NPM, native, Stylus, userscript, extensie) — functie 8 uit de opdracht |
 | 11 | [Review en stappenplan](11-review-en-stappenplan.md) | Doorlichting van de code (2026-10-11) en geprioriteerd plan voor verbeteringen en nieuwe features |
 
+## Beheer en problemen
+
+- [Installatie op Debian](ops/installatie-debian.md), [Uitrol](ops/uitrol.md), [Aanmelden en accountreset](ops/accounts.md), [Authentik-login](ops/authentik-login.md)
+- [Preview, import en editor: wat te doen als iets niet werkt](ops/preview-en-editor.md)
+
 ## Spikes (fase 0)
 
 | Spike | Resultaat |
