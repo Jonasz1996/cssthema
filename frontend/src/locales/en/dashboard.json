@@ -35,5 +35,8 @@
   "localFilesTotal_other": "{count} files",
   "localFilesImportable_one": "{count} importable",
   "localFilesImportable_other": "{count} importable",
-  "localFilesOpen": "View"
+  "localFilesOpen": "View",
+  "kpiClusterforge": "From ClusterForge",
+  "kpiClusterforgeSub": "pages in Services",
+  "kpiClusterforgeChanged": "{n} changed after publish"
 }

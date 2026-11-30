@@ -61,4 +61,4 @@ chown root:zabbix /etc/zabbix/cssthema-api.header && chmod 0640 /etc/zabbix/csst
 ```
 
 Zodra dat bestand bestaat, sturen de items het mee (`curl -H @/etc/zabbix/cssthema-api.header`, sinds PR #40).
-Zonder aanmelden (`AUTH_MODE=geen`, de standaard) is het niet nodig.
+Alleen zonder aanmelden (`AUTH_MODE=geen`, afgeraden; de standaard is `lokaal`) is het niet nodig.
