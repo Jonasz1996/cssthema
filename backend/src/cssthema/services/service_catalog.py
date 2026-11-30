@@ -61,8 +61,8 @@ def _summary(snapshot: DomSnapshot) -> schemas.SnapshotSummary:
         captured_at=_moment(info.get("vastgelegd")),
         document_captured_at=_moment(kept.get("vastgelegd")) if isinstance(kept, dict) else None,
         imported_at=snapshot.created_at,
-        agent=_agent(info),
         refetchable=snapshot.origin == SnapshotOrigin.URL_IMPORT and bool(info.get("url")),
+        agent=_agent(info),
     )
 
 
@@ -132,9 +132,11 @@ def filter_services(
     *,
     source: str | None = None,
     changed_since: datetime | None = None,
+    node: str | None = None,
 ) -> list[schemas.ServiceSummary]:
-    """Diensten met een pagina van `source` (alleen `clusterforge`) en/of die na
-    `changed_since` veranderde; zonder tijdzone geldt UTC."""
+    """Diensten met een pagina van `source` (alleen `clusterforge`), van een agent op `node`
+    (hoofdletters tellen niet) en/of die na `changed_since` veranderde; zonder tijdzone
+    geldt UTC."""
     if changed_since is not None and changed_since.tzinfo is None:
         changed_since = changed_since.replace(tzinfo=UTC)
     out = []
@@ -142,9 +144,12 @@ def filter_services(
         pages = service.snapshots
         if source == "clusterforge":
             pages = [p for p in pages if p.agent is not None]
+        if node:
+            wanted = node.strip().lower()
+            pages = [p for p in pages if p.agent and (p.agent.node or "").lower() == wanted]
         if changed_since is not None:
             pages = [p for p in pages if _changed_at(p) > changed_since]
-        if (source is None and changed_since is None) or pages:
+        if (source is None and changed_since is None and not node) or pages:
             out.append(service)
     return out
 
