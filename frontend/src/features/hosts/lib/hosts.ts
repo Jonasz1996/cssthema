@@ -96,6 +96,7 @@ const LEVEL_KEYS: Record<HostHealthLevel, MessageKey> = {
 /** Korte label per code van de controle (`HostCheck.code`). */
 export const CHECK_CODE_KEYS: Readonly<Partial<Record<string, MessageKey>>> = {
   rule_active: "hosts.checkRuleActive",
+  per_app_rule: "hosts.checkPerAppRule",
   old_rule: "hosts.checkOldRule",
   no_rule: "hosts.checkNoRule",
   csp_blocked: "hosts.checkCspBlocked",
@@ -115,6 +116,8 @@ export function healthLabelKey(health: HostHealth): MessageKey {
   if (health.stale && (!health.check || health.check.code === "login")) return "hosts.levelStale";
   if (health.check?.drift?.status === "broken") return "hosts.driftBroken";
   if (health.check?.drift?.status === "updated") return "hosts.driftUpdated";
+  if (health.check?.code === "per_app_rule" && health.check.level === "warn")
+    return "hosts.checkPerAppOutdated";
   if (health.check) return CHECK_CODE_KEYS[health.check.code] ?? LEVEL_KEYS[health.check.level];
   if (health.missing_styles.length || health.missing_scripts.length) return "hosts.levelMissing";
   return LEVEL_KEYS[health.level];
