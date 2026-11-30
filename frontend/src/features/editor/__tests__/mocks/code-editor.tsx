@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSessionValue } from "../../autosave/sessions";
 import type { CodeEditorProps } from "../../components/CodeEditor";
-import { revealCalls } from "./reveal-calls";
+import { formatCalls, revealCalls } from "./reveal-calls";
 
 /**
  * Vervangt Monaco in component-tests (`vi.mock("../components/CodeEditor", …)`): een textarea
@@ -25,6 +25,9 @@ export function CodeEditor({
       insert: (text) => session.edit(session.getSnapshot().css + text),
       setContent: (text, mode) =>
         session.edit(mode === "replace" ? text : `${session.getSnapshot().css}\n\n${text}`),
+      format: () => {
+        formatCalls.count += 1;
+      },
       focus: () => {},
     });
     return () => onReady?.(null);

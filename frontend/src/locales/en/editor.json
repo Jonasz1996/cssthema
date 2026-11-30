@@ -365,6 +365,8 @@
   "cmdHideProblems": "Hide problems",
   "publishCompare": "Compare side by side first",
   "publishCompareHint": "Closes this dialog and shows the draft and the live version side by side in the preview, on the same page.",
+  "format": "Format",
+  "formatHint": "Indent and align the CSS (Shift+Alt+F); Ctrl+Z undoes it",
   "previewSourceAgent": "{host} · from ClusterForge",
   "previewSourceChanged": "{label} · changed after publish",
   "showPrevious": "◐ Previous version of the page",

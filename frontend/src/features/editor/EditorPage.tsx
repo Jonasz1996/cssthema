@@ -339,6 +339,14 @@ export function EditorPage() {
           run: openPublish,
         },
         {
+          id: "format",
+          label: t("editor.format"),
+          hint: "Shift+Alt+F",
+          keywords: "format prettify opmaak inspringen",
+          disabled: !editable,
+          run: () => editorHandle.current?.format(),
+        },
+        {
           id: "quick-open",
           label: t("editor.quickOpenTitle"),
           hint: "Ctrl+P",
@@ -505,6 +513,15 @@ export function EditorPage() {
           <ButtonLink to={`/editor/${theme.id}/versions`} variant="alt" size="sm">
             {t("editor.versions")}
           </ButtonLink>
+          <Button
+            variant="alt"
+            size="sm"
+            onClick={() => editorHandle.current?.format()}
+            disabled={!session || readOnly}
+            title={t("editor.formatHint")}
+          >
+            <span aria-hidden>{"{ }"}</span> {t("editor.format")}
+          </Button>
           <Button
             variant="alt"
             size="sm"

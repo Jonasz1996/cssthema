@@ -30,6 +30,8 @@ export interface CodeEditorHandle {
   insert: (text: string) => void;
   /** De hele inhoud vervangen of tekst onderaan toevoegen (ongedaan te maken met Ctrl+Z). */
   setContent: (text: string, mode: "replace" | "append") => void;
+  /** De hele CSS opmaken met de formatter van Monaco (zelfde als Shift+Alt+F; R4-6). */
+  format: () => void;
   focus: () => void;
 }
 
@@ -112,6 +114,10 @@ export function CodeEditor(props: CodeEditorProps) {
         ]);
         editor.pushUndoStop();
         editor.focus();
+      },
+      format: () => {
+        editor.focus();
+        void editor.getAction("editor.action.formatDocument")?.run();
       },
       setContent: (text, mode) => {
         const model = editor.getModel();
