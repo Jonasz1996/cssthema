@@ -19,6 +19,7 @@ export const mainNav: readonly NavItem[] = [
   { to: "/hosts", emoji: "🌐", labelKey: "nav.hosts" },
   { to: "/services", emoji: "📸", labelKey: "nav.services" },
   { to: "/import", emoji: "📥", labelKey: "nav.import" },
+  { to: "/settings", emoji: "🔐", labelKey: "nav.beheer" },
 ];
 
 function underPath(pathname: string, prefix: string): boolean {

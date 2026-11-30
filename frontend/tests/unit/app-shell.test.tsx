@@ -40,7 +40,7 @@ describe("App-shell", () => {
     expect(terminalCommand()).toBe(command);
   });
 
-  it("heeft zes navigatieknoppen (Nederlands) en markeert de actieve", () => {
+  it("heeft zeven navigatieknoppen (Nederlands) en markeert de actieve", () => {
     renderApp("/themes");
     const links = navLinks();
     expect(links.map((a) => a.textContent)).toEqual([
@@ -50,6 +50,7 @@ describe("App-shell", () => {
       "🌐Hosts",
       "📸Services",
       "📥Import",
+      "🔐Beheer",
     ]);
     // De emoji is decoratief: de toegankelijke naam is alleen het label.
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
@@ -59,6 +60,7 @@ describe("App-shell", () => {
       "/hosts",
       "/services",
       "/import",
+      "/settings",
     ]);
     const active = links.filter((a) => a.getAttribute("aria-current") === "page");
     expect(active).toHaveLength(1);
@@ -81,10 +83,9 @@ describe("App-shell", () => {
   });
 
   it("houdt routes van latere fases bereikbaar maar buiten de navigatie", () => {
-    renderApp("/settings");
-    expect(screen.getByRole("heading", { level: 1, name: "Instellingen" })).toBeInTheDocument();
+    renderApp("/jobs");
     expect(screen.getByText("Dit scherm komt in een volgende versie.")).toBeInTheDocument();
-    expect(navLinks().map((a) => a.getAttribute("href"))).not.toContain("/settings");
+    expect(navLinks().map((a) => a.getAttribute("href"))).not.toContain("/jobs");
   });
 
   it("toont de systeemstatus uit /readyz", async () => {

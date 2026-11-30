@@ -137,5 +137,17 @@
   "pageUpload": "Pagina uploaden",
   "pageDone": "Pagina {page} van {host} staat klaar als snapshot.",
   "pageResult": "Snapshot {page} van {host}: {sheets} stylesheet(s) en {files} afbeelding(en)/font(s) meegenomen.",
-  "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):"
+  "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):",
+
+  "urlTitle": "Pagina via URL importeren",
+  "urlIntro": "De server haalt de pagina op met haar CSS, afbeeldingen en fonts (geen scripts) en maakt er een snapshot van, met een analyse van classes, id's, variabelen en componenten. Zit de app achter Authentik, gebruik dan haar LAN-adres (bv. http://192.168.114.20:8006/) en vul de hostnaam in, anders krijg je de loginpagina. Apps die alles met JavaScript opbouwen tonen hier alleen hun lege begin: gebruik daarvoor vastleggen.py of Pagina uploaden.",
+  "urlLabel": "URL van de pagina",
+  "urlHint": "http:// of https://; het LAN-adres van de app werkt ook.",
+  "urlHostHint": "Leeg = de host uit de URL. Vul in als je via een IP-adres ophaalt.",
+  "urlNameHint": "Leeg = uit het pad (start voor /). Dezelfde naam opnieuw vervangt de snapshot.",
+  "urlInsecure": "Certificaat niet controleren (zelfondertekend)",
+  "urlImport": "Ophalen en importeren",
+  "urlBusy": "Ophalen…",
+  "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
+  "urlFailed": "Niet op te halen:"
 }

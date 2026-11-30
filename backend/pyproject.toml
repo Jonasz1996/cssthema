@@ -1,6 +1,6 @@
 [project]
 name = "cssthema"
-version = "0.0.1"
+version = "1.0.0"
 description = "Central CSS Theme Builder — backend (API + worker)"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"

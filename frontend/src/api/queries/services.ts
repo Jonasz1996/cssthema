@@ -4,7 +4,10 @@ import type {
   CaptureImportResult,
   PageUploadResult,
   ServiceSummary,
+  SnapshotAnalysis,
   SnapshotDocument,
+  UrlImportRequest,
+  UrlImportResult,
 } from "../types";
 import { serviceKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
@@ -70,6 +73,25 @@ export async function uploadPage({
   return data;
 }
 
+/** Een pagina via haar URL laten ophalen door de server (HTML, CSS, afbeeldingen; geen scripts). */
+export async function importUrl(body: UrlImportRequest): Promise<UrlImportResult> {
+  const { data } = await send(api.POST("/api/v1/pages/url", { body }));
+  return data;
+}
+
+export async function fetchSnapshotAnalysis(
+  snapshotId: string,
+  signal?: AbortSignal,
+): Promise<SnapshotAnalysis> {
+  const { data } = await send(
+    api.GET("/api/v1/snapshots/{snapshot_id}/analysis", {
+      params: { path: { snapshot_id: snapshotId } },
+      signal,
+    }),
+  );
+  return data;
+}
+
 export async function deleteService(id: string): Promise<void> {
   await send(api.DELETE("/api/v1/services/{service_id}", { params: { path: { service_id: id } } }));
 }
@@ -122,6 +144,24 @@ export function useUploadPage() {
     mutationFn: uploadPage,
     // Dezelfde pagina opnieuw: zelfde snapshot-id, nieuwe inhoud.
     onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.all }),
+  });
+}
+
+export function useImportUrl() {
+  const queryClient = useQueryClient();
+  return useMutation<UrlImportResult, ApiError, UrlImportRequest>({
+    mutationFn: importUrl,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.all }),
+  });
+}
+
+export function useSnapshotAnalysis(snapshotId: string | null, options: QueryHookOptions = {}) {
+  return useQuery({
+    queryKey: serviceKeys.analysis(snapshotId ?? ""),
+    queryFn: ({ signal }) => fetchSnapshotAnalysis(snapshotId ?? "", signal),
+    retry: shouldRetry,
+    staleTime: 60_000,
+    enabled: snapshotId !== null && (options.enabled ?? true),
   });
 }
 
