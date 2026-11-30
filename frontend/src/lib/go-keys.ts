@@ -38,6 +38,16 @@ export function goStep(
   return { pendingSince: key === "g" ? now : null, to: null };
 }
 
+/** Of `?` het overzicht moet openen: niet in een veld, niet met Ctrl/Alt, geen dialoog open. */
+export function isHelpKey(
+  event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "target">,
+  root: ParentNode = document,
+): boolean {
+  if (event.key !== "?" || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (isEditable(event.target)) return false;
+  return !root.querySelector('[role="dialog"]');
+}
+
 /** Luistert op het hele document; één keer in de app-schil. */
 export function useGoKeys(): void {
   const navigate = useNavigate();

@@ -48,5 +48,11 @@
   "openDashboardTitle": "Dashboard zonder login",
   "openDashboardText": "Iedereen op je netwerk kan hier zonder aanmelden thema's en scripts wijzigen die in al je apps draaien. Zet de login aan op de server (daarna Authentik via docs/ops/authentik-login.md):",
   "passwordShow": "Wachtwoord tonen",
-  "passwordHide": "Wachtwoord verbergen"
+  "passwordHide": "Wachtwoord verbergen",
+  "shortcuts": "Sneltoetsen",
+  "shortcutsHint": "Werken overal behalve terwijl je in een veld typt. In de editor toont de knop ? de sneltoetsen van de editor.",
+  "keySearch": "Naar het zoekveld van de lijst",
+  "keyHelp": "Dit overzicht",
+  "keyGo": "Naar {page}",
+  "keyPalette": "Commando's in de editor"
 }
