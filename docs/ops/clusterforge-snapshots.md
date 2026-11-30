@@ -7,6 +7,34 @@ de app dan met het label **ClusterForge · &lt;app&gt; &lt;versie&gt;** en "Clus
 controleerde … geleden". Na een update van de app komt er vanzelf een nieuwe snapshot, en
 het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
 
+## Stroom
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as App op de node
+    participant Agent as ClusterForge-agent
+    participant CF as ClusterForge-server
+    participant CT as cssthema
+    loop elke 5 minuten (20 hosts, 4 tegelijk)
+        CF->>CF: hosts aan de beurt? (nieuw, nieuwe versie of node, fout > 30 min, anders 6 u)
+        CF->>Agent: WebOpPage (poort, publieke Host, pad)
+        Agent->>App: GET 127.0.0.1:poort, zonder Authentik
+        App-->>Agent: HTML + gelinkte CSS, afbeeldingen, fonts
+        Agent-->>CF: zip (≤ 640 kB) + sha256 van HTML en CSS
+        alt zelfde sha en < 24 u geleden verstuurd
+            CF->>CF: stand "ongewijzigd", niets versturen
+        else veranderd
+            CF->>CT: POST /api/v1/agent-snapshots (key snapshots:push)
+            CT->>CT: vorige versie bewaren als <pagina>-vorige, snapshot bijwerken
+            CT->>CT: drift-check van de hosts starten
+            CT-->>CF: snapshot_id, unchanged
+        end
+    end
+    Note over CF: 24 u fout → Aandacht nodig
+    Note over CT: Services: label ClusterForge, "Wat veranderde"<br/>Editor: melding als de pagina na de publicatie veranderde
+```
+
 ## Wat cssthema ontvangt
 
 `POST /api/v1/agent-snapshots` (multipart):
