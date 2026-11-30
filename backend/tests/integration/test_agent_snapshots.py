@@ -3,6 +3,7 @@
 import io
 import uuid
 import zipfile
+from pathlib import Path
 from typing import Any
 
 from tests.integration.api_helpers import Api
@@ -194,3 +195,29 @@ async def test_changed_page_keeps_the_previous_version(api: Api) -> None:
     assert pages["start-vorige"]["agent"]["app_version"] == "2.13.0"
     old = (await api.client.get(f"/api/v1/snapshots/{previous['id']}/document")).json()
     assert old["stylesheets"] == [".kaart{color:blue}"]
+
+
+CONTRACT_ZIP = Path(__file__).parents[1] / "fixtures" / "clusterforge" / "contract.zip"
+
+
+async def test_clusterforge_contract_zip_imports_completely(api: Api) -> None:
+    """De zip die de ClusterForge-agent van een vaste testsite maakt.
+
+    Dezelfde zip staat in ClusterForge (internal/agent/testdata/cssthema-contract.zip) en wordt
+    daar door de agent zelf gecontroleerd. Verandert de vorm, dan breekt één van beide tests.
+    """
+    name = host()
+    result = await push(api, name, CONTRACT_ZIP.read_bytes(), path="/login/")
+    assert result["stylesheets"] == 2
+    assert result["missing_stylesheets"] == []
+    document = (await api.client.get(f"/api/v1/snapshots/{result['snapshot_id']}/document")).json()
+    assert "<script" not in document["html"]
+    assert 'class="kaart"' in document["html"]
+    app, thema = document["stylesheets"]
+    # @import van deel.css zit erin, logo en font als data-URL, niets meer van het netwerk.
+    assert ".login-pagina{margin:0}" in app
+    assert "--merk:#3366ff" in app
+    assert "data:image/png;base64," in app
+    assert "data:font/woff2;base64," in app or "data:application/font-woff2;base64," in app
+    assert "url(../img" not in app and "/fonts/contract.woff2" not in app
+    assert thema == "#inhoud{padding:1rem}"
