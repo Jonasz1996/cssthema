@@ -118,11 +118,18 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
             )}
           </div>
 
-          {latest && latest.frameworks.length > 0 && (
+          {latest && (latest.frameworks.length > 0 || latest.app) && (
             <ul
               aria-label={t("services.frameworks")}
               className="m-0 mt-1.5 flex list-none flex-wrap gap-1 p-0"
             >
+              {latest.app && (
+                <li>
+                  <Tag tone="ok" title={t("services.appDetected")}>
+                    {latest.app}
+                  </Tag>
+                </li>
+              )}
               {latest.frameworks.map((framework) => (
                 <li key={framework}>
                   <Tag className="text-code">{framework}</Tag>
