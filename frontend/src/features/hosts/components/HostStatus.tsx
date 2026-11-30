@@ -1,5 +1,6 @@
+import { useAcceptDrift } from "@/api/queries/hosts";
 import type { HostHealth } from "@/api/types";
-import { Details } from "@/components/ui";
+import { Button, Details, toast } from "@/components/ui";
 import { formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { healthLabelKey, LEVEL_DOT, missingParts } from "../lib/hosts";
@@ -19,12 +20,25 @@ export interface HostStatusProps {
  */
 export function HostStatus({ health, enabled, name }: HostStatusProps) {
   const { t, locale } = useI18n();
+  const accept = useAcceptDrift();
   if (!health) return <span className="text-[12px] text-dim">–</span>;
 
   const lines: string[] = [];
   if (health.excluded) lines.push(t("hosts.excludedLine"));
   if (health.check) {
     lines.push(health.check.detail);
+    const drift = health.check.drift;
+    if (drift?.status === "broken") {
+      lines.push(t("hosts.driftBrokenLine", { names: (drift.missing ?? []).join(", ") }));
+    } else if (drift?.status === "updated") {
+      lines.push(t("hosts.driftUpdatedLine"));
+    }
+    if (drift && drift.generator !== drift.baseline_generator && drift.generator) {
+      lines.push(
+        t("hosts.driftVersionLine", { from: drift.baseline_generator ?? "?", to: drift.generator }),
+      );
+    }
+    if (drift) lines.push(t("hosts.driftChecked", { count: drift.checked_tokens }));
     if (health.check.content_encoding) {
       lines.push(t("hosts.encodingLine", { encoding: health.check.content_encoding }));
     }
@@ -66,6 +80,20 @@ export function HostStatus({ health, enabled, name }: HostStatusProps) {
           <li key={line}>{line}</li>
         ))}
       </ul>
+      {health.check?.drift?.status === "broken" && (
+        <Button
+          variant="mini"
+          className="mt-1.5"
+          disabled={accept.isPending}
+          onClick={() =>
+            accept.mutate([health.hostname], {
+              onSuccess: () => toast.ok(t("hosts.driftAccepted")),
+            })
+          }
+        >
+          {t("hosts.driftAccept")}
+        </Button>
+      )}
     </Details>
   );
 }
