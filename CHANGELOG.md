@@ -9,6 +9,18 @@ Een nieuwe versie uitbrengen: zet het nummer in `backend/pyproject.toml`,
 `frontend/package.json`, voeg hieronder een blok `## [x.y.z]` toe en merge naar `main`. De
 workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops/release.md).
 
+## [Unreleased]
+
+### Gewijzigd
+- Aanmelden is verplicht, ook op het LAN: `AUTH_MODE=lokaal` is de standaard, en een installatie
+  die nog op `AUTH_MODE=geen` stond, schakelt bij de update over. De installer maakt dan
+  `admin@cssthema` met een tijdelijk wachtwoord. Open laten kan alleen nog met een expliciete
+  `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
+
+### Toegevoegd
+- Pagina Gebruikers (Admin): rollen vastzetten of uit Authentik-groepen laten komen, toegang
+  uitschakelen, recente aanmeldingen per gebruiker.
+
 ## [1.0.0] - 2026-12-01
 
 Eerste stabiele versie (de MVP uit docs/07): één centraal platform voor de CSS-thema's van alle
