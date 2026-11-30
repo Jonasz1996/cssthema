@@ -180,6 +180,20 @@ async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
     )
 
 
+@router.post(
+    "/snapshots/{snapshot_id}/refetch",
+    response_model=UrlImportResult,
+    operation_id="snapshots_refetch",
+    summary="Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+    responses={
+        422: {"model": Problem, "description": "Geen URL-import, of niet op te halen"},
+        **_NOT_FOUND,
+    },
+)
+async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
+    return await url_import.refetch_snapshot(ctx, snapshot_id)
+
+
 @router.get(
     "/services",
     response_model=list[ServiceSummary],
