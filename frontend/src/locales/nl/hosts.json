@@ -247,6 +247,8 @@
   "huisstijlNoScripts": "geen script",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst",
+  "npmConfigMissingTitle": "Niet alles staat op de server",
+  "npmConfigMissing": "Deze links geven 404 tot je ze publiceert of uit de koppeling haalt: {list}",
   "npm": "Uit NPM",
   "npmTitle": "Proxy hosts uit Nginx Proxy Manager",
   "npmDescription": "Log in met je NPM-account om alle proxy hosts te zien, met of de cssthema-regel er al in staat. Alleen lezen: in NPM verandert niets, en cssthema bewaart je wachtwoord, code of token niet.",
@@ -270,5 +272,8 @@
   "huisstijlSwitchRemove": "Huisstijl weer weghalen…",
   "huisstijlSwitchApply": "← Terug naar huisstijl zetten",
   "huisstijlRemoved_one": "Huisstijl weggehaald op 1 host.",
-  "huisstijlRemoved_other": "Huisstijl weggehaald op {count} hosts."
+  "huisstijlRemoved_other": "Huisstijl weggehaald op {count} hosts.",
+  "driftBrokenSummary_one": "{count} thema gebroken door een app-update: {names}",
+  "driftBrokenSummary_other": "{count} thema's gebroken door een app-update: {names}",
+  "driftAcceptAll": "Alle aanvaarden als nieuwe basis"
 }
