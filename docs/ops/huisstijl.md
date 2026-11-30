@@ -81,3 +81,19 @@ onderaan de thema's van `*` (of van één host) op de pagina Hosts.
 Een app met vaste donkere kleuren in haar eigen thema volgt niet en blijft donker; alles wat
 met de `--alg-*`- en `--hs-*`-tokens tekent, volgt wel.
 
+## Themapakket: Authentik-login, e-mails en NPM
+
+Waar de NPM-regel niet komt (het inlogscherm van Authentik, de e-mails van Authentik en het
+beheer van NPM zelf), gebruik je het themapakket. Hosts › **Huisstijl op alle hosts** ›
+**Pakket voor Authentik-login, e-mails en NPM** downloadt `cssthema-themapakket.zip` met:
+
+| Bestand | Waar |
+|---|---|
+| `authentik/custom.css` | Authentik › System › Brands › (brand) › Custom CSS |
+| `authentik/email/*.html` | Map die in de Authentik-container op `/templates` staat; dan bij de e-mailstage › Template |
+| `nginx-proxy-manager/stylus.css` | Stylus in je browser, voor het NPM-adres |
+
+De e-mailtemplates (wachtwoord vergeten, account bevestigen, uitnodiging) komen uit
+`scripts/themes/emails.py`: alle stijl inline, geen afbeeldingen of scripts, zodat ze in elk
+e-mailprogramma hetzelfde ogen. Stappen voor Authentik staan in `LEESMIJ.txt` in de zip.
+

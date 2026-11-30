@@ -280,5 +280,7 @@
   "huisstijlLight_auto": "Follow the system setting",
   "huisstijlLight_licht": "Always light",
   "huisstijlLight_uit": "Always dark",
-  "driftVersionNow": "App version: {version}"
+  "driftVersionNow": "App version: {version}",
+  "huisstijlPackage": "Pack for Authentik login, emails and NPM ⬇",
+  "huisstijlPackageHint": "Zip with the CSS for Authentik (Brands › Custom CSS), email templates for Authentik and the Stylus style for NPM: the places the NPM rule does not reach. Instructions are in LEESMIJ.txt."
 }

@@ -230,3 +230,56 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
     return schemas.HuisstijlPlan(
         applied=True, hosts=[_view(p) for p in plans], publish=publish, missing=missing
     )
+
+
+# --- themapakket (B4) ----------------------------------------------------------------------
+
+PACKAGE_FILENAME = "cssthema-themapakket.zip"
+_PACKAGE_README = """cssthema-themapakket: de huisstijl voor plekken waar de NPM-regel niet komt
+==========================================================================
+
+authentik/custom.css
+  Het inlogscherm en het beheer van Authentik. Authentik > Admin interface > System >
+  Brands > (jouw brand) > Edit > Other global settings > Custom CSS: plak de inhoud.
+
+authentik/email/*.html
+  E-mails van Authentik (wachtwoord vergeten, account bevestigen, uitnodiging).
+  1. Kopieer de .html-bestanden naar de map die in de Authentik-container op /templates
+     gekoppeld is (docker compose: ./custom-templates:/templates, bij server en worker).
+  2. Herstart de worker van Authentik.
+  3. Flows and Stages > Stages > (je e-mailstage) > Edit > Template: kies de cssthema-template.
+  4. Test met "Wachtwoord vergeten" op het inlogscherm.
+
+nginx-proxy-manager/stylus.css
+  Het beheer van NPM zelf (krijgt nooit de regel): in de browserextensie Stylus een nieuwe
+  stijl voor je NPM-adres met deze inhoud.
+
+Meer uitleg: docs/ops/huisstijl.md in de cssthema-repo.
+"""
+
+
+def build_package(themes_dir: Path) -> bytes:
+    """Zip met CSS en e-mailtemplates voor Authentik en NPM (wat de NPM-regel niet bereikt)."""
+    import io
+    import zipfile
+
+    files: dict[str, Path] = {
+        "authentik/custom.css": themes_dir / "huisstijl" / "hs-authentik.css",
+        "nginx-proxy-manager/stylus.css": themes_dir / "huisstijl" / "hs-nginx-proxy-manager.css",
+    }
+    email_dir = themes_dir / "pakket" / "authentik" / "email"
+    if email_dir.is_dir():
+        for path in sorted(email_dir.glob("*.html")):
+            files[f"authentik/email/{path.name}"] = path
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("LEESMIJ.txt", _PACKAGE_README)
+        for name, path in files.items():
+            data = _read(path)
+            if data is not None:
+                archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+async def package(ctx: ServiceContext) -> bytes:
+    return await run_in_threadpool(build_package, ctx.settings.themes_dir)

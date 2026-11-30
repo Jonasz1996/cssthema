@@ -203,6 +203,32 @@ async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
     return await huisstijl_service.run(ctx, data)
 
 
+@router.get(
+    "/huisstijl/pakket",
+    response_class=Response,
+    operation_id="hosts_huisstijl_package",
+    summary="Themapakket: huisstijl voor Authentik (login en e-mails) en NPM, als zip",
+    responses={
+        200: {
+            "description": "Download (`Content-Disposition: attachment`)",
+            "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
+async def huisstijl_package(ctx: Ctx) -> Response:
+    data = await huisstijl_service.package(ctx)
+    filename = huisstijl_service.PACKAGE_FILENAME
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @router.post(
     "",
     response_model=HostBinding,

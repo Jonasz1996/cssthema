@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
-import { useHuisstijlHosts } from "@/api/queries/hosts";
+import { downloadHuisstijlPackage, useHuisstijlHosts } from "@/api/queries/hosts";
 import type { HuisstijlHost, HuisstijlPlan } from "@/api/types";
 import {
   Button,
@@ -151,7 +151,21 @@ function HuisstijlContent({
             }}
           >
             {t(remove ? "hosts.huisstijlSwitchApply" : "hosts.huisstijlSwitchRemove")}
-          </Button>
+          </Button>{" "}
+          {!remove && (
+            <Button
+              type="button"
+              variant="mini"
+              title={t("hosts.huisstijlPackageHint")}
+              onClick={() => {
+                downloadHuisstijlPackage().catch((failure: unknown) =>
+                  toast.err(errorText(failure, i18n, HOST_ERROR_KEYS)),
+                );
+              }}
+            >
+              {t("hosts.huisstijlPackage")}
+            </Button>
+          )}
         </div>
         {!remove && (
           <Field label={t("hosts.huisstijlLight")} hint={t("hosts.huisstijlLightHint")}>

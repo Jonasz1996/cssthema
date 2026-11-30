@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { api, send, shouldRetry, type ApiError } from "../client";
+import { api, saveBlob, send, sendDownload, shouldRetry, type ApiError } from "../client";
 import type {
   HostBinding,
   HostBindingInput,
@@ -280,6 +280,15 @@ export function useBulkHosts() {
  * `POST /hosts/huisstijl`: zonder `apply` een droge run (verandert niets), met `apply` de
  * huisstijl op de gekozen hosts zetten en ontbrekende thema's uit de repo publiceren.
  */
+/** Themapakket (B4): huisstijl voor Authentik (login en e-mails) en NPM, als zip. */
+export async function downloadHuisstijlPackage(): Promise<void> {
+  const file = await sendDownload(
+    api.GET("/api/v1/hosts/huisstijl/pakket", { parseAs: "blob" }),
+    "cssthema-themapakket.zip",
+  );
+  saveBlob(file.blob, file.filename);
+}
+
 export function useHuisstijlHosts() {
   const queryClient = useQueryClient();
   return useMutation<HuisstijlPlan, ApiError, HuisstijlRequest>({

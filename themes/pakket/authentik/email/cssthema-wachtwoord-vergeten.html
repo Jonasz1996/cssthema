@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Gemaakt met scripts/themes/emails.py (cssthema, themapakket); pas dat script aan. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Wachtwoord opnieuw instellen</title>
+</head>
+<body style="margin:0;padding:0;background:#141414;color:#e0e0e0;font-family:'Courier New', Courier, monospace;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#141414;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#242424;border:1px solid #333333;border-radius:16px;">
+<tr><td style="padding:22px 28px 10px;border-bottom:1px solid #333333;font-family:'Courier New', Courier, monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aaaaaa;">Wachtwoord vergeten</td></tr>
+<tr><td style="padding:22px 28px 6px;font-family:'Courier New', Courier, monospace;font-size:20px;font-weight:700;color:#ffffff;">Wachtwoord opnieuw instellen</td></tr>
+<tr><td style="padding:6px 28px 18px;font-family:'Courier New', Courier, monospace;font-size:14px;line-height:1.6;color:#e0e0e0;">Hallo {{ user.name|default:user.username }}, je vroeg om een nieuw wachtwoord. Klik op de knop om er een te kiezen.</td></tr>
+<tr><td style="padding:0 28px 22px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="border-radius:12px;background:#6e7275;">
+<a href="{{ url }}" style="display:inline-block;padding:12px 22px;font-family:'Courier New', Courier, monospace;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Nieuw wachtwoord kiezen</a>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:0 28px 22px;font-family:'Courier New', Courier, monospace;font-size:12px;line-height:1.6;color:#a0a0a0;">De link werkt tot {{ expires|date:'d/m/Y H:i' }}. Vroeg je dit niet zelf? Dan mag je deze mail negeren; er verandert niets.<br><br>Werkt de knop niet? Kopieer dan deze link:<br><span style="word-break:break-all;color:#e0e0e0;">{{ url }}</span></td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
