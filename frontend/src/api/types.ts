@@ -59,6 +59,7 @@ export type CaptureImportResult = Schemas["CaptureImportResult"];
 export type PageUploadResult = Schemas["PageUploadResult"];
 export type UrlImportRequest = Schemas["UrlImportRequest"];
 export type UrlImportResult = Schemas["UrlImportResult"];
+export type AgentCleanupResult = Schemas["AgentCleanupResult"];
 export type SnapshotAnalysis = Schemas["SnapshotAnalysis"];
 export type UserRef = Schemas["UserRef"];
 export type EtagState = Schemas["EtagState"];
