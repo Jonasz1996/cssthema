@@ -226,5 +226,7 @@
   "huisstijlSkip": "skipped",
   "huisstijlStyles": "themes",
   "huisstijlScripts": "scripts",
-  "huisstijlNoScripts": "no script"
+  "huisstijlNoScripts": "no script",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }
