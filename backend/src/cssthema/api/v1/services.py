@@ -133,6 +133,7 @@ async def upload_page(
     "API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.",
     responses={
         403: {"model": Problem, "description": "Key zonder snapshots:push of services:write"},
+        409: {"model": Problem, "description": "Al 20 agent-pagina's voor deze host"},
         413: {"model": Problem, "description": "Zip groter dan 4 MB"},
         422: {"model": Problem, "description": "Geen bruikbare webpagina"},
         429: {"model": Problem, "description": "Te veel pagina's van deze key; zie Retry-After"},

@@ -12,6 +12,8 @@ import {
   statusHintKey,
   statusLabelKey,
   statusTone,
+  parseServiceSort,
+  sortServices,
 } from "./services";
 
 describe("services", () => {
@@ -170,5 +172,42 @@ describe("services", () => {
       [npm, named],
     );
     expect([...guessed.keys()]).toEqual([named.id]);
+  });
+});
+
+describe("sortServices", () => {
+  const snap = (iso: string, changed?: string) =>
+    makeSnapshotSummary({
+      captured_at: iso,
+      agent: changed ? { system: "clusterforge", changed_at: changed } : null,
+    });
+  const a = makeServiceSummary({
+    id: "a",
+    name: "Beta",
+    snapshots: [snap("2026-11-01T00:00:00Z")],
+  });
+  const b = makeServiceSummary({
+    id: "b",
+    name: "alpha",
+    snapshots: [snap("2026-10-01T00:00:00Z", "2026-11-20T00:00:00Z")],
+  });
+  const c = makeServiceSummary({ id: "c", name: "Gamma", snapshots: [] });
+
+  it("laat de volgorde van de server staan op adres", () => {
+    expect(sortServices([a, c, b], "address").map((s) => s.id)).toEqual(["a", "c", "b"]);
+  });
+
+  it("sorteert op naam zonder op hoofdletters te letten", () => {
+    expect(sortServices([a, c, b], "name").map((s) => s.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("zet het laatst veranderd eerst; een ClusterForge-verandering telt mee", () => {
+    expect(sortServices([a, c, b], "changed").map((s) => s.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("leest de sortering uit de URL", () => {
+    expect(parseServiceSort("changed")).toBe("changed");
+    expect(parseServiceSort("x")).toBe("address");
+    expect(parseServiceSort(null)).toBe("address");
   });
 });

@@ -392,5 +392,6 @@
   "settingsTagsSuggest": "Bestaande tags:",
   "settingsTagsAdd": "Tag {tag} toevoegen",
   "goToLine": "Ga naar regel…",
-  "keyGoToLine": "Ga naar regel"
+  "keyGoToLine": "Ga naar regel",
+  "previewSourceChanged": "{label} · veranderd na publicatie"
 }

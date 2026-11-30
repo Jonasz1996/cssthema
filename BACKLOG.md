@@ -49,6 +49,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R9-9 | Tests: e2e voor `/`, CSV van thema's en gebruikers, en paletten zoeken. | tests | ✅ | #189 |
 | R9-9b | Tussendoor: de ClusterForge-PR's tot #179 via #67 in de keten opnemen. | release | ✅ | #195 |
 | R9-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 9. | docs | ✅ | #196 |
+| R9-10b | Tussendoor: de ClusterForge-PR's tot #194 via #67 in de keten, plus fix: de bewaarde vorige pagina kon in de thema-controle de oude app-versie laten winnen. | release / bug | ✅ | #PRNR |
 
 ## Ronde 8
 

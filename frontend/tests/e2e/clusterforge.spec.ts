@@ -79,11 +79,27 @@ test("pagina's uit ClusterForge: filter, verschil en melding in de editor", asyn
   await expect(page.getByTestId("page-changed")).toContainText(
     "De app-pagina veranderde na de publicatie",
   );
+  // De snapshotkeuze markeert de pagina die na de publicatie veranderde.
+  await expect(
+    page.locator("select option", { hasText: "· veranderd na publicatie" }),
+  ).not.toHaveCount(0);
   await page.getByTestId("page-changed-diff").click();
-  await expect(page.getByRole("dialog", { name: /Wat veranderde/ })).toContainText(
-    "+color:rgb(0, 0, 200);",
-  );
+  const diff = page.getByRole("dialog", { name: /Wat veranderde/ });
+  await expect(diff).toContainText("+color:rgb(0, 0, 200);");
+  // Het verschil als .diff downloaden.
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    diff.getByTestId("changes-download").click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.diff$/);
   await page.keyboard.press("Escape");
+
+  // Dashboard: tegel "Van ClusterForge" met een link naar wat veranderde na publicatie.
+  await page.goto("/");
+  const kpi = page.getByRole("link", { name: /veranderd na publicatie/ });
+  await expect(kpi).toBeVisible();
+  await kpi.click();
+  await expect(page).toHaveURL(/filter=changed/);
   await page.screenshot({ path: "test-results/e2e/clusterforge.png" });
   expect((await page.request.delete(`/api/v1/services/${service.id}`)).status()).toBe(204);
 });

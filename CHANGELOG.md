@@ -32,6 +32,13 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Een aangeleverde of geüploade pagina verliest ook `on*`-handlers en `javascript:`-links (#142).
 - Contracttest met een vaste ClusterForge-zip, e2e-test en een Mermaid-schema van de stroom
   (#79, #94, #95).
+- Wat veranderde: ETag en 304, knop in de editormelding, als `.diff` downloaden; filter
+  "veranderd na publicatie" bij Services, tag op de themakaart en markering in de
+  snapshotkeuze (#173-#176, #184, #186).
+- Dashboard: tegel "Van ClusterForge"; Hosts: tag ClusterForge met link naar de dienst;
+  Services sorteren op adres, naam of laatst veranderd (#183, #190, #191).
+- Hoogstens 20 agent-pagina's per dienst (409 voor een nieuwe daarboven) (#192).
+- Rechtentests voor push-keys, uitrol stap 9 en e2e voor rondes 4-6 (#178, #185, #188, #193).
 
 ### Nieuw
 - Licht/donker volgens de systeeminstelling van het toestel, of altijd licht, voor het

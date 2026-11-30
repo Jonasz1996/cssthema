@@ -504,7 +504,9 @@ export function PreviewPane({
         <span className="mr-1 text-[11px] tracking-[.08em] text-muted uppercase">
           {t("editor.previewTitle")}
         </span>
-        {theme && <SourcePicker source={source} />}
+        {theme && (
+          <SourcePicker source={source} publishedAt={theme.published_version?.created_at ?? null} />
+        )}
         {theme && (
           <Button
             variant="mini"
@@ -1040,7 +1042,14 @@ function ComparisonFrame({
  * Keuze van de bron: de demo-pagina of een snapshot, gegroepeerd per dienst (hostnaam). Een
  * gewone `<select>`: typen springt naar de eerste passende optie.
  */
-function SourcePicker({ source }: { source: PreviewSource }) {
+function SourcePicker({
+  source,
+  publishedAt,
+}: {
+  source: PreviewSource;
+  /** Publicatie van het thema: pagina's die daarna veranderden, krijgen een markering. */
+  publishedAt: string | null;
+}) {
   const { t } = useI18n();
   const known = source.snapshotId === null || source.selected !== null;
   return (
@@ -1071,7 +1080,9 @@ function SourcePicker({ source }: { source: PreviewSource }) {
         >
           {group.snapshots.map((snapshot) => (
             <option key={snapshot.id} value={snapshot.id}>
-              {snapshotLabel(snapshot)}
+              {changedSincePublish(snapshot, publishedAt)
+                ? t("editor.previewSourceChanged", { label: snapshotLabel(snapshot) })
+                : snapshotLabel(snapshot)}
             </option>
           ))}
         </optgroup>
