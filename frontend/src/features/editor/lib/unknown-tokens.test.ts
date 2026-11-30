@@ -9,13 +9,23 @@ describe("unknownTokens (R12-6)", () => {
       "/* var(--ct-commentaar) */ b { color: var( --ct-bgg, #000); border-color: var(--ct-eigen); }",
     ].join("\n");
     expect(unknownTokens(css, ["fg", "bg"])).toEqual([
-      { variable: "--ct-bgg", count: 2, line: 2, column: 42 },
+      { variable: "--ct-bgg", count: 2, line: 2, column: 42, fallback: null },
     ]);
   });
 
   it("zonder palet is elke niet-gedeclareerde --ct- onbekend", () => {
     expect(unknownTokens("a { color: var(--ct-fg) }", []).map((item) => item.variable)).toEqual([
       "--ct-fg",
+    ]);
+  });
+
+  it("geeft de fallback van het eerste gebruik mee (R13-5)", () => {
+    const css =
+      "a { color: var(--ct-x, rgb(1, 2, 3)); background: var(--ct-y); border: var(--ct-z, var(--a, red)) }";
+    expect(unknownTokens(css, []).map((item) => item.fallback)).toEqual([
+      "rgb(1, 2, 3)",
+      null,
+      "var(--a, red)",
     ]);
   });
 });
