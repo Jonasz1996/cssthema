@@ -1,7 +1,17 @@
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { useHuisstijlHosts } from "@/api/queries/hosts";
 import type { HuisstijlHost, HuisstijlPlan } from "@/api/types";
-import { Button, Callout, Checkbox, Loading, Tag, type TagTone, toast } from "@/components/ui";
+import {
+  Button,
+  Callout,
+  Checkbox,
+  Field,
+  Loading,
+  Select,
+  Tag,
+  type TagTone,
+  toast,
+} from "@/components/ui";
 import { FormDialog } from "@/features/themes/components/FormDialog";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
@@ -20,6 +30,10 @@ const TONES: Record<HuisstijlHost["action"], TagTone> = {
   unchanged: "default",
   skip: "default",
 };
+
+/** Licht/donker (B1): "" laat de lichte variant zoals hij is. */
+const LIGHT_CHOICES = ["", "auto", "licht", "uit"] as const;
+type LightChoice = (typeof LIGHT_CHOICES)[number];
 
 const LABELS = {
   create: "hosts.huisstijlCreate",
@@ -53,12 +67,19 @@ function HuisstijlContent({
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remove, setRemove] = useState(false);
+  const [light, setLight] = useState<LightChoice>("");
+  const lightValue = remove || light === "" ? null : light;
   const busy = dryRun.isPending || apply.isPending;
 
   const { mutate: runDry } = dryRun;
   useEffect(() => {
     runDry(
-      { apply: false, remove, extra_hostnames: remove ? null : (extraHostnames ?? null) },
+      {
+        apply: false,
+        remove,
+        light: lightValue,
+        extra_hostnames: remove ? null : (extraHostnames ?? null),
+      },
       {
         onSuccess: setPlan,
         onError: (failure) => setError(errorText(failure, i18n, HOST_ERROR_KEYS)),
@@ -66,7 +87,7 @@ function HuisstijlContent({
     );
     // bij openen en bij wisselen tussen zetten en weghalen
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remove]);
+  }, [remove, light]);
 
   const changing = useMemo(
     () => (plan?.hosts ?? []).filter((h) => h.action === "create" || h.action === "update"),
@@ -87,6 +108,7 @@ function HuisstijlContent({
       {
         apply: true,
         remove,
+        light: lightValue,
         hostnames: changing.map((h) => h.hostname),
         extra_hostnames: remove ? null : (extraHostnames ?? null),
       },
@@ -131,6 +153,25 @@ function HuisstijlContent({
             {t(remove ? "hosts.huisstijlSwitchApply" : "hosts.huisstijlSwitchRemove")}
           </Button>
         </div>
+        {!remove && (
+          <Field label={t("hosts.huisstijlLight")} hint={t("hosts.huisstijlLightHint")}>
+            <Select
+              value={light}
+              disabled={busy}
+              data-testid="huisstijl-light"
+              onChange={(event) => {
+                setPlan(null);
+                setLight(event.target.value as LightChoice);
+              }}
+            >
+              {LIGHT_CHOICES.map((key) => (
+                <option key={key || "keep"} value={key}>
+                  {t(`hosts.huisstijlLight_${key || "keep"}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         {dryRun.isPending && <Loading label={t("hosts.huisstijlLoading")} />}
         {error && (
           <p role="alert" className="m-0 text-[12px] text-err">

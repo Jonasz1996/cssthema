@@ -13,8 +13,8 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
-| B0 | Alle open stapels samen op één branch: conflicten opgelost, één migratieketen, CI groen. Daarmee kan alles in één keer gemerged worden. | tests / release | 🔨 | |
-| B1 | **Licht/donker volgens de systeeminstelling, op alle apps** (idee Jonas): een automatische variant die het algemene thema en de huisstijl licht maakt als het toestel op licht staat (`prefers-color-scheme`), aan te zetten per host of voor `*`. | feature | ⏳ | |
+| B0 | Alle open stapels samen op één branch: conflicten opgelost, één migratieketen, CI groen. Daarmee kan alles in één keer gemerged worden. | tests / release | ✅ | #67 |
+| B1 | **Licht/donker volgens de systeeminstelling, op alle apps** (idee Jonas): een automatische variant die het algemene thema en de huisstijl licht maakt als het toestel op licht staat (`prefers-color-scheme`), aan te zetten per host of voor `*`. | feature | ✅ | B1-PR |
 | B2 | **Thema-preview naast elkaar vóór je publiceert** (idee Jonas): in de editor de live versie en de draft naast elkaar op dezelfde snapshot, met gelijk scrollen. Bouwt op de snapshot-preview en live editor (#32 → #61), dupliceert niets. | feature / UX | ⏳ | |
 | B3 | **Versie-check per app** (idee Jonas): 🟰 grotendeels al gebouwd in #30 (gemerged, controle elke 6 uur, Zabbix/Uptime Kuma) en #40 (single-page apps, geschiedenis). Wat ontbreekt: de herkende **app-versie** per host tonen en in de melding zetten ("Jellyfin 10.10 → 10.11 brak het thema"). | feature | ⏳ | |
 | B4 | **Themapakket voor e-mails en loginschermen** (idee Jonas): het Authentik-loginscherm krijgt al CSS via Brands › Custom CSS (huisstijl-stapel #41 → #58). Nieuw: e-mailtemplates voor Authentik (wachtwoord vergeten, uitnodiging, …) in de huisstijl, plus één downloadbaar pakket met CSS + templates + uitleg. | feature | ⏳ | |

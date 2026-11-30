@@ -7977,6 +7977,23 @@
             ],
             "title": "Extra Hostnames",
             "description": "Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM)."
+          },
+          "light": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "licht",
+                  "uit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light",
+            "description": "Licht/donker: `auto` volgt de systeeminstelling van het toestel (alg-var-auto), `licht` is altijd licht (alg-var-licht), `uit` haalt de lichte variant weg; null laat hem zoals hij is."
           }
         },
         "type": "object",
