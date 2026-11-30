@@ -38,7 +38,7 @@ Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
 | R3-2 | Hosts: per host **opnieuw controleren** (alleen die host) in plaats van altijd alle hosts. | UX | ✅ | #101 |
 | R3-3 | Hosts: filter "alleen problemen" (gebroken thema, regel laadt niet, host onbereikbaar). | UX | ✅ | #102 |
 | R3-4 | Hosts: **kleurvariant** (Nord, Dracula, Catppuccin, Gruvbox, Oceaan) per host in één klik kiezen, zoals licht/donker. | feature | ✅ | #103 |
-| R3-5 | Performance: de editor (Monaco) pas laden als je hem opent, zodat het dashboard sneller start (bundel nu > 500 kB). | performance | ⏳ | |
+| R3-5 | Performance: de editor (Monaco) pas laden als je hem opent, zodat het dashboard sneller start (bundel nu > 500 kB). Monaco was al lazy; nu ook alle andere pagina's: hoofdbundel 620 → 304 kB. | performance | ✅ | #PRNR |
 | R3-6 | Authentik: **Afmelden** meldt ook af bij Authentik (OIDC end-session), met een instelling om dat uit te zetten. | SSO | ⏳ | |
 | R3-7 | Security: aanmelden blokkeert een account na te veel foute pogingen (bovenop de rate limit van nginx), met melding in de audit-log. | security | ⏳ | |
 | R3-8 | Tests: toegankelijkheidscontrole (axe) in de e2e op de hoofdpagina's. | tests | ⏳ | |
