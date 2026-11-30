@@ -39,6 +39,16 @@ export function fromClusterforge(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.agent != null);
 }
 
+/** Wanneer ClusterForge de pagina van deze dienst het laatst zag veranderen (`null`: nooit). */
+export function lastPageChange(service: ServiceSummary): string | null {
+  let last: string | null = null;
+  for (const snapshot of service.snapshots) {
+    const at = snapshot.agent?.changed_at;
+    if (at && (last === null || Date.parse(at) > Date.parse(last))) last = at;
+  }
+  return last;
+}
+
 /** Opruimen haalt agent-pagina's weg die ClusterForge zo lang niet meer zag (zie backend). */
 export const AGENT_CLEANUP_DAYS = 30;
 

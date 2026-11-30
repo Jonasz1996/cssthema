@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
 import { useServices } from "@/api/queries/services";
+import { lastPageChange } from "@/features/services/lib/services";
 import { useThemesInfinite } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -89,9 +90,17 @@ export function ThemesPage() {
   const themes = useThemesInfinite(apiFilters);
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
+  // Per dienst wanneer ClusterForge de app-pagina het laatst zag veranderen.
+  const services = useServices();
+  const pageChanges = new Map(
+    listOf(services.data).flatMap((service) => {
+      const at = lastPageChange(service);
+      return at ? [[service.id, at] as const] : [];
+    }),
+  );
   // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
   const shotsByService = new Map<string, ThemeShots>();
-  for (const service of useServices().data ?? []) {
+  for (const service of services.data ?? []) {
     const snapshot = service.snapshots.find(
       (item) => item.screenshots.origineel || item.screenshots.met_thema,
     );
@@ -389,6 +398,9 @@ export function ThemesPage() {
                   theme={theme}
                   palette={theme.palette_id ? paletteById.get(theme.palette_id) : null}
                   busy={commands.busyIds.has(theme.id)}
+                  pageChangedAt={
+                    theme.service_id ? (pageChanges.get(theme.service_id) ?? null) : null
+                  }
                   onAction={onAction}
                   shots={theme.service_id ? shotsByService.get(theme.service_id) : null}
                   selectable={selecting}

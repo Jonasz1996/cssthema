@@ -11,9 +11,9 @@ per PR nog lopen.
 
 | # | Punt | Repo | Soort | Status |
 | --- | --- | --- | --- | --- |
-| 35 | Editor: knop "Wat veranderde" in de melding "pagina veranderd" | cssthema | UX | ◐ deze PR |
+| 35 | Editor: knop "Wat veranderde" in de melding "pagina veranderd" | cssthema | UX | ☑ #173 |
 | 36 | Services: filter "veranderd na publicatie" (pagina nieuwer dan het gekoppelde thema) | cssthema | UX | ☐ |
-| 37 | Thema's: tag "pagina veranderd" op de themakaart | cssthema | UX | ☐ |
+| 37 | Thema's: tag "pagina veranderd" op de themakaart | cssthema | UX | ◐ deze PR |
 | 38 | `/snapshots/{id}/changes` met ETag en 304, zoals het document | cssthema | performance | ☐ |
 | 39 | E2E: Opruimen en de klassen in "Wat veranderde" | cssthema | tests | ☐ |
 | 40 | Docs: API-specificatie (docs/05) met agent-snapshots, changes en agent-cleanup | cssthema | docs | ☐ |
