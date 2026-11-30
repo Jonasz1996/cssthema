@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (de HTML-template staat bewust op lange regels: e-mailprogramma's)
 """Maakt de e-mailtemplates van het themapakket (B4): themes/pakket/authentik/email/*.html.
 
 Authentik stuurt e-mails (wachtwoord vergeten, account bevestigen, uitnodiging) met een
@@ -122,7 +123,11 @@ def main() -> int:
     args = parser.parse_args()
     files = expected()
     if args.check:
-        stale = [n for n, t in files.items() if not (TARGET / n).is_file() or (TARGET / n).read_text() != t]
+        stale = [
+            n
+            for n, t in files.items()
+            if not (TARGET / n).is_file() or (TARGET / n).read_text() != t
+        ]
         extra = sorted(p.name for p in TARGET.glob("*.html") if p.name not in files)
         if stale or extra:
             print(f"verouderd: {stale}, overbodig: {extra}", file=sys.stderr)
