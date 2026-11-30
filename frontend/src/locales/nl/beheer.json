@@ -39,5 +39,15 @@
   "account": "Mijn account",
   "accountLine": "Aangemeld als {name}.",
   "logoutEverywhere": "Overal afmelden",
-  "logoutEverywhereConfirm": "Elke sessie van dit account wordt ongeldig: in deze browser, op je andere toestellen en in andere browsers. Je meldt daarna opnieuw aan. Gebruik dit als je denkt dat iemand anders je sessie heeft."
+  "logoutEverywhereConfirm": "Elke sessie van dit account wordt ongeldig: in deze browser, op je andere toestellen en in andere browsers. Je meldt daarna opnieuw aan. Gebruik dit als je denkt dat iemand anders je sessie heeft.",
+  "system": "Systeem",
+  "systemUnknown": "onbekend",
+  "systemVersion": "Versie",
+  "systemDatabase": "database {size}",
+  "systemMigration": "migratie {rev}",
+  "systemRedisMemory": "{size} geheugen",
+  "systemThemes": "Thema's",
+  "systemThemesLine": "{themes} thema's, {versions} versies",
+  "systemDiskFree": "{free} vrij van {total}",
+  "systemDiskMissing": "map bestaat niet"
 }

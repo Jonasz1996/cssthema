@@ -1,0 +1,107 @@
+"""Systeeminfo voor Beheer (R4-10): versies, databasegrootte, Redis en vrije schijfruimte.
+
+Elke bron mag falen zonder dat de rest verdwijnt: wat niet lukt, komt als `null` terug.
+"""
+
+import asyncio
+import platform
+import shutil
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from cssthema import __version__
+from cssthema.config import Settings
+from cssthema.db.models import Theme, ThemeVersion
+from cssthema.logging import get_logger
+
+log = get_logger(__name__)
+
+TIMEOUT_S = 2.0
+
+
+class DiskInfo(BaseModel):
+    name: str = Field(description="Waarvoor de map dient, bv. `css-files`.")
+    path: str
+    exists: bool
+    total_bytes: int | None = None
+    free_bytes: int | None = None
+
+
+class SystemInfo(BaseModel):
+    version: str
+    environment: str
+    python: str
+    auth_mode: str
+    postgres_version: str | None = None
+    database_bytes: int | None = None
+    migration: str | None = Field(default=None, description="Huidige Alembic-revisie.")
+    redis_version: str | None = None
+    redis_memory_bytes: int | None = None
+    themes: int | None = None
+    versions: int | None = None
+    disks: list[DiskInfo]
+
+
+def disk_info(name: str, path: Path) -> DiskInfo:
+    if not path.exists():
+        return DiskInfo(name=name, path=str(path), exists=False)
+    usage = shutil.disk_usage(path)
+    return DiskInfo(
+        name=name, path=str(path), exists=True, total_bytes=usage.total, free_bytes=usage.free
+    )
+
+
+async def _database(session: AsyncSession) -> dict[str, Any]:
+    async with asyncio.timeout(TIMEOUT_S):
+        version = await session.scalar(text("SHOW server_version"))
+        size = await session.scalar(text("SELECT pg_database_size(current_database())"))
+        migration = await session.scalar(text("SELECT version_num FROM alembic_version LIMIT 1"))
+        themes = await session.scalar(
+            select(func.count()).select_from(Theme).where(Theme.deleted_at.is_(None))
+        )
+        versions = await session.scalar(select(func.count()).select_from(ThemeVersion))
+    return {
+        "postgres_version": str(version).split(" ")[0] if version else None,
+        "database_bytes": int(size) if size is not None else None,
+        "migration": migration,
+        "themes": themes,
+        "versions": versions,
+    }
+
+
+async def _redis(redis: Any) -> dict[str, Any]:
+    async with asyncio.timeout(TIMEOUT_S):
+        server = await redis.info("server")
+        memory = await redis.info("memory")
+    return {
+        "redis_version": server.get("redis_version"),
+        "redis_memory_bytes": memory.get("used_memory"),
+    }
+
+
+async def collect(session: AsyncSession, redis: Any, settings: Settings) -> SystemInfo:
+    values: dict[str, Any] = {}
+    try:
+        values.update(await _database(session))
+    except Exception as exc:
+        log.warning("system_info_database_failed", error=str(exc))
+    try:
+        values.update(await _redis(redis))
+    except Exception as exc:
+        log.warning("system_info_redis_failed", error=str(exc))
+    disks = [
+        disk_info("css-files", settings.css_files_dir),
+        disk_info("storage", settings.storage_dir),
+    ]
+    return SystemInfo(
+        version=__version__,
+        environment=settings.environment,
+        python=platform.python_version(),
+        auth_mode=settings.auth_mode,
+        disks=disks,
+        **values,
+    )

@@ -23,6 +23,7 @@ from cssthema.schemas.security import (
     AuditPage,
 )
 from cssthema.services import api_keys as api_key_service
+from cssthema.services import system_info
 
 router = APIRouter(tags=["security"])
 
@@ -149,6 +150,15 @@ async def export_audit(
 def _csv_safe(value: str) -> str:
     """Geen formules in Excel/LibreOffice (CSV-injectie): een ' ervoor."""
     return f"'{value}" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+
+@router.get("/system", response_model=system_info.SystemInfo, operation_id="system_info")
+async def get_system_info(request: Request, ctx: Ctx, user: CurrentUser) -> system_info.SystemInfo:
+    """Versies, databasegrootte, Redis en vrije schijfruimte (R4-10). Alleen Admin (of een
+    API-key met `audit:read`)."""
+    _audit_reader(request, user)
+    settings = request.app.state.settings
+    return await system_info.collect(ctx.session, request.app.state.redis, settings)
 
 
 @router.get("/audit", response_model=AuditPage, operation_id="audit_list")

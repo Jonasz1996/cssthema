@@ -1289,6 +1289,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get System Info
+         * @description Versies, databasegrootte, Redis en vrije schijfruimte (R4-10). Alleen Admin (of een
+         *     API-key met `audit:read`).
+         */
+        get: operations["system_info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit": {
         parameters: {
             query?: never;
@@ -2110,6 +2131,22 @@ export interface components {
             added: number;
             /** Removed */
             removed: number;
+        };
+        /** DiskInfo */
+        DiskInfo: {
+            /**
+             * Name
+             * @description Waarvoor de map dient, bv. `css-files`.
+             */
+            name: string;
+            /** Path */
+            path: string;
+            /** Exists */
+            exists: boolean;
+            /** Total Bytes */
+            total_bytes?: number | null;
+            /** Free Bytes */
+            free_bytes?: number | null;
         };
         /** Draft */
         Draft: {
@@ -3696,6 +3733,36 @@ export interface components {
              * @description De CSS zoals de bundel `/host/<host>.css` hem levert; null = niet gevonden.
              */
             css: string | null;
+        };
+        /** SystemInfo */
+        SystemInfo: {
+            /** Version */
+            version: string;
+            /** Environment */
+            environment: string;
+            /** Python */
+            python: string;
+            /** Auth Mode */
+            auth_mode: string;
+            /** Postgres Version */
+            postgres_version?: string | null;
+            /** Database Bytes */
+            database_bytes?: number | null;
+            /**
+             * Migration
+             * @description Huidige Alembic-revisie.
+             */
+            migration?: string | null;
+            /** Redis Version */
+            redis_version?: string | null;
+            /** Redis Memory Bytes */
+            redis_memory_bytes?: number | null;
+            /** Themes */
+            themes?: number | null;
+            /** Versions */
+            versions?: number | null;
+            /** Disks */
+            disks: components["schemas"]["DiskInfo"][];
         };
         /** Theme */
         Theme: {
@@ -8111,6 +8178,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    system_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemInfo"];
                 };
             };
             /** @description Interne fout */

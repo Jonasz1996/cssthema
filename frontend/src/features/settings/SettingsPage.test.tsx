@@ -75,6 +75,57 @@ describe("SettingsPage (Beheer)", () => {
     URL.revokeObjectURL = urls.revoke;
   });
 
+  it("toont systeeminfo voor een Admin (R4-10)", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("GET", "/api/v1/system", () =>
+        json({
+          version: "1.4.0",
+          environment: "production",
+          python: "3.13.1",
+          auth_mode: "oidc",
+          postgres_version: "17.2",
+          database_bytes: 12 * 1024 * 1024,
+          migration: "0006",
+          redis_version: "7.2.4",
+          redis_memory_bytes: 2048,
+          themes: 60,
+          versions: 412,
+          disks: [
+            {
+              name: "css-files",
+              path: "/var/lib/cssthema/css-files",
+              exists: true,
+              total_bytes: 8 * 1024 ** 3,
+              free_bytes: 2 * 1024 ** 3,
+            },
+            { name: "storage", path: "/var/lib/cssthema/storage", exists: false },
+          ],
+        }),
+      );
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    const info = await screen.findByTestId("system-info");
+    expect(info).toHaveTextContent("1.4.0 (production) · Python 3.13.1 · oidc");
+    expect(info).toHaveTextContent("17.2 · database 12");
+    expect(info).toHaveTextContent("migratie 0006");
+    expect(info).toHaveTextContent("60 thema's, 412 versies");
+    expect(info.querySelector('[data-disk="css-files"]')).toHaveTextContent(/vrij van/);
+    expect(info.querySelector('[data-disk="storage"]')).toHaveTextContent("map bestaat niet");
+  });
+
+  it("verbergt de systeeminfo voor wie geen Admin is", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("GET", "/api/v1/system", () =>
+        problem(403, "forbidden_role", { title: "Alleen voor Admin" }),
+      );
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    await waitFor(() => expect(server.callsTo("GET", "/api/v1/system")).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText("Systeem")).toBeNull());
+  });
+
   it("meldt overal af na bevestigen (R4-7)", async () => {
     const me = {
       mode: "lokaal",

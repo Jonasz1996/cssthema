@@ -139,3 +139,25 @@ async def viewer_client(settings: Settings) -> AsyncIterator[AsyncClient]:
 async def test_login_mode_still_closed_without_key(viewer_client: AsyncClient) -> None:
     assert (await viewer_client.get("/api/v1/api-keys")).status_code == 401
     assert (await viewer_client.get("/api/v1/audit")).status_code == 401
+
+
+async def test_system_info_for_admin(api: Api) -> None:
+    """R4-10: versies, database, Redis en schijven; met een key alleen met `audit:read`."""
+    response = await api.client.get("/api/v1/system")
+    assert response.status_code == 200, response.text
+    info = response.json()
+    assert info["version"]
+    assert info["postgres_version"]
+    assert info["database_bytes"] > 0
+    assert info["migration"]
+    assert info["redis_version"]
+    assert info["themes"] >= 0
+    assert {disk["name"] for disk in info["disks"]} == {"css-files", "storage"}
+    for disk in info["disks"]:
+        if disk["exists"]:
+            assert 0 <= disk["free_bytes"] <= disk["total_bytes"]
+
+    key = await _new_key(api, ["themes:read"])
+    assert (await api.client.get("/api/v1/system", headers=_bearer(key))).status_code == 403
+    audit_key = await _new_key(api, ["audit:read"])
+    assert (await api.client.get("/api/v1/system", headers=_bearer(audit_key))).status_code == 200
