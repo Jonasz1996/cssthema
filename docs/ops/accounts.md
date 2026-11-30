@@ -2,6 +2,8 @@
 
 Standaard heeft het dashboard geen login (`AUTH_MODE=geen`): wie in `TRUSTED_PROXIES` zit, mag alles. Met `AUTH_MODE=lokaal` krijgt het dashboard eigen accounts met een wachtwoord en verplichte MFA (een code uit een authenticator-app zoals Aegis, Google Authenticator, 1Password of Bitwarden). De CSS- en JS-bestanden voor je apps blijven altijd zonder login bereikbaar.
 
+Aanmelden via Authentik (OIDC) kan ook, met deze lokale accounts als noodweg: zie [authentik-login.md](authentik-login.md).
+
 Accounts beheer je op de server met `cssthema-account` (als root, in de cssthema-container).
 
 ## Aanzetten

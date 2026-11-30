@@ -85,3 +85,61 @@ class PageUploadResult(BaseModel):
         "netwerk); upload dan een zip met de map `<naam>_files`."
     )
     detected_url: str | None = Field(description="Adres van de pagina, als het erin staat.")
+
+
+class UrlImportRequest(BaseModel):
+    url: str = Field(
+        min_length=1,
+        max_length=2048,
+        description="Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres "
+        "van de app (http://192.168.114.20:8006/).",
+    )
+    hostname: str | None = Field(
+        default=None,
+        max_length=300,
+        description="Host van de app waar de snapshot bij hoort; anders de host uit de URL. "
+        "Handig als je de app via haar LAN-adres ophaalt (langs Authentik heen).",
+    )
+    page: str | None = Field(default=None, max_length=100, description="Naam van de pagina.")
+    verify_tls: bool = Field(
+        default=True, description="Certificaat controleren (uit voor een zelfondertekend cert)."
+    )
+
+
+class UrlImportResult(PageUploadResult):
+    final_url: str = Field(description="Waar de server na redirects uitkwam.")
+    redirected: bool = Field(description="De pagina stuurde door naar een andere host.")
+    login_page: bool = Field(
+        description="Doorgestuurd naar wat op een loginpagina lijkt (bv. Authentik): de "
+        "snapshot toont dan die login, niet de app."
+    )
+    failed_stylesheets: list[str] = Field(description="Stylesheets die niet op te halen waren.")
+
+
+class AnalysisItem(BaseModel):
+    name: str
+    count: int
+
+
+class AnalysisComponent(BaseModel):
+    name: str = Field(description="Soort: navigatie, zijbalk, knop, kaart, login, …")
+    selector: str = Field(description="Voorbeeld-selector uit de pagina.")
+    count: int
+
+
+class SnapshotAnalysis(BaseModel):
+    id: uuid.UUID
+    hostname: str
+    frameworks: list[str]
+    class_count: int
+    id_count: int
+    variable_count: int
+    classes: list[AnalysisItem] = Field(description="Meest gebruikte classes (top 60).")
+    ids: list[AnalysisItem] = Field(description="Id's (top 30).")
+    variables: list[AnalysisItem] = Field(
+        description="CSS-variabelen van de app (top 60; `count` is altijd 1)."
+    )
+    components: list[AnalysisComponent]
+    structure: list[str] = Field(
+        description="Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau."
+    )
