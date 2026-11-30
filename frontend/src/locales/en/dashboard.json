@@ -43,5 +43,8 @@
   "backupOldTitle": "No backup in the last {hours} hours",
   "backupOldLast": "The last successful backup was at {time}.",
   "backupNever": "There is no successful backup yet.",
-  "backupOldHelp": "Check the server: systemctl status cssthema-backup.timer and cssthema-backup lijst."
+  "backupOldHelp": "Check the server: systemctl status cssthema-backup.timer and cssthema-backup lijst.",
+  "kpiClusterforge": "From ClusterForge",
+  "kpiClusterforgeSub": "pages in Services",
+  "kpiClusterforgeChanged": "{n} changed after publish"
 }
