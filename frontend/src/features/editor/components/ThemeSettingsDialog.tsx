@@ -3,7 +3,7 @@ import { fieldErrorsOf, isApiError } from "@/api/client";
 import { usePalettes } from "@/api/queries/palettes";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { Theme, ThemeUpdate } from "@/api/types";
-import { Callout, Field, Select, Textarea, toast } from "@/components/ui";
+import { Callout, Field, Input, Select, Textarea, toast } from "@/components/ui";
 import { FormDialog } from "@/features/themes/components/FormDialog";
 import { NameSlugFields } from "@/features/themes/components/NameSlugFields";
 import type { NameSlugState } from "@/features/themes/hooks/use-name-slug";
@@ -57,6 +57,7 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
   const names = useEditNameSlug(theme);
   const [paletteId, setPaletteId] = useState(theme.palette_id ?? "");
   const [description, setDescription] = useState(theme.description ?? "");
+  const [tags, setTags] = useState(theme.tags.join(", "));
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; slug?: string; general?: string }>({});
   const palettes = listOf(usePalettes().data);
@@ -109,6 +110,7 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
       slug: names.slug,
       description,
       paletteId,
+      tags,
     });
     if (Object.keys(patch).length === 0) {
       onClose();
@@ -174,6 +176,15 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
             />
           </Field>
         </div>
+        <Field label={t("editor.settingsTags")} hint={t("editor.settingsTagsHint")}>
+          <Input
+            value={tags}
+            onChange={(event) => setTags(event.target.value)}
+            maxLength={900}
+            placeholder="media, licht"
+            disabled={busy}
+          />
+        </Field>
         {errors.general && (
           <Callout tone="err" className="mt-4 mb-0" role="alert">
             {errors.general}
