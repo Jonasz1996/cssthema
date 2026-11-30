@@ -111,7 +111,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm exec prettier --check .
       - run: pnpm typecheck
-      - run: pnpm test
+      - name: Tests (met testdekking, drempels in vite.config.ts)
+        run: pnpm test:coverage
       - run: pnpm build
 
   e2e:

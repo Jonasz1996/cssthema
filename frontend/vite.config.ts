@@ -123,5 +123,19 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/unit/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
     css: false,
+    // Testdekking (R5-7): `pnpm test:coverage` in CI faalt onder deze drempels. Hoger zetten mag
+    // zodra de dekking stijgt; lager alleen met een reden in de PR.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/api/schema.d.ts",
+        "src/**/testing/**",
+        "src/main.tsx",
+      ],
+      reporter: ["text-summary"],
+      thresholds: { lines: 80, statements: 80, functions: 75, branches: 75 },
+    },
   },
 });
