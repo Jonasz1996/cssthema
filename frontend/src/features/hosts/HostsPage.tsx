@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import {
   DEFAULT_HOST,
+  downloadHostsExport,
   useDeleteHost,
   useHostHealth,
   useHosts,
@@ -79,6 +80,7 @@ export function HostsPage() {
   const [huisstijlOpen, setHuisstijlOpen] = useState(false);
   const [huisstijlExtra, setHuisstijlExtra] = useState<string[] | undefined>(undefined);
   const [npmOpen, setNpmOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const defaultLabel = t("hosts.defaultLabel");
   const nameOf = (host: HostBinding) =>
@@ -408,6 +410,24 @@ export function HostsPage() {
       >
         <span aria-hidden>🎨</span>
         {t("hosts.huisstijl")}
+      </Button>
+      <Button
+        variant="alt"
+        disabled={exporting}
+        aria-busy={exporting || undefined}
+        onClick={async () => {
+          setExporting(true);
+          try {
+            await downloadHostsExport();
+          } catch (error) {
+            toast.err(errorText(error, i18n, HOST_ERROR_KEYS));
+          } finally {
+            setExporting(false);
+          }
+        }}
+      >
+        <span aria-hidden>📤</span>
+        {t("hosts.export")}
       </Button>
     </>
   );

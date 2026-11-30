@@ -280,6 +280,15 @@ export function useBulkHosts() {
 }
 
 /** Themapakket (B4): huisstijl voor Authentik (login en e-mails) en NPM, als zip. */
+/** `GET /hosts/export` (R4-3): alle koppelingen als JSON-bestand. */
+export async function downloadHostsExport(): Promise<void> {
+  const file = await sendDownload(
+    api.GET("/api/v1/hosts/export", { parseAs: "blob" }),
+    "cssthema-hosts.json",
+  );
+  saveBlob(file.blob, file.filename);
+}
+
 export async function downloadHuisstijlPackage(): Promise<void> {
   const file = await sendDownload(
     api.GET("/api/v1/hosts/huisstijl/pakket", { parseAs: "blob" }),

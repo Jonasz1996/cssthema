@@ -897,6 +897,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alle koppelingen als JSON-bestand (terug via de import) */
+        get: operations["hosts_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/import": {
         parameters: {
             query?: never;
@@ -906,7 +923,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter) */
+        /** Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter) of uit een JSON-export van `GET /hosts/export` */
         post: operations["hosts_import"];
         delete?: never;
         options?: never;
@@ -6840,6 +6857,35 @@ export interface operations {
                 };
                 content: {
                     "application/zip": string;
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alle koppelingen */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Interne fout */

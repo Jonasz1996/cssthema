@@ -146,6 +146,41 @@ async def test_import_from_npm_config(api: Api) -> None:
     assert listed[second]["scripts"] == []
 
 
+async def test_export_and_import_back_as_json(api: Api) -> None:
+    """R4-3: alle koppelingen als JSON, en via dezelfde import terug (ook aan/uit en notitie)."""
+    host = await create(api, styles=["a", "b"], enabled=False)
+    response = await api.client.get(f"{HOSTS}/export")
+    assert response.status_code == 200
+    assert "cssthema-hosts-" in response.headers["content-disposition"]
+    data = response.json()
+    assert data["format"] == "cssthema-hosts" and data["version"] == 1
+    mine = next(h for h in data["hosts"] if h["hostname"] == host["hostname"])
+    assert mine == {
+        "hostname": host["hostname"],
+        "styles": ["a", "b"],
+        "scripts": [],
+        "enabled": False,
+        "note": None,
+    }
+
+    # Verwijderen en terugzetten uit de export, met een ongeldige host erbij.
+    await api.client.delete(f"{HOSTS}/{host['id']}")
+    data["hosts"] = [{**mine, "note": "terug"}, {"hostname": "../x", "styles": []}]
+    restored = await api.client.post(f"{HOSTS}/import", json={"text": json.dumps(data)})
+    assert restored.status_code == 200, restored.text
+    body = restored.json()
+    assert body["created"] == [host["hostname"]]
+    assert [s["line"] for s in body["skipped"]] == [2]
+    listed = {item["hostname"]: item for item in (await api.client.get(HOSTS)).json()}
+    assert listed[host["hostname"]]["enabled"] is False
+    assert listed[host["hostname"]]["note"] == "terug"
+
+    wrong = await api.client.post(
+        f"{HOSTS}/import", json={"text": json.dumps({"format": "cssthema-hosts", "version": 9})}
+    )
+    assert wrong.json()["skipped"][0]["reason"].startswith("Onbekende versie")
+
+
 async def test_options_list_themes_files_and_snippet(api: Api) -> None:
     (api.css_dir / "handgemaakt.css").write_text("a{}")
     (api.css_dir / "netwerk.js").write_text("1")
