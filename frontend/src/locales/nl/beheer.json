@@ -63,5 +63,9 @@
   "systemBackupLine": "laatste {backup} · proefterugzetting {check}",
   "systemNever": "nog nooit",
   "auditFilter": "Audit log filteren op actie",
-  "auditFilterPlaceholder": "Filter op actie, bv. theme. of auth.login"
+  "auditFilterPlaceholder": "Filter op actie, bv. theme. of auth.login",
+  "auditOnlyThis": "Alleen wat deze gebruiker of key deed",
+  "auditActor": "Alleen {name}",
+  "auditActorUnknown": "deze key",
+  "auditActorClear": "Filter op wie weghalen"
 }

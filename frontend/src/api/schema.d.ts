@@ -8183,6 +8183,8 @@ export interface operations {
                 since?: string | null;
                 /** @description Tot en met deze dag (UTC) */
                 until?: string | null;
+                /** @description Alleen wat deze gebruiker of API-key deed (R9-7) */
+                actor?: string | null;
             };
             header?: never;
             path?: never;
@@ -8255,6 +8257,8 @@ export interface operations {
                 before_id?: number | null;
                 action?: string | null;
                 entity_type?: string | null;
+                /** @description Alleen wat deze gebruiker of API-key deed (R9-7) */
+                actor?: string | null;
             };
             header?: never;
             path?: never;

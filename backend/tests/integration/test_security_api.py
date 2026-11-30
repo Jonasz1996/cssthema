@@ -161,3 +161,24 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert (await api.client.get("/api/v1/system", headers=_bearer(key))).status_code == 403
     audit_key = await _new_key(api, ["audit:read"])
     assert (await api.client.get("/api/v1/system", headers=_bearer(audit_key))).status_code == 200
+
+
+async def test_audit_filters_on_actor(api: Api) -> None:
+    """R9-7: alleen wat één API-key (of gebruiker) deed, ook in de CSV."""
+    key = await _new_key(api, ["themes:read", "themes:write"])
+    created = await api.client.post(
+        "/api/v1/themes", json={"name": "Wie", "slug": "it-audit-wie"}, headers=_bearer(key)
+    )
+    assert created.status_code == 201, created.text
+    page = (await api.client.get("/api/v1/audit", params={"actor": key["id"]})).json()
+    assert page["items"], page
+    assert {e["actor_api_key_id"] for e in page["items"]} == {key["id"]}
+    assert any(e["entity_id"] == created.json()["id"] for e in page["items"])
+
+    csv_text = (await api.client.get("/api/v1/audit/export.csv", params={"actor": key["id"]})).text
+    lines = csv_text.strip().splitlines()
+    assert len(lines) >= 2 and all(str(key["id"]) in line for line in lines[1:])
+
+    nobody = "00000000-0000-7000-8000-00000000dead"
+    assert (await api.client.get("/api/v1/audit", params={"actor": nobody})).json()["items"] == []
+    assert (await api.client.get("/api/v1/audit", params={"actor": "x"})).status_code == 422

@@ -63,5 +63,9 @@
   "systemBackupLine": "last {backup} · test restore {check}",
   "systemNever": "never",
   "auditFilter": "Filter audit log by action",
-  "auditFilterPlaceholder": "Filter by action, e.g. theme. or auth.login"
+  "auditFilterPlaceholder": "Filter by action, e.g. theme. or auth.login",
+  "auditOnlyThis": "Only what this user or key did",
+  "auditActor": "Only {name}",
+  "auditActorUnknown": "this key",
+  "auditActorClear": "Remove the who filter"
 }

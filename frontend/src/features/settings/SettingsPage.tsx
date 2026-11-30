@@ -382,7 +382,7 @@ function SystemSection() {
   );
 }
 
-function AuditExport() {
+function AuditExport({ actor }: { actor: string }) {
   const { t } = useI18n();
   const [action, setAction] = useState("");
   const [since, setSince] = useState("");
@@ -395,7 +395,7 @@ function AuditExport() {
         event.preventDefault();
         setBusy(true);
         try {
-          await downloadAuditCsv({ action, since, until });
+          await downloadAuditCsv({ action, since, until, actor });
         } catch (error) {
           toast.err(errorText(error));
         } finally {
@@ -424,29 +424,46 @@ function AuditSection() {
   // De filter staat in de adresbalk (R7-8): `/settings?audit=theme.` is te delen en blijft na F5.
   const [params, setParams] = useSearchParams();
   const filter = params.get("audit") ?? "";
-  const setFilter = (value: string) =>
+  // R9-7: klik op een naam toont alleen wat die gebruiker of key deed (`?audit_wie=<id>`).
+  const actor = params.get("audit_wie") ?? "";
+  const setParam = (key: string, value: string) =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (value) next.set("audit", value);
-        else next.delete("audit");
+        if (value) next.set(key, value);
+        else next.delete(key);
         return next;
       },
       { replace: true },
     );
-  const audit = useAudit(50, filter);
+  const setFilter = (value: string) => setParam("audit", value);
+  const audit = useAudit(50, filter, actor);
   const rows = audit.data?.pages.flatMap((page) => page.items) ?? [];
   const columns: TableColumn<AuditEntry>[] = [
     { key: "at", header: t("beheer.at"), cell: (entry) => when(entry.at) },
     {
       key: "who",
       header: t("beheer.who"),
-      cell: (entry) => (
-        <>
-          {entry.actor_name ?? ""}
-          {entry.actor_api_key_id && <Tag className="ml-1.5">{t("beheer.viaKey")}</Tag>}
-        </>
-      ),
+      cell: (entry) => {
+        const id = entry.actor_api_key_id ?? entry.actor_user_id;
+        const label = (
+          <>
+            {entry.actor_name ?? ""}
+            {entry.actor_api_key_id && <Tag className="ml-1.5">{t("beheer.viaKey")}</Tag>}
+          </>
+        );
+        if (!id || id === actor) return label;
+        return (
+          <button
+            type="button"
+            className="cursor-pointer border-0 bg-transparent p-0 text-left text-inherit underline decoration-dotted underline-offset-2 hover:text-heading"
+            title={t("beheer.auditOnlyThis")}
+            onClick={() => setParam("audit_wie", id)}
+          >
+            {label}
+          </button>
+        );
+      },
     },
     { key: "action", header: t("beheer.action"), cell: (entry) => <Code>{entry.action}</Code> },
     { key: "object", header: t("beheer.object"), cell: (entry) => entry.entity_type },
@@ -457,7 +474,7 @@ function AuditSection() {
     <Category
       title={t("beheer.audit")}
       meta={t("beheer.auditHint")}
-      defaultOpen={params.has("audit")}
+      defaultOpen={params.has("audit") || params.has("audit_wie")}
     >
       <div className="px-3.5 pb-3">
         {!forbidden && (
@@ -471,6 +488,22 @@ function AuditSection() {
               aria-label={t("beheer.auditFilter")}
               className="max-w-[360px]"
             />
+            {actor && (
+              <Button
+                variant="mini"
+                className="ml-2"
+                data-audit-actor={actor}
+                onClick={() => setParam("audit_wie", "")}
+                aria-label={t("beheer.auditActorClear")}
+              >
+                {t("beheer.auditActor", {
+                  name:
+                    rows.find((e) => e.actor_user_id === actor || e.actor_api_key_id === actor)
+                      ?.actor_name ?? t("beheer.auditActorUnknown"),
+                })}{" "}
+                ✕
+              </Button>
+            )}
           </div>
         )}
         {audit.isPending ? (
@@ -481,7 +514,7 @@ function AuditSection() {
           <Callout tone="err">{errorText(audit.error)}</Callout>
         ) : (
           <>
-            <AuditExport />
+            <AuditExport actor={actor} />
             <Table
               columns={columns}
               rows={rows}

@@ -94,11 +94,14 @@ export function useRevokeApiKey() {
   });
 }
 
-/** Audit log, nieuwste eerst; `action` filtert op het begin van de actie (bv. `theme.`). */
-export function useAudit(pageSize = 50, action = "") {
+/**
+ * Audit log, nieuwste eerst; `action` filtert op het begin van de actie (bv. `theme.`), `actor`
+ * op het id van een gebruiker of API-key (R9-7).
+ */
+export function useAudit(pageSize = 50, action = "", actor = "") {
   const prefix = action.trim();
   return useInfiniteQuery({
-    queryKey: [...securityKeys.audit, pageSize, prefix],
+    queryKey: [...securityKeys.audit, pageSize, prefix, actor],
     // Bij een andere filter de vorige lijst tonen tot de nieuwe er is (geen flits naar "laden").
     placeholderData: keepPreviousData,
     initialPageParam: null as number | null,
@@ -111,6 +114,7 @@ export function useAudit(pageSize = 50, action = "") {
                 limit: pageSize,
                 before_id: pageParam ?? undefined,
                 action: prefix || undefined,
+                actor: actor || undefined,
               },
             },
             signal,
@@ -128,6 +132,8 @@ export interface AuditExportFilter {
   /** `YYYY-MM-DD`, inclusief. */
   since?: string;
   until?: string;
+  /** Id van een gebruiker of API-key (R9-7). */
+  actor?: string;
 }
 
 /** `GET /audit/export.csv` (R3-10): de audit-log als CSV, opgeslagen als bestand. */
@@ -136,6 +142,7 @@ export async function downloadAuditCsv(filter: AuditExportFilter): Promise<void>
     action: filter.action?.trim() || undefined,
     since: filter.since || undefined,
     until: filter.until || undefined,
+    actor: filter.actor || undefined,
   };
   const file = await sendDownload(
     api.GET("/api/v1/audit/export.csv", { params: { query }, parseAs: "blob" }),

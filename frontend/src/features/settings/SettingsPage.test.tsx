@@ -32,6 +32,47 @@ describe("SettingsPage (Beheer)", () => {
     );
   });
 
+  it("filtert het audit log op wie het deed na een klik op de naam (R9-7)", async () => {
+    const actorId = "00000000-0000-7000-8000-000000000001";
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () =>
+        json({
+          items: [
+            {
+              id: 1,
+              at: "2026-11-30T10:00:00Z",
+              actor_user_id: actorId,
+              actor_name: "Jonas",
+              actor_api_key_id: null,
+              action: "theme.update",
+              entity_type: "theme",
+              entity_id: null,
+              ip: null,
+              request_id: null,
+              changes: null,
+            },
+          ],
+          next_before_id: null,
+        }),
+      );
+    renderPage(<SettingsPage />, { server, path: "/settings?audit=theme." });
+    fireEvent.click(await screen.findByRole("button", { name: "Jonas" }));
+    await waitFor(() =>
+      expect(
+        server
+          .callsTo("GET", "/api/v1/audit")
+          .some((call) => call.url.searchParams.get("actor") === actorId),
+      ).toBe(true),
+    );
+    const chip = await screen.findByRole("button", { name: "Filter op wie weghalen" });
+    expect(chip).toHaveTextContent("Alleen Jonas");
+    fireEvent.click(chip);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Filter op wie weghalen" })).toBeNull(),
+    );
+  });
+
   it("toont de versie, maakt een key en toont het geheim één keer", async () => {
     const server = createServer()
       .on("GET", "/api/v1/api-keys", () => json([key]))

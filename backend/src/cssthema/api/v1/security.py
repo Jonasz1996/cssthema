@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response, status
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, or_, select
 
 from cssthema.api.deps import Ctx, CurrentUser, api_key_scopes
 from cssthema.api.errors import Problem, ProblemError
@@ -108,6 +108,9 @@ async def export_audit(
     action: Annotated[str | None, Query(max_length=80)] = None,
     since: Annotated[date | None, Query(description="Vanaf deze dag (UTC), inclusief")] = None,
     until: Annotated[date | None, Query(description="Tot en met deze dag (UTC)")] = None,
+    actor: Annotated[
+        uuid.UUID | None, Query(description="Alleen wat deze gebruiker of API-key deed (R9-7)")
+    ] = None,
 ) -> Response:
     """Admin, of een API-key met scope `audit:read`. Hoogstens 100 000 regels (de nieuwste)."""
     _audit_reader(request, user)
@@ -119,6 +122,8 @@ async def export_audit(
     if until:
         end = datetime.combine(until + timedelta(days=1), time.min, tzinfo=UTC)
         query = query.where(AuditLog.at < end)
+    if actor is not None:
+        query = query.where(_by_actor(actor))
     rows = list(reversed((await ctx.session.scalars(query)).all()))
     names = await user_repo.display_names(ctx.session, (row.actor_user_id for row in rows))
     out = io.StringIO()
@@ -147,6 +152,11 @@ async def export_audit(
     )
 
 
+def _by_actor(actor: uuid.UUID) -> ColumnElement[bool]:
+    """Een gebruiker of een API-key: het id is uniek over beide (UUIDv7)."""
+    return or_(AuditLog.actor_user_id == actor, AuditLog.actor_api_key_id == actor)
+
+
 def _csv_safe(value: str) -> str:
     """Geen formules in Excel/LibreOffice (CSV-injectie): een ' ervoor."""
     return f"'{value}" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
@@ -170,6 +180,9 @@ async def list_audit(
     before_id: Annotated[int | None, Query(ge=1)] = None,
     action: Annotated[str | None, Query(max_length=80)] = None,
     entity_type: Annotated[str | None, Query(max_length=40)] = None,
+    actor: Annotated[
+        uuid.UUID | None, Query(description="Alleen wat deze gebruiker of API-key deed (R9-7)")
+    ] = None,
 ) -> AuditPage:
     """Nieuwste eerst. Admin, of een API-key met scope `audit:read`."""
     _audit_reader(request, user)
@@ -180,6 +193,8 @@ async def list_audit(
         query = query.where(AuditLog.action.startswith(action))
     if entity_type:
         query = query.where(AuditLog.entity_type == entity_type)
+    if actor is not None:
+        query = query.where(_by_actor(actor))
     rows = list((await ctx.session.scalars(query)).all())
     more = len(rows) > limit
     rows = rows[:limit]
