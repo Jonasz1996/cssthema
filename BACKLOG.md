@@ -35,7 +35,7 @@ Ronde 4 is af (#110 → #119). Volgende punten, elk een eigen PR, gestapeld op R
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R5-1 | CHANGELOG: ronde 4 in "Nog niet uitgebracht"; BACKLOG ronde 5. | docs | ✅ | #120 |
-| R5-2 | Editor: openen op een regel (`/editor/<id>?regel=12`); de resultaten van "Ook in de CSS" (R4-9) springen naar die regel. | UX | ✅ | #PRNR |
+| R5-2 | Editor: openen op een regel (`/editor/<id>?regel=12`); de resultaten van "Ook in de CSS" (R4-9) springen naar die regel. | UX | ✅ | #121 |
 | R5-3 | Thema's: filter "op geen enkele host" om ongebruikte thema's op te ruimen. | UX | ⏳ | |
 | R5-4 | Beheer › Mijn account: laatste aanmelding (tijd en IP) tonen. | security | ⏳ | |
 | R5-5 | Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (uit R4-10). | beheer | ⏳ | |
