@@ -75,6 +75,28 @@ describe("PalettesPage", () => {
     );
   });
 
+  it("toont het contrast van tekst op achtergrond (R6-3)", async () => {
+    const weak = makePalette({
+      id: testId(3),
+      slug: "flets",
+      name: "Flets",
+      is_builtin: false,
+      tokens: { fg: "#eceff4", bg: "#2e3440", muted: "#4c566a" },
+    });
+    renderPage(<PalettesPage />, {
+      path: "/palettes?palette=flets",
+      server: createServer().on("GET", "/api/v1/palettes", () => json([terminal, weak])),
+    });
+    const report = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-contrast-report]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(report).toHaveTextContent("1 onder 4,5:1, slecht leesbaar");
+    expect(report.querySelector('[data-contrast="fg/bg"]')).toHaveAttribute("data-ok", "true");
+    expect(report.querySelector('[data-contrast="muted/bg"]')).toHaveAttribute("data-ok", "false");
+  });
+
   it("kopieert een variabele en de CSS naar het klembord", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });

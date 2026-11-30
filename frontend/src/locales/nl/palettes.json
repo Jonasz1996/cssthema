@@ -52,5 +52,8 @@
   "save": "Opslaan",
   "cancel": "Annuleren",
   "saved": "Palet {name} opgeslagen",
-  "saveFailed": "Opslaan mislukt"
+  "saveFailed": "Opslaan mislukt",
+  "contrast": "Contrast (WCAG)",
+  "contrastOk": "alles haalt AA",
+  "contrastFailing": "{count} onder {min}:1, slecht leesbaar"
 }

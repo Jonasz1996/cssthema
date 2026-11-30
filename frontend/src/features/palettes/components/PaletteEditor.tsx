@@ -5,6 +5,7 @@ import { Button, Callout, Field, Input, toast } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { orderedTokens, rowError, tokenKind, tokenVar } from "../lib/tokens";
+import { ContrastReport } from "./ContrastReport";
 import { PalettePreview } from "./PalettePreview";
 
 type Row = { key: number; name: string; value: string };
@@ -79,6 +80,7 @@ export function PaletteEditor({ palette, onDone }: PaletteEditorProps) {
         <Input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
       </Field>
       <PalettePreview palette={preview} />
+      <ContrastReport tokens={tokens} />
       <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
         <legend className="mb-1 text-[13px] font-bold text-heading">{t("palettes.tokens")}</legend>
         {rows.map((row) => {
