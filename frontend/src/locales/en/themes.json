@@ -176,5 +176,7 @@
   "cssSearchTitle": "Also in the CSS: “{query}”",
   "cssSearchNone": "No theme has that text in its CSS.",
   "cssSearchLines_one": "{count} line",
-  "cssSearchLines_other": "{count} lines"
+  "cssSearchLines_other": "{count} lines",
+  "pageChanged": "page changed",
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }
