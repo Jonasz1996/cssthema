@@ -35,10 +35,11 @@ export interface SnapshotGroup {
   serviceId: string;
   slug: string;
   hostname: string;
+  /** ClusterForge levert de pagina('s) van deze dienst aan. */
+  fromAgent: boolean;
   snapshots: SnapshotOption[];
 }
 
-/** Diensten met minstens één snapshot met document, op hostnaam gesorteerd. */
 /**
  * De app-pagina (door ClusterForge aangeleverd) veranderde na de publicatie van het thema: het
  * live thema is dan nog niet op de nieuwe pagina getest.
@@ -51,12 +52,17 @@ export function changedSincePublish(
   return Date.parse(snapshot.changedAt) > Date.parse(publishedAt);
 }
 
+/**
+ * Diensten met minstens één snapshot met document: eerst de zelf vastgelegde, dan die van
+ * ClusterForge, elk op hostnaam gesorteerd.
+ */
 export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGroup[] {
   return services
     .map((service) => ({
       serviceId: service.id,
       slug: service.slug,
       hostname: service.hostname,
+      fromAgent: service.snapshots.some((snapshot) => snapshot.agent != null),
       snapshots: service.snapshots
         .filter((snapshot) => snapshot.has_document)
         .map((snapshot) => ({
@@ -71,7 +77,9 @@ export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGro
         })),
     }))
     .filter((group) => group.snapshots.length > 0)
-    .sort((a, b) => a.hostname.localeCompare(b.hostname));
+    .sort(
+      (a, b) => Number(a.fromAgent) - Number(b.fromAgent) || a.hostname.localeCompare(b.hostname),
+    );
 }
 
 /** De snapshot met dit id, samen met zijn dienst. */

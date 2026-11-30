@@ -53,6 +53,32 @@ describe("snapshot groups", () => {
     expect(findSnapshot(groups, older.id)?.group.hostname).toBe("proxmox.lan");
     expect(findSnapshot(groups, "onbekend")).toBeNull();
   });
+
+  it("puts the services ClusterForge delivers after the ones captured by hand", () => {
+    const fromAgent = makeServiceSummary({
+      hostname: "aaa.agent.lan",
+      snapshots: [
+        makeSnapshotSummary({
+          agent: {
+            system: "clusterforge",
+            app: null,
+            app_version: null,
+            node: null,
+            cluster: null,
+            path: "/",
+            checked_at: null,
+            changed_at: null,
+          },
+        }),
+      ],
+    });
+    const mixed = snapshotGroups([fromAgent, proxmox, grafana]);
+    expect(mixed.map((group) => [group.hostname, group.fromAgent])).toEqual([
+      ["grafana.example.org", false],
+      ["proxmox.lan", false],
+      ["aaa.agent.lan", true],
+    ]);
+  });
 });
 
 describe("default preview source", () => {

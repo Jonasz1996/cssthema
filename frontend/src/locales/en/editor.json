@@ -314,6 +314,7 @@
   "analysisVariables": "CSS variables",
   "analysisCounts": "{classes} classes, {ids} ids, {variables} variables",
   "analysisNone": "Nothing found.",
+  "previewSourceAgent": "{host} · from ClusterForge",
   "analysisApp": "Detected: {name}",
   "analysisRoots": "Good starting points:",
   "analysisNoApp": "No known app detected.",
