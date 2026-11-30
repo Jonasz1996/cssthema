@@ -9,6 +9,27 @@ Een nieuwe versie uitbrengen: zet het nummer in `backend/pyproject.toml`,
 `frontend/package.json`, voeg hieronder een blok `## [x.y.z]` toe en merge naar `main`. De
 workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops/release.md).
 
+## [Unreleased]
+
+### Koppeling met ClusterForge
+De agents van ClusterForge halen de pagina van hun eigen app op en leveren ze hier aan; bij
+Services staan ze met het label ClusterForge en in de editor test je je thema op de echte,
+actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
+
+- `POST /api/v1/agent-snapshots` met een eigen scope `snapshots:push` (kan enkel aanleveren),
+  4 MB per pagina en hoogstens 600 pagina's per 5 minuten per key (#44, #65, #81).
+- Services: "pagina veranderd", filter Van ClusterForge, zoekterm en filter in de URL, "niet
+  meer gezien" na drie dagen en oude pagina's in één keer opruimen (#74, #83, #87, #165).
+- De vorige versie blijft als `<pagina>-vorige`; "Wat veranderde" toont het CSS-verschil en
+  de klassen die in de HTML bijkwamen of verdwenen (#77, #90, #161).
+- Een veranderde pagina start meteen de drift-check van de hosts van die dienst (#91).
+- Editor: melding als de app-pagina veranderde na de laatste publicatie; diensten van
+  ClusterForge als eigen groep in de snapshotkeuze (#75, #167).
+- Dashboard en Services melden als ClusterForge al een dag niets controleerde (#168).
+- Een aangeleverde of geüploade pagina verliest ook `on*`-handlers en `javascript:`-links (#142).
+- Contracttest met een vaste ClusterForge-zip, e2e-test en een Mermaid-schema van de stroom
+  (#79, #94, #95).
+
 ## [1.0.0] - 2026-12-01
 
 Eerste stabiele versie (de MVP uit docs/07): één centraal platform voor de CSS-thema's van alle

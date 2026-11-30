@@ -357,5 +357,6 @@
   "cmdShowPreview": "Preview tonen",
   "cmdHidePreview": "Preview verbergen",
   "cmdShowProblems": "Problemen tonen",
-  "cmdHideProblems": "Problemen verbergen"
+  "cmdHideProblems": "Problemen verbergen",
+  "previewSourceAgent": "{host} · van ClusterForge"
 }

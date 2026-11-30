@@ -3,7 +3,7 @@
 import re
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -142,6 +142,67 @@ async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
     await storage.remove_files(ctx.session, ctx.settings.storage_dir, removed)
 
 
+async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.AgentCleanupResult:
+    """Agent-snapshots die ClusterForge `days` dagen niet meer controleerde, weg.
+
+    Een `<pagina>-vorige` gaat mee met zijn pagina, nooit los. Een dienst waar daarna niets
+    meer in zit, verdwijnt ook (zoals `delete_service`).
+    """
+    cutoff = utcnow() - timedelta(days=days)
+    rows = (
+        await ctx.session.execute(
+            select(DomSnapshot.id, DomSnapshot.service_id, DomSnapshot.capture_info)
+            .join(Service, Service.id == DomSnapshot.service_id)
+            .where(Service.deleted_at.is_(None))
+        )
+    ).all()
+    stale: set[tuple[uuid.UUID, str]] = set()
+    for _id, service_id, info in rows:
+        info = info or {}
+        agent = _agent(info)
+        if agent and not info.get("vorige_van") and agent.checked_at and agent.checked_at < cutoff:
+            stale.add((service_id, str(info.get("pagina") or "")))
+    doomed = [
+        snapshot_id
+        for snapshot_id, service_id, info in rows
+        if (service_id, str((info or {}).get("vorige_van") or (info or {}).get("pagina") or ""))
+        in stale
+        and (_agent(info or {}) is not None)
+    ]
+    if not doomed:
+        return schemas.AgentCleanupResult(snapshots=0, services=0)
+    await storage.lock(ctx.session)
+    touched = {service_id for service_id, _ in stale}
+    await ctx.session.execute(delete(DomSnapshot).where(DomSnapshot.id.in_(doomed)))
+    left = set(
+        (
+            await ctx.session.scalars(
+                select(DomSnapshot.service_id).where(DomSnapshot.service_id.in_(touched))
+            )
+        ).all()
+    )
+    emptied = [
+        service
+        for service in (
+            await ctx.session.scalars(select(Service).where(Service.id.in_(touched - left)))
+        ).all()
+    ]
+    now = utcnow()
+    for service in emptied:
+        service.deleted_at = now
+    removed = await storage.delete_unreferenced(ctx.session)
+    audit.record(
+        ctx,
+        "service.agent_cleanup",
+        entity_type="service",
+        entity_id=None,
+        changes={"days": days, "snapshots": len(doomed), "services": len(emptied)},
+    )
+    await ctx.session.commit()
+    await storage.remove_files(ctx.session, ctx.settings.storage_dir, removed)
+    return schemas.AgentCleanupResult(snapshots=len(doomed), services=len(emptied))
+
+
 async def snapshot_document(
     ctx: ServiceContext, snapshot_id: uuid.UUID
 ) -> schemas.SnapshotDocument:
@@ -239,6 +300,20 @@ def _css_lines(sheets: list[str]) -> str:
     return "\n".join(out)
 
 
+_HTML_CLASS_RE = re.compile(r"""\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+MAX_CLASS_CHANGES = 200
+
+
+def _html_classes(html: str) -> set[str]:
+    """Alle klassenamen in de HTML (zoals de app ze gebruikt)."""
+    return {
+        name
+        for match in _HTML_CLASS_RE.finditer(html)
+        for name in (match.group(1) or match.group(2) or "").split()
+        if len(name) <= 100
+    }
+
+
 async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.SnapshotChanges:
     """Het CSS-verschil tussen `<pagina>-vorige` en `<pagina>` (zie page_upload._keep_previous)."""
     snapshot = await ctx.session.get(DomSnapshot, snapshot_id)
@@ -273,6 +348,8 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
     if truncated:
         unified = unified[:MAX_CHANGES_CHARS].rsplit("\n", 1)[0] + "\n"
 
+    old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
+
     def version(item: DomSnapshot) -> str | None:
         agent = (item.capture_info or {}).get("agent")
         return str(agent.get("app_versie") or "") or None if isinstance(agent, dict) else None
@@ -286,4 +363,6 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         added=result.added,
         removed=result.removed,
         truncated=truncated,
+        classes_added=sorted(new_classes - old_classes)[:MAX_CLASS_CHANGES],
+        classes_removed=sorted(old_classes - new_classes)[:MAX_CLASS_CHANGES],
     )

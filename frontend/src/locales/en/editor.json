@@ -357,5 +357,6 @@
   "cmdShowPreview": "Show preview",
   "cmdHidePreview": "Hide preview",
   "cmdShowProblems": "Show problems",
-  "cmdHideProblems": "Hide problems"
+  "cmdHideProblems": "Hide problems",
+  "previewSourceAgent": "{host} · from ClusterForge"
 }
