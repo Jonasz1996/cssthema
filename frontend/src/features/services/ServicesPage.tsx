@@ -29,6 +29,7 @@ import { ServiceCard } from "./components/ServiceCard";
 import {
   AGENT_CLEANUP_DAYS,
   cleanupCandidates,
+  filterCounts,
   filterServices,
   lastPublishByService,
   parseServiceSort,
@@ -98,6 +99,7 @@ export function ServicesPage() {
   const themes = useThemes({ limit: 200 }, { enabled: filter === "changed" });
   const published = lastPublishByService(themes.data?.items ?? [], list);
   const visible = sortServices(filterServices(list, query, filter, published), sort);
+  const counts = filterCounts(list, published, themes.isSuccess);
   const filtered = query.trim() !== "" || filter !== "all";
   const oldAgents = filter === "clusterforge" ? cleanupCandidates(list) : [];
 
@@ -184,6 +186,15 @@ export function ServicesPage() {
                 onClick={() => setFilter(value)}
               >
                 {t(FILTER_LABELS[value])}
+                {counts[value] != null && services.isSuccess && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 text-muted"
+                    data-testid={`filter-count-${value}`}
+                  >
+                    {counts[value]}
+                  </span>
+                )}
               </Button>
             ))}
           </div>
