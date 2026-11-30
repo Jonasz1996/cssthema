@@ -1,11 +1,23 @@
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { api, send, subscribeAuthChanged } from "@/api/client";
+import { api, send, shouldRetry, subscribeAuthChanged } from "@/api/client";
 import type { components } from "@/api/schema";
 
 export type AuthState = components["schemas"]["AuthState"];
 
 export const AUTH_KEY = ["auth", "me"] as const;
+
+export type OwnLogin = components["schemas"]["OwnLogin"];
+
+/** De laatste aanmeldingen van je eigen account (R5-4). */
+export function useRecentLogins(enabled = true) {
+  return useQuery({
+    queryKey: ["auth", "logins"],
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/auth/logins", { signal }))).data,
+    enabled,
+    retry: shouldRetry,
+  });
+}
 
 /** Wie is aangemeld (`GET /auth/me`); herlaadt na een 401/403 van een andere call. */
 export function useAuthState() {

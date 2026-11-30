@@ -7,16 +7,18 @@ werken als noodweg (bv. als Authentik plat ligt).
 
 import hmac
 import io
+from datetime import datetime
 from typing import Literal
 
 import segno
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from cssthema.api.deps import AppSettings, DbSession, SessionUser, client_ip, get_session_user
 from cssthema.api.errors import ProblemError
-from cssthema.db.models import User
+from cssthema.db.models import AuditLog, User
 from cssthema.domain.auth import oidc, session_token
 from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
@@ -111,6 +113,42 @@ async def me(request: Request, session: DbSession, settings: AppSettings) -> Aut
     except ProblemError:
         return _state(settings.auth_mode, None)
     return _state(settings.auth_mode, user)
+
+
+class OwnLogin(BaseModel):
+    at: datetime
+    action: str = Field(
+        description="`account.login`, `account.oidc_login`, `account.login_denied`, "
+        "`account.oidc_denied` of `account.logout_everywhere`."
+    )
+    ip: str | None
+
+
+LOGIN_ACTIONS = (
+    "account.login",
+    "account.oidc_login",
+    "account.login_denied",
+    "account.oidc_denied",
+    "account.logout_everywhere",
+)
+
+
+@router.get("/logins", response_model=list[OwnLogin], operation_id="auth_logins")
+async def recent_logins(session: DbSession, user: SessionUser) -> list[OwnLogin]:
+    """De laatste 10 aanmeldingen (en geweigerde pogingen) van je eigen account (R5-4)."""
+    rows = await session.scalars(
+        select(AuditLog)
+        .where(
+            AuditLog.entity_type == "user",
+            AuditLog.entity_id == user.id,
+            AuditLog.action.in_(LOGIN_ACTIONS),
+        )
+        .order_by(AuditLog.id.desc())
+        .limit(10)
+    )
+    return [
+        OwnLogin(at=row.at, action=row.action, ip=str(row.ip) if row.ip else None) for row in rows
+    ]
 
 
 @router.post("/login", response_model=AuthState, operation_id="auth_login")

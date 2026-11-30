@@ -140,3 +140,16 @@ async def test_logout_everywhere_invalidates_every_cookie(
     client.cookies.update(stolen)
     assert (await client.get("/api/v1/auth/me")).json()["user"] is None
     assert (await client.post("/api/v1/auth/logout-everywhere")).status_code == 401
+
+
+async def test_recent_logins_of_own_account(client: AsyncClient, engine: AsyncEngine) -> None:
+    """R5-4: je eigen aanmeldingen en geweigerde pogingen, nieuwste eerst."""
+    email, temp = await _new_account(engine)
+    assert (await client.get("/api/v1/auth/logins")).status_code == 401
+    wrong = await client.post("/api/v1/auth/login", json={"email": email, "password": "x" * 12})
+    assert wrong.status_code == 401
+    response = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    assert response.status_code == 200, response.text
+    events = (await client.get("/api/v1/auth/logins")).json()
+    assert [event["action"] for event in events] == ["account.login", "account.login_denied"]
+    assert all(event["at"] for event in events)
