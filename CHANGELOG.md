@@ -117,7 +117,11 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   "Commentaar aan/uit" (#236).
 - Hosts: filter "Zonder thema" (`?zonder=1`) (#232). Thema's: filter "Door mij gewijzigd"
   (`?door=ik`, API `?mine=true`) (#233).
-- Dashboard: de vijf laatst geopende thema's als snelkoppelingen (#235).
+- Dashboard: de vijf laatst geopende thema's als snelkoppelingen (#235), te wissen met ✕ (#244).
+- Editor via Ctrl+K: "Lege stijlregels opruimen" (#240) en "CSS kopiëren" (#245); bij
+  "Onbekende paletvariabelen" ook de fallback met een staal (#243).
+- Thema's: keuzelijst met alle tags en hun aantal (#241). Hosts: sorteren op aantal thema's en
+  scripts (#242). Gebruikers: laatste aanmelding als "… geleden" (#246).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
@@ -156,6 +160,7 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   404-knoppen (#227).
 - E2E voor ronde 12: kleur vervangen, dubbele selectors, onbekende paletvariabelen, commentaar,
   filters op Hosts en Thema's, laatst geopend (#237).
+- E2E voor ronde 13 (#247).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

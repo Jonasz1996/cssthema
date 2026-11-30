@@ -29,7 +29,9 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Dubbele selectors en onbekende `var(--ct-…)` vinden | Editor › Ctrl+K | — | — |
 | Commentaar aan/uit | Editor › Ctrl+/ of Ctrl+K | — | — |
 | Hosts zonder thema (`/hosts?zonder=1`), thema's door mij gewijzigd (`/themes?door=ik`) | 🌐 Hosts, 🎨 Thema's | — | — |
-| Laatst geopende thema's | 📊 Dashboard, bovenaan | — | — |
+| Laatst geopende thema's (te wissen met ✕) | 📊 Dashboard, bovenaan | — | — |
+| Lege stijlregels opruimen, CSS kopiëren | Editor › Ctrl+K | — | — |
+| Filteren op tag met aantallen | 🎨 Thema's › Alle tags | — | — |
 | Lijst als CSV: thema's, hosts, services, gebruikers | 🎨 Thema's, 🌐 Hosts, 📸 Services, 👥 Gebruikers › ⬇ CSV | — | — |
 | Thema's sorteren (gewijzigd, naam, aangemaakt, grootte) | 🎨 Thema's › Sorteren | — | — |
 | Regelterugloop, minimap en lettergrootte, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
