@@ -16,6 +16,7 @@ Elke `.css` wordt zo een thema in de database (met versies), elke `.js` een scri
 | `apps/alg-<app>.css` | Per-app-aanvullingen; laden na het algemene thema of de modules. |
 | `modules/alg-*.css` | `algemeen.css` in stukken, zodat een app alleen laadt wat hij nodig heeft (30 tot 130 KB, meestal ca. 50 KB, in plaats van 470 KB). |
 | `varianten/alg-var-*.css` | Kleurvarianten (Nord, Dracula, Catppuccin, Gruvbox, Oceaan): alleen de `--alg-*`-tokens. |
+| `huisstijl/` | De huisstijl (stijl van de homepage): basis `huisstijl.css` plus `hs-<app>.css` voor Proxmox, PBS, OPNsense, Authentik, NPM, Uptime Kuma, Vault-X, media en ClusterForge. Op alle hosts zetten met de knop *Huisstijl op alle hosts* op de pagina *Hosts*; uitleg in [huisstijl/README.md](huisstijl/README.md). |
 | `hosts-modules.conf` | Per host de lichte stapel modules, om te importeren op de pagina *Hosts*. |
 
 ## Modules

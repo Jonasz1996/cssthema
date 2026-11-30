@@ -1,0 +1,52 @@
+/* ==========================================================================
+   hs-vaultx.css - huisstijl voor Vault-X
+   Host: vaultx.jbogaert.be
+   Stapel: alg-kern, huisstijl, alg-fw-bootstrap, alg-vaultx, hs-vaultx.
+   GEEN script: een kluis krijgt geen JavaScript van cssthema (ook niet het
+   netwerk); de knop "Huisstijl op alle hosts" haalt het script hier weg.
+   CSP: via /alg-thema/ op het eigen domein (zie themes/README.md).
+
+   De loginkaart wordt de statuskaart van de homepage; zonder het netwerk
+   blijft het radiale verloop van de homepage als achtergrond.
+   ========================================================================== */
+
+.login-card {
+  background: var(--hs-kaart) !important;
+  border: 0 !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+.login-card h1,
+.login-card h2 {
+  color: var(--hs-titel);
+  font-weight: var(--hs-kop-gewicht);
+  text-shadow: var(--hs-titel-gloed);
+}
+
+.login-card .muted,
+.muted {
+  color: var(--alg-gedempt) !important;
+}
+
+.btn-primary,
+.btn-wide {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+  font-weight: var(--hs-kop-gewicht);
+}
+
+.btn-primary:hover,
+.btn-wide:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* kaarten en lijsten na het inloggen (zelfde klassen als de login-kaart) */
+.card {
+  background: var(--hs-kaart) !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}

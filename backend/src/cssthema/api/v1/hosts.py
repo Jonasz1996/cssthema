@@ -25,8 +25,12 @@ from cssthema.schemas.hosts import (
     HostImportRequest,
     HostImportResult,
     HostOptions,
+    HuisstijlPlan,
+    HuisstijlRequest,
+    NpmFetchRequest,
+    NpmFetchResult,
 )
-from cssthema.services import host_health, host_service
+from cssthema.services import host_health, host_service, huisstijl_service, npm_service
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 
@@ -145,6 +149,30 @@ async def forget_all_seen(ctx: Ctx) -> Response:
 )
 async def bulk_hosts(data: HostBulkRequest, ctx: Ctx) -> HostBulkResult:
     return await host_service.bulk_update(ctx, data)
+
+
+@router.post(
+    "/npm",
+    response_model=NpmFetchResult,
+    operation_id="hosts_npm_fetch",
+    summary="Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard)",
+    responses={
+        422: {"model": Problem, "description": "`npm_login_failed` of `validation_error`"},
+        502: {"model": Problem, "description": "`npm_unavailable`"},
+    },
+)
+async def npm_fetch(data: NpmFetchRequest, ctx: Ctx) -> NpmFetchResult:
+    return await npm_service.fetch(ctx, data)
+
+
+@router.post(
+    "/huisstijl",
+    response_model=HuisstijlPlan,
+    operation_id="hosts_huisstijl",
+    summary="Huisstijl op alle hosts: eerst een droge run, dan toepassen",
+)
+async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
+    return await huisstijl_service.run(ctx, data)
 
 
 @router.post(
