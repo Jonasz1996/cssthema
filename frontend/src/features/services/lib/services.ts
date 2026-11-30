@@ -160,6 +160,17 @@ export function changedAfterPublish(
   return !!changed && !!at && Date.parse(changed) > Date.parse(at);
 }
 
+/** Waarop de zoekterm zoekt: naam, hostnaam en de node, cluster en app die ClusterForge meegaf. */
+function searchTexts(service: ServiceSummary): string[] {
+  const texts = [service.name, service.hostname];
+  for (const snapshot of service.snapshots) {
+    const agent = snapshot.agent;
+    if (!agent) continue;
+    for (const value of [agent.node, agent.cluster, agent.app]) if (value) texts.push(value);
+  }
+  return texts;
+}
+
 export function filterServices(
   services: readonly ServiceSummary[],
   query: string,
@@ -173,8 +184,27 @@ export function filterServices(
     if (filter === "without" && hasDocument(service)) return false;
     if (filter === "clusterforge" && !fromClusterforge(service)) return false;
     if (!q) return true;
-    return [service.name, service.hostname].some((text) => text.toLowerCase().includes(q));
+    return searchTexts(service).some((text) => text.toLowerCase().includes(q));
   });
+}
+
+/**
+ * Hoeveel diensten elke filter toont (zonder zoekterm), voor de aantallen in de knoppen.
+ * "changed" telt alleen mee als de thema's geladen zijn (`published` niet leeg); anders `null`.
+ */
+export function filterCounts(
+  services: readonly ServiceSummary[],
+  published: ReadonlyMap<string, string> = new Map(),
+  withChanged = published.size > 0,
+): Record<SnapshotFilter, number | null> {
+  const counts = {} as Record<SnapshotFilter, number | null>;
+  for (const filter of SNAPSHOT_FILTERS) {
+    counts[filter] =
+      filter === "changed" && !withChanged
+        ? null
+        : filterServices(services, "", filter, published).length;
+  }
+  return counts;
 }
 
 // --- sorteren ------------------------------------------------------------------------------
