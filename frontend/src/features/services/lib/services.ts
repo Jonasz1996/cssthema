@@ -22,6 +22,13 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge"] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
 
+/** De filter uit de URL; een onbekende waarde wordt "all". */
+export function parseSnapshotFilter(value: string | null): SnapshotFilter {
+  return (SNAPSHOT_FILTERS as readonly string[]).includes(value ?? "")
+    ? (value as SnapshotFilter)
+    : "all";
+}
+
 /** Of de dienst een vastgelegde pagina heeft om tegen te previewen (`snapshot.html`). */
 export function hasDocument(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.has_document);

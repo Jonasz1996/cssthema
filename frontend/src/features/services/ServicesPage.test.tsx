@@ -242,6 +242,24 @@ describe("ServicesPage", () => {
     expect(screen.getByText("Geen service gevonden voor “vault”.")).toBeInTheDocument();
   });
 
+  it("neemt zoekterm en filter uit de URL (link vanuit ClusterForge)", async () => {
+    renderPage(<ServicesPage />, {
+      path: "/services?q=graf&filter=with",
+      route: "/services",
+      server: server(),
+    });
+    await screen.findByRole("article", { name: "Grafana" });
+    expect(screen.getByRole("searchbox", { name: "Services zoeken" })).toHaveValue("graf");
+    const filters = within(screen.getByRole("group", { name: "Filter op snapshot" }));
+    expect(filters.getByRole("button", { name: "Met snapshot" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getAllByRole("article").map((el) => el.getAttribute("data-service"))).toEqual([
+      "grafana",
+    ]);
+  });
+
   it("toont de screenshots groot, per stuk en naast elkaar", async () => {
     renderPage(<ServicesPage />, { path: "/services", server: server() });
     await screen.findByRole("article", { name: "Proxmox" });

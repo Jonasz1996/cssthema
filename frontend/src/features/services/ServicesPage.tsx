@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useDeleteService, useServices } from "@/api/queries/services";
 import type { ServiceSummary } from "@/api/types";
 import {
@@ -23,6 +24,7 @@ import { ScreenshotDialog, type ScreenshotTarget } from "./components/Screenshot
 import { ServiceCard } from "./components/ServiceCard";
 import {
   filterServices,
+  parseSnapshotFilter,
   SERVICE_ERROR_KEYS,
   SNAPSHOT_FILTERS,
   type SnapshotFilter,
@@ -48,8 +50,23 @@ export function ServicesPage() {
   const remove = useDeleteService();
   const listTitleId = useId();
 
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<SnapshotFilter>("all");
+  // Zoekterm en filter staan in de URL (`?q=…&filter=clusterforge`): zo linkt ClusterForge
+  // rechtstreeks naar de dienst.
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const filter = parseSnapshotFilter(params.get("filter"));
+  const setParam = (name: string, value: string, empty: string) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value === empty) next.delete(name);
+        else next.set(name, value);
+        return next;
+      },
+      { replace: true },
+    );
+  const setQuery = (value: string) => setParam("q", value, "");
+  const setFilter = (value: SnapshotFilter) => setParam("filter", value, "all");
   const [zoom, setZoom] = useState<ScreenshotTarget | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ServiceSummary | null>(null);
 
