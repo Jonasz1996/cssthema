@@ -312,5 +312,7 @@
   "color_gruvbox": "Gruvbox",
   "color_oceaan": "Oceaan",
   "export": "Exporteren",
-  "importFile": "Of kies een bestand (NPM-config of de JSON van Exporteren):"
+  "importFile": "Of kies een bestand (NPM-config of de JSON van Exporteren):",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }
