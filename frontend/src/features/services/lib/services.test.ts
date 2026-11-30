@@ -150,13 +150,25 @@ describe("services", () => {
     const npm = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
     const pve = makeServiceSummary({ snapshots: [agent("2026-11-20T12:00:00Z")] });
     const loose = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
-    const published = lastPublishByService([
-      { service_id: npm.id, published_version: { created_at: "2026-11-29T08:00:00Z" } },
-      { service_id: npm.id, published_version: { created_at: "2026-11-01T08:00:00Z" } },
-      { service_id: pve.id, published_version: { created_at: "2026-11-29T08:00:00Z" } },
-      { service_id: loose.id, published_version: null },
-    ]);
+    const at = (created_at: string) => ({ created_at });
+    const published = lastPublishByService(
+      [
+        { slug: "a", service_id: npm.id, published_version: at("2026-11-29T08:00:00Z") },
+        { slug: "b", service_id: npm.id, published_version: at("2026-11-01T08:00:00Z") },
+        { slug: "c", service_id: pve.id, published_version: at("2026-11-29T08:00:00Z") },
+        { slug: "d", service_id: loose.id, published_version: null },
+      ],
+      [npm, pve, loose],
+    );
     expect(published.get(npm.id)).toBe("2026-11-29T08:00:00Z");
     expect(filterServices([npm, pve, loose], "", "changed", published)).toEqual([npm]);
+
+    // Zonder koppeling: de dienst geraden uit de slug, zoals in de editor.
+    const named = makeServiceSummary({ hostname: "kuma.example.be" });
+    const guessed = lastPublishByService(
+      [{ slug: "alg-kuma", published_version: at("2026-11-29T08:00:00Z") }],
+      [npm, named],
+    );
+    expect([...guessed.keys()]).toEqual([named.id]);
   });
 });
