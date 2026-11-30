@@ -25,7 +25,7 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B9 | ClusterForge: na een app-deploy via ClusterForge meteen de thema-controle voor die host starten (webhook vanuit de agent), zodat een kapot thema niet pas na 6 uur opvalt. | integratie | ⏳ | |
 | B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ⏳ | |
 | B11 | Tests: e2e-rooktest voor de verplichte login op het LAN (#60) en voor de bulk-drafts (#61) tegen de productiebuild. | tests | ⏳ | |
-| B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ⏳ | |
+| B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ⏳ | |
 
 ## Stand van de PR's die al openstaan
