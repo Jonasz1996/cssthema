@@ -19,16 +19,44 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 
 // --- filteren -------------------------------------------------------------------------------
 
-export const SNAPSHOT_FILTERS = ["all", "with", "without"] as const;
+export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge"] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
+
+/** De filter uit de URL; een onbekende waarde wordt "all". */
+export function parseSnapshotFilter(value: string | null): SnapshotFilter {
+  return (SNAPSHOT_FILTERS as readonly string[]).includes(value ?? "")
+    ? (value as SnapshotFilter)
+    : "all";
+}
 
 /** Of de dienst een vastgelegde pagina heeft om tegen te previewen (`snapshot.html`). */
 export function hasDocument(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.has_document);
 }
 
+/** Of ClusterForge de pagina van deze dienst automatisch aanlevert. */
+export function fromClusterforge(service: ServiceSummary): boolean {
+  return service.snapshots.some((snapshot) => snapshot.agent != null);
+}
+
+/** Na zoveel tijd zonder controle door ClusterForge geldt een dienst als "niet meer gezien". */
+export const AGENT_STALE_MS = 3 * 24 * 60 * 60 * 1000;
+
 /**
- * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot". Zonder
+ * ClusterForge controleerde deze pagina al drie dagen niet meer: de app is weg uit NPM, de
+ * koppeling staat uit of de agent bereikt cssthema niet.
+ */
+export function agentStale(
+  checkedAt: string | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!checkedAt) return false;
+  const at = Date.parse(checkedAt);
+  return Number.isFinite(at) && now - at > AGENT_STALE_MS;
+}
+
+/**
+ * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
  */
 export function filterServices(
@@ -40,6 +68,7 @@ export function filterServices(
   return services.filter((service) => {
     if (filter === "with" && !hasDocument(service)) return false;
     if (filter === "without" && hasDocument(service)) return false;
+    if (filter === "clusterforge" && !fromClusterforge(service)) return false;
     if (!q) return true;
     return [service.name, service.hostname].some((text) => text.toLowerCase().includes(q));
   });
