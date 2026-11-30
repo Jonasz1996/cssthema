@@ -180,3 +180,32 @@ async def test_admin_manages_users_and_sees_logins(
     assert back.json()["follows_groups"] is True
     logins = (await client.get("/api/v1/users/logins")).json()
     assert {"account.oidc_login", "user.update"} <= {event["action"] for event in logins}
+
+
+async def test_api_keys_act_as_owner_and_respect_read_only(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    await _login(client, authentik, ["cssthema-admins"])
+    read = (await client.post("/api/v1/api-keys", json={"name": "lezen"})).json()
+    write = (
+        await client.post("/api/v1/api-keys", json={"name": "schrijven", "read_only": False})
+    ).json()
+    assert read["token"].startswith("ct_") and read["read_only"] is True
+    listed = (await client.get("/api/v1/api-keys")).json()
+    assert all("token" not in key for key in listed)
+
+    async with AsyncClient(transport=client._transport, base_url="http://test") as script:
+        bearer = {"Authorization": f"Bearer {read['token']}"}
+        assert (await script.get("/api/v1/themes", headers=bearer)).status_code == 200
+        denied = await script.post("/api/v1/themes", json={"slug": "x"}, headers=bearer)
+        assert denied.json()["code"] == "read_only_key"
+        nested = await script.post(
+            "/api/v1/api-keys",
+            json={"name": "x"},
+            headers={"Authorization": f"Bearer {write['token']}"},
+        )
+        assert nested.status_code == 403
+        wrong = await script.get("/api/v1/themes", headers={"Authorization": "Bearer ct_00_x"})
+        assert wrong.status_code == 401 and wrong.json()["code"] == "invalid_api_key"
+        await client.delete(f"/api/v1/api-keys/{read['id']}")
+        assert (await script.get("/api/v1/themes", headers=bearer)).status_code == 401

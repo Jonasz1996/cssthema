@@ -23,5 +23,21 @@
   "when": "When",
   "what": "What",
   "detail": "Details",
-  "noLogins": "No sign-ins yet."
+  "noLogins": "No sign-ins yet.",
+  "keysTitle": "API keys",
+  "keysHint": "For scripts and automation: send `Authorization: Bearer ct_...`. A key acts as you, and a read-only key never changes anything. A key is valid for one year.",
+  "keyName": "Name, e.g. backup script",
+  "keyReadOnly": "read-only",
+  "keyWrite": "read and write",
+  "keyCreate": "Create key",
+  "keyOnce": "Copy the key now: it is never shown again.",
+  "keyCopied": "Key copied",
+  "keyOwner": "Owner",
+  "keyRights": "Rights",
+  "keyExpires": "Expires",
+  "keyUsed": "Last used",
+  "keyRevoke": "Revoke",
+  "keyRevoked": "Key revoked",
+  "keyRevokedTag": "revoked",
+  "noKeys": "No API keys yet."
 }

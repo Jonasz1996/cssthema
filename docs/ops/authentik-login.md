@@ -24,6 +24,19 @@ Een Admin ziet in de navigatie de pagina **👥 Gebruikers** (alleen met `AUTH_M
 - Je eigen account kan je daar niet wijzigen, zodat je jezelf niet buitensluit. Lokale accounts maken en resetten blijft op de server met `cssthema-account`.
 - Onderaan staan de laatste 100 aanmeldingen, geweigerde aanmeldingen (fout wachtwoord, foute MFA-code, geen cssthema-groep), resets en wijzigingen, met tijd en IP.
 
+## API-keys voor scripts
+
+Met een login aan heeft een script zonder browser een API-key nodig. Een Admin maakt die onderaan de pagina **Gebruikers**: geef een naam, kies of hij alleen mag lezen, en kopieer de key (`ct_...`). Die wordt maar één keer getoond; in de database staat alleen een hash. Een key is een jaar geldig, handelt als de admin die hem maakte, en is met één klik in te trekken. Een alleen-lezen-key krijgt bij elke wijziging een 403.
+
+Gebruik (vervang op de eerste regel de tekst tussen de aanhalingstekens door je key):
+
+```bash
+KEY='plak-hier-je-ct-key'
+curl -s -H "Authorization: Bearer $KEY" http://192.168.114.154/api/v1/themes
+```
+
+Schrijven met een key werkt alleen vanaf een adres in `TRUSTED_PROXIES`, net als vanuit de browser. Aanmaken en intrekken staan in de auditlog (`api_key.create`, `api_key.revoke`).
+
 ## 1. In Authentik
 
 In de Authentik-beheerinterface (Admin interface):

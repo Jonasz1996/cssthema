@@ -14,7 +14,7 @@ from cssthema.db.models import User
 from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts
+from cssthema.services import accounts, api_keys
 from cssthema.services.context import Actor, ServiceContext
 from cssthema.services.errors import PreconditionRequiredError
 from cssthema.services.locking import LockExpectation
@@ -46,6 +46,20 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
     AUTH_MODE=oidc: idem, een Authentik-gebruiker of (noodweg) een lokaal account.
     """
     if settings.login_required:
+        bearer = _bearer(request)
+        if bearer is not None:
+            found = await api_keys.authenticate(session, bearer)
+            if found is None:
+                raise ProblemError(
+                    401,
+                    "invalid_api_key",
+                    "Ongeldige API-key",
+                    detail="De key bestaat niet, is ingetrokken of verlopen.",
+                )
+            key, key_user = found
+            request.state.api_key_read_only = api_keys.is_read_only(key)
+            request.state.api_key_id = key.id
+            return key_user
         claims = session_token.read(
             settings.secret_key.get_secret_value(), request.cookies.get(session_token.COOKIE_NAME)
         )
@@ -70,6 +84,15 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
             detail="De ontwikkelgebruiker ontbreekt; draai eerst `alembic upgrade head`.",
         )
     return user
+
+
+def _bearer(request: Request) -> str | None:
+    """`Authorization: Bearer ct_...` (alleen API-keys; een sessie gaat via de cookie)."""
+    header = request.headers.get("authorization", "")
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        return None
+    return token.strip()
 
 
 def _may_log_in(user: User, settings: Settings) -> bool:
@@ -101,6 +124,13 @@ async def require_login(request: Request, user: CurrentUser) -> None:
 
     Een Viewer mag alles bekijken maar niets wijzigen (rol uit de Authentik-groepen).
     """
+    if request.method not in SAFE_METHODS and getattr(request.state, "api_key_read_only", False):
+        raise ProblemError(
+            403,
+            "read_only_key",
+            "Alleen-lezen-key",
+            detail="Deze API-key mag alleen lezen. Maak een key met schrijfrechten.",
+        )
     if request.method not in SAFE_METHODS and user.role == UserRole.VIEWER:
         raise ProblemError(
             403,

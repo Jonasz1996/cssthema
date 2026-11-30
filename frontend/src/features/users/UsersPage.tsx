@@ -11,6 +11,7 @@ import {
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
+import { ApiKeys } from "./ApiKeys";
 import { type LoginEvent, type UserRow, useLoginEvents, useUpdateUser, useUsers } from "./queries";
 
 const ROLES = ["admin", "editor", "viewer"] as const;
@@ -166,6 +167,7 @@ export function UsersPage() {
           scroll
         />
       )}
+      <ApiKeys />
     </>
   );
 }

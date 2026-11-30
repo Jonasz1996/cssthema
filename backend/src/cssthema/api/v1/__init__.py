@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from cssthema.api.deps import require_login, require_same_origin
 from cssthema.api.v1 import (
+    api_keys,
     auth,
     dashboard,
     hosts,
@@ -31,4 +32,5 @@ _protected.include_router(hosts.router)
 _protected.include_router(services.router)
 _protected.include_router(preview.router)
 _protected.include_router(users.router)
+_protected.include_router(api_keys.router)
 router.include_router(_protected)

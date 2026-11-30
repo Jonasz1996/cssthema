@@ -23,5 +23,21 @@
   "when": "Wanneer",
   "what": "Wat",
   "detail": "Details",
-  "noLogins": "Nog geen aanmeldingen."
+  "noLogins": "Nog geen aanmeldingen.",
+  "keysTitle": "API-keys",
+  "keysHint": "Voor scripts en automatisering: stuur `Authorization: Bearer ct_...` mee. Een key handelt als jij, en een alleen-lezen-key wijzigt nooit iets. Een key is een jaar geldig.",
+  "keyName": "Naam, bv. backup-script",
+  "keyReadOnly": "alleen lezen",
+  "keyWrite": "lezen en schrijven",
+  "keyCreate": "Key maken",
+  "keyOnce": "Kopieer de key nu: hij wordt nooit opnieuw getoond.",
+  "keyCopied": "Key gekopieerd",
+  "keyOwner": "Eigenaar",
+  "keyRights": "Rechten",
+  "keyExpires": "Verloopt",
+  "keyUsed": "Laatst gebruikt",
+  "keyRevoke": "Intrekken",
+  "keyRevoked": "Key ingetrokken",
+  "keyRevokedTag": "ingetrokken",
+  "noKeys": "Nog geen API-keys."
 }
