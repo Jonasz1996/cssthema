@@ -5,6 +5,7 @@ import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
+  agentStale,
   hasDocument,
   safeHttpUrl,
   SCREENSHOT_LABELS,
@@ -13,6 +14,7 @@ import {
   snapshotTime,
   statusTone,
 } from "../lib/services";
+import type { ChangesTarget } from "./ChangesDialog";
 import type { ScreenshotTarget } from "./ScreenshotDialog";
 import { SnapshotStatus } from "./SnapshotStatus";
 
@@ -32,6 +34,8 @@ export interface ServiceCardProps {
   service: ServiceSummary;
   onZoom: (target: ScreenshotTarget) => void;
   onDelete: (service: ServiceSummary) => void;
+  /** "Wat veranderde" (alleen als er een `<pagina>-vorige` is). */
+  onChanges?: (target: ChangesTarget) => void;
 }
 
 /**
@@ -40,10 +44,13 @@ export interface ServiceCardProps {
  * met thema (klik = groot). Heeft de service meer pagina's, dan staan die compact in een
  * uitklapper.
  */
-export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
+export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCardProps) {
   const { t, tc, locale } = useI18n();
   const titleId = useId();
   const latest = service.snapshots[0];
+  const hasPrevious =
+    latest !== undefined &&
+    service.snapshots.some((snapshot) => snapshot.page === `${latest.page}-vorige`);
   const link = safeHttpUrl(service.base_url);
   const withDocument = hasDocument(service);
   const time = latest ? snapshotTime(latest) : null;
@@ -110,6 +117,11 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                 {latest.agent.app_version ? ` ${latest.agent.app_version}` : ""}
               </Tag>
             )}
+            {latest?.agent && agentStale(latest.agent.checked_at) && (
+              <Tag tone="mid" data-testid="agent-stale" title={t("services.agentStaleHint")}>
+                {t("services.agentStale")}
+              </Tag>
+            )}
             {latest?.has_shadow_dom && <Tag title={t("services.shadowDomHint")}>shadow DOM</Tag>}
             {latest && latest.csp_errors > 0 && (
               <Tag tone="warn" title={t("services.cspErrorsHint")}>
@@ -153,6 +165,17 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                   })}
                 </span>
               )}
+              {latest?.agent?.changed_at && (
+                <span
+                  data-testid="agent-changed"
+                  title={formatDateTime(latest.agent.changed_at, locale)}
+                >
+                  {" · "}
+                  {t("services.agentChanged", {
+                    time: formatRelativeTime(latest.agent.changed_at, locale),
+                  })}
+                </span>
+              )}
               {latest?.agent?.checked_at && (
                 <span title={formatDateTime(latest.agent.checked_at, locale)}>
                   {" · "}
@@ -173,7 +196,18 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
 
       {service.snapshots.length > 1 && <SnapshotList service={service} onZoom={onZoom} />}
 
-      <div className="mt-2 flex justify-end">
+      <div className="mt-2 flex justify-end gap-1.5">
+        {latest && hasPrevious && onChanges && (
+          <Button
+            variant="mini"
+            title={t("services.changesHint")}
+            onClick={() =>
+              onChanges({ snapshotId: latest.id, name: service.name, page: latest.page })
+            }
+          >
+            ± {t("services.changes")}
+          </Button>
+        )}
         <Button
           variant="mini"
           tone="danger"
