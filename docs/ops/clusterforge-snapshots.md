@@ -59,8 +59,9 @@ sequenceDiagram
 
 Verandert de pagina (bv. na een app-update), dan bewaart cssthema de vorige
 versie als pagina `<pagina>-vorige` (zoals `start-vorige`) bij dezelfde dienst.
-Kies die in de editor als bron van de preview om voor en na te vergelijken. Er
-is hoogstens één vorige versie per pagina; de volgende wijziging vervangt hem.
+In de editor wissel je met **◐ Vorige versie van de pagina** en **↺ Terug naar de huidige
+versie** tussen voor en na. Er is hoogstens één vorige versie per pagina; de volgende wijziging
+vervangt hem.
 
 ## Instellen (eenmalig)
 
@@ -97,6 +98,26 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta
 - **Thema's**: tag **pagina veranderd** op de kaart.
 - **Editor**: melding met knop **Wat veranderde**, en in de keuzelijst
   "· veranderd na publicatie" en een eigen groep "· van ClusterForge".
+
+## Thema nakijken na een app-update
+
+Zo zie je binnen vijf minuten of een update je thema brak:
+
+1. **Dashboard**: staat er bij **Van ClusterForge** "N veranderd na publicatie", klik erop. Je
+   komt op Services met het filter **Veranderd na publicatie**.
+2. **Services**: klik bij de dienst op **± Wat veranderde**. Kijk vooral naar **klassen die
+   verdwenen** uit de HTML: selectors in je thema met die klassen raken niets meer.
+3. Klik bij het thema van die dienst (Thema's, tag **pagina veranderd**) op **Bewerken**. De
+   preview toont de nieuwe pagina met je thema. Wissel met **◐ Vorige versie van de pagina**
+   om te zien hoe het er vóór de update uitzag.
+4. Pas de CSS aan (zoek in de editor met Ctrl+F op een verdwenen klasse) tot de nieuwe
+   pagina er weer goed uitziet, en **Publiceer**. De melding "pagina veranderd" verdwijnt,
+   want de publicatie is nu nieuwer dan de verandering.
+5. Was er niets te doen (alleen een andere versie, zelfde opmaak), laat het zo: de melding is
+   alleen ter info en verdwijnt bij de volgende publicatie van dat thema.
+
+Voor scripts of Zabbix: `GET /api/v1/services?source=clusterforge&changed_since=<ISO-tijd>`
+geeft de diensten waarvan ClusterForge sinds dat moment een verandering zag.
 
 ## Problemen oplossen
 
