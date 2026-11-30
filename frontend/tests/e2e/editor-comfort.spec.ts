@@ -69,3 +69,20 @@ test("opent de editor op een regel", async ({ page, api }) => {
   await expect(page.getByText("Rg 25, Kol 1")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}$`));
 });
+
+/** R4-9 + R5-2: "Ook in de CSS" vindt een regel in een ander thema en opent de editor daar. */
+test("zoeken in de CSS van alle thema's", async ({ page, api }) => {
+  const slug = uniqueSlug("zoekcss");
+  const marker = `zoek-${slug.slice(-8)}`;
+  const css = `.a { color: red; }\n.b { color: blue; }\n.${marker} { margin: 0; }\n`;
+  const theme = await api.createTheme({ name: `E2E zoek ${slug.slice(-8)}`, slug, css });
+  await page.goto(`/themes?q=${marker}`);
+  const section = page.getByText(`Ook in de CSS: “${marker}”`);
+  await section.click();
+  const line = page.getByRole("link", { name: `${theme.name}, regel 3 openen in de editor` });
+  await expect(line).toBeVisible();
+  await line.click();
+  await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}`));
+  await waitForEditor(page);
+  await expect(page.getByText("Rg 3, Kol 1")).toBeVisible();
+});
