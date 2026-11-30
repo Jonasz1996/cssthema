@@ -432,7 +432,7 @@ export function EditorPage() {
           id: "theme-colors",
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
-          run: () => setColors(themeColors(session.getSnapshot().css)),
+          run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "duplicate-selectors",
@@ -902,6 +902,7 @@ export function EditorPage() {
         }}
         readOnly={readOnly}
         onReplace={(color, to) => {
+          if (!session) return;
           const result = replaceColor(session.getSnapshot().css, color.value, to);
           if (result.count === 0) return;
           editorHandle.current?.setContent(result.css, "replace");
