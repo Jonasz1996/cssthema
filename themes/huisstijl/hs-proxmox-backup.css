@@ -1,0 +1,38 @@
+/* ==========================================================================
+   hs-proxmox-backup.css - huisstijl voor Proxmox Backup Server (PBS)
+   Hosts: proxmoxbackup, piproxmoxbackup (en elke pbs*)
+   Stapel: alg-kern, huisstijl, alg-fw-extjs, alg-proxmox-backup,
+           hs-proxmox, hs-proxmox-backup.
+
+   PBS is dezelfde ExtJS-toolkit als Proxmox VE: de kaarten, koppen,
+   knoppen en het inlogvenster komen uit hs-proxmox.css. Hier alleen wat
+   PBS eigen is: de datastore-overzichten en de grafieken in het dashboard
+   als tegels, en de gebruiksbalken in de grijstinten van de homepage.
+   Getest op de vastgelegde loginpagina; het dashboard niet in beeld.
+   ========================================================================== */
+
+/* datastore-overzicht en dashboard-panelen als tegels */
+.pbs-datastore-summary .x-panel-body-default,
+.x-panel[class*="pbsDataStoreInfo"] .x-panel-body-default,
+.x-panel[class*="pbsDashboard"] .x-panel-body-default {
+  background-color: var(--hs-tegel) !important;
+  border-radius: var(--hs-radius-tegel) !important;
+  box-shadow: var(--hs-schaduw-tegel) !important;
+}
+
+/* gebruiksbalken (ruimte, CPU): grijs zoals de sparklines van de homepage */
+.x-progress-default .x-progress-bar-default {
+  background-color: #8a8e91 !important;
+  background-image: none !important;
+}
+
+.x-progress-default {
+  background-color: rgba(255, 255, 255, .06) !important;
+  border-radius: 6px !important;
+}
+
+/* het "Proxmox Backup Server"-logo in de kop iets dimmen, zoals de
+   homepage geen fel oranje heeft */
+.x-plain.x-border-item img[src*="proxmox_logo"] {
+  filter: grayscale(1) brightness(1.6);
+}

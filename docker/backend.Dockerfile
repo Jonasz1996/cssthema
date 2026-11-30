@@ -19,6 +19,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM deps AS app
 COPY backend/ ./
+# De thema's uit de repo, voor "Huisstijl op alle hosts" (zie Settings.themes_dir).
+COPY themes/ /app/themes/
+ENV THEMES_DIR=/app/themes
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 # /data/storage bestaat al in de image met de juiste eigenaar, zodat een nieuw

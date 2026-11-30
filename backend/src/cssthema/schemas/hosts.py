@@ -335,3 +335,56 @@ class HostNpmOverview(BaseModel):
     default: HostResolved | None = Field(description="De koppeling `*`, of null.")
     hosts: list[HostResolved] = Field(description="Elke eigen koppeling (zonder `*`).")
     excluded_hosts: list[str]
+
+
+class HuisstijlRequest(BaseModel):
+    """Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."""
+
+    apply: bool = Field(
+        default=False,
+        description="False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
+    )
+    hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.",
+    )
+
+    @field_validator("hostnames")
+    @classmethod
+    def _hostnames(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        return list(dict.fromkeys(domain.normalize_hostname(name) for name in value))
+
+
+class HuisstijlStack(BaseModel):
+    styles: list[str]
+    scripts: list[str]
+
+
+HuisstijlAction = Literal["create", "update", "unchanged", "skip"]
+
+
+class HuisstijlHost(BaseModel):
+    hostname: str
+    action: HuisstijlAction = Field(
+        description="`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
+    )
+    app: str | None = Field(description="Herkende app (bv. Proxmox VE), anders null.")
+    before: HuisstijlStack | None = Field(description="Nu; null zonder eigen koppeling.")
+    after: HuisstijlStack | None = Field(description="Met de huisstijl; null bij `skip`.")
+    reason: str | None = None
+
+
+class HuisstijlPlan(BaseModel):
+    applied: bool = Field(description="True als de wijzigingen zijn doorgevoerd.")
+    hosts: list[HuisstijlHost] = Field(description="`*` eerst, dan op naam.")
+    publish: list[str] = Field(
+        description="Thema's en scripts die nog niet op de server staan en uit de repo "
+        "(themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd)."
+    )
+    missing: list[str] = Field(
+        description="Namen die niet op de server en niet in de repo staan: die hosts tonen een "
+        "melding in hun bundel tot je ze uploadt."
+    )

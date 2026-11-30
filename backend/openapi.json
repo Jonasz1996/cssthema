@@ -3212,6 +3212,57 @@
         }
       }
     },
+    "/api/v1/hosts/huisstijl": {
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Huisstijl op alle hosts: eerst een droge run, dan toepassen",
+        "operationId": "hosts_huisstijl",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuisstijlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuisstijlPlan"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/import": {
       "post": {
         "tags": [
@@ -5693,6 +5744,173 @@
           "fingerprint"
         ],
         "title": "HostResolved"
+      },
+      "HuisstijlHost": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "unchanged",
+              "skip"
+            ],
+            "title": "Action",
+            "description": "`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "Herkende app (bv. Proxmox VE), anders null."
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HuisstijlStack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nu; null zonder eigen koppeling."
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HuisstijlStack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Met de huisstijl; null bij `skip`."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "action",
+          "app",
+          "before",
+          "after"
+        ],
+        "title": "HuisstijlHost"
+      },
+      "HuisstijlPlan": {
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "title": "Applied",
+            "description": "True als de wijzigingen zijn doorgevoerd."
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/HuisstijlHost"
+            },
+            "type": "array",
+            "title": "Hosts",
+            "description": "`*` eerst, dan op naam."
+          },
+          "publish": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Publish",
+            "description": "Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd)."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt."
+          }
+        },
+        "type": "object",
+        "required": [
+          "applied",
+          "hosts",
+          "publish",
+          "missing"
+        ],
+        "title": "HuisstijlPlan"
+      },
+      "HuisstijlRequest": {
+        "properties": {
+          "apply": {
+            "type": "boolean",
+            "title": "Apply",
+            "description": "False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
+            "default": false
+          },
+          "hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostnames",
+            "description": "Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle."
+          }
+        },
+        "type": "object",
+        "title": "HuisstijlRequest",
+        "description": "Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."
+      },
+      "HuisstijlStack": {
+        "properties": {
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "styles",
+          "scripts"
+        ],
+        "title": "HuisstijlStack"
       },
       "ImportedTheme": {
         "properties": {
