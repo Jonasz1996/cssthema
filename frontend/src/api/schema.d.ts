@@ -4760,7 +4760,7 @@ export interface operations {
                 service_id?: string | null;
                 tag?: string | null;
                 include_deleted?: boolean;
-                sort?: "-updated_at" | "name" | "-created_at";
+                sort?: "-updated_at" | "name" | "-created_at" | "-size";
                 limit?: number;
                 cursor?: string | null;
             };

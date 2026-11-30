@@ -198,5 +198,6 @@
   "csv": "CSV ({count})",
   "csvHint": "The loaded list (with search and filters) as CSV, to open in a spreadsheet. Scroll down first to load more themes.",
   "pageChanged": "page changed",
-  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor.",
+  "sortSize": "Largest first"
 }

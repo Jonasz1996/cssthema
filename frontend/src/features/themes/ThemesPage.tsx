@@ -62,6 +62,7 @@ const SORT_LABELS: Record<(typeof THEME_SORTS)[number], MessageKey> = {
   "-updated_at": "themes.sortUpdated",
   name: "themes.sortName",
   "-created_at": "themes.sortCreated",
+  "-size": "themes.sortSize",
 };
 
 interface PendingDelete {

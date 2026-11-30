@@ -314,7 +314,7 @@ class LocalImportResult(BaseModel):
 
 ImportConflict = Literal["rename", "new_version", "fail"]
 ExportFormat = Literal["css", "bundle", "userstyle"]
-SortOrder = Literal["-updated_at", "name", "-created_at"]
+SortOrder = Literal["-updated_at", "name", "-created_at", "-size"]
 
 
 class AiProposalRequest(BaseModel):
