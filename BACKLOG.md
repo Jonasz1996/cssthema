@@ -36,7 +36,7 @@ Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R
 |---|---|---|---|---|
 | R6-1 | CHANGELOG: ronde 5 in "Nog niet uitgebracht"; BACKLOG ronde 6. | docs | ✅ | #130 |
 | R6-2 | Thema's: een selectie in één keer naar de prullenbak (met bevestiging; terug via "Verwijderd"). Handig samen met het filter "Op geen enkele host". | feature | ✅ | #131 |
-| R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ✅ | #PRNR |
+| R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ✅ | #132 |
 | R6-4 | Beheer: API-keys die 90 dagen niet gebruikt zijn, markeren (kandidaat om in te trekken). | security | ⏳ | |
 | R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ⏳ | |
 | R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ⏳ | |
