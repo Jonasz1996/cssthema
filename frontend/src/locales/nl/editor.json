@@ -306,5 +306,6 @@
   "analysisIds": "Id's",
   "analysisVariables": "CSS-variabelen",
   "analysisCounts": "{classes} classes, {ids} id's, {variables} variabelen",
-  "analysisNone": "Niets gevonden."
+  "analysisNone": "Niets gevonden.",
+  "previewSourceAgent": "{host} · van ClusterForge"
 }
