@@ -312,10 +312,11 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
   Meldingen buiten het dashboard:
   - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
   - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
-  - **Webhook.** Geef de URL van een Discord-, Gotify-, ntfy- of n8n-webhook mee aan install.sh, tussen enkele aanhalingstekens (URL's bevatten vaak `&` of `?`). Kopieer de URL uit die dienst en zet hem op de plaats van `https://ntfy.sh/cssthema-meldingen` (dat is alleen een voorbeeld):
+  - **Webhook.** Kopieer de webhook-URL uit Discord, Gotify, ntfy of n8n en zet hem in de eerste regel hieronder, tussen de enkele aanhalingstekens, op de plaats van `plak-hier-je-url`. Draai dan beide regels. Laat je `plak-hier-je-url` staan, dan stopt install.sh met een foutmelding en verandert er niets.
 
     ```
-    HOST_CHECK_WEBHOOK_URL='https://ntfy.sh/cssthema-meldingen' bash /opt/cssthema/deploy/debian/install.sh
+    WEBHOOK='plak-hier-je-url'
+    HOST_CHECK_WEBHOOK_URL="$WEBHOOK" bash /opt/cssthema/deploy/debian/install.sh
     ```
 
     Weghalen: `HOST_CHECK_WEBHOOK_URL=uit bash /opt/cssthema/deploy/debian/install.sh`. Om de controle bv. elk uur te laten lopen: `HOST_CHECK_INTERVAL_MINUTES=60 bash /opt/cssthema/deploy/debian/install.sh` (`0` = alleen met de knop). cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
