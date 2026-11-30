@@ -729,6 +729,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/npm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard) */
+        post: operations["hosts_npm_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/huisstijl": {
         parameters: {
             query?: never;
@@ -1314,6 +1331,31 @@ export interface components {
          * @enum {string}
          */
         ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read" | "snapshots:push";
+        /** AppDetection */
+        AppDetection: {
+            /**
+             * Key
+             * @description proxmox, pbs, opnsense, authentik, nextcloud, …
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Score
+             * @description Hoe zeker: punten van de herkenning (minstens 3).
+             */
+            score: number;
+            /**
+             * Pitfalls
+             * @description Bekende valkuilen bij een thema voor deze app.
+             */
+            pitfalls: string[];
+            /**
+             * Root Selectors
+             * @description Goede startpunten voor selectors.
+             */
+            root_selectors: string[];
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -2101,10 +2143,21 @@ export interface components {
              */
             apply: boolean;
             /**
+             * Remove
+             * @description True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).
+             * @default false
+             */
+            remove: boolean;
+            /**
              * Hostnames
              * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
              */
             hostnames?: string[] | null;
+            /**
+             * Extra Hostnames
+             * @description Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).
+             */
+            extra_hostnames?: string[] | null;
         };
         /** HuisstijlStack */
         HuisstijlStack: {
@@ -2357,6 +2410,77 @@ export interface components {
             otpauth_uri: string;
             /** Qr Svg */
             qr_svg: string;
+        };
+        /**
+         * NpmFetchRequest
+         * @description Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard.
+         */
+        NpmFetchRequest: {
+            /**
+             * Base Url
+             * @description Adres van de beheerpagina van NPM.
+             * @example http://192.168.1.10:81
+             */
+            base_url: string;
+            /**
+             * Identity
+             * @description E-mailadres in NPM.
+             * @default
+             */
+            identity: string;
+            /**
+             * Secret
+             * @description Wachtwoord (niet bewaard).
+             * @default
+             */
+            secret: string;
+            /**
+             * Challenge Token
+             * @description Uit het eerste antwoord als NPM 2FA vraagt.
+             */
+            challenge_token?: string | null;
+            /**
+             * Code
+             * @description Code uit de authenticator-app (bij 2FA).
+             */
+            code?: string | null;
+        };
+        /** NpmFetchResult */
+        NpmFetchResult: {
+            /**
+             * Requires 2Fa
+             * @description True: stuur hetzelfde verzoek met `code` en dit token.
+             */
+            requires_2fa: boolean;
+            /** Challenge Token */
+            challenge_token: string | null;
+            /** Hosts */
+            hosts: components["schemas"]["NpmProxyHost"][];
+        };
+        /** NpmProxyHost */
+        NpmProxyHost: {
+            /** Id */
+            id: number;
+            /** Hostnames */
+            hostnames: string[];
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Forward
+             * @example http://192.168.114.20:8006
+             */
+            forward: string;
+            /**
+             * Rule
+             * @description `active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
+             * @enum {string}
+             */
+            rule: "active" | "old" | "none";
+            /**
+             * Excluded
+             * @description Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).
+             */
+            excluded: boolean;
         };
         /** PageUploadResult */
         PageUploadResult: {
@@ -2617,6 +2741,8 @@ export interface components {
             id: string;
             /** Hostname */
             hostname: string;
+            /** @description Herkende app (fase 2.8), of null. */
+            app: components["schemas"]["AppDetection"] | null;
             /** Frameworks */
             frameworks: string[];
             /** Class Count */
@@ -2757,6 +2883,11 @@ export interface components {
             has_document: boolean;
             /** Frameworks */
             frameworks: string[];
+            /**
+             * App
+             * @description Herkende app (sleutel), of null.
+             */
+            app?: string | null;
             /** Class Count */
             class_count: number;
             /** Has Shadow Dom */
@@ -5536,6 +5667,57 @@ export interface operations {
             };
             /** @description Interne fout */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_npm_fetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NpmFetchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NpmFetchResult"];
+                };
+            };
+            /** @description `npm_login_failed` of `validation_error` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `npm_unavailable` */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
