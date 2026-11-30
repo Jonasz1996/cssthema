@@ -45,14 +45,16 @@ AGENT_PUSH_LIMIT = 600
 AGENT_PUSH_WINDOW = 300
 
 
-async def _start_drift_check(request: Request, ctx: Ctx) -> None:
+async def _start_drift_check(request: Request, ctx: Ctx) -> bool:
+    """Start de thema-controle; False als er al een liep (of ze niet kon starten)."""
     state = request.app.state
     try:
-        await host_health.start_check(
+        return await host_health.start_check(
             state.sessionmaker, ctx.delivery.redis, ctx.settings, state.background_tasks
         )
     except Exception:
         log.warning("agent_drift_check_not_started", exc_info=True)
+        return False
 
 
 async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
@@ -187,9 +189,10 @@ async def push_agent_snapshot(
         ctx, file.filename or "index.zip", data, hostname, page or "start", agent=agent
     )
     if not result.unchanged:
-        # De app veranderde (meestal een update): de drift-check meteen draaien in plaats van
-        # op de volgende ronde te wachten. Loopt er al een, dan neemt die het mee.
-        await _start_drift_check(request, ctx)
+        # De app veranderde (meestal een update, ClusterForge deployde net): de thema-controle
+        # meteen draaien in plaats van op de volgende ronde te wachten (B9, #91). Loopt er al
+        # een, dan neemt die het mee.
+        result.host_check_started = await _start_drift_check(request, ctx)
     return result
 
 

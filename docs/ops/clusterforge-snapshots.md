@@ -146,3 +146,12 @@ alle diensten te zien die daarop draaien. De filterknoppen tonen hoeveel dienste
 
 Key intrekken in **Beheer** → **API-keys**: ClusterForge krijgt dan 401 en toont dat bij
 de app. De snapshots blijven op Services staan.
+
+## Thema-controle meteen na een app-update
+
+Levert een agent een pagina aan die anders is dan de vorige keer (bv. na een update van de app
+via ClusterForge), dan start cssthema meteen de thema-controle van alle hosts, in plaats van te
+wachten op de volgende ronde (standaard elke 6 uur). Breekt de update het thema, dan zie je dat
+dus binnen enkele minuten op de pagina Hosts, en in je webhook of Zabbix. Het antwoord aan de
+agent zegt het in `host_check_started`. Loopt er al een controle, dan start er geen tweede.
+

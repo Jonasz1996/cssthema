@@ -22,7 +22,7 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B6 | Security: Content-Security-Policy voor het dashboard (de andere headers staan er al), getest met de preview-iframe en Monaco. | security | 🟰 | #64 (andere werkstroom) |
 | B7 | Export als **userstyle** (`.user.css` voor Stylus) per host, voor apps waar proxy-injectie niet kan (CSP, Shadow DOM). Vergelijkbare tools (Stylus, theme.park) bieden dat ook. | feature | 🟰 | #68 (andere werkstroom) |
 | B8 | Performance: de publieke CSS gecomprimeerd opslaan (gzip) zodat nginx hem niet bij elke aanvraag opnieuw comprimeert; meten met een test. | performance | ⏳ | |
-| B9 | ClusterForge: na een app-deploy via ClusterForge meteen de thema-controle voor die host starten (webhook vanuit de agent), zodat een kapot thema niet pas na 6 uur opvalt. | integratie | ⏳ | |
+| B9 | ClusterForge: levert een agent een veranderde pagina aan (bv. na een app-update), dan start de thema-controle meteen in plaats van pas na 6 uur. | integratie | ✅ | #82 |
 | B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ✅ | #78 |
 | B11 | Tests: e2e-rooktest voor de verplichte login op het LAN (#60) en voor de bulk-drafts (#61) tegen de productiebuild. | tests | ⏳ | |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |

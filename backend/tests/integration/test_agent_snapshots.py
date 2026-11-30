@@ -11,7 +11,17 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from cssthema.services import host_health
 from tests.integration.api_helpers import Api
+
+
+@pytest.fixture(autouse=True)
+async def no_real_host_check(api: Api) -> Any:
+    """Een veranderde pagina start de thema-controle; in de tests nooit echt (geen netwerk)."""
+    redis = api.app.state.redis
+    await redis.set(host_health.CHECK_LOCK_KEY, "1")
+    yield
+    await redis.delete(host_health.CHECK_LOCK_KEY)
 
 
 def host() -> str:
@@ -316,25 +326,30 @@ async def test_changes_list_classes_that_came_and_went_in_the_html(api: Api) -> 
     assert changes["unified"] == ""
 
 
-async def test_changed_page_starts_the_drift_check(
+async def test_a_changed_page_starts_the_theme_check(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cssthema.services import host_health
+    calls: list[str] = []
 
-    started: list[bool] = []
-
-    async def fake_start(*_: Any) -> bool:
-        started.append(True)
+    async def fake_start(*args: Any) -> bool:
+        calls.append("start")
         return True
 
     monkeypatch.setattr(host_health, "start_check", fake_start)
     name = host()
-    await push(api, name, agent_zip())
-    assert len(started) == 1
-    await push(api, name, agent_zip())  # ongewijzigd: geen controle
-    assert len(started) == 1
-    await push(api, name, agent_zip(".kaart{color:blue}"))
-    assert len(started) == 2
+    first = await push(api, name, agent_zip())
+    assert first["host_check_started"] is True
+    same = await push(api, name, agent_zip())
+    assert same["unchanged"] is True and same["host_check_started"] is False
+    changed = await push(api, name, agent_zip(".kaart{color:blue}"))
+    assert changed["host_check_started"] is True
+    assert calls == ["start", "start"]
+
+
+async def test_no_second_check_while_one_runs(api: Api) -> None:
+    # De autouse-fixture houdt het slot vast: dan start er geen tweede controle.
+    result = await push(api, host(), agent_zip())
+    assert result["host_check_started"] is False
 
 
 async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) -> None:
