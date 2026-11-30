@@ -81,6 +81,10 @@ describe("HostsPage", () => {
       screen.getByText(/los op server-niveau: nooit binnen een location \//),
     ).toBeInTheDocument();
     expect(screen.getByText(/Nooit voor een wachtwoordkluis/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Koppelingen voor regel.py" })).toHaveAttribute(
+      "href",
+      "/api/v1/hosts/npm-config/overview",
+    );
     const never = within(screen.getByRole("list", { name: "Hosts die nooit iets krijgen" }));
     expect(never.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "auth.example",
@@ -570,6 +574,171 @@ describe("HostsPage", () => {
         tone: "ok",
         text: "Hosts zonder eigen koppeling vergeten.",
       });
+    });
+  });
+  it("toont het vaste NPM-blok per host en wisselt van variant", async () => {
+    const seen: string[] = [];
+    const api = server().on("GET", "/api/v1/hosts/npm-config", ({ url }) => {
+      const variant = url.searchParams.get("variant") ?? "main";
+      seen.push(`${url.searchParams.get("hostname")}:${variant}`);
+      const href =
+        variant === "main" ? "https://css.example/alg-proxmox.css" : "/alg-thema/alg-proxmox.css";
+      return json({
+        hostname: "proxmox.example",
+        matched: "proxmox.example",
+        enabled: true,
+        excluded: false,
+        variant,
+        styles: ["algemeen", "alg-proxmox"],
+        scripts: [],
+        fingerprint: "0123abcd",
+        block: `# cssthema: proxmox.example (vaste links)\nsub_filter '</head>' '<link rel="stylesheet" href="${href}"></head>';\n# /cssthema\n`,
+        reason: "",
+      });
+    });
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    const [first, second] = rows();
+    expect(
+      within(first!).queryByRole("button", { name: /NPM-config van/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      within(second!).getByRole("button", { name: "NPM-config van proxmox.example kopiëren" }),
+    );
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "NPM-config voor proxmox.example" }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
+        "https://css.example/alg-proxmox.css",
+      ),
+    );
+    expect(dialog.getByText(/eigen koppeling/)).toBeInTheDocument();
+    fireEvent.change(dialog.getByLabelText("Variant"), { target: { value: "own_domain" } });
+    await waitFor(() =>
+      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
+        "/alg-thema/alg-proxmox.css",
+      ),
+    );
+    expect(seen).toEqual(["proxmox.example:main", "proxmox.example:own_domain"]);
+  });
+
+  it("legt uit waarom een host geen NPM-blok krijgt", async () => {
+    const api = server().on("GET", "/api/v1/hosts/npm-config", () =>
+      json({
+        hostname: "vault.example",
+        matched: "vault.example",
+        enabled: false,
+        excluded: false,
+        variant: "main",
+        styles: ["nord"],
+        scripts: [],
+        fingerprint: "0123abcd",
+        block: "",
+        reason: "De koppeling vault.example staat uit.",
+      }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.click(screen.getByRole("button", { name: "NPM-config van vault.example kopiëren" }));
+    expect(await screen.findByText("De koppeling vault.example staat uit.")).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "NPM-config voor vault.example" }));
+    expect(dialog.getByRole("button", { name: "Blok kopiëren" })).toBeDisabled();
+  });
+
+  it("huisstijl: droge run, dan toepassen op de getoonde hosts", async () => {
+    const plan = {
+      applied: false,
+      hosts: [
+        {
+          hostname: "proxmox.example",
+          action: "update",
+          app: "Proxmox VE",
+          before: { styles: ["algemeen", "alg-proxmox"], scripts: [] },
+          after: { styles: ["algemeen", "huisstijl", "alg-proxmox", "hs-proxmox"], scripts: [] },
+          reason: null,
+        },
+        {
+          hostname: "authentik.example",
+          action: "skip",
+          app: "Authentik",
+          before: null,
+          after: null,
+          reason: "Brand CSS",
+        },
+      ],
+      publish: ["huisstijl", "hs-proxmox"],
+      missing: [],
+    };
+    const api = server().on("POST", "/api/v1/hosts/huisstijl", ({ body }) =>
+      json({ ...plan, applied: (body as { apply: boolean }).apply }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+
+    fireEvent.click(screen.getByRole("button", { name: /Huisstijl op alle hosts/ }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Huisstijl op alle hosts" }));
+    expect(await dialog.findByText("+hs-proxmox")).toBeInTheDocument();
+    expect(dialog.queryByText("authentik.example")).not.toBeInTheDocument();
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[0]?.body).toEqual({
+      apply: false,
+      remove: false,
+      extra_hostnames: null,
+    });
+
+    fireEvent.click(dialog.getByRole("button", { name: "Toepassen op 1 host" }));
+    await waitFor(() => expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")).toHaveLength(2));
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[1]?.body).toEqual({
+      apply: true,
+      remove: false,
+      hostnames: ["proxmox.example"],
+      extra_hostnames: null,
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("uit NPM: vraagt de 2FA-code en toont de staat van de regel", async () => {
+    const api = server().on("POST", "/api/v1/hosts/npm", ({ body }) =>
+      (body as { code: string | null }).code
+        ? json({
+            requires_2fa: false,
+            challenge_token: null,
+            hosts: [
+              {
+                id: 1,
+                hostnames: ["jellyfin.example"],
+                enabled: true,
+                forward: "http://10.0.0.5:8096",
+                rule: "none",
+                excluded: false,
+              },
+            ],
+          })
+        : json({ requires_2fa: true, challenge_token: "ch", hosts: [] }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+
+    fireEvent.click(screen.getByRole("button", { name: /Uit NPM/ }));
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Proxy hosts uit Nginx Proxy Manager" }),
+    );
+    fireEvent.change(dialog.getByLabelText("Adres van de NPM-beheerpagina"), {
+      target: { value: "http://npm.lan:81" },
+    });
+    fireEvent.change(dialog.getByLabelText("E-mailadres"), { target: { value: "a@b.be" } });
+    fireEvent.change(dialog.getByLabelText("Wachtwoord"), { target: { value: "geheim" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Ophalen" }));
+
+    const codeField = await dialog.findByLabelText("Code uit je authenticator-app");
+    fireEvent.change(codeField, { target: { value: "123 456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Code bevestigen" }));
+
+    expect(await dialog.findByText("jellyfin.example")).toBeInTheDocument();
+    expect(dialog.getByText("geen regel")).toBeInTheDocument();
+    expect(api.callsTo("POST", "/api/v1/hosts/npm")[1]?.body).toMatchObject({
+      challenge_token: "ch",
+      code: "123456",
     });
   });
 });

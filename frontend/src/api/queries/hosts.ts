@@ -16,9 +16,12 @@ import type {
   HostHealthOverview,
   HostImportRequest,
   HostImportResult,
+  HostNpmConfig,
   HostOptions,
   HuisstijlPlan,
   HuisstijlRequest,
+  NpmFetchRequest,
+  NpmFetchResult,
 } from "../types";
 import { hostKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
@@ -72,6 +75,19 @@ export async function importHosts(body: HostImportRequest): Promise<HostImportRe
   return data;
 }
 
+export type NpmVariant = HostNpmConfig["variant"];
+
+export async function fetchNpmConfig(
+  hostname: string,
+  variant: NpmVariant,
+  signal?: AbortSignal,
+): Promise<HostNpmConfig> {
+  const { data } = await send(
+    api.GET("/api/v1/hosts/npm-config", { params: { query: { hostname, variant } }, signal }),
+  );
+  return data;
+}
+
 export async function fetchHostHealth(signal?: AbortSignal): Promise<HostHealthOverview> {
   const { data } = await send(api.GET("/api/v1/hosts/health", { signal }));
   return data;
@@ -102,6 +118,11 @@ export async function bulkHosts(body: HostBulkRequest): Promise<HostBulkResult> 
 
 export async function huisstijlHosts(body: HuisstijlRequest): Promise<HuisstijlPlan> {
   const { data } = await send(api.POST("/api/v1/hosts/huisstijl", { body }));
+  return data;
+}
+
+export async function fetchNpmHosts(body: NpmFetchRequest): Promise<NpmFetchResult> {
+  const { data } = await send(api.POST("/api/v1/hosts/npm", { body }));
   return data;
 }
 
@@ -168,6 +189,16 @@ export function useHosts(options: QueryHookOptions = {}) {
 /** Te kiezen thema's en scripts, en de `sub_filter`-regel voor NPM. */
 export function useHostOptions(options: QueryHookOptions = {}) {
   return useQuery({ ...hostQueries.options(), ...options });
+}
+
+/** Het vaste Advanced-blok voor één host (knop "NPM-config kopiëren"). */
+export function useNpmConfig(hostname: string | null, variant: NpmVariant) {
+  return useQuery({
+    queryKey: hostKeys.npmConfig(hostname ?? "", variant),
+    queryFn: ({ signal }) => fetchNpmConfig(hostname ?? "", variant, signal),
+    enabled: hostname !== null,
+    retry: shouldRetry,
+  });
 }
 
 /** Per host: laatst geladen, ontbrekende onderdelen en de laatste controle. */
@@ -257,6 +288,14 @@ export function useHuisstijlHosts() {
       if (plan.applied) refreshHosts(queryClient);
     },
   });
+}
+
+/**
+ * `POST /hosts/npm`: inloggen bij NPM (met 2FA) en de proxy hosts lezen; niets wordt bewaard.
+ * Fouten: 422 `npm_login_failed`, 502 `npm_unavailable`.
+ */
+export function useNpmHosts() {
+  return useMutation<NpmFetchResult, ApiError, NpmFetchRequest>({ mutationFn: fetchNpmHosts });
 }
 
 /** `POST /hosts`. Fouten: 409 `host_conflict`, 422 `validation_error` (veldfouten). */

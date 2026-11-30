@@ -1665,6 +1665,89 @@
         }
       }
     },
+    "/api/v1/themes/{theme_id}/ai-voorstel": {
+      "post": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "CSS-voorstel van Claude voor de app op een snapshot (slaat niets op)",
+        "operationId": "themes_ai_proposal",
+        "parameters": [
+          {
+            "name": "theme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Theme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProposal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thema niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}/lint": {
       "post": {
         "tags": [
@@ -2239,7 +2322,8 @@
             "schema": {
               "enum": [
                 "css",
-                "bundle"
+                "bundle",
+                "userstyle"
               ],
               "type": "string",
               "default": "css",
@@ -2265,6 +2349,25 @@
               "title": "Version"
             },
             "description": "Alleen bij `format=css`; standaard de live versie."
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 253
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+              "title": "Domain"
+            },
+            "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst."
           }
         ],
         "responses": {
@@ -2305,7 +2408,7 @@
             }
           },
           "409": {
-            "description": "Nog niet gepubliceerd (format=css)",
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
             "content": {
               "application/json": {
                 "schema": {
@@ -2315,11 +2418,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Ongeldig domein (format=userstyle)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -2352,6 +2455,75 @@
           },
           "500": {
             "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Palet maken of dupliceren (`from_palette_id`)",
+        "operationId": "palettes_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaletteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Palette"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
             "content": {
               "application/json": {
                 "schema": {
@@ -2419,6 +2591,151 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Naam of tokens van een eigen palet wijzigen",
+        "operationId": "palettes_update",
+        "parameters": [
+          {
+            "name": "palette_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Palette Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaletteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Palette"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Eigen palet verwijderen (niet als een thema het gebruikt)",
+        "operationId": "palettes_delete",
+        "parameters": [
+          {
+            "name": "palette_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Palette Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -2848,6 +3165,105 @@
         }
       }
     },
+    "/api/v1/hosts/npm-config": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Vast Advanced-blok voor één proxy host: de thema's van zijn koppeling als losse links",
+        "description": "Alternatief voor de regel met `$host`: het blok noemt elk thema en script van de koppeling (of `*`) bij naam, zoals `<basis>/proxmox.css`. Na een wijziging op Hosts opnieuw kopiëren; de hostcontrole meldt een verouderd blok.",
+        "operationId": "hosts_npm_config",
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hostname"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "main",
+                "own_domain",
+                "own_domain_script"
+              ],
+              "type": "string",
+              "default": "main",
+              "title": "Variant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostNpmConfig"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosts/npm-config/overview": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Alle koppelingen voor `scripts/npm/regel.py --per-app`",
+        "operationId": "hosts_npm_overview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostNpmOverview"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/health": {
       "get": {
         "tags": [
@@ -3106,6 +3522,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosts/npm": {
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard)",
+        "operationId": "hosts_npm_fetch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NpmFetchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpmFetchResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`npm_login_failed` of `validation_error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`npm_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -3494,6 +3971,69 @@
           },
           "422": {
             "description": "URL niet op te halen of geweigerd",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshot_id}/refetch": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+        "operationId": "snapshots_refetch",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlImportResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geen URL-import, of niet op te halen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
             "content": {
               "application/json": {
                 "schema": {
@@ -4445,6 +4985,71 @@
         }
       }
     },
+    "/themes/{slug}.user.css": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+        "operationId": "public_theme_userstyle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De CSS",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "404": {
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Onbekend"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/{ref}.css": {
       "get": {
         "tags": [
@@ -4584,6 +5189,69 @@
   },
   "components": {
     "schemas": {
+      "AiProposal": {
+        "properties": {
+          "css": {
+            "type": "string",
+            "title": "Css"
+          },
+          "uitleg": {
+            "type": "string",
+            "title": "Uitleg"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "css",
+          "uitleg",
+          "model"
+        ],
+        "title": "AiProposal"
+      },
+      "AiProposalRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "huisstijl",
+              "nord",
+              "dracula",
+              "catppuccin",
+              "gruvbox",
+              "solarized",
+              "glassmorphism"
+            ],
+            "title": "Style",
+            "default": "huisstijl"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "AiProposalRequest"
+      },
       "AnalysisComponent": {
         "properties": {
           "name": {
@@ -4850,6 +5518,49 @@
         ],
         "title": "ApiKeyScope",
         "description": "Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes."
+      },
+      "AppDetection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "proxmox, pbs, opnsense, authentik, nextcloud, …"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Hoe zeker: punten van de herkenning (minstens 3)."
+          },
+          "pitfalls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pitfalls",
+            "description": "Bekende valkuilen bij een thema voor deze app."
+          },
+          "root_selectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Root Selectors",
+            "description": "Goede startpunten voor selectors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "score",
+          "pitfalls",
+          "root_selectors"
+        ],
+        "title": "AppDetection"
       },
       "AuditEntry": {
         "properties": {
@@ -5858,7 +6569,7 @@
           "code": {
             "type": "string",
             "title": "Code",
-            "description": "rule_active, old_rule, no_rule, csp_blocked, login, not_html, http_error, unreachable"
+            "description": "rule_active, per_app_rule, old_rule, no_rule, csp_blocked, login, not_html, http_error, unreachable"
           },
           "detail": {
             "type": "string",
@@ -5902,6 +6613,18 @@
               }
             ],
             "description": "Alleen als de pagina zelf gelezen kon worden (geen login)."
+          },
+          "per_app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per App",
+            "description": "Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina."
           }
         },
         "type": "object",
@@ -6375,6 +7098,131 @@
         ],
         "title": "HostImportSkipped"
       },
+      "HostNpmConfig": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "matched": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched",
+            "description": "De koppeling die geldt: de host zelf, `*`, of null (geen koppeling)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "DASHBOARD_HOST, CSS-domein of EXCLUDED_HOSTS."
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "main",
+              "own_domain",
+              "own_domain_script"
+            ],
+            "title": "Variant"
+          },
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts",
+            "description": "Wat de koppeling heeft; zie `block` voor wat erin staat."
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint",
+            "description": "Staat in het blok; de hostcontrole vergelijkt hem."
+          },
+          "block": {
+            "type": "string",
+            "title": "Block",
+            "description": "Het blok voor Advanced (server-niveau), tussen `# cssthema…` en `# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "matched",
+          "enabled",
+          "excluded",
+          "variant",
+          "styles",
+          "scripts",
+          "fingerprint",
+          "block"
+        ],
+        "title": "HostNpmConfig",
+        "description": "Het vaste Advanced-blok voor één proxy host (knop \"NPM-config kopiëren\")."
+      },
+      "HostNpmOverview": {
+        "properties": {
+          "public_base_url": {
+            "type": "string",
+            "title": "Public Base Url"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostResolved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "De koppeling `*`, of null."
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/HostResolved"
+            },
+            "type": "array",
+            "title": "Hosts",
+            "description": "Elke eigen koppeling (zonder `*`)."
+          },
+          "excluded_hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Hosts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_base_url",
+          "default",
+          "hosts",
+          "excluded_hosts"
+        ],
+        "title": "HostNpmOverview",
+        "description": "Alle koppelingen zoals `regel.py --per-app` ze nodig heeft."
+      },
       "HostOptions": {
         "properties": {
           "styles": {
@@ -6425,6 +7273,45 @@
           "snippet_own_domain"
         ],
         "title": "HostOptions"
+      },
+      "HostResolved": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "enabled",
+          "styles",
+          "scripts",
+          "fingerprint"
+        ],
+        "title": "HostResolved"
       },
       "HuisstijlHost": {
         "properties": {
@@ -6548,6 +7435,12 @@
             "description": "False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
             "default": false
           },
+          "remove": {
+            "type": "boolean",
+            "title": "Remove",
+            "description": "True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).",
+            "default": false
+          },
           "hostnames": {
             "anyOf": [
               {
@@ -6563,6 +7456,22 @@
             ],
             "title": "Hostnames",
             "description": "Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle."
+          },
+          "extra_hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Hostnames",
+            "description": "Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM)."
           }
         },
         "type": "object",
@@ -7241,6 +8150,11 @@
           "css_max_bytes": {
             "type": "integer",
             "title": "Css Max Bytes"
+          },
+          "ai_enabled": {
+            "type": "boolean",
+            "title": "Ai Enabled",
+            "default": false
           }
         },
         "type": "object",
@@ -7289,6 +8203,150 @@
           "qr_svg"
         ],
         "title": "MfaStart"
+      },
+      "NpmFetchRequest": {
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Base Url",
+            "description": "Adres van de beheerpagina van NPM.",
+            "examples": [
+              "http://192.168.1.10:81"
+            ]
+          },
+          "identity": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Identity",
+            "description": "E-mailadres in NPM.",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Secret",
+            "description": "Wachtwoord (niet bewaard).",
+            "default": ""
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token",
+            "description": "Uit het eerste antwoord als NPM 2FA vraagt."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "Code uit de authenticator-app (bij 2FA)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_url"
+        ],
+        "title": "NpmFetchRequest",
+        "description": "Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard."
+      },
+      "NpmFetchResult": {
+        "properties": {
+          "requires_2fa": {
+            "type": "boolean",
+            "title": "Requires 2Fa",
+            "description": "True: stuur hetzelfde verzoek met `code` en dit token."
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/NpmProxyHost"
+            },
+            "type": "array",
+            "title": "Hosts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requires_2fa",
+          "challenge_token",
+          "hosts"
+        ],
+        "title": "NpmFetchResult"
+      },
+      "NpmProxyHost": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "hostnames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hostnames"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "forward": {
+            "type": "string",
+            "title": "Forward",
+            "examples": [
+              "http://192.168.114.20:8006"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "active",
+              "old",
+              "none"
+            ],
+            "title": "Rule",
+            "description": "`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel."
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "hostnames",
+          "enabled",
+          "forward",
+          "rule",
+          "excluded"
+        ],
+        "title": "NpmProxyHost"
       },
       "PageUploadResult": {
         "properties": {
@@ -7418,6 +8476,95 @@
           "created_at"
         ],
         "title": "Palette"
+      },
+      "PaletteCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Leeg: uit de naam."
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens",
+            "description": "Leeg met `from_palette_id`: de tokens van dat palet."
+          },
+          "from_palette_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Palette Id",
+            "description": "Dupliceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "PaletteCreate"
+      },
+      "PaletteUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          }
+        },
+        "type": "object",
+        "title": "PaletteUpdate"
       },
       "PasswordChange": {
         "properties": {
@@ -7846,6 +8993,17 @@
             "type": "string",
             "title": "Hostname"
           },
+          "app": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppDetection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Herkende app (fase 2.8), of null."
+          },
           "frameworks": {
             "items": {
               "type": "string"
@@ -7909,6 +9067,7 @@
         "required": [
           "id",
           "hostname",
+          "app",
           "frameworks",
           "class_count",
           "id_count",
@@ -8033,6 +9192,18 @@
             "type": "array",
             "title": "Frameworks"
           },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "Herkende app (sleutel), of null."
+          },
           "class_count": {
             "type": "integer",
             "title": "Class Count"
@@ -8091,6 +9262,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Imported At"
+          },
+          "refetchable": {
+            "type": "boolean",
+            "title": "Refetchable",
+            "description": "Via URL geïmporteerd: opnieuw op te halen met één klik.",
+            "default": false
           }
         },
         "type": "object",
