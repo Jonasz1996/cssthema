@@ -192,7 +192,15 @@ describe("ServicesPage", () => {
     const tag = npmCard.getByText("ClusterForge · npm 2.12.3");
     expect(tag.getAttribute("title")).toContain("node npm1 (cluster npm), pad /login");
     expect(npmCard.getByText(/ClusterForge controleerde 10 min/)).toBeInTheDocument();
+    expect(npmCard.getByTestId("agent-changed")).toHaveTextContent(/pagina veranderd 10 uur/);
     expect(card("Proxmox").queryByText(/ClusterForge/)).not.toBeInTheDocument();
+    expect(npmCard.queryByTestId("agent-stale")).toBeNull();
+
+    const filters = within(screen.getByRole("group", { name: "Filter op snapshot" }));
+    fireEvent.click(filters.getByRole("button", { name: "Van ClusterForge" }));
+    expect(screen.getAllByRole("article").map((el) => el.getAttribute("data-service"))).toEqual([
+      "npm",
+    ]);
   });
 
   it("zoekt op naam en hostnaam en filtert op met of zonder snapshot", async () => {
@@ -233,6 +241,86 @@ describe("ServicesPage", () => {
 
     fireEvent.change(search, { target: { value: "vault" } });
     expect(screen.getByText("Geen service gevonden voor “vault”.")).toBeInTheDocument();
+  });
+
+  it("zegt het als ClusterForge een dienst drie dagen niet meer controleerde", async () => {
+    const old = makeServiceSummary({
+      id: testId(5),
+      name: "Oud",
+      slug: "oud",
+      hostname: "oud.example",
+      snapshots: [
+        makeSnapshotSummary({
+          id: testId(51),
+          screenshots: {},
+          agent: {
+            system: "clusterforge",
+            app: "oud",
+            app_version: null,
+            node: "n1",
+            cluster: null,
+            path: "/",
+            checked_at: minutesAgo(5 * 24 * 60),
+            changed_at: minutesAgo(9 * 24 * 60),
+          },
+        }),
+      ],
+    });
+    renderPage(<ServicesPage />, { path: "/services", server: server([old]) });
+    await screen.findByRole("article", { name: "Oud" });
+    expect(card("Oud").getByTestId("agent-stale")).toHaveTextContent("niet meer gezien");
+  });
+
+  it("toont wat er aan de CSS veranderde na een app-update", async () => {
+    const start = makeSnapshotSummary({ id: testId(61), page: "start", screenshots: {} });
+    const vorige = makeSnapshotSummary({ id: testId(62), page: "start-vorige", screenshots: {} });
+    const npm = makeServiceSummary({
+      id: testId(6),
+      name: "NPM",
+      slug: "npm",
+      hostname: "nginx.example",
+      snapshots: [start, vorige],
+    });
+    const srv = server([npm, proxmox]).on("GET", "/api/v1/snapshots/:id/changes", ({ params }) =>
+      json({
+        snapshot_id: params.id,
+        previous_id: vorige.id,
+        previous_version: "2.12.3",
+        version: "2.13.0",
+        unified:
+          "--- start-vorige\n+++ start\n@@ -1,2 +1,2 @@\n .kaart{\n-color:red;\n+color:blue;\n",
+        added: 1,
+        removed: 1,
+        truncated: false,
+      }),
+    );
+    renderPage(<ServicesPage />, { path: "/services", server: srv });
+    await screen.findByRole("article", { name: "NPM" });
+    expect(card("Proxmox").queryByRole("button", { name: /Wat veranderde/ })).toBeNull();
+    fireEvent.click(card("NPM").getByRole("button", { name: /Wat veranderde/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Wat veranderde: NPM · start" });
+    expect(await within(dialog).findByText("+color:blue;")).toBeInTheDocument();
+    expect(within(dialog).getByText("-color:red;")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Versie 2.12.3 → 2.13.0: 1 regels erbij, 1 weg");
+    expect(srv.callsTo("GET", `/api/v1/snapshots/${start.id}/changes`)).toHaveLength(1);
+  });
+
+  it("neemt zoekterm en filter uit de URL (link vanuit ClusterForge)", async () => {
+    renderPage(<ServicesPage />, {
+      path: "/services?q=graf&filter=with",
+      route: "/services",
+      server: server(),
+    });
+    await screen.findByRole("article", { name: "Grafana" });
+    expect(screen.getByRole("searchbox", { name: "Services zoeken" })).toHaveValue("graf");
+    const filters = within(screen.getByRole("group", { name: "Filter op snapshot" }));
+    expect(filters.getByRole("button", { name: "Met snapshot" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getAllByRole("article").map((el) => el.getAttribute("data-service"))).toEqual([
+      "grafana",
+    ]);
   });
 
   it("toont de screenshots groot, per stuk en naast elkaar", async () => {
