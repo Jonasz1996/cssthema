@@ -4,6 +4,21 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 6 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ◐ deze PR |
+| 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☐ |
+| 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☐ |
+| 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☐ |
+| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☐ |
+| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☐ |
+| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☐ |
+| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☐ |
+| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☐ |
+| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☐ |
+
 ## Ronde 5 (1/12 nacht)
 
 | # | Punt | Repo | Soort | Status |
@@ -12,12 +27,12 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ☑ #184 |
 | 47 | Tests: een key met alleen `snapshots:push` mag niet opruimen of "Wat veranderde" lezen | cssthema | security | ☑ #185 |
 | 48 | "Wat veranderde" downloaden als `.diff` | cssthema | UX | ☑ #186 |
-| 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ◐ deze PR |
-| 50 | Bij een 429 van cssthema de rest van de ronde stoppen in plaats van elke pagina te laten falen | ClusterForge | performance | ☐ |
-| 51 | Aandacht nodig (oranje) als de bewaarde key meer mag dan aanleveren | ClusterForge | security | ☐ |
-| 52 | Extra pagina's per host (`domein=/pad`) naast de algemene | ClusterForge | feature | ☐ |
-| 53 | Kolom Verstuurd en Gecontroleerd relatief ("3 u geleden"), exacte tijd in de tooltip | ClusterForge | UX | ☐ |
-| 54 | Docs: cssthema-paginas.md bijwerken voor rondes 4-5 | ClusterForge | docs | ☐ |
+| 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ☑ #188 |
+| 50 | Bij een 429 van cssthema de rest van de ronde stoppen in plaats van elke pagina te laten falen | ClusterForge | performance | ☑ CF #339 |
+| 51 | Aandacht nodig (oranje) als de bewaarde key meer mag dan aanleveren | ClusterForge | security | ☑ CF #340 |
+| 52 | Extra pagina's per host (`domein=/pad`) naast de algemene | ClusterForge | feature | ☑ CF #342 |
+| 53 | Kolom Verstuurd en Gecontroleerd relatief ("3 u geleden"), exacte tijd in de tooltip | ClusterForge | UX | ☑ CF #344 |
+| 54 | Docs: cssthema-paginas.md bijwerken voor rondes 4-5 | ClusterForge | docs | ☑ CF #345 |
 
 ## Ronde 4 (1/12 nacht)
 

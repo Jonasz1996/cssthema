@@ -7,6 +7,8 @@ import {
   makeHostHealth,
   makeHostHealthOverview,
   makeHostOptions,
+  makeServiceSummary,
+  makeSnapshotSummary,
   testId,
 } from "@/api/testing/fixtures";
 import type { HostBinding, HostHealthOverview, HostOptions } from "@/api/types";
@@ -62,6 +64,21 @@ async function unboundSection() {
 }
 
 describe("HostsPage", () => {
+  it("markeert hosts waarvan ClusterForge de pagina aanlevert, met een link naar de dienst", async () => {
+    const service = makeServiceSummary({
+      hostname: "Proxmox.example",
+      snapshots: [makeSnapshotSummary({ agent: { system: "clusterforge", app: "proxmox" } })],
+    });
+    const other = makeServiceSummary({ id: testId(9), hostname: "vault.example" });
+    renderPage(<HostsPage />, {
+      path: "/hosts",
+      server: server().on("GET", "/api/v1/services", () => json([service, other])),
+    });
+    const tag = await screen.findByTestId("host-clusterforge");
+    expect(tag).toHaveAttribute("href", "/services?q=proxmox.example&filter=clusterforge");
+    expect(screen.getAllByTestId("host-clusterforge")).toHaveLength(1);
+  });
+
   it("toont de regel voor NPM en de koppelingen, met * als Standaard", async () => {
     const options = makeHostOptions({
       snippet_own_domain_script:

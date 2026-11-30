@@ -245,6 +245,8 @@
   "huisstijlStyles": "themes",
   "huisstijlScripts": "scripts",
   "huisstijlNoScripts": "no script",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service",
   "npmConfigMissingTitle": "Not everything is on the server",
   "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}",
   "npm": "From NPM",

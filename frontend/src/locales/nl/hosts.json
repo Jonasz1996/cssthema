@@ -245,6 +245,8 @@
   "huisstijlStyles": "thema's",
   "huisstijlScripts": "scripts",
   "huisstijlNoScripts": "geen script",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst",
   "npmConfigMissingTitle": "Niet alles staat op de server",
   "npmConfigMissing": "Deze links geven 404 tot je ze publiceert of uit de koppeling haalt: {list}",
   "npm": "Uit NPM",
