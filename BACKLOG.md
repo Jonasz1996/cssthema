@@ -28,6 +28,24 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
 
+## Ronde 4
+
+Ronde 3 is af. Volgende punten, weer elk een eigen PR, gestapeld op R3-10 (#108). ClusterForge-
+integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #67).
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R4-1 | CHANGELOG: ronde 3 in "Nog niet uitgebracht"; BACKLOG ronde 4. | docs | ✅ | #110 |
+| R4-2 | Docs: "Bijwerken naar 1.1" voor na de merge: wat verandert er (login verplicht, nieuwe instellingen, Authentik-blueprints), in welke volgorde, en hoe terug. | docs / release | ⏳ | |
+| R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ⏳ | |
+| R4-4 | Thema's: op de kaart en in de editor tonen welke hosts het thema gebruiken. | UX | ⏳ | |
+| R4-5 | Hosts: zoekterm en "alleen problemen" in de URL; de dashboard-tegel met hostfouten opent die lijst. | UX | ⏳ | |
+| R4-6 | Editor: CSS opmaken (knop en Shift+Alt+F). | feature | ⏳ | |
+| R4-7 | Security: "Overal afmelden" voor je eigen account (alle sessies ongeldig). | security | ⏳ | |
+| R4-8 | Tests: minimale testdekking (coverage) voor de backend in CI. | tests | ⏳ | |
+| R4-9 | Thema's: zoeken in de CSS van alle thema's (bv. welk thema `.x-panel` gebruikt). | feature | ⏳ | |
+| R4-10 | Beheer: systeeminfo (PostgreSQL, Redis, vrije schijfruimte voor CSS en snapshots). | beheer | ⏳ | |
+
 ## Ronde 3
 
 Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
@@ -44,7 +62,7 @@ Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
 | R3-8 | Tests: toegankelijkheidscontrole (axe) in de e2e op de hoofdpagina's. | tests | ✅ | #106 |
 | R3-9 | Tests: e2e voor licht/donker per host (R2-9) en het e-mailvoorbeeld (R2-4). Ook de kleurvariant (R3-4). | tests | ✅ | #107 |
 | R3-10 | Beheer: de audit-log als CSV downloaden (filter op actie en periode). | feature | ✅ | #108 |
-| R3-11 | ClusterForge: op Services per app zien wanneer de agent laatst aanleverde en een waarschuwing als dat > 1 dag geleden is. | integratie | ⏳ | |
+| R3-11 | ClusterForge: op Services per app zien wanneer de agent laatst aanleverde en een waarschuwing als dat > 1 dag geleden is. 🟰 Gebouwd door de ClusterForge-werkstroom als #87 ("niet meer gezien" na 3 dagen); #109 gesloten als dubbel. | integratie | 🟰 | #87 |
 
 ## Ronde 2
 
