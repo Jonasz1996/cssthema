@@ -192,5 +192,7 @@
   "largeHint": "Larger than 500 KB: every app loads this on every page. Consider removing unused rules or splitting the theme.",
   "filterByTag": "Only themes tagged #{tag}",
   "tagFilter": "Tag #{tag}",
-  "tagFilterClear": "Remove tag filter #{tag}"
+  "tagFilterClear": "Remove tag filter #{tag}",
+  "pageChanged": "page changed",
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }

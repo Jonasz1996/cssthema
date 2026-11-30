@@ -209,6 +209,12 @@ describe("PreviewPane: bron van de preview", () => {
     const note = await screen.findByTestId("page-changed");
     expect(note).toHaveTextContent("De app-pagina veranderde na de publicatie");
     expect(note).toHaveTextContent("na versie 4");
+    // Ook in de keuzelijst gemarkeerd.
+    const labels = Array.from(picker().querySelectorAll("option"), (option) => option.text);
+    expect(labels.filter((label) => label.endsWith("· veranderd na publicatie"))).toHaveLength(1);
+    // Meteen naar "Wat veranderde" voor deze pagina.
+    fireEvent.click(screen.getByTestId("page-changed-diff"));
+    expect(await screen.findByText("Wat veranderde: npm.lan · start")).toBeInTheDocument();
     unmount();
 
     // Gepubliceerd na de laatste wijziging: geen melding.

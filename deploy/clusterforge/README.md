@@ -25,7 +25,7 @@ Twee manieren, allebei op Debian 13 in een Proxmox-LXC die ClusterForge maakt of
    | publieke_url | `https://cssthema.jbogaert.be` | Het CSS-domein in NPM |
    | vertrouwd | `192.168.0.0/16` | Je LAN en NPM mogen de api gebruiken |
    | nooit_thema | `authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be` | Hosts die nooit een thema krijgen |
-   | aanmelden | `geen` | `geen`, `lokaal` of `oidc` (docs/ops/authentik-login.md) |
+   | aanmelden | `lokaal` | `lokaal`, `oidc` of `geen` (open, afgeraden); de eerste installatie maakt `admin@cssthema` en toont het tijdelijke wachtwoord (docs/ops/accounts.md, docs/ops/authentik-login.md) |
 
 4. Uitrollen. ClusterForge meldt de node gezond als `cssthema-api`, `cssthema-worker`, nginx
    en `http://localhost/readyz` in orde zijn.
