@@ -24,7 +24,7 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B8 | Performance: de publieke CSS gecomprimeerd opslaan (gzip) zodat nginx hem niet bij elke aanvraag opnieuw comprimeert; meten met een test. | performance | ⏳ | |
 | B9 | ClusterForge: levert een agent een veranderde pagina aan (bv. na een app-update), dan start de thema-controle meteen in plaats van pas na 6 uur. | integratie | ✅ | #82 |
 | B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ✅ | #78 |
-| B11 | Tests: e2e-rooktest voor de verplichte login op het LAN (#60) en voor de bulk-drafts (#61) tegen de productiebuild. | tests | ⏳ | |
+| B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) heeft al unit- en integratietests; een e2e daarvoor vraagt een tweede api met login en staat bij de volgende ronde. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
 
