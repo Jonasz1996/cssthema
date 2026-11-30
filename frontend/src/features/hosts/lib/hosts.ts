@@ -113,6 +113,8 @@ export function healthLabelKey(health: HostHealth): MessageKey {
   if (health.excluded) return "hosts.statusExcluded";
   // Achter login (of niet gecontroleerd) en nooit geladen: dat laatste zegt het meest.
   if (health.stale && (!health.check || health.check.code === "login")) return "hosts.levelStale";
+  if (health.check?.drift?.status === "broken") return "hosts.driftBroken";
+  if (health.check?.drift?.status === "updated") return "hosts.driftUpdated";
   if (health.check) return CHECK_CODE_KEYS[health.check.code] ?? LEVEL_KEYS[health.check.level];
   if (health.missing_styles.length || health.missing_scripts.length) return "hosts.levelMissing";
   return LEVEL_KEYS[health.level];

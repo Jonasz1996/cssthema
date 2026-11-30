@@ -167,3 +167,29 @@ def test_check_hostnames_never_uses_seen_names_or_excluded_hosts() -> None:
     # Zonder (ingeschakelde) `*` krijgen diensten zonder eigen koppeling niets: niet controleren.
     assert check_hostnames([("*", False), ("a.be", True)], ["dienst.be"], set()) == ["a.be"]
     assert check_hostnames([("a.be", True)], ["dienst.be"], set()) == ["a.be"]
+
+
+async def test_check_keeps_the_page_for_the_drift_check() -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        html = (
+            '<script src="/main.123.js"></script>'
+            f'<link href="{BASE}/host/{request.url.host}.css"><div class="login-box"></div>'
+        )
+        return httpx.Response(200, headers={"Content-Type": "text/html"}, text=html)
+
+    async with client(httpx.MockTransport(handle)) as http:
+        result = await check_host(http, "app.jbogaert.be", BASE)
+    page = result["_page"]
+    assert page["assets"] == ["/main.123.js"]
+    assert ".login-box" in page["tokens"]
+
+
+def test_drift_changes_reports_new_things_once() -> None:
+    from cssthema.services.host_health import drift_changes
+
+    broken = {"drift": {"status": "broken", "missing": [".a"]}}
+    assert drift_changes({}, [("h", broken)]) == [("h", broken["drift"])]
+    assert drift_changes({"h": broken}, [("h", broken)]) == []
+    worse = {"drift": {"status": "broken", "missing": [".a", ".b"]}}
+    assert drift_changes({"h": broken}, [("h", worse)]) == [("h", worse["drift"])]
+    assert drift_changes({}, [("h", {"drift": {"status": "same"}})]) == []

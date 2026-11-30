@@ -18,6 +18,9 @@ from cssthema.schemas.hosts import (
     HostBulkRequest,
     HostBulkResult,
     HostCheckStarted,
+    HostDriftAccept,
+    HostDriftAccepted,
+    HostDriftOverview,
     HostHealthOverview,
     HostImportRequest,
     HostImportResult,
@@ -80,6 +83,33 @@ async def check_hosts(request: Request, ctx: Ctx) -> HostCheckStarted:
         request.app.state.background_tasks,
     )
     return HostCheckStarted(started=started)
+
+
+@router.get(
+    "/drift",
+    response_model=HostDriftOverview,
+    operation_id="hosts_drift",
+    summary="Hosts waar een app-update het thema breekt (of de app veranderde)",
+    description="Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.",
+)
+async def host_drift(ctx: Ctx) -> HostDriftOverview:
+    return await host_service.drift_overview(ctx)
+
+
+@router.post(
+    "/drift/accept",
+    response_model=HostDriftAccepted,
+    operation_id="hosts_drift_accept",
+    summary="De huidige pagina aanvaarden als nieuwe basis (melding wissen)",
+)
+async def accept_drift(data: HostDriftAccept, ctx: Ctx) -> HostDriftAccepted:
+    names = None
+    if data.hostnames is not None:
+        names = [
+            n.strip().lower() for n in data.hostnames if HOSTNAME_RE.fullmatch(n.strip().lower())
+        ]
+    accepted = await host_health.accept_drift(ctx.delivery.redis, names)
+    return HostDriftAccepted(accepted=accepted)
 
 
 @router.delete(

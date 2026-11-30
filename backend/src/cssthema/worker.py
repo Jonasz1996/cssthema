@@ -24,8 +24,11 @@ async def ping(ctx: dict[str, Any]) -> str:
 
 
 async def check_hosts(ctx: dict[str, Any]) -> int:
-    """Dagelijkse controle van alle hosts (stappenplan C3); ook via het dashboard te starten."""
-    return await host_health.run_check(ctx["sessionmaker"], ctx["app_redis"], ctx["settings"])
+    """Controle van alle hosts (stappenplan C3 + thema-drift), elke HOST_CHECK_INTERVAL_MINUTES;
+    ook via het dashboard te starten."""
+    return await host_health.run_check_if_due(
+        ctx["sessionmaker"], ctx["app_redis"], ctx["settings"]
+    )
 
 
 async def startup(ctx: dict[str, Any]) -> None:
@@ -47,7 +50,7 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [ping, check_hosts]
     cron_jobs: ClassVar[list[Any]] = [
-        cron(check_hosts, hour={6}, minute={15}, run_at_startup=False)
+        cron(check_hosts, minute={5, 20, 35, 50}, run_at_startup=False)
     ]
     on_startup = startup
     on_shutdown = shutdown
