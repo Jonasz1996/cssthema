@@ -68,7 +68,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
 | Gebruikers: rol, uitschakelen, aanmeldlog | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
-| API-keys met scopes, auditlog (2 jaar), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| API-keys met scopes, auditlog (2 jaar, als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 

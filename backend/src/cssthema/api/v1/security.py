@@ -1,6 +1,10 @@
 """API-keys (eigen keys; een Admin ziet ze allemaal) en de audit-log (alleen Admin)."""
 
+import csv
+import io
+import json
 import uuid
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response, status
@@ -8,7 +12,7 @@ from sqlalchemy import select
 
 from cssthema.api.deps import Ctx, CurrentUser, api_key_scopes
 from cssthema.api.errors import Problem, ProblemError
-from cssthema.db.models import AuditLog
+from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import ApiKeyScope, UserRole
 from cssthema.repositories import users as user_repo
 from cssthema.schemas.security import (
@@ -72,6 +76,81 @@ async def revoke_api_key(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+def _audit_reader(request: Request, user: User) -> None:
+    scopes = api_key_scopes(request)
+    if user.role != UserRole.ADMIN or (
+        scopes is not None and ApiKeyScope.AUDIT_READ.value not in scopes
+    ):
+        raise ProblemError(
+            403, "forbidden_role", "Alleen voor Admin", detail="De audit-log is voor Admins."
+        )
+
+
+AUDIT_EXPORT_MAX = 100_000
+AUDIT_CSV_COLUMNS = (
+    "id", "tijd", "wie", "via_api_key", "actie", "object", "object_id", "ip", "request_id",
+    "wijzigingen",
+)  # fmt: skip
+
+
+@router.get(
+    "/audit/export.csv",
+    operation_id="audit_export",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "De audit-log als CSV"}},
+    summary="De audit-log als CSV (R3-10), oudste eerst",
+)
+async def export_audit(
+    request: Request,
+    ctx: Ctx,
+    user: CurrentUser,
+    action: Annotated[str | None, Query(max_length=80)] = None,
+    since: Annotated[date | None, Query(description="Vanaf deze dag (UTC), inclusief")] = None,
+    until: Annotated[date | None, Query(description="Tot en met deze dag (UTC)")] = None,
+) -> Response:
+    """Admin, of een API-key met scope `audit:read`. Hoogstens 100 000 regels (de nieuwste)."""
+    _audit_reader(request, user)
+    query = select(AuditLog).order_by(AuditLog.id.desc()).limit(AUDIT_EXPORT_MAX)
+    if action:
+        query = query.where(AuditLog.action.startswith(action))
+    if since:
+        query = query.where(AuditLog.at >= datetime.combine(since, time.min, tzinfo=UTC))
+    if until:
+        end = datetime.combine(until + timedelta(days=1), time.min, tzinfo=UTC)
+        query = query.where(AuditLog.at < end)
+    rows = list(reversed((await ctx.session.scalars(query)).all()))
+    names = await user_repo.display_names(ctx.session, (row.actor_user_id for row in rows))
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(AUDIT_CSV_COLUMNS)
+    for row in rows:
+        writer.writerow(
+            [
+                row.id,
+                row.at.isoformat(),
+                _csv_safe(names.get(row.actor_user_id, "") if row.actor_user_id else ""),
+                row.actor_api_key_id or "",
+                row.action,
+                row.entity_type or "",
+                row.entity_id or "",
+                row.ip or "",
+                row.request_id or "",
+                _csv_safe(json.dumps(row.changes or {}, ensure_ascii=False, sort_keys=True)),
+            ]
+        )
+    filename = f"cssthema-audit-{datetime.now(UTC):%Y%m%d-%H%M}.csv"
+    return Response(
+        content="\ufeff" + out.getvalue(),  # BOM: Excel leest dan UTF-8
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+def _csv_safe(value: str) -> str:
+    """Geen formules in Excel/LibreOffice (CSV-injectie): een ' ervoor."""
+    return f"'{value}" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+
 @router.get("/audit", response_model=AuditPage, operation_id="audit_list")
 async def list_audit(
     request: Request,
@@ -83,13 +162,7 @@ async def list_audit(
     entity_type: Annotated[str | None, Query(max_length=40)] = None,
 ) -> AuditPage:
     """Nieuwste eerst. Admin, of een API-key met scope `audit:read`."""
-    scopes = api_key_scopes(request)
-    if user.role != UserRole.ADMIN or (
-        scopes is not None and ApiKeyScope.AUDIT_READ.value not in scopes
-    ):
-        raise ProblemError(
-            403, "forbidden_role", "Alleen voor Admin", detail="De audit-log is voor Admins."
-        )
+    _audit_reader(request, user)
     query = select(AuditLog).order_by(AuditLog.id.desc()).limit(limit + 1)
     if before_id is not None:
         query = query.where(AuditLog.id < before_id)

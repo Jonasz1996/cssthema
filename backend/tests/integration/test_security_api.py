@@ -92,6 +92,40 @@ async def test_audit_paginates(api: Api) -> None:
     assert second["items"][0]["id"] < first["items"][-1]["id"]
 
 
+async def test_audit_export_csv_with_filters(api: Api) -> None:
+    """R3-10: de audit-log als CSV, gefilterd op actie en periode."""
+    import csv
+    import io
+
+    await _new_key(api, ["themes:read"])
+    created = await api.client.post("/api/v1/themes", json={"name": "=1+1", "slug": "it-csv"})
+    assert created.status_code == 201, created.text
+    today = datetime.now(UTC).date().isoformat()
+    response = await api.client.get(
+        "/api/v1/audit/export.csv", params={"action": "theme.", "since": today, "until": today}
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "cssthema-audit-" in response.headers["content-disposition"]
+    rows = list(csv.reader(io.StringIO(response.text.lstrip("\ufeff"))))
+    assert rows[0][:5] == ["id", "tijd", "wie", "via_api_key", "actie"]
+    assert rows[1:] and all(row[4].startswith("theme.") for row in rows[1:])
+    ids = [int(row[0]) for row in rows[1:]]
+    assert ids == sorted(ids)  # oudste eerst
+    mine = next(row for row in rows[1:] if row[6] == created.json()["id"])
+    assert not mine[9].startswith("=")  # geen formule in een rekenblad
+
+    yesterday = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
+    old = await api.client.get("/api/v1/audit/export.csv", params={"until": yesterday})
+    assert all(not row[1].startswith(today) for row in csv.reader(io.StringIO(old.text)))
+
+
+async def test_audit_export_needs_audit_scope_with_a_key(api: Api) -> None:
+    key = await _new_key(api, ["themes:read"])
+    denied = await api.client.get("/api/v1/audit/export.csv", headers=_bearer(key))
+    assert denied.status_code == 403
+
+
 @pytest.fixture
 async def viewer_client(settings: Settings) -> AsyncIterator[AsyncClient]:
     app = create_app(settings.model_copy(update={"auth_mode": "lokaal"}))

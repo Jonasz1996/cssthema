@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
 import { createServer, renderPage } from "@/features/themes/testing";
 import { SettingsPage } from "./SettingsPage";
@@ -39,6 +39,40 @@ describe("SettingsPage (Beheer)", () => {
       scopes: ["themes:read"],
       expires_at: null,
     });
+  });
+
+  it("downloadt de audit-log als CSV met filters (R3-10)", async () => {
+    const urls = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on(
+        "GET",
+        "/api/v1/audit/export.csv",
+        () =>
+          new Response("id,tijd\n", {
+            headers: {
+              "content-type": "text/csv",
+              "content-disposition": 'attachment; filename="cssthema-audit-1.csv"',
+            },
+          }),
+      );
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    fireEvent.change(await screen.findByLabelText("Actie begint met"), {
+      target: { value: "theme." },
+    });
+    fireEvent.change(screen.getByLabelText("Vanaf"), { target: { value: "2026-11-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "⬇ CSV downloaden" }));
+    await waitFor(() => expect(server.callsTo("GET", "/api/v1/audit/export.csv")).toHaveLength(1));
+    const [call] = server.callsTo("GET", "/api/v1/audit/export.csv");
+    expect(call?.url.searchParams.get("action")).toBe("theme.");
+    expect(call?.url.searchParams.get("since")).toBe("2026-11-01");
+    expect(call?.url.searchParams.has("until")).toBe(false);
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
+    URL.createObjectURL = urls.create;
+    URL.revokeObjectURL = urls.revoke;
   });
 
   it("zegt dat het logboek alleen voor een Admin is", async () => {

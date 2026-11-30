@@ -7,6 +7,7 @@ import {
   type ApiKeyScope,
   type AuditEntry,
   useApiKeys,
+  downloadAuditCsv,
   useAudit,
   useCreateApiKey,
   useMeta,
@@ -200,6 +201,44 @@ function ApiKeysSection() {
   );
 }
 
+/** De audit-log als CSV downloaden, gefilterd op actie en periode (R3-10). */
+function AuditExport() {
+  const { t } = useI18n();
+  const [action, setAction] = useState("");
+  const [since, setSince] = useState("");
+  const [until, setUntil] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="mb-3 flex flex-wrap items-end gap-2.5"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        try {
+          await downloadAuditCsv({ action, since, until });
+        } catch (error) {
+          toast.err(errorText(error));
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <Field label={t("beheer.exportAction")} hint={t("beheer.exportActionHint")}>
+        <Input value={action} maxLength={80} onChange={(e) => setAction(e.target.value)} />
+      </Field>
+      <Field label={t("beheer.exportSince")}>
+        <Input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
+      </Field>
+      <Field label={t("beheer.exportUntil")}>
+        <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
+      </Field>
+      <Button type="submit" variant="alt" size="sm" disabled={busy} aria-busy={busy || undefined}>
+        ⬇ {t("beheer.exportCsv")}
+      </Button>
+    </form>
+  );
+}
+
 function AuditSection() {
   const { t } = useI18n();
   const audit = useAudit();
@@ -232,6 +271,7 @@ function AuditSection() {
           <Callout tone="err">{errorText(audit.error)}</Callout>
         ) : (
           <>
+            <AuditExport />
             <Table
               columns={columns}
               rows={rows}
