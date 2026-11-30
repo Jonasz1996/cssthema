@@ -5,6 +5,7 @@ import { useRefetchSnapshot } from "@/api/queries/services";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
+import { ChangesDialog, type ChangesTarget } from "@/features/services/components/ChangesDialog";
 import { PageUpload } from "@/features/services/components/PageUpload";
 import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
@@ -137,6 +138,7 @@ export function PreviewPane({
   const [frameKey, setFrameKey] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const aiEnabled = useMeta().data?.ai_enabled === true;
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
@@ -748,6 +750,23 @@ export function PreviewPane({
               className="mb-2"
               data-testid="page-changed"
               title={t("editor.pageChangedTitle")}
+              actions={
+                <Button
+                  variant="alt"
+                  size="sm"
+                  data-testid="page-changed-diff"
+                  onClick={() =>
+                    source.selected &&
+                    setChanges({
+                      snapshotId: source.selected.snapshot.id,
+                      name: source.selected.group.hostname,
+                      page: source.selected.snapshot.page,
+                    })
+                  }
+                >
+                  ± {t("services.changes")}
+                </Button>
+              }
             >
               {t("editor.pageChangedBody", {
                 changed: formatRelativeTime(source.selected.snapshot.changedAt ?? "", locale),
@@ -910,6 +929,7 @@ export function PreviewPane({
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
       />
+      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
       {theme && onTemplate && source.snapshotId && (
         <AiProposalDialog
           themeId={theme.id}
