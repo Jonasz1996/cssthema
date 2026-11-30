@@ -36,7 +36,7 @@ De eerste backlog is af. Volgende punten, op dezelfde manier: elk een eigen PR, 
 |---|---|---|---|---|
 | R2-1 | CHANGELOG: een sectie "Nog niet uitgebracht" met alles uit deze backlog, klaar voor versie 1.1.0. | docs | ✅ | #85 |
 | R2-2 | Versie-check: de app-versie die een ClusterForge-agent meestuurt (die kent hij exact) gaat voor op de geraden versie. | integratie | ⏳ | |
-| R2-3 | Licht/donker: ook hs-clusterforge en de kleine details van de huisstijl (selectie, schaduwen) volgen de lichte variant. | bug / UX | ⏳ | |
+| R2-3 | Licht/donker: ook hs-clusterforge en de kleine details van de huisstijl (selectie, schaduwen) volgen de lichte variant. | bug / UX | ✅ | R2-3-PR |
 | R2-4 | E-mailvoorbeeld in het dashboard: de drie Authentik-mails bekijken met voorbeeldgegevens vóór je ze installeert. | UX | ⏳ | |
 | R2-5 | Zabbix: item per host met de app-versie en of het thema gebroken is (sjabloon + docs). | monitoring | ⏳ | |
 | R2-6 | Security: `pip-audit` en `pnpm audit` in CI, zodat bekende lekken in afhankelijkheden de build rood maken. | security | ⏳ | |

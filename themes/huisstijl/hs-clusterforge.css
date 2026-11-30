@@ -55,7 +55,7 @@ aside.w-60 {
 }
 
 header.sticky {
-  background: rgba(20, 20, 20, .7) !important;
+  background: var(--alg-glas) !important;
   border-color: var(--hs-lijn) !important;
 }
 

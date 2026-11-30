@@ -108,7 +108,7 @@
 .x-grid-item-selected > .x-grid-cell,
 .x-grid-item-selected .x-grid-cell,
 .x-treelist-item-selected > .x-treelist-row {
-  background-color: rgba(255, 255, 255, .12) !important;
+  background-color: var(--alg-rij-actief) !important;
 }
 
 .x-grid-item-over > .x-grid-cell,
