@@ -174,5 +174,9 @@
   "agentQuietAction": "Pagina's van ClusterForge",
   "filterChanged": "Veranderd na publicatie",
   "changesDownload": "Als .diff downloaden",
+  "sortLabel": "Sorteren",
+  "sortAddress": "Op adres",
+  "sortName": "Op naam",
+  "sortChanged": "Laatst veranderd",
   "appDetected": "Herkende app (uit de pagina)"
 }

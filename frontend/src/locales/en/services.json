@@ -174,5 +174,9 @@
   "agentQuietAction": "Pages from ClusterForge",
   "filterChanged": "Changed after publish",
   "changesDownload": "Download as .diff",
+  "sortLabel": "Sort",
+  "sortAddress": "By address",
+  "sortName": "By name",
+  "sortChanged": "Last changed",
   "appDetected": "Detected app (from the page)"
 }
