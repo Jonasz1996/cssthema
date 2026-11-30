@@ -55,7 +55,7 @@
   "summary_other": "{count} services",
   "filtered": "{shown} of {total}",
   "search": "Search services",
-  "searchPlaceholder": "Search by name or hostname…",
+  "searchPlaceholder": "Search by name, hostname or node…",
   "filterLabel": "Filter by snapshot",
   "filterAll": "All",
   "filterWith": "With snapshot",
@@ -154,7 +154,6 @@
   "urlBusy": "Fetching…",
   "urlLogin": "Note: the server was redirected to {url}, which looks like a login page. Use the app's LAN address.",
   "urlFailed": "Could not fetch:",
-  "appDetected": "Detected app (from the page)",
   "changes": "What changed",
   "changesHint": "This page's CSS next to the previous version (after an app update)",
   "changesTitle": "What changed: {name} · {page}",
@@ -178,5 +177,6 @@
   "sortLabel": "Sort",
   "sortAddress": "By address",
   "sortName": "By name",
-  "sortChanged": "Last changed"
+  "sortChanged": "Last changed",
+  "appDetected": "Detected app (from the page)"
 }
