@@ -176,5 +176,6 @@
   "cssSearchTitle": "Also in the CSS: “{query}”",
   "cssSearchNone": "No theme has that text in its CSS.",
   "cssSearchLines_one": "{count} line",
-  "cssSearchLines_other": "{count} lines"
+  "cssSearchLines_other": "{count} lines",
+  "cssSearchOpenLine": "Open {name} at line {line} in the editor"
 }

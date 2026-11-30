@@ -176,5 +176,6 @@
   "cssSearchTitle": "Ook in de CSS: “{query}”",
   "cssSearchNone": "Geen enkel thema heeft die tekst in zijn CSS.",
   "cssSearchLines_one": "{count} regel",
-  "cssSearchLines_other": "{count} regels"
+  "cssSearchLines_other": "{count} regels",
+  "cssSearchOpenLine": "{name}, regel {line} openen in de editor"
 }

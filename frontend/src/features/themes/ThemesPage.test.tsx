@@ -122,7 +122,9 @@ describe("ThemesPage", () => {
       `/editor/${testId(1)}`,
     );
     expect(section).toHaveTextContent("/proxmox.css · 2 regels");
-    expect(within(section).getByText(".x-panel { background: #222 }")).toBeInTheDocument();
+    expect(
+      within(section).getByRole("link", { name: "Proxmox, regel 9 openen in de editor" }),
+    ).toHaveAttribute("href", `/editor/${testId(1)}?regel=9`);
     expect(api.callsTo("GET", "/api/v1/themes/search-css")[0]!.url.searchParams.get("q")).toBe(
       "x-panel",
     );

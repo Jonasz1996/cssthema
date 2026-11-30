@@ -6,7 +6,8 @@ import { editorPath } from "../lib/actions";
 
 /**
  * "Ook in de CSS" (R4-9): bij een zoekterm van minstens 2 tekens de thema's waarvan de CSS
- * (draft) die tekst bevat, met de eerste regels en hun nummer. Standaard dicht.
+ * (draft) die tekst bevat, met de eerste regels en hun nummer (klik = editor op die regel, R5-2).
+ * Standaard dicht.
  */
 export function CssSearchResults({ query }: { query: string }) {
   const { t, tc } = useI18n();
@@ -37,9 +38,18 @@ export function CssSearchResults({ query }: { query: string }) {
                 </span>
                 <ol className="m-0 mt-0.5 list-none p-0 font-mono text-[12px]">
                   {item.lines.map((line) => (
-                    <li key={line.line} className="flex min-w-0 gap-2">
-                      <span className="w-9 flex-none text-right text-dim">{line.line}</span>
-                      <code className="truncate text-code">{line.text}</code>
+                    <li key={line.line} className="min-w-0">
+                      <Link
+                        to={`${editorPath(item.id)}?regel=${line.line}`}
+                        className="flex min-w-0 gap-2 rounded hover:bg-white/8"
+                        aria-label={t("themes.cssSearchOpenLine", {
+                          name: item.name,
+                          line: line.line,
+                        })}
+                      >
+                        <span className="w-9 flex-none text-right text-dim">{line.line}</span>
+                        <code className="truncate text-code">{line.text}</code>
+                      </Link>
                     </li>
                   ))}
                 </ol>

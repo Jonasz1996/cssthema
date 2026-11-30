@@ -58,3 +58,14 @@ test("opmaken zet de CSS onder elkaar", async ({ page, api }) => {
   await expect(lines).toHaveCount(4);
   await expect(page.locator(".monaco-editor .view-lines")).toContainText(/color:\s+red;/);
 });
+
+/** R5-2: `?regel=25` opent de editor met de cursor op die regel. */
+test("opent de editor op een regel", async ({ page, api }) => {
+  const slug = uniqueSlug("regel");
+  const css = Array.from({ length: 40 }, (_, i) => `.r${i + 1} { color: red; }`).join("\n");
+  const theme = await api.createTheme({ name: `E2E regel ${slug.slice(-8)}`, slug, css });
+  await page.goto(`/editor/${theme.id}?regel=25`);
+  await waitForEditor(page);
+  await expect(page.getByText("Rg 25, Kol 1")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}$`));
+});
