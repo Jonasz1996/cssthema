@@ -63,6 +63,12 @@ describe("editor store (tabs + layout, persisted)", () => {
     expect(useEditorStore.getState().tabs).toHaveLength(MAX_TABS + 1);
   });
 
+  it("keeps word wrap as a boolean, off by default (R8-3)", () => {
+    expect(DEFAULT_LAYOUT.wordWrap).toBe(false);
+    expect(normalizeLayout({ wordWrap: "yes" as never }).wordWrap).toBe(true);
+    expect(normalizeLayout({}).wordWrap).toBe(false);
+  });
+
   it("clamps layout values (also from a tampered localStorage)", () => {
     const layout = normalizeLayout({
       explorerWidth: 5000,

@@ -379,5 +379,8 @@
   "previewStage": "App preview",
   "important_one": "{count} × !important",
   "important_other": "{count} × !important",
-  "importantTitle": "Number of !important declarations. Many !important make a theme hard to override."
+  "importantTitle": "Number of !important declarations. Many !important make a theme hard to override.",
+  "wordWrapOn": "Turn word wrap on",
+  "wordWrapOff": "Turn word wrap off",
+  "keyWordWrap": "Toggle word wrap"
 }

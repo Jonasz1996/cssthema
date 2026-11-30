@@ -379,5 +379,8 @@
   "previewStage": "Preview van de app",
   "important_one": "{count} × !important",
   "important_other": "{count} × !important",
-  "importantTitle": "Aantal !important-declaraties. Veel !important maakt een thema moeilijk te overschrijven."
+  "importantTitle": "Aantal !important-declaraties. Veel !important maakt een thema moeilijk te overschrijven.",
+  "wordWrapOn": "Regelterugloop aanzetten",
+  "wordWrapOff": "Regelterugloop uitzetten",
+  "keyWordWrap": "Regelterugloop aan/uit"
 }

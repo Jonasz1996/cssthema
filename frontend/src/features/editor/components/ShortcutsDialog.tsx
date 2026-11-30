@@ -8,6 +8,7 @@ const SHORTCUTS: readonly { keys: string; label: MessageKey }[] = [
   { keys: "Ctrl+P", label: "editor.keyQuickOpen" },
   { keys: "Ctrl+\\", label: "editor.keyPreview" },
   { keys: "Shift+Alt+F", label: "editor.keyFormat" },
+  { keys: "Alt+Z", label: "editor.keyWordWrap" },
   { keys: "Ctrl+Z / Ctrl+Y", label: "editor.keyUndo" },
   { keys: "Ctrl+F / Ctrl+H", label: "editor.keyFind" },
   { keys: "Ctrl+Space", label: "editor.keySuggest" },

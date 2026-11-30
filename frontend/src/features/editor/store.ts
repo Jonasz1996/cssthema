@@ -45,6 +45,8 @@ export interface EditorLayout {
   previewPosition: PreviewPosition;
   previewSize: number;
   problemsOpen: boolean;
+  /** Lange regels laten teruglopen in de editor (Alt+Z, R8-3). */
+  wordWrap: boolean;
   viewport: ViewportPreset;
   customViewport: ViewportSize;
 }
@@ -56,6 +58,7 @@ export const DEFAULT_LAYOUT: EditorLayout = {
   previewPosition: "right",
   previewSize: PREVIEW_SIZE.default,
   problemsOpen: false,
+  wordWrap: false,
   viewport: "desktop",
   customViewport: { width: 1024, height: 768 },
 };
@@ -97,6 +100,7 @@ export function normalizeLayout(layout: Partial<EditorLayout> | undefined): Edit
     previewPosition: merged.previewPosition === "bottom" ? "bottom" : "right",
     previewSize: clamp(merged.previewSize, PREVIEW_SIZE.min, PREVIEW_SIZE.max),
     problemsOpen: Boolean(merged.problemsOpen),
+    wordWrap: Boolean(merged.wordWrap),
     viewport: (["desktop", "tablet", "mobile", "custom"] as const).includes(merged.viewport)
       ? merged.viewport
       : "desktop",
