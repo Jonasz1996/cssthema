@@ -3165,6 +3165,105 @@
         }
       }
     },
+    "/api/v1/hosts/npm-config": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Vast Advanced-blok voor één proxy host: de thema's van zijn koppeling als losse links",
+        "description": "Alternatief voor de regel met `$host`: het blok noemt elk thema en script van de koppeling (of `*`) bij naam, zoals `<basis>/proxmox.css`. Na een wijziging op Hosts opnieuw kopiëren; de hostcontrole meldt een verouderd blok.",
+        "operationId": "hosts_npm_config",
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hostname"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "main",
+                "own_domain",
+                "own_domain_script"
+              ],
+              "type": "string",
+              "default": "main",
+              "title": "Variant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostNpmConfig"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosts/npm-config/overview": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Alle koppelingen voor `scripts/npm/regel.py --per-app`",
+        "operationId": "hosts_npm_overview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostNpmOverview"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/health": {
       "get": {
         "tags": [
@@ -6291,7 +6390,7 @@
           "code": {
             "type": "string",
             "title": "Code",
-            "description": "rule_active, old_rule, no_rule, csp_blocked, login, not_html, http_error, unreachable"
+            "description": "rule_active, per_app_rule, old_rule, no_rule, csp_blocked, login, not_html, http_error, unreachable"
           },
           "detail": {
             "type": "string",
@@ -6335,6 +6434,18 @@
               }
             ],
             "description": "Alleen als de pagina zelf gelezen kon worden (geen login)."
+          },
+          "per_app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per App",
+            "description": "Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina."
           }
         },
         "type": "object",
@@ -6808,6 +6919,131 @@
         ],
         "title": "HostImportSkipped"
       },
+      "HostNpmConfig": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "matched": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched",
+            "description": "De koppeling die geldt: de host zelf, `*`, of null (geen koppeling)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "DASHBOARD_HOST, CSS-domein of EXCLUDED_HOSTS."
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "main",
+              "own_domain",
+              "own_domain_script"
+            ],
+            "title": "Variant"
+          },
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts",
+            "description": "Wat de koppeling heeft; zie `block` voor wat erin staat."
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint",
+            "description": "Staat in het blok; de hostcontrole vergelijkt hem."
+          },
+          "block": {
+            "type": "string",
+            "title": "Block",
+            "description": "Het blok voor Advanced (server-niveau), tussen `# cssthema…` en `# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "matched",
+          "enabled",
+          "excluded",
+          "variant",
+          "styles",
+          "scripts",
+          "fingerprint",
+          "block"
+        ],
+        "title": "HostNpmConfig",
+        "description": "Het vaste Advanced-blok voor één proxy host (knop \"NPM-config kopiëren\")."
+      },
+      "HostNpmOverview": {
+        "properties": {
+          "public_base_url": {
+            "type": "string",
+            "title": "Public Base Url"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostResolved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "De koppeling `*`, of null."
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/HostResolved"
+            },
+            "type": "array",
+            "title": "Hosts",
+            "description": "Elke eigen koppeling (zonder `*`)."
+          },
+          "excluded_hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Hosts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_base_url",
+          "default",
+          "hosts",
+          "excluded_hosts"
+        ],
+        "title": "HostNpmOverview",
+        "description": "Alle koppelingen zoals `regel.py --per-app` ze nodig heeft."
+      },
       "HostOptions": {
         "properties": {
           "styles": {
@@ -6858,6 +7094,45 @@
           "snippet_own_domain"
         ],
         "title": "HostOptions"
+      },
+      "HostResolved": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "enabled",
+          "styles",
+          "scripts",
+          "fingerprint"
+        ],
+        "title": "HostResolved"
       },
       "HuisstijlHost": {
         "properties": {
