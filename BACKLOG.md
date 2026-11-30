@@ -37,7 +37,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R8-1 | BACKLOG ronde 8. | docs | ✅ | #153 |
-| R8-2 | Thema's: klik op een tag om de lijst op die tag te filteren (`/themes?tag=media`). | UX | ✅ | #PRNR |
+| R8-2 | Thema's: klik op een tag om de lijst op die tag te filteren (`/themes?tag=media`). | UX | ✅ | #154 |
 | R8-3 | Editor: regelterugloop aan/uit (Alt+Z), onthouden per browser. | editor | ⏳ | |
 | R8-4 | Thema's: een kant-en-klare `<link>`-tag kopiëren (voor apps waar je de HTML zelf aanpast). | feature | ⏳ | |
 | R8-5 | Login: wachtwoord tonen/verbergen met een knop (👁). | UX / toegankelijkheid | ⏳ | |
