@@ -124,7 +124,6 @@
   "deleted": "{name} verwijderd.",
   "errorInvalidZip": "Geen geldige zip van vastleggen.py.",
   "errorNotFound": "Die service bestaat niet (meer).",
-
   "pageTitle": "Webpagina uploaden (HTML)",
   "pageIntro": "Wil je het thema zien op een echte pagina, met dezelfde layout en elementen? Open de app in je browser, kies Pagina opslaan als… > Webpagina, volledig, en zip het .html-bestand samen met de map <naam>_files. Upload die zip (of een losse .html, bv. van de extensie SingleFile). De pagina wordt een snapshot van die host; de CSS en afbeeldingen uit de zip komen mee, scripts niet.",
   "pageChoose": ".html of .zip kiezen",
@@ -138,7 +137,8 @@
   "pageDone": "Pagina {page} van {host} staat klaar als snapshot.",
   "pageResult": "Snapshot {page} van {host}: {sheets} stylesheet(s) en {files} afbeelding(en)/font(s) meegenomen.",
   "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):",
-
+  "agentHint": "Automatisch aangeleverd door de ClusterForge-agent op node {node} (cluster {cluster}), pad {path}. Bij een update van de app volgt een nieuwe snapshot.",
+  "agentChecked": "ClusterForge controleerde {time}",
   "urlTitle": "Pagina via URL importeren",
   "urlIntro": "De server haalt de pagina op met haar CSS, afbeeldingen en fonts (geen scripts) en maakt er een snapshot van, met een analyse van classes, id's, variabelen en componenten. Zit de app achter Authentik, gebruik dan haar LAN-adres (bv. http://192.168.114.20:8006/) en vul de hostnaam in, anders krijg je de loginpagina. Apps die alles met JavaScript opbouwen tonen hier alleen hun lege begin: gebruik daarvoor vastleggen.py of Pagina uploaden.",
   "urlLabel": "URL van de pagina",

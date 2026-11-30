@@ -28,6 +28,23 @@ class CaptureImportResult(BaseModel):
     skipped: list[CaptureSkipped]
 
 
+class AgentSource(BaseModel):
+    """Waar een snapshot van een agent (ClusterForge) vandaan kwam."""
+
+    system: str = Field(description="Het systeem van de agent, nu altijd `clusterforge`.")
+    app: str | None = Field(default=None, description="App van de node (template), bv. `npm`.")
+    app_version: str | None = Field(default=None, description="Versie van die app.")
+    node: str | None = Field(default=None, description="Node die de pagina ophaalde.")
+    cluster: str | None = Field(default=None, description="Cluster van die node.")
+    path: str | None = Field(default=None, description="Pad dat de agent opvroeg, bv. `/login`.")
+    checked_at: datetime | None = Field(
+        default=None, description="Laatste keer dat de agent de pagina aanleverde."
+    )
+    changed_at: datetime | None = Field(
+        default=None, description="Laatste keer dat de HTML of CSS echt anders was."
+    )
+
+
 class SnapshotSummary(BaseModel):
     id: uuid.UUID
     page: str = Field(description="Map in de zip: `start`, of de naam van een handmatige opname.")
@@ -51,6 +68,9 @@ class SnapshotSummary(BaseModel):
         "document en de screenshots vastgelegd zijn.",
     )
     imported_at: datetime
+    agent: AgentSource | None = Field(
+        default=None, description="Gezet als een agent (ClusterForge) de pagina aanlevert."
+    )
 
 
 class ServiceSummary(BaseModel):
@@ -85,6 +105,13 @@ class PageUploadResult(BaseModel):
         "netwerk); upload dan een zip met de map `<naam>_files`."
     )
     detected_url: str | None = Field(description="Adres van de pagina, als het erin staat.")
+
+
+class AgentSnapshotResult(PageUploadResult):
+    unchanged: bool = Field(
+        description="HTML en CSS waren dezelfde als de vorige keer: alleen `checked_at` is "
+        "bijgewerkt, de snapshot (en de editor-preview) bleef staan."
+    )
 
 
 class UrlImportRequest(BaseModel):

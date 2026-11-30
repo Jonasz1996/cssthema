@@ -1,0 +1,117 @@
+"""Een agent (ClusterForge) levert de pagina van zijn app aan (/api/v1/agent-snapshots)."""
+
+import io
+import uuid
+import zipfile
+from typing import Any
+
+from tests.integration.api_helpers import Api
+
+
+def host() -> str:
+    return f"cf-{uuid.uuid4().hex[:8]}.example.be"
+
+
+def agent_zip(css: str = ".kaart{color:red}") -> bytes:
+    """Zoals cf-agent hem maakt: index.html + index_files/ met de gelinkte CSS."""
+    html = (
+        '<!DOCTYPE html><html><head><title>NPM</title><link rel="stylesheet" '
+        'href="index_files/a.css"><script src="index_files/app.js"></script></head>'
+        '<body><div class="kaart">x</div></body></html>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("index.html", html)
+        archive.writestr("index_files/a.css", css)
+    return buffer.getvalue()
+
+
+async def push(api: Api, hostname: str, data: bytes, **extra: str) -> Any:
+    form = {"hostname": hostname, "app": "npm", "app_version": "2.12.3", "node": "npm1"}
+    form |= {"cluster": "npm", "path": "/login", **extra}
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", data, "application/zip")},
+        data=form,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+async def snapshot_of(api: Api, hostname: str) -> dict[str, Any]:
+    services = (await api.client.get("/api/v1/services")).json()
+    service = next(s for s in services if s["hostname"] == hostname)
+    snapshot: dict[str, Any] = service["snapshots"][0]
+    return snapshot
+
+
+async def test_agent_snapshot_shows_on_services_with_its_source(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip())
+    assert first["unchanged"] is False and first["service_created"] is True
+    assert first["page"] == "start" and first["stylesheets"] == 1
+
+    snapshot = await snapshot_of(api, name)
+    assert snapshot["agent"]["system"] == "clusterforge"
+    assert snapshot["agent"]["app"] == "npm"
+    assert snapshot["agent"]["app_version"] == "2.12.3"
+    assert snapshot["agent"]["node"] == "npm1"
+    assert snapshot["agent"]["path"] == "/login"
+    document = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/document")).json()
+    assert "<script" not in document["html"]
+    assert document["stylesheets"] == [".kaart{color:red}"]
+
+
+async def test_same_page_again_is_unchanged_and_keeps_the_snapshot(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip())
+    before = await snapshot_of(api, name)
+    again = await push(api, name, agent_zip(), node="npm2")
+    assert again["unchanged"] is True
+    assert again["snapshot_id"] == first["snapshot_id"]
+    after = await snapshot_of(api, name)
+    assert after["imported_at"] == before["imported_at"]
+    assert after["agent"]["changed_at"] == before["agent"]["changed_at"]
+    assert after["agent"]["node"] == "npm2"
+
+    changed = await push(api, name, agent_zip(".kaart{color:blue}"), app_version="2.13.0")
+    assert changed["unchanged"] is False
+    assert changed["snapshot_id"] == first["snapshot_id"]
+    latest = await snapshot_of(api, name)
+    assert latest["agent"]["app_version"] == "2.13.0"
+
+
+async def test_agent_snapshot_needs_a_hostname(api: Api) -> None:
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": "geen host"},
+    )
+    assert response.status_code == 422
+
+
+async def test_agent_key_with_services_write_may_push(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys",
+        json={"name": "clusterforge", "scopes": ["services:read", "services:write"]},
+    )
+    assert created.status_code == 201, created.text
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+
+    read_only = await api.client.post(
+        "/api/v1/api-keys", json={"name": "alleen-lezen", "scopes": ["services:read"]}
+    )
+    denied = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+        headers={"Authorization": f"Bearer {read_only.json()['secret']}"},
+    )
+    assert denied.status_code == 403

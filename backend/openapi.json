@@ -3454,6 +3454,58 @@
         }
       }
     },
+    "/api/v1/agent-snapshots": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Een agent (ClusterForge) levert de pagina van zijn eigen app aan",
+        "description": "Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).",
+        "operationId": "agent_snapshots_push",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_agent_snapshots_push"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSnapshotResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geen bruikbare webpagina",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pages/url": {
       "post": {
         "tags": [
@@ -4584,6 +4636,185 @@
   },
   "components": {
     "schemas": {
+      "AgentSnapshotResult": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id",
+            "description": "De snapshot om in de editor tegen te previewen."
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page",
+            "description": "Naam van de pagina (uit het bestand, of opgegeven)."
+          },
+          "service_created": {
+            "type": "boolean",
+            "title": "Service Created",
+            "description": "Er is een nieuwe dienst voor de host gemaakt."
+          },
+          "stylesheets": {
+            "type": "integer",
+            "title": "Stylesheets",
+            "description": "Gelinkte stylesheets uit de upload."
+          },
+          "inlined_files": {
+            "type": "integer",
+            "title": "Inlined Files",
+            "description": "Afbeeldingen en fonts die in de pagina zijn gezet."
+          },
+          "missing_stylesheets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Stylesheets",
+            "description": "Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`."
+          },
+          "detected_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Url",
+            "description": "Adres van de pagina, als het erin staat."
+          },
+          "unchanged": {
+            "type": "boolean",
+            "title": "Unchanged",
+            "description": "HTML en CSS waren dezelfde als de vorige keer: alleen `checked_at` is bijgewerkt, de snapshot (en de editor-preview) bleef staan."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "service_id",
+          "hostname",
+          "page",
+          "service_created",
+          "stylesheets",
+          "inlined_files",
+          "missing_stylesheets",
+          "detected_url",
+          "unchanged"
+        ],
+        "title": "AgentSnapshotResult"
+      },
+      "AgentSource": {
+        "properties": {
+          "system": {
+            "type": "string",
+            "title": "System",
+            "description": "Het systeem van de agent, nu altijd `clusterforge`."
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "App van de node (template), bv. `npm`."
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version",
+            "description": "Versie van die app."
+          },
+          "node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node",
+            "description": "Node die de pagina ophaalde."
+          },
+          "cluster": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster",
+            "description": "Cluster van die node."
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Pad dat de agent opvroeg, bv. `/login`."
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "Laatste keer dat de agent de pagina aanleverde."
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At",
+            "description": "Laatste keer dat de HTML of CSS echt anders was."
+          }
+        },
+        "type": "object",
+        "required": [
+          "system"
+        ],
+        "title": "AgentSource",
+        "description": "Waar een snapshot van een agent (ClusterForge) vandaan kwam."
+      },
       "AnalysisComponent": {
         "properties": {
           "name": {
@@ -5063,6 +5294,96 @@
           "role"
         ],
         "title": "AuthUser"
+      },
+      "Body_agent_snapshots_push": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "Zip met index.html en index_files/"
+          },
+          "hostname": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Hostname",
+            "description": "Publieke host van de app"
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Page",
+            "description": "Naam van de pagina",
+            "default": "start"
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App"
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "node": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node"
+          },
+          "cluster": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Opgevraagd pad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "hostname"
+        ],
+        "title": "Body_agent_snapshots_push"
       },
       "Body_captures_import": {
         "properties": {
@@ -8091,6 +8412,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Imported At"
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gezet als een agent (ClusterForge) de pagina aanlevert."
           }
         },
         "type": "object",

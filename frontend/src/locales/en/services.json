@@ -124,7 +124,6 @@
   "deleted": "{name} deleted.",
   "errorInvalidZip": "Not a valid zip from vastleggen.py.",
   "errorNotFound": "That service does not exist (anymore).",
-
   "pageTitle": "Upload a web page (HTML)",
   "pageIntro": "Want to see the theme on a real page, with the same layout and elements? Open the app in your browser, choose Save page as… > Web page, complete, and zip the .html file together with its <name>_files folder. Upload that zip (or a single .html, e.g. from the SingleFile extension). The page becomes a snapshot of that host; the CSS and images in the zip come along, scripts do not.",
   "pageChoose": "Choose .html or .zip",
@@ -138,7 +137,8 @@
   "pageDone": "Page {page} of {host} is ready as a snapshot.",
   "pageResult": "Snapshot {page} of {host}: {sheets} stylesheet(s) and {files} image(s)/font(s) included.",
   "pageMissing": "Not in the upload (the preview loads nothing from the network; upload the zip with the _files folder):",
-
+  "agentHint": "Delivered automatically by the ClusterForge agent on node {node} (cluster {cluster}), path {path}. An app update brings a new snapshot.",
+  "agentChecked": "ClusterForge checked {time}",
   "urlTitle": "Import a page by URL",
   "urlIntro": "The server fetches the page with its CSS, images and fonts (no scripts) and turns it into a snapshot, with an analysis of classes, ids, variables and components. If the app is behind Authentik, use its LAN address (e.g. http://192.168.114.20:8006/) and fill in the host name, otherwise you get the login page. Apps that build everything with JavaScript only show their empty shell here: use vastleggen.py or Upload page for those.",
   "urlLabel": "Page URL",

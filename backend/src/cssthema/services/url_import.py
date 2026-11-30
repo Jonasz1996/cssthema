@@ -371,7 +371,7 @@ async def import_url(
     )
     log.info("url_imported", url=url, final=fetched.final_url, host=host, page=name)
     return schemas.UrlImportResult(
-        **result.model_dump(),
+        **result.model_dump(exclude={"unchanged"}),
         final_url=fetched.final_url,
         redirected=redirected,
         login_page=login,

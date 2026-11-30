@@ -100,6 +100,14 @@ _ID_ATTR_RE = re.compile(r"""\sid=["']([^"']+)["']""")
 _PAGE_CLEAN_RE = re.compile(r"[^a-z0-9-]+")
 
 
+AGENT_SOURCE = "clusterforge"
+AGENT_FIELDS = ("app", "app_versie", "node", "cluster", "pad")
+
+
+def _agent_info(agent: dict[str, str]) -> dict[str, str]:
+    return {k: _text(agent[k])[:120] for k in AGENT_FIELDS if agent.get(k)}
+
+
 def _invalid(message: str) -> InvalidInputError:
     return InvalidInputError("Geen bruikbare webpagina", detail=message)
 
@@ -362,7 +370,14 @@ async def import_page(
     data: bytes,
     hostname: str | None,
     page: str | None,
-) -> schemas.PageUploadResult:
+    *,
+    agent: dict[str, str] | None = None,
+) -> schemas.AgentSnapshotResult:
+    """De pagina als snapshot; `agent` = aangeleverd door een agent (services/agent_snapshots.py).
+
+    Bij een agent en dezelfde HTML en CSS als de vorige keer blijft de snapshot zoals hij was
+    (ook zijn tijd), alleen het moment van de controle verandert (`unchanged`).
+    """
     if len(data) > ctx.settings.capture_max_bytes:
         raise _invalid("Het bestand is groter dan 25 MB.")
     filename = _text(filename)[:200] or "pagina.html"
@@ -398,6 +413,7 @@ async def import_page(
         source_url=source_url,
         origin=SnapshotOrigin.UPLOAD,
         bron="html-upload",
+        agent=agent,
     )
 
 
@@ -414,7 +430,8 @@ async def store_page(
     origin: SnapshotOrigin,
     bron: str,
     extra_info: dict[str, object] | None = None,
-) -> schemas.PageUploadResult:
+    agent: dict[str, str] | None = None,
+) -> schemas.AgentSnapshotResult:
     """Herschrijft de pagina (CSS en afbeeldingen erin, scripts eruit) en slaat de snapshot op."""
     html, sheets, missing = _rewrite_html(html, base_dir, found)
     html = _text(html)
@@ -456,6 +473,37 @@ async def store_page(
             stylesheets.append({"name": sheet_name, "asset_id": str(asset.id)})
 
         snapshot = await _previous_snapshot(ctx, service, name)
+        unchanged = (
+            agent is not None
+            and snapshot is not None
+            and snapshot.html_sha256 == document.sha256
+            and snapshot.stylesheets == stylesheets
+            and (snapshot.capture_info or {}).get("bron") == AGENT_SOURCE
+        )
+        if agent is not None and snapshot is not None and unchanged:
+            info = dict(snapshot.capture_info or {})
+            info["agent"] = {
+                **(info.get("agent") or {}),
+                **_agent_info(agent),
+                "gecontroleerd": imported_at.isoformat(timespec="seconds"),
+            }
+            snapshot.capture_info = info
+            await ctx.session.flush()
+            removed = await storage.delete_unreferenced(ctx.session)
+            await ctx.session.commit()
+            await storage.remove_files(ctx.session, storage_dir, removed)
+            return schemas.AgentSnapshotResult(
+                snapshot_id=snapshot.id,
+                service_id=service.id,
+                hostname=host,
+                page=name,
+                service_created=False,
+                stylesheets=len(stylesheets),
+                inlined_files=len(found.inlined),
+                missing_stylesheets=missing[:50],
+                detected_url=source_url,
+                unchanged=True,
+            )
         if snapshot is None:
             snapshot = DomSnapshot(service_id=service.id)
             ctx.session.add(snapshot)
@@ -488,6 +536,14 @@ async def store_page(
             "bron": bron,
             **(extra_info or {}),
         }
+        if agent is not None:
+            moment = imported_at.isoformat(timespec="seconds")
+            snapshot.capture_info = {
+                **snapshot.capture_info,
+                "bron": AGENT_SOURCE,
+                "agent": {**_agent_info(agent), "gecontroleerd": moment, "gewijzigd": moment},
+            }
+            snapshot.origin = SnapshotOrigin.CRAWLER
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
         await snapshot_analysis.analyse_and_store(
@@ -495,7 +551,9 @@ async def store_page(
         )
         audit.record(
             ctx,
-            "page.upload" if origin == SnapshotOrigin.UPLOAD else "page.url_import",
+            "page.agent"
+            if agent is not None
+            else ("page.upload" if origin == SnapshotOrigin.UPLOAD else "page.url_import"),
             entity_type="service",
             entity_id=service.id,
             changes={"file": filename, "page": name, "stylesheets": len(stylesheets)},
@@ -507,7 +565,8 @@ async def store_page(
     await ctx.session.commit()
     log.info("page_uploaded", file=filename, host=host, page=name, sheets=len(stylesheets))
     await storage.remove_files(ctx.session, storage_dir, removed)
-    return schemas.PageUploadResult(
+    return schemas.AgentSnapshotResult(
+        unchanged=False,
         snapshot_id=snapshot.id,
         service_id=service.id,
         hostname=host,

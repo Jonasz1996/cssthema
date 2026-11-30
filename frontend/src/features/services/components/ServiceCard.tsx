@@ -95,6 +95,21 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                 {t("services.noDocumentTag")}
               </Tag>
             )}
+            {latest?.agent && (
+              <Tag
+                tone="ok"
+                data-testid="agent-tag"
+                title={t("services.agentHint", {
+                  node: latest.agent.node ?? "?",
+                  cluster: latest.agent.cluster ?? "?",
+                  path: latest.agent.path ?? "/",
+                })}
+              >
+                ClusterForge
+                {latest.agent.app ? ` · ${latest.agent.app}` : ""}
+                {latest.agent.app_version ? ` ${latest.agent.app_version}` : ""}
+              </Tag>
+            )}
             {latest?.has_shadow_dom && <Tag title={t("services.shadowDomHint")}>shadow DOM</Tag>}
             {latest && latest.csp_errors > 0 && (
               <Tag tone="warn" title={t("services.cspErrorsHint")}>
@@ -128,6 +143,14 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                   {" · "}
                   {t("services.keptSnapshot", {
                     time: formatDateTime(latest.document_captured_at, locale),
+                  })}
+                </span>
+              )}
+              {latest?.agent?.checked_at && (
+                <span title={formatDateTime(latest.agent.checked_at, locale)}>
+                  {" · "}
+                  {t("services.agentChecked", {
+                    time: formatRelativeTime(latest.agent.checked_at, locale),
                   })}
                 </span>
               )}
