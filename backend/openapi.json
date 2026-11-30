@@ -4166,6 +4166,16 @@
               }
             }
           },
+          "409": {
+            "description": "Al 20 agent-pagina's voor deze host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Zip groter dan 4 MB",
             "content": {
@@ -4319,17 +4329,58 @@
           "services"
         ],
         "summary": "Diensten met hun snapshots (nieuwste eerst)",
+        "description": "Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
         "operationId": "services_list",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "clusterforge",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen pagina's van deze bron",
+              "title": "Source"
+            },
+            "description": "Alleen pagina's van deze bron"
+          },
+          {
+            "name": "changed_since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z",
+              "title": "Changed Since"
+            },
+            "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ServiceSummary"
                   },
-                  "type": "array",
                   "title": "Response Services List"
                 }
               }
@@ -4341,6 +4392,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/agent-cleanup": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Agent-snapshots die ClusterForge al lang niet meer zag opruimen",
+        "operationId": "services_agent_cleanup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentCleanupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentCleanupResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -4509,6 +4621,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match)"
           },
           "404": {
             "description": "Niet gevonden",
@@ -5316,6 +5431,71 @@
         }
       }
     },
+    "/themes/{slug}.user.css": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+        "operationId": "public_theme_userstyle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De CSS",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "404": {
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Onbekend"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/{ref}.css": {
       "get": {
         "tags": [
@@ -5455,6 +5635,41 @@
   },
   "components": {
     "schemas": {
+      "AgentCleanupRequest": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 7.0,
+            "title": "Days",
+            "description": "Niet meer gezien door ClusterForge sinds.",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "AgentCleanupRequest"
+      },
+      "AgentCleanupResult": {
+        "properties": {
+          "snapshots": {
+            "type": "integer",
+            "title": "Snapshots",
+            "description": "Verwijderde snapshots (met hun vorige versies)."
+          },
+          "services": {
+            "type": "integer",
+            "title": "Services",
+            "description": "Diensten die daarna leeg waren en ook weg zijn."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshots",
+          "services"
+        ],
+        "title": "AgentCleanupResult",
+        "description": "Wat het opruimen van oude agent-snapshots weghaalde."
+      },
       "AgentSnapshotResult": {
         "properties": {
           "snapshot_id": {
@@ -10103,6 +10318,22 @@
             "type": "boolean",
             "title": "Truncated",
             "description": "Het verschil was te groot en is afgekapt."
+          },
+          "classes_added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Classes Added",
+            "description": "Klassen die in de HTML bijkwamen (hoogstens 200, alfabetisch)."
+          },
+          "classes_removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Classes Removed",
+            "description": "Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch)."
           }
         },
         "type": "object",

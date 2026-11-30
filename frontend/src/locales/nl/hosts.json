@@ -310,5 +310,7 @@
   "color_dracula": "Dracula",
   "color_catppuccin": "Catppuccin",
   "color_gruvbox": "Gruvbox",
-  "color_oceaan": "Oceaan"
+  "color_oceaan": "Oceaan",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }
