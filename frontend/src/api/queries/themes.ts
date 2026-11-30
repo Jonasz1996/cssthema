@@ -141,7 +141,10 @@ export function duplicateTheme({ themeId, ...body }: DuplicateThemeInput) {
 
 export interface ExportThemeInput {
   themeId: string;
-  /** `css` = gecompileerde CSS (standaard), `bundle` = `.cssthema.zip` met alle versies. */
+  /**
+   * `css` = gecompileerde CSS (standaard), `bundle` = `.cssthema.zip` met alle versies,
+   * `userstyle` = `.user.css` voor Stylus op het domein van de gekoppelde dienst.
+   */
   format?: ExportFormat;
   /** Alleen bij `css`: een vaste versie in plaats van de live versie. */
   version?: number;
@@ -166,7 +169,8 @@ export async function exportTheme({
       },
       parseAs: "blob",
     }),
-    fallbackName ?? `${themeId}${format === "bundle" ? ".cssthema.zip" : ".css"}`,
+    fallbackName ??
+      `${themeId}${format === "bundle" ? ".cssthema.zip" : format === "userstyle" ? ".user.css" : ".css"}`,
   );
   if (save) saveBlob(file.blob, file.filename);
   return file;
