@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
-from sqlalchemy import delete, insert, literal, select
+from sqlalchemy import delete, func, insert, literal, select
 
 from cssthema.db.models import Asset, DomSnapshot, Service, SnapshotSelector
 from cssthema.db.models.enums import PageKind, SnapshotOrigin
@@ -44,7 +44,7 @@ from cssthema.services.capture_import import (
     _upsert_service,
 )
 from cssthema.services.context import ServiceContext
-from cssthema.services.errors import InvalidInputError
+from cssthema.services.errors import InvalidInputError, StateConflictError
 
 log = get_logger(__name__)
 
@@ -111,11 +111,31 @@ _PAGE_CLEAN_RE = re.compile(r"[^a-z0-9-]+")
 
 
 AGENT_SOURCE = "clusterforge"
+# Zoveel pagina's mag een agent per dienst aanleveren (start, extra paden, paden per host).
+MAX_AGENT_PAGES = 20
 AGENT_FIELDS = ("app", "app_versie", "node", "cluster", "pad")
 
 
 def _agent_info(agent: dict[str, str]) -> dict[str, str]:
     return {k: _text(agent[k])[:120] for k in AGENT_FIELDS if agent.get(k)}
+
+
+async def _check_agent_page_limit(ctx: ServiceContext, service: Service, host: str) -> None:
+    """Een nieuwe agent-pagina weigeren als de dienst er al `MAX_AGENT_PAGES` heeft."""
+    page = DomSnapshot.capture_info["pagina"].astext
+    count = await ctx.session.scalar(
+        select(func.count(func.distinct(page))).where(
+            DomSnapshot.service_id == service.id,
+            DomSnapshot.capture_info["bron"].astext == AGENT_SOURCE,
+            ~page.endswith(PREVIOUS_SUFFIX),
+        )
+    )
+    if (count or 0) >= MAX_AGENT_PAGES:
+        raise StateConflictError(
+            "Te veel pagina's voor deze host",
+            detail=f"{host} heeft al {MAX_AGENT_PAGES} pagina's van ClusterForge. Haal paden "
+            "weg in ClusterForge (Publicatie → cssthema) of ruim oude pagina's op in Services.",
+        )
 
 
 def _invalid(message: str) -> InvalidInputError:
@@ -536,6 +556,8 @@ async def store_page(
             stylesheets.append({"name": sheet_name, "asset_id": str(asset.id)})
 
         snapshot = await _previous_snapshot(ctx, service, name)
+        if agent is not None and snapshot is None:
+            await _check_agent_page_limit(ctx, service, host)
         unchanged = (
             agent is not None
             and snapshot is not None
