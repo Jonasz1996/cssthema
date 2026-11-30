@@ -60,6 +60,8 @@ class ThemeFilters:
     palette_id: uuid.UUID | None = None
     service_id: uuid.UUID | None = None
     tag: str | None = None
+    # R12-5: alleen thema's waarvan deze gebruiker de draft het laatst wijzigde.
+    updated_by: uuid.UUID | None = None
     include_deleted: bool = False
 
 
@@ -153,6 +155,8 @@ async def list_theme_rows(
         stmt = stmt.where(Theme.palette_id == filters.palette_id)
     if filters.service_id is not None:
         stmt = stmt.where(Theme.service_id == filters.service_id)
+    if filters.updated_by is not None:
+        stmt = stmt.where(Theme.draft_updated_by == filters.updated_by)
     if filters.tag:
         # `@>` (kan een GIN-index gebruiken); het model gebruikt het generieke ARRAY-type.
         tags = type_coerce(Theme.tags, postgresql.ARRAY(String(40)))

@@ -106,6 +106,9 @@ async def list_themes(
     palette_id: uuid.UUID | None = None,
     service_id: uuid.UUID | None = None,
     tag: Annotated[str | None, Query(max_length=40)] = None,
+    mine: Annotated[
+        bool, Query(description="Alleen thema's waarvan jij de draft het laatst wijzigde.")
+    ] = False,
     include_deleted: bool = False,
     sort: SortOrder = "-updated_at",
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
@@ -119,6 +122,7 @@ async def list_themes(
         palette_id=palette_id,
         service_id=service_id,
         tag=_search_text(tag),
+        updated_by=ctx.actor.user_id if mine else None,
         include_deleted=include_deleted,
     )
     items, has_more = await theme_service.list_themes(

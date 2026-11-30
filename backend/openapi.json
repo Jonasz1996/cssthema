@@ -661,6 +661,18 @@
             }
           },
           {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alleen thema's waarvan jij de draft het laatst wijzigde.",
+              "default": false,
+              "title": "Mine"
+            },
+            "description": "Alleen thema's waarvan jij de draft het laatst wijzigde."
+          },
+          {
             "name": "include_deleted",
             "in": "query",
             "required": false,

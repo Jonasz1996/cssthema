@@ -32,6 +32,8 @@ export interface BrowserFilters {
   palette: string;
   /** Eén tag (zonder `#`), of `""` voor alle (R8-2). */
   tag: string;
+  /** Alleen thema's waarvan jij de draft het laatst wijzigde (`?door=ik`, R12-5). */
+  mine: boolean;
   sort: ThemeSort;
 }
 
@@ -40,6 +42,7 @@ export const EMPTY_FILTERS: BrowserFilters = {
   status: "all",
   palette: "",
   tag: "",
+  mine: false,
   sort: DEFAULT_SORT,
 };
 
@@ -54,6 +57,7 @@ export function parseFilters(params: URLSearchParams): BrowserFilters {
     status: oneOf(params.get("status"), STATUS_FILTERS, "all"),
     palette: params.get("palette") ?? "",
     tag: (params.get("tag") ?? "").replace(/^#/, "").slice(0, 40),
+    mine: params.get("door") === "ik",
     sort: oneOf(params.get("sort"), THEME_SORTS, DEFAULT_SORT),
   };
 }
@@ -72,6 +76,7 @@ export function writeFilters(params: URLSearchParams, filters: BrowserFilters): 
   set("status", filters.status, "all");
   set("palette", filters.palette, "");
   set("tag", filters.tag, "");
+  set("door", filters.mine ? "ik" : "", "");
   set("sort", filters.sort, DEFAULT_SORT);
   return next;
 }
@@ -82,6 +87,7 @@ export function toApiFilters(filters: BrowserFilters): ThemeListFilters {
   if (filters.q.trim()) api.q = filters.q.trim();
   if (filters.palette) api.palette_id = filters.palette;
   if (filters.tag) api.tag = filters.tag;
+  if (filters.mine) api.mine = true;
   switch (filters.status) {
     case "live":
       api.status = "published";
@@ -134,7 +140,8 @@ export function hasActiveFilters(filters: BrowserFilters): boolean {
     Boolean(filters.q.trim()) ||
     filters.status !== "all" ||
     Boolean(filters.palette) ||
-    Boolean(filters.tag)
+    Boolean(filters.tag) ||
+    filters.mine
   );
 }
 

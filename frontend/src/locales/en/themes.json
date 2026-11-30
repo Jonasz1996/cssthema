@@ -200,5 +200,7 @@
   "pageChanged": "page changed",
   "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor.",
   "sortSize": "Largest first",
-  "updatedAgoBy": "changed {time} by {name}"
+  "updatedAgoBy": "changed {time} by {name}",
+  "mine": "Changed by me",
+  "mineHint": "Only themes whose draft you changed last."
 }
