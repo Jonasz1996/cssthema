@@ -16,6 +16,7 @@ import { FormDialog } from "@/features/themes/components/FormDialog";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { HOST_ERROR_KEYS } from "../lib/hosts";
+import { EmailPreviewDialog } from "./EmailPreviewDialog";
 
 export interface HuisstijlDialogProps {
   open: boolean;
@@ -68,6 +69,7 @@ function HuisstijlContent({
   const [error, setError] = useState<string | null>(null);
   const [remove, setRemove] = useState(false);
   const [light, setLight] = useState<LightChoice>("");
+  const [emailsOpen, setEmailsOpen] = useState(false);
   const lightValue = remove || light === "" ? null : light;
   const busy = dryRun.isPending || apply.isPending;
 
@@ -138,6 +140,7 @@ function HuisstijlContent({
         apply.isPending ? t("hosts.huisstijlApplying") : tc("hosts.huisstijlApply", changing.length)
       }
     >
+      <EmailPreviewDialog open={emailsOpen} onClose={() => setEmailsOpen(false)} />
       <form id={formId} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
         <div>
           <Button
@@ -164,6 +167,11 @@ function HuisstijlContent({
               }}
             >
               {t("hosts.huisstijlPackage")}
+            </Button>
+          )}{" "}
+          {!remove && (
+            <Button type="button" variant="mini" onClick={() => setEmailsOpen(true)}>
+              {t("hosts.emailsOpen")}
             </Button>
           )}
         </div>

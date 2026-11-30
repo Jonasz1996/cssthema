@@ -97,3 +97,6 @@ De e-mailtemplates (wachtwoord vergeten, account bevestigen, uitnodiging) komen 
 `scripts/themes/emails.py`: alle stijl inline, geen afbeeldingen of scripts, zodat ze in elk
 e-mailprogramma hetzelfde ogen. Stappen voor Authentik staan in `LEESMIJ.txt` in de zip.
 
+Bekijken vóór je ze installeert: **E-mails bekijken** in hetzelfde venster toont elke mail met
+voorbeeldgegevens.
+

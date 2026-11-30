@@ -581,6 +581,16 @@ async def test_huisstijl_package_has_authentik_css_and_emails(api: Api) -> None:
     } <= names
 
 
+
+async def test_huisstijl_email_previews_are_filled_in(api: Api) -> None:
+    response = await api.client.get(f"{HOSTS}/huisstijl/pakket/emails")
+    assert response.status_code == 200, response.text
+    previews = {p["name"]: p["html"] for p in response.json()}
+    assert "cssthema-wachtwoord-vergeten.html" in previews
+    for html in previews.values():
+        assert "{{" not in html
+        assert 'href="https://authentik.voorbeeld.be/' in html
+
 async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> None:
     (api.css_dir / "it-drift.css").write_text(".login-box { color: red; }\n")
     host = await create(api, styles=["it-drift"])

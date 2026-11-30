@@ -13,6 +13,7 @@ from cssthema.api.deps import Ctx
 from cssthema.api.errors import Problem
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.schemas.hosts import (
+    EmailPreview,
     HostBinding,
     HostBindingInput,
     HostBulkRequest,
@@ -201,6 +202,16 @@ async def npm_fetch(data: NpmFetchRequest, ctx: Ctx) -> NpmFetchResult:
 )
 async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
     return await huisstijl_service.run(ctx, data)
+
+
+@router.get(
+    "/huisstijl/pakket/emails",
+    response_model=list[EmailPreview],
+    operation_id="hosts_huisstijl_emails",
+    summary="De e-mails van het themapakket, ingevuld met voorbeeldgegevens",
+)
+async def huisstijl_emails(ctx: Ctx) -> list[EmailPreview]:
+    return await huisstijl_service.emails(ctx)
 
 
 @router.get(

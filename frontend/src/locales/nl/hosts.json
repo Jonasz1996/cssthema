@@ -285,6 +285,12 @@
   "driftVersionNow": "App-versie: {version}",
   "huisstijlPackage": "Pakket voor Authentik-login, e-mails en NPM ⬇",
   "huisstijlPackageHint": "Zip met de CSS voor Authentik (Brands › Custom CSS), e-mailtemplates voor Authentik en de Stylus-stijl voor NPM: de plekken waar de NPM-regel niet komt. Uitleg zit in LEESMIJ.txt.",
+  "emailsOpen": "E-mails bekijken",
+  "emailsTitle": "E-mails van het themapakket",
+  "emailsDescription": "Zo zien de e-mails van Authentik eruit met de huisstijl, ingevuld met voorbeeldgegevens. Installeren: zie LEESMIJ.txt in het pakket.",
+  "emailsLoading": "E-mails laden…",
+  "emailsChoose": "E-mail",
+  "emailsFrame": "Voorbeeld van {name}",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

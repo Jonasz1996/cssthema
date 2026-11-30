@@ -73,6 +73,7 @@ export const hostKeys = {
   health: () => [...hostKeys.all, "health"] as const,
   npmConfig: (hostname: string, variant: string) =>
     [...hostKeys.all, "npm-config", hostname, variant] as const,
+  emails: () => [...hostKeys.all, "huisstijl-emails"] as const,
 };
 
 export const serviceKeys = {

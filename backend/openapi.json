@@ -3725,6 +3725,41 @@
         }
       }
     },
+    "/api/v1/hosts/huisstijl/pakket/emails": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "De e-mails van het themapakket, ingevuld met voorbeeldgegevens",
+        "operationId": "hosts_huisstijl_emails",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailPreview"
+                  },
+                  "type": "array",
+                  "title": "Response Hosts Huisstijl Emails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/huisstijl/pakket": {
       "get": {
         "tags": [
@@ -7083,6 +7118,27 @@
           "name"
         ],
         "title": "DuplicateRequest"
+      },
+      "EmailPreview": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Bestandsnaam, bv. cssthema-wachtwoord-vergeten.html"
+          },
+          "html": {
+            "type": "string",
+            "title": "Html",
+            "description": "De mail als HTML, met voorbeeldgegevens in plaats van {{ }}."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "html"
+        ],
+        "title": "EmailPreview",
+        "description": "Een e-mailtemplate van het themapakket, ingevuld met voorbeeldgegevens (R2-4)."
       },
       "EtagState": {
         "properties": {
