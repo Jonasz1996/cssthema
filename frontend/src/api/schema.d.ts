@@ -289,6 +289,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/themes/bulk-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drafts in bulk publiceren of opruimen (standaard een droge run)
+         * @description Per thema: `publish` maakt van de draft een live versie (met lint), `discard` zet de
+         *     draft en het palet terug naar de live versie. Elk thema is een eigen transactie; wat niet
+         *     kan (lint-fouten, nooit gepubliceerd, intussen gewijzigd) staat met een reden in `items`.
+         *     Zonder `dry_run: false` verandert er niets.
+         */
+        post: operations["themes_bulk_drafts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/themes/{theme_id}": {
         parameters: {
             query?: never;
@@ -1740,6 +1763,96 @@ export interface components {
              * @description Naam (en slug).
              */
             name?: string | null;
+        };
+        /** BulkDraftItem */
+        BulkDraftItem: {
+            /**
+             * Theme Id
+             * Format: uuid
+             */
+            theme_id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Outcome
+             * @description `ready` (droge run: zou gebeuren), `published`, `discarded`, `skipped` (niets te doen of intussen gewijzigd) of `failed` (bv. lint-fouten).
+             * @enum {string}
+             */
+            outcome: "ready" | "published" | "discarded" | "skipped" | "failed";
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Lock Version
+             * @description Huidige lock_version (na de actie), voor een volgende stap.
+             */
+            lock_version?: number | null;
+            /**
+             * Version Number
+             * @description Nieuwe versie bij publiceren.
+             */
+            version_number?: number | null;
+        };
+        /** BulkDraftRequest */
+        BulkDraftRequest: {
+            /**
+             * Action
+             * @description `publish`: de draft wordt een nieuwe live versie. `discard`: de draft gaat terug naar de live versie (inclusief palet); er wordt niets gepubliceerd.
+             * @enum {string}
+             */
+            action: "publish" | "discard";
+            /**
+             * Themes
+             * @description Welke thema's. Leeg (null) = alle actieve thema's met een gewijzigde draft.
+             */
+            themes?: components["schemas"]["BulkDraftTarget"][] | null;
+            /**
+             * Dry Run
+             * @description Alleen tonen wat er zou gebeuren (voor de bevestiging); standaard aan.
+             * @default true
+             */
+            dry_run: boolean;
+            /**
+             * Message
+             * @description Versiebericht bij publiceren.
+             */
+            message?: string | null;
+        };
+        /** BulkDraftResult */
+        BulkDraftResult: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "publish" | "discard";
+            /** Dry Run */
+            dry_run: boolean;
+            /** Total */
+            total: number;
+            /** Ready */
+            ready: number;
+            /** Done */
+            done: number;
+            /** Skipped */
+            skipped: number;
+            /** Failed */
+            failed: number;
+            /** Items */
+            items: components["schemas"]["BulkDraftItem"][];
+        };
+        /** BulkDraftTarget */
+        BulkDraftTarget: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lock Version
+             * @description lock_version die je in de bevestiging zag; wijkt het thema intussen af, dan wordt het overgeslagen. Leeg = de huidige draft, wat die ook is.
+             */
+            lock_version?: number | null;
         };
         /** CaptureImportResult */
         CaptureImportResult: {
@@ -4475,6 +4588,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themes_bulk_drafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkDraftResult"];
+                };
+            };
+            /** @description Ongeldige invoer */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
