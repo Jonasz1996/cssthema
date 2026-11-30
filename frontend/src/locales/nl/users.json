@@ -23,5 +23,10 @@
   "when": "Wanneer",
   "what": "Wat",
   "detail": "Details",
-  "noLogins": "Nog geen aanmeldingen."
+  "noLogins": "Nog geen aanmeldingen.",
+  "search": "Gebruikers zoeken",
+  "searchPlaceholder": "Zoek op naam of e-mail…",
+  "roleFilter": "Filter op rol",
+  "allRoles": "Alle rollen",
+  "noMatch": "Geen gebruikers die passen bij de zoekterm of rol."
 }

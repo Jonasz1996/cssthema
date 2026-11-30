@@ -23,5 +23,10 @@
   "when": "When",
   "what": "What",
   "detail": "Details",
-  "noLogins": "No sign-ins yet."
+  "noLogins": "No sign-ins yet.",
+  "search": "Search users",
+  "searchPlaceholder": "Search by name or e-mail…",
+  "roleFilter": "Filter by role",
+  "allRoles": "All roles",
+  "noMatch": "No users match the search or role."
 }
