@@ -13,6 +13,7 @@ class MetaInfo(BaseModel):
     environment: str
     public_base_url: str
     css_max_bytes: int
+    ai_enabled: bool = False
 
 
 @router.get("/meta", response_model=MetaInfo, operation_id="meta_get")
@@ -24,4 +25,7 @@ async def get_meta(request: Request) -> MetaInfo:
         environment=settings.environment,
         public_base_url=settings.public_base_url,
         css_max_bytes=settings.css_max_bytes,
+        ai_enabled=bool(
+            settings.anthropic_api_key and settings.anthropic_api_key.get_secret_value().strip()
+        ),
     )
