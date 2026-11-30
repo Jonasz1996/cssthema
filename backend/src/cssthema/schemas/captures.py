@@ -54,6 +54,7 @@ class SnapshotSummary(BaseModel):
     status: str | None = Field(description="Uit vastleggen.py: ok, inlogpagina, http-502, …")
     has_document: bool = Field(description="Er is een snapshot.html om tegen te previewen.")
     frameworks: list[str]
+    app: str | None = Field(default=None, description="Herkende app (sleutel), of null.")
     class_count: int
     has_shadow_dom: bool
     theme_links: list[str] = Field(description="Thema-bestanden die de app toen laadde.")
@@ -167,9 +168,18 @@ class AnalysisComponent(BaseModel):
     count: int
 
 
+class AppDetection(BaseModel):
+    key: str = Field(description="proxmox, pbs, opnsense, authentik, nextcloud, …")
+    name: str
+    score: int = Field(description="Hoe zeker: punten van de herkenning (minstens 3).")
+    pitfalls: list[str] = Field(description="Bekende valkuilen bij een thema voor deze app.")
+    root_selectors: list[str] = Field(description="Goede startpunten voor selectors.")
+
+
 class SnapshotAnalysis(BaseModel):
     id: uuid.UUID
     hostname: str
+    app: AppDetection | None = Field(description="Herkende app (fase 2.8), of null.")
     frameworks: list[str]
     class_count: int
     id_count: int

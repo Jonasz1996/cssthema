@@ -160,5 +160,6 @@
   "changesSummary": "Version {from} → {to}: {added} lines added, {removed} removed",
   "changesLabel": "CSS difference with the previous version",
   "changesNone": "The CSS did not change; only the HTML.",
-  "changesTruncated": "The difference is large and cut off here."
+  "changesTruncated": "The difference is large and cut off here.",
+  "appDetected": "Detected app (from the page)"
 }
