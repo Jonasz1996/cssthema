@@ -564,6 +564,23 @@ async def test_huisstijl_light_auto_publishes_the_variant(api: Api) -> None:
     assert bad.status_code == 422
 
 
+async def test_huisstijl_package_has_authentik_css_and_emails(api: Api) -> None:
+    import io
+    import zipfile
+
+    response = await api.client.get(f"{HOSTS}/huisstijl/pakket")
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "application/zip"
+    assert "cssthema-themapakket.zip" in response.headers["content-disposition"]
+    names = set(zipfile.ZipFile(io.BytesIO(response.content)).namelist())
+    assert {
+        "LEESMIJ.txt",
+        "authentik/custom.css",
+        "nginx-proxy-manager/stylus.css",
+        "authentik/email/cssthema-wachtwoord-vergeten.html",
+    } <= names
+
+
 async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> None:
     (api.css_dir / "it-drift.css").write_text(".login-box { color: red; }\n")
     host = await create(api, styles=["it-drift"])

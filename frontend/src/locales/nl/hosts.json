@@ -283,6 +283,8 @@
   "huisstijlLight_licht": "Altijd licht",
   "huisstijlLight_uit": "Altijd donker",
   "driftVersionNow": "App-versie: {version}",
+  "huisstijlPackage": "Pakket voor Authentik-login, e-mails en NPM ⬇",
+  "huisstijlPackageHint": "Zip met de CSS voor Authentik (Brands › Custom CSS), e-mailtemplates voor Authentik en de Stylus-stijl voor NPM: de plekken waar de NPM-regel niet komt. Uitleg zit in LEESMIJ.txt.",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

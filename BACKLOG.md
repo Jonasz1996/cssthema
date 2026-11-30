@@ -17,14 +17,16 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B1 | **Licht/donker volgens de systeeminstelling, op alle apps** (idee Jonas): een automatische variant die het algemene thema en de huisstijl licht maakt als het toestel op licht staat (`prefers-color-scheme`), aan te zetten per host of voor `*`. | feature | ✅ | #69 |
 | B2 | **Thema-preview naast elkaar vóór je publiceert** (idee Jonas): 🟰 de preview had al een knop *Vergelijken* (draft en live naast elkaar op dezelfde pagina, sinds fase 2). Nieuw: het publiceervenster biedt *Eerst naast elkaar bekijken*, dat de preview opent in die stand. | feature / UX | ✅ | #70 |
 | B3 | **Versie-check per app** (idee Jonas): 🟰 grotendeels al gebouwd in #30 (gemerged, controle elke 6 uur, Zabbix/Uptime Kuma) en #40 (single-page apps, geschiedenis). Wat ontbreekt: de herkende **app-versie** per host tonen en in de melding zetten ("Jellyfin 10.10 → 10.11 brak het thema"). | feature | ✅ | #71 |
-| B4 | **Themapakket voor e-mails en loginschermen** (idee Jonas): het Authentik-loginscherm krijgt al CSS via Brands › Custom CSS (huisstijl-stapel #41 → #58). Nieuw: e-mailtemplates voor Authentik (wachtwoord vergeten, uitnodiging, …) in de huisstijl, plus één downloadbaar pakket met CSS + templates + uitleg. | feature | ⏳ | |
+| B4 | **Themapakket voor e-mails en loginschermen** (idee Jonas): het Authentik-loginscherm krijgt al CSS via Brands › Custom CSS (huisstijl-stapel #41 → #58). Nieuw: e-mailtemplates voor Authentik (wachtwoord vergeten, uitnodiging, …) in de huisstijl, plus één downloadbaar pakket met CSS + templates + uitleg. | feature | ✅ | #72 |
 | B5 | SSO via Authentik zonder klikwerk: een Authentik-**blueprint** die de OIDC-provider, de applicatie en de groepen `cssthema-admins/-editors/-viewers` in één keer aanmaakt. | SSO / docs | ⏳ | |
-| B6 | Security: Content-Security-Policy voor het dashboard (de andere headers staan er al), getest met de preview-iframe en Monaco. | security | ⏳ | |
-| B7 | Export als **userstyle** (`.user.css` voor Stylus) per host, voor apps waar proxy-injectie niet kan (CSP, Shadow DOM). Vergelijkbare tools (Stylus, theme.park) bieden dat ook. | feature | ⏳ | |
+| B6 | Security: Content-Security-Policy voor het dashboard (de andere headers staan er al), getest met de preview-iframe en Monaco. | security | 🟰 | #64 (andere werkstroom) |
+| B7 | Export als **userstyle** (`.user.css` voor Stylus) per host, voor apps waar proxy-injectie niet kan (CSP, Shadow DOM). Vergelijkbare tools (Stylus, theme.park) bieden dat ook. | feature | 🟰 | #68 (andere werkstroom) |
 | B8 | Performance: de publieke CSS gecomprimeerd opslaan (gzip) zodat nginx hem niet bij elke aanvraag opnieuw comprimeert; meten met een test. | performance | ⏳ | |
 | B9 | ClusterForge: na een app-deploy via ClusterForge meteen de thema-controle voor die host starten (webhook vanuit de agent), zodat een kapot thema niet pas na 6 uur opvalt. | integratie | ⏳ | |
 | B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ⏳ | |
 | B11 | Tests: e2e-rooktest voor de verplichte login op het LAN (#60) en voor de bulk-drafts (#61) tegen de productiebuild. | tests | ⏳ | |
+| B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ⏳ | |
+| B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ⏳ | |
 
 ## Stand van de PR's die al openstaan
 

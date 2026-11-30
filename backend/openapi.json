@@ -3693,6 +3693,38 @@
         }
       }
     },
+    "/api/v1/hosts/huisstijl/pakket": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Themapakket: huisstijl voor Authentik (login en e-mails) en NPM, als zip",
+        "operationId": "hosts_huisstijl_package",
+        "responses": {
+          "200": {
+            "description": "Download (`Content-Disposition: attachment`)",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/import": {
       "post": {
         "tags": [
