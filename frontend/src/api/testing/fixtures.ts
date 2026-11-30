@@ -273,6 +273,7 @@ export function makeSnapshotSummary(overrides: Partial<SnapshotSummary> = {}): S
     },
     captured_at: NOW,
     imported_at: NOW,
+    refetchable: false,
     ...overrides,
   };
 }

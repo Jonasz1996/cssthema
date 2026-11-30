@@ -101,3 +101,9 @@ class StorageUnavailableError(ServiceError):
 def field_error(field: str, message: str, *, kind: str = "value_error") -> dict[str, Any]:
     """Veldfout in hetzelfde formaat als de Pydantic-validatie (`loc`, `msg`, `type`)."""
     return {"loc": ["body", field], "msg": message, "type": kind}
+
+
+class AiUnavailableError(ServiceError):
+    """AI-voorstellen staan uit (geen ANTHROPIC_API_KEY) of de API antwoordde niet bruikbaar."""
+
+    status, code = 503, "ai_unavailable"
