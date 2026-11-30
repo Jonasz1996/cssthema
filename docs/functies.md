@@ -25,6 +25,11 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Kleuren in dit thema (aantal, klik springt naar de eerste plek) | Editor › Ctrl+K › Kleuren in dit thema | — | — |
 | Stijlregels en selectors tellen | Editor › statusbalk | — | — |
 | Hostnaam kopiëren | 🌐 Hosts › ⧉ naast de naam | — | — |
+| Een kleur overal vervangen | Editor › Ctrl+K › Kleuren in dit thema › ✎ | — | — |
+| Dubbele selectors en onbekende `var(--ct-…)` vinden | Editor › Ctrl+K | — | — |
+| Commentaar aan/uit | Editor › Ctrl+/ of Ctrl+K | — | — |
+| Hosts zonder thema (`/hosts?zonder=1`), thema's door mij gewijzigd (`/themes?door=ik`) | 🌐 Hosts, 🎨 Thema's | — | — |
+| Laatst geopende thema's | 📊 Dashboard, bovenaan | — | — |
 | Lijst als CSV: thema's, hosts, services, gebruikers | 🎨 Thema's, 🌐 Hosts, 📸 Services, 👥 Gebruikers › ⬇ CSV | — | — |
 | Thema's sorteren (gewijzigd, naam, aangemaakt, grootte) | 🎨 Thema's › Sorteren | — | — |
 | Regelterugloop, minimap en lettergrootte, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
