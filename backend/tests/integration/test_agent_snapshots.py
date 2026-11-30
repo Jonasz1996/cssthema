@@ -356,6 +356,25 @@ async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) ->
     assert 'alt="onerror=bewaard"' in body
 
 
+async def test_agent_snapshot_keeps_no_redirects_base_or_embeds(api: Api) -> None:
+    html = (
+        '<html><head><title>x</title><meta http-equiv="Refresh" content="0; url=https://elders">'
+        '<meta charset="utf-8"><base href="https://elders/"></head><body>'
+        '<iframe src="https://elders/x"><p>binnen</p></iframe>'
+        '<object data="x.swf"><embed src="x.swf"></object><embed src="y.swf">'
+        '<div class="kaart">blijft</div></body></html>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("index.html", html)
+    out = await push(api, host(), buffer.getvalue())
+    document = (await api.client.get(f"/api/v1/snapshots/{out['snapshot_id']}/document")).json()
+    body = document["html"].lower()
+    for gone in ("refresh", "<base", "<iframe", "binnen", "<object", "<embed", "swf"):
+        assert gone not in body, gone
+    assert '<div class="kaart">blijft</div>' in body and "charset" in body
+
+
 async def _age(engine: AsyncEngine, hostname: str) -> None:
     """Laat ClusterForge deze host lang geleden voor het laatst gezien hebben."""
     async with engine.begin() as conn:
