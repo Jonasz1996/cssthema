@@ -52,7 +52,7 @@ const issue = (overrides: Partial<LintIssue>): LintIssue =>
     ...overrides,
   }) as LintIssue;
 
-function setup(configure?: (server: FetchMock) => void) {
+function setup(configure?: (server: FetchMock) => void, search = "") {
   // Zoals de server: `draft_dirty` volgt de laatst opgeslagen draft t.o.v. live ("a{}").
   let savedCss = "a{}";
   let lock = 3;
@@ -89,7 +89,7 @@ function setup(configure?: (server: FetchMock) => void) {
       { path: "/editor/:themeId/versions", element: <p>versions page</p> },
       { path: "/themes", element: <p>themes page</p> },
     ],
-    { initialEntries: [`/editor/${ID}`] },
+    { initialEntries: [`/editor/${ID}${search}`] },
   );
   const view = render(
     <QueryClientProvider client={queryClient}>
@@ -629,6 +629,14 @@ describe("EditorPage", () => {
     expect(
       await screen.findByRole("dialog", { name: "grafana-nord publiceren" }),
     ).toBeInTheDocument();
+  });
+
+  it("opens at the line from ?regel= and then drops it from the URL (R5-2)", async () => {
+    revealCalls.length = 0;
+    const { router } = setup(undefined, "?regel=7");
+    await editorTextarea();
+    await waitFor(() => expect(revealCalls).toEqual([[7, 1]]));
+    await waitFor(() => expect(router.state.location.search).toBe(""));
   });
 
   it("a problem with emoji before it jumps by code points (the editor converts to UTF-16)", async () => {

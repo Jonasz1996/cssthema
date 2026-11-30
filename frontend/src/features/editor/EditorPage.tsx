@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { AUTH_EXPIRED, saveBlob } from "@/api/client";
 import { useDraft, useLint, useSaveDraft, useThemeUsage } from "@/api/queries/editor";
 import { usePalette } from "@/api/queries/palettes";
@@ -157,6 +157,30 @@ export function EditorPage() {
   // voor editor en preview elk ~300 px over (de pagina scrolt dan, zoals de versiepagina).
   const [attachFill, fillHeight] = useFillHeight({ bottom: 64, min: narrow ? 1000 : 480 });
   const editorHandle = useRef<CodeEditorHandle | null>(null);
+  // `?regel=12` (R5-2, bv. vanuit "Ook in de CSS"): eenmalig naar die regel zodra de editor er is.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const startLine = Number.parseInt(searchParams.get("regel") ?? "", 10);
+  const pendingLine = useRef<number | null>(null);
+  const revealPendingLine = useCallback(() => {
+    const line = pendingLine.current;
+    const handle = editorHandle.current;
+    if (!line || !handle) return;
+    pendingLine.current = null;
+    handle.revealCodePoint(line, 1);
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("regel");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [setSearchParams]);
+  useEffect(() => {
+    if (!Number.isFinite(startLine) || startLine < 1) return;
+    pendingLine.current = startLine;
+    revealPendingLine();
+  }, [startLine, revealPendingLine]);
   const [cursor, setCursor] = useState<CursorPosition | null>(null);
   // Live editor: de regel onder de cursor licht op in de preview.
   const highlightSelector = useMemo(() => {
@@ -700,6 +724,7 @@ export function EditorPage() {
                       onCursorChange={setCursor}
                       onReady={(handle) => {
                         editorHandle.current = handle;
+                        revealPendingLine();
                       }}
                     />
                   </Suspense>
