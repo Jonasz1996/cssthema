@@ -44,6 +44,8 @@ import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { DuplicateSelectorsDialog } from "./components/DuplicateSelectorsDialog";
 import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
+import { UnknownTokensDialog } from "./components/UnknownTokensDialog";
+import { type UnknownToken, unknownTokens } from "./lib/unknown-tokens";
 import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-selectors";
 import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
@@ -266,6 +268,7 @@ export function EditorPage() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [colors, setColors] = useState<ThemeColor[] | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateSelector[] | null>(null);
+  const [unknown, setUnknown] = useState<UnknownToken[] | null>(null);
   const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
   const editorCommands = useRef<() => PaletteItem[]>(() => []);
 
@@ -439,6 +442,15 @@ export function EditorPage() {
           label: t("editor.duplicatesTitle"),
           keywords: "dubbel duplicaat selector herhaald opruimen",
           run: () => setDuplicates(duplicateSelectors(session?.getSnapshot().css ?? "")),
+        },
+        {
+          id: "unknown-tokens",
+          label: t("editor.unknownTokensTitle"),
+          keywords: "palet token variabele ct onbekend tikfout var",
+          run: () =>
+            setUnknown(
+              unknownTokens(session?.getSnapshot().css ?? "", Object.keys(palette?.tokens ?? {})),
+            ),
         },
         {
           id: "quick-open",
@@ -884,6 +896,15 @@ export function EditorPage() {
       />
       <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <UnknownTokensDialog
+        tokens={unknown}
+        paletteName={palette?.name ?? null}
+        onClose={() => setUnknown(null)}
+        onPick={(token) => {
+          setUnknown(null);
+          window.setTimeout(() => editorHandle.current?.reveal(token.line, token.column), 50);
+        }}
+      />
       <DuplicateSelectorsDialog
         duplicates={duplicates}
         onClose={() => setDuplicates(null)}
