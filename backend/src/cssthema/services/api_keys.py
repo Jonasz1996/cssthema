@@ -88,6 +88,30 @@ async def create_key(
     return row, new.token
 
 
+async def rename_key(
+    ctx: ServiceContext, key_id: uuid.UUID, name: str, *, any_user: bool
+) -> ApiKey:
+    """Andere naam voor een key (R10-6); geheim, scopes en vervaldatum blijven."""
+    row = await ctx.session.get(ApiKey, key_id)
+    if row is None or (not any_user and row.user_id != ctx.actor.user_id):
+        raise NotFoundError("API-key niet gevonden")
+    new = name.strip()
+    if not new:
+        raise InvalidInputError("Lege naam", errors=[field_error("name", "Geef een naam.")])
+    if new != row.name:
+        audit.record(
+            ctx,
+            "api_key.rename",
+            entity_type="api_key",
+            entity_id=row.id,
+            changes={"name": [row.name, new], "prefix": row.prefix},
+        )
+        row.name = new
+        await ctx.session.commit()
+        await ctx.session.refresh(row)
+    return row
+
+
 async def revoke_key(ctx: ServiceContext, key_id: uuid.UUID, *, any_user: bool) -> None:
     row = await ctx.session.get(ApiKey, key_id)
     if row is None or (not any_user and row.user_id != ctx.actor.user_id):

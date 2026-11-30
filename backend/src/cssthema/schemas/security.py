@@ -30,6 +30,10 @@ class ApiKeyCreate(BaseModel):
     expires_at: datetime | None = None
 
 
+class ApiKeyRename(BaseModel):
+    name: SafeText = Field(min_length=1, max_length=80)
+
+
 class ApiKeyCreated(ApiKeyOut):
     secret: str = Field(
         description="Het volledige token `ct_<prefix>_<geheim>`; alleen in dit antwoord."

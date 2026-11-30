@@ -14,6 +14,7 @@ import {
   useAudit,
   useCreateApiKey,
   useMeta,
+  useRenameApiKey,
   useRevokeApiKey,
   useSystemInfo,
 } from "@/api/queries/security";
@@ -88,6 +89,25 @@ function ApiKeysSection() {
   const [expires, setExpires] = useState("");
   const [created, setCreated] = useState<ApiKeyCreated | null>(null);
   const [toRevoke, setToRevoke] = useState<ApiKey | null>(null);
+  // Hernoemen (R10-6): één key tegelijk, in de cel zelf.
+  const rename = useRenameApiKey();
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const saveRename = (event: FormEvent) => {
+    event.preventDefault();
+    if (!renaming) return;
+    const next = renaming.name.trim();
+    if (!next) return;
+    rename.mutate(
+      { keyId: renaming.id, name: next },
+      {
+        onSuccess: () => {
+          setRenaming(null);
+          toast.ok(t("beheer.renamed", { name: next }));
+        },
+        onError: (error) => toast.err(errorText(error)),
+      },
+    );
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -111,7 +131,45 @@ function ApiKeysSection() {
     setScopes((current) => (on ? [...current, scope] : current.filter((s) => s !== scope)));
 
   const columns: TableColumn<ApiKey>[] = [
-    { key: "name", header: t("beheer.name"), cell: (key) => key.name },
+    {
+      key: "name",
+      header: t("beheer.name"),
+      cell: (key) =>
+        renaming?.id === key.id ? (
+          <form onSubmit={saveRename} className="flex items-center gap-1.5">
+            <Input
+              value={renaming.name}
+              onChange={(event) => setRenaming({ id: key.id, name: event.target.value })}
+              onKeyDown={(event) => event.key === "Escape" && setRenaming(null)}
+              maxLength={80}
+              autoFocus
+              aria-label={t("beheer.renameLabel", { name: key.name })}
+              className="max-w-[200px] py-1"
+              disabled={rename.isPending}
+            />
+            <Button type="submit" size="sm" disabled={rename.isPending || !renaming.name.trim()}>
+              {t("beheer.renameSave")}
+            </Button>
+            <Button type="button" variant="mini" onClick={() => setRenaming(null)}>
+              {t("beheer.renameCancel")}
+            </Button>
+          </form>
+        ) : (
+          <span className="inline-flex items-center gap-1.5">
+            {key.name}
+            {!key.revoked_at && (
+              <Button
+                variant="mini"
+                onClick={() => setRenaming({ id: key.id, name: key.name })}
+                aria-label={t("beheer.rename", { name: key.name })}
+                title={t("beheer.rename", { name: key.name })}
+              >
+                ✎
+              </Button>
+            )}
+          </span>
+        ),
+    },
     { key: "prefix", header: t("beheer.prefix"), cell: (key) => <Code>ct_{key.prefix}_…</Code> },
     { key: "scopes", header: t("beheer.scopes"), cell: (key) => key.scopes.join(", ") },
     {
