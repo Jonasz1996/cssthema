@@ -80,6 +80,7 @@ describe("vertaalbestanden", () => {
         "services",
         "auth",
         "beheer",
+        "users",
       ]),
     );
   });
