@@ -40,6 +40,7 @@ class Provider:
     authorization_endpoint: str
     token_endpoint: str
     userinfo_endpoint: str
+    end_session_endpoint: str | None = None
 
 
 _cache: dict[str, tuple[float, Provider]] = {}
@@ -63,6 +64,9 @@ async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
             authorization_endpoint=str(data["authorization_endpoint"]),
             token_endpoint=str(data["token_endpoint"]),
             userinfo_endpoint=str(data["userinfo_endpoint"]),
+            end_session_endpoint=str(data["end_session_endpoint"])
+            if data.get("end_session_endpoint")
+            else None,
         )
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         raise OidcError(
@@ -70,6 +74,20 @@ async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
         ) from exc
     _cache[issuer] = (time.monotonic() + DISCOVERY_TTL, found)
     return found
+
+
+async def logout_url(settings: Settings, http: httpx.AsyncClient) -> str | None:
+    """Waar de browser na het afmelden heen moet om ook bij Authentik af te melden (R3-6).
+
+    None als dat uit staat of de provider geen end-session-endpoint heeft. Mislukt de
+    configuratie ophalen, dan ook None: afmelden bij cssthema mag daar nooit op wachten.
+    """
+    if settings.auth_mode != "oidc" or not settings.oidc_logout_at_provider:
+        return None
+    try:
+        return (await provider(settings, http)).end_session_endpoint
+    except OidcError:
+        return None
 
 
 def authorization_url(

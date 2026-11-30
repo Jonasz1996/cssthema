@@ -2888,6 +2888,14 @@ export interface components {
             /** Code */
             code?: string | null;
         };
+        /** LogoutResult */
+        LogoutResult: {
+            /**
+             * Redirect To
+             * @description Stuur de browser hierheen om ook bij Authentik af te melden (R3-6), of null.
+             */
+            redirect_to?: string | null;
+        };
         /** MetaInfo */
         MetaInfo: {
             /** Name */
@@ -4075,11 +4083,13 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LogoutResult"];
+                };
             };
             /** @description Interne fout */
             500: {

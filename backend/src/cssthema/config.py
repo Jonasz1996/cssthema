@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     # (http://<host>/api/v1/auth/oidc/callback). Zet hem vast als dat achter een proxy misloopt.
     oidc_redirect_uri: str = ""
     oidc_scopes: str = "openid email profile"
+    # Afmelden in cssthema meldt een Authentik-gebruiker ook af bij Authentik (end-session van
+    # de provider), zodat de volgende aanmelding weer om een wachtwoord vraagt. Uit: alleen
+    # cssthema afmelden (Authentik blijft aangemeld, handig met meerdere apps).
+    oidc_logout_at_provider: bool = True
     # Authentik-groepen per rol (komma-gescheiden). Wie in geen enkele zit, komt er niet in.
     # Zit iemand in meerdere, dan telt de hoogste rol.
     oidc_admin_groups: Annotated[list[str], NoDecode] = Field(

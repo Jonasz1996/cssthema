@@ -170,8 +170,15 @@
         "summary": "Logout",
         "operationId": "auth_logout",
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResult"
+                }
+              }
+            }
           },
           "500": {
             "description": "Interne fout",
@@ -9000,6 +9007,24 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "LogoutResult": {
+        "properties": {
+          "redirect_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect To",
+            "description": "Stuur de browser hierheen om ook bij Authentik af te melden (R3-6), of null."
+          }
+        },
+        "type": "object",
+        "title": "LogoutResult"
       },
       "MetaInfo": {
         "properties": {
