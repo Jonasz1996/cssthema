@@ -37,7 +37,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R9-1 | BACKLOG ronde 9. | docs | ✅ | #164 |
-| R9-2 | Sneltoets `/` zet de cursor in het zoekveld (Thema's, Hosts, Gebruikers, Services). | UX | ⏳ | |
+| R9-2 | Sneltoets `/` zet de cursor in het zoekveld (Thema's, Hosts, Gebruikers, Services). | UX | ✅ | #166 |
 | R9-3 | Thema's: de (gefilterde) lijst als CSV downloaden (naam, slug, tags, grootte, live-versie). | feature | ⏳ | |
 | R9-4 | Gebruikers: de (gefilterde) lijst als CSV downloaden. | feature | ⏳ | |
 | R9-5 | Paletten: zoeken op naam. | UX | ⏳ | |

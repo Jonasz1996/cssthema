@@ -169,6 +169,8 @@ export function ServicesPage() {
         <div role="search" className="mb-2.5 flex flex-wrap items-center gap-2">
           <Input
             type="search"
+            data-slash-search
+            aria-keyshortcuts="/"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("services.searchPlaceholder")}
