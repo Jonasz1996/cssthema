@@ -1,20 +1,28 @@
-import { lazy, Suspense } from "react";
+import { type ComponentType, lazy, type ReactElement, Suspense } from "react";
 import type { RouteObject } from "react-router";
 import { Loading } from "@/components/ui";
-import { AiStudioPage } from "@/features/ai-studio/AiStudioPage";
-import { UsersPage } from "@/features/users/UsersPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import { DiscoveryPage } from "@/features/discovery/DiscoveryPage";
-import { HostsPage } from "@/features/hosts/HostsPage";
-import { ImportPage } from "@/features/import/ImportPage";
-import { JobsPage } from "@/features/jobs/JobsPage";
-import { PalettesPage } from "@/features/palettes/PalettesPage";
-import { ServicesPage } from "@/features/services/ServicesPage";
-import { SettingsPage } from "@/features/settings/SettingsPage";
-import { ThemesPage } from "@/features/themes/ThemesPage";
 import { AppShell } from "./AppShell";
 import { NotFoundPage } from "./NotFoundPage";
 import { RouteError } from "./RouteError";
+
+/**
+ * Een pagina die pas geladen wordt als je ze opent (R3-5): de hoofdbundel bevat dan alleen de
+ * shell en het dashboard, zodat het dashboard sneller start. Tijdens het laden: "Laden…".
+ */
+function lazyPage<K extends string>(
+  load: () => Promise<Record<K, () => ReactElement>>,
+  name: K,
+): ReactElement {
+  const Page: ComponentType = lazy(() =>
+    load().then((module) => ({ default: module[name] as ComponentType })),
+  );
+  return (
+    <Suspense fallback={<Loading />}>
+      <Page />
+    </Suspense>
+  );
+}
 
 /**
  * Editor en versies: lazy, zodat Monaco (enkele MB) alleen op deze routes geladen wordt en niet
@@ -85,17 +93,44 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <DashboardPage /> },
-          { path: "services", element: <ServicesPage /> },
-          { path: "themes", element: <ThemesPage /> },
+          {
+            path: "services",
+            element: lazyPage(() => import("@/features/services/ServicesPage"), "ServicesPage"),
+          },
+          {
+            path: "themes",
+            element: lazyPage(() => import("@/features/themes/ThemesPage"), "ThemesPage"),
+          },
           ...editorRoutes(),
-          { path: "import", element: <ImportPage /> },
-          { path: "discovery", element: <DiscoveryPage /> },
-          { path: "ai", element: <AiStudioPage /> },
-          { path: "palettes", element: <PalettesPage /> },
-          { path: "hosts", element: <HostsPage /> },
-          { path: "jobs", element: <JobsPage /> },
-          { path: "settings", element: <SettingsPage /> },
-          { path: "users", element: <UsersPage /> },
+          {
+            path: "import",
+            element: lazyPage(() => import("@/features/import/ImportPage"), "ImportPage"),
+          },
+          {
+            path: "discovery",
+            element: lazyPage(() => import("@/features/discovery/DiscoveryPage"), "DiscoveryPage"),
+          },
+          {
+            path: "ai",
+            element: lazyPage(() => import("@/features/ai-studio/AiStudioPage"), "AiStudioPage"),
+          },
+          {
+            path: "palettes",
+            element: lazyPage(() => import("@/features/palettes/PalettesPage"), "PalettesPage"),
+          },
+          {
+            path: "hosts",
+            element: lazyPage(() => import("@/features/hosts/HostsPage"), "HostsPage"),
+          },
+          { path: "jobs", element: lazyPage(() => import("@/features/jobs/JobsPage"), "JobsPage") },
+          {
+            path: "settings",
+            element: lazyPage(() => import("@/features/settings/SettingsPage"), "SettingsPage"),
+          },
+          {
+            path: "users",
+            element: lazyPage(() => import("@/features/users/UsersPage"), "UsersPage"),
+          },
           ...devRoutes(),
           { path: "*", element: <NotFoundPage /> },
         ],

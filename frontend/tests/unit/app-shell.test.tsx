@@ -82,9 +82,10 @@ describe("App-shell", () => {
     expect(terminalCommand()).toBe("cssthema palettes");
   });
 
-  it("houdt routes van latere fases bereikbaar maar buiten de navigatie", () => {
+  it("houdt routes van latere fases bereikbaar maar buiten de navigatie", async () => {
     renderApp("/jobs");
-    expect(screen.getByText("Dit scherm komt in een volgende versie.")).toBeInTheDocument();
+    // Pagina's laden lazy (R3-5).
+    expect(await screen.findByText("Dit scherm komt in een volgende versie.")).toBeInTheDocument();
     expect(navLinks().map((a) => a.getAttribute("href"))).not.toContain("/jobs");
   });
 
