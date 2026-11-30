@@ -2322,7 +2322,8 @@
             "schema": {
               "enum": [
                 "css",
-                "bundle"
+                "bundle",
+                "userstyle"
               ],
               "type": "string",
               "default": "css",
@@ -2348,6 +2349,25 @@
               "title": "Version"
             },
             "description": "Alleen bij `format=css`; standaard de live versie."
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 253
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+              "title": "Domain"
+            },
+            "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst."
           }
         ],
         "responses": {
@@ -2388,7 +2408,7 @@
             }
           },
           "409": {
-            "description": "Nog niet gepubliceerd (format=css)",
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
             "content": {
               "application/json": {
                 "schema": {
@@ -2398,11 +2418,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Ongeldig domein (format=userstyle)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -3863,6 +3883,69 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshot_id}/refetch": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+        "operationId": "snapshots_refetch",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlImportResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geen URL-import, of niet op te halen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/services": {
       "get": {
         "tags": [
@@ -4610,6 +4693,71 @@
           },
           "304": {
             "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/themes/{slug}.user.css": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+        "operationId": "public_theme_userstyle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De CSS",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "404": {
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Onbekend"
           },
           "422": {
             "description": "Validation Error",
@@ -8649,6 +8797,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Imported At"
+          },
+          "refetchable": {
+            "type": "boolean",
+            "title": "Refetchable",
+            "description": "Via URL geïmporteerd: opnieuw op te halen met één klik.",
+            "default": false
           }
         },
         "type": "object",

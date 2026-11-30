@@ -446,6 +446,8 @@ Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 Stappenplannen voor de vaakste noodgevallen (app kapot door een thema, update mislukt, niemand kan inloggen, LXC weg): [runbook.md](runbook.md).
 
+Problemen met de preview, de URL-import, de live editor, AI-voorstellen of paletten: zie [preview-en-editor.md](preview-en-editor.md).
+
 | Wat | Commando |
 |---|---|
 | Status | `systemctl status cssthema-api cssthema-worker nginx` |

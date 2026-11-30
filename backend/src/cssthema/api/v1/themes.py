@@ -517,7 +517,11 @@ def _diff_ref(value: str) -> int | str:
             },
         },
         **_NOT_FOUND,
-        409: {"model": Problem, "description": "Nog niet gepubliceerd (format=css)"},
+        409: {
+            "model": Problem,
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
+        },
+        422: {"model": Problem, "description": "Ongeldig domein (format=userstyle)"},
     },
 )
 async def export_theme(
@@ -528,7 +532,17 @@ async def export_theme(
         int | None,
         Query(ge=1, le=MAX_INT4, description="Alleen bij `format=css`; standaard de live versie."),
     ] = None,
+    domain: Annotated[
+        str | None,
+        Query(
+            max_length=253,
+            description="Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+        ),
+    ] = None,
 ) -> Response:
+    if format_ == "userstyle":
+        filename, css = await import_export.export_userstyle(ctx, theme_id, domain)
+        return _download(css.encode("utf-8"), filename, "text/css; charset=utf-8")
     if format_ == "bundle":
         filename, data = await import_export.export_bundle(ctx, theme_id)
         return _download(data, filename, "application/zip")
