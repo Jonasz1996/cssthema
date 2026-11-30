@@ -288,5 +288,12 @@
   "emailsDescription": "This is how the Authentik emails look with the house style, filled in with sample data. To install: see LEESMIJ.txt in the pack.",
   "emailsLoading": "Loading emails…",
   "emailsChoose": "Email",
-  "emailsFrame": "Preview of {name}"
+  "emailsFrame": "Preview of {name}",
+  "colLight": "Light/dark",
+  "lightUit": "🌙 dark",
+  "lightAuto": "🌓 device",
+  "lightLicht": "☀ light",
+  "lightNamed": "Light or dark for {host}: now {mode}. Click for {next}.",
+  "lightSaved": "{host}: {mode}.",
+  "lightTitle": "Dark, follow the device (prefers-color-scheme) or always light"
 }

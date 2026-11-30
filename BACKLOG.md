@@ -42,7 +42,7 @@ De eerste backlog is af. Volgende punten, op dezelfde manier: elk een eigen PR, 
 | R2-6 | Security: `pip-audit` en `pnpm audit` in CI, zodat bekende lekken in afhankelijkheden de build rood maken. | security | ✅ | #92 |
 | R2-7 | Tests: e2e voor de verplichte login op het LAN (#60), met een tweede api met `AUTH_MODE=lokaal`. | tests | ⏳ | |
 | R2-8 | Docs: snelstart "je eerste thema in 5 minuten", van installatie tot een app met de huisstijl. | docs | ⏳ | |
-| R2-9 | UX: op de Hosts-pagina per host in één klik licht/donker kiezen, zonder het huisstijlvenster. | UX | ⏳ | |
+| R2-9 | UX: op de Hosts-pagina per host in één klik licht/donker kiezen, zonder het huisstijlvenster. | UX | ✅ | #PRNR |
 | R2-10 | Authentik: de blueprint bindt ook het themapakket (brand met Custom CSS), zodat het loginscherm meteen de huisstijl heeft. | SSO | ⏳ | |
 
 ## Stand van de PR's die al openstaan
