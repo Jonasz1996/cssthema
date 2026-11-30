@@ -30,5 +30,10 @@
   "ip": "IP",
   "viaKey": "via API-key",
   "more": "Meer laden",
-  "noAudit": "Nog niets gelogd."
+  "noAudit": "Nog niets gelogd.",
+  "exportAction": "Actie begint met",
+  "exportActionHint": "Bv. theme. of account.login; leeg = alles.",
+  "exportSince": "Vanaf",
+  "exportUntil": "Tot en met",
+  "exportCsv": "CSV downloaden"
 }

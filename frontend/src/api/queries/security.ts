@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, send, shouldRetry } from "../client";
+import { api, saveBlob, send, sendDownload, shouldRetry } from "../client";
 import type { components } from "../schema";
 
 /** Beheer (docs/05 § 4.2, § 4.12): versie, API-keys en de audit-log. */
@@ -92,4 +92,26 @@ export function useAudit(pageSize = 50) {
     getNextPageParam: (last) => last.next_before_id ?? null,
     retry: shouldRetry,
   });
+}
+
+export interface AuditExportFilter {
+  /** Begin van de actie, bv. `theme.` of `account.login`. */
+  action?: string;
+  /** `YYYY-MM-DD`, inclusief. */
+  since?: string;
+  until?: string;
+}
+
+/** `GET /audit/export.csv` (R3-10): de audit-log als CSV, opgeslagen als bestand. */
+export async function downloadAuditCsv(filter: AuditExportFilter): Promise<void> {
+  const query = {
+    action: filter.action?.trim() || undefined,
+    since: filter.since || undefined,
+    until: filter.until || undefined,
+  };
+  const file = await sendDownload(
+    api.GET("/api/v1/audit/export.csv", { params: { query }, parseAs: "blob" }),
+    "cssthema-audit.csv",
+  );
+  saveBlob(file.blob, file.filename);
 }

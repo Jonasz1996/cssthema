@@ -30,5 +30,10 @@
   "ip": "IP",
   "viaKey": "via API key",
   "more": "Load more",
-  "noAudit": "Nothing logged yet."
+  "noAudit": "Nothing logged yet.",
+  "exportAction": "Action starts with",
+  "exportActionHint": "E.g. theme. or account.login; empty = everything.",
+  "exportSince": "From",
+  "exportUntil": "Up to and including",
+  "exportCsv": "Download CSV"
 }

@@ -5054,6 +5054,101 @@
         }
       }
     },
+    "/api/v1/audit/export.csv": {
+      "get": {
+        "tags": [
+          "security"
+        ],
+        "summary": "De audit-log als CSV (R3-10), oudste eerst",
+        "description": "Admin, of een API-key met scope `audit:read`. Hoogstens 100 000 regels (de nieuwste).",
+        "operationId": "audit_export",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Vanaf deze dag (UTC), inclusief",
+              "title": "Since"
+            },
+            "description": "Vanaf deze dag (UTC), inclusief"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tot en met deze dag (UTC)",
+              "title": "Until"
+            },
+            "description": "Tot en met deze dag (UTC)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De audit-log als CSV",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit": {
       "get": {
         "tags": [
