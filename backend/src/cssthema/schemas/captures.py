@@ -69,6 +69,9 @@ class SnapshotSummary(BaseModel):
         "document en de screenshots vastgelegd zijn.",
     )
     imported_at: datetime
+    refetchable: bool = Field(
+        default=False, description="Via URL geïmporteerd: opnieuw op te halen met één klik."
+    )
     agent: AgentSource | None = Field(
         default=None, description="Gezet als een agent (ClusterForge) de pagina aanlevert."
     )
