@@ -55,7 +55,7 @@
   "summary_other": "{count} services",
   "filtered": "{shown} of {total}",
   "search": "Search services",
-  "searchPlaceholder": "Search by name or hostname…",
+  "searchPlaceholder": "Search by name, hostname or node…",
   "filterLabel": "Filter by snapshot",
   "filterAll": "All",
   "filterWith": "With snapshot",

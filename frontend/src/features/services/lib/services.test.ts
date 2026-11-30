@@ -57,6 +57,28 @@ describe("services", () => {
     expect(filterServices(all, "vault", "with")).toEqual([]);
   });
 
+  it("zoekt ook op node, cluster en app van ClusterForge", () => {
+    const agent = {
+      system: "clusterforge",
+      app: "Jellyfin",
+      app_version: "10.10",
+      node: "pve2",
+      cluster: "thuis",
+      path: "/",
+      checked_at: null,
+      changed_at: null,
+    };
+    const media = makeServiceSummary({
+      name: "Media",
+      hostname: "media.example",
+      snapshots: [makeSnapshotSummary({ agent })],
+    });
+    const other = makeServiceSummary({ name: "Ander", hostname: "ander.example" });
+    expect(filterServices([media, other], "PVE2", "all")).toEqual([media]);
+    expect(filterServices([media, other], "thuis", "all")).toEqual([media]);
+    expect(filterServices([media, other], "jellyfin", "all")).toEqual([media]);
+  });
+
   it("telt per filter, en 'changed' alleen met geladen thema's", () => {
     const proxmox = makeServiceSummary({ name: "Proxmox", hostname: "pve.example" });
     const empty = makeServiceSummary({ name: "Leeg", hostname: "leeg.example", snapshots: [] });
