@@ -84,6 +84,10 @@ class Settings(BaseSettings):
     # Handgemaakte CSS-bestanden die nginx vóór de api serveert (installatie zonder
     # Docker). Bestaat de map niet (Docker), dan zijn er gewoon geen lokale bestanden.
     css_files_dir: Path = Path("/var/lib/cssthema/css-files")
+    # De thema's uit de repo (themes/: huisstijl/, modules/, apps/, hosts-modules.conf). De knop
+    # "Huisstijl op alle hosts" publiceert daaruit wat nog ontbreekt. Standaard de map naast
+    # backend/ in de checkout (installatie zonder Docker); de Docker-image zet THEMES_DIR.
+    themes_dir: Path = Path(__file__).resolve().parents[3] / "themes"
     # Assets (snapshots, stylesheets en screenshots uit de capture-zips), content-addressed.
     storage_dir: Path = Path("/var/lib/cssthema/storage")
     # Grootte van één capture-zip (vastleggen.py maakt delen van hoogstens 24 MB).

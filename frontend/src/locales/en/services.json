@@ -137,5 +137,17 @@
   "pageUpload": "Upload page",
   "pageDone": "Page {page} of {host} is ready as a snapshot.",
   "pageResult": "Snapshot {page} of {host}: {sheets} stylesheet(s) and {files} image(s)/font(s) included.",
-  "pageMissing": "Not in the upload (the preview loads nothing from the network; upload the zip with the _files folder):"
+  "pageMissing": "Not in the upload (the preview loads nothing from the network; upload the zip with the _files folder):",
+
+  "urlTitle": "Import a page by URL",
+  "urlIntro": "The server fetches the page with its CSS, images and fonts (no scripts) and turns it into a snapshot, with an analysis of classes, ids, variables and components. If the app is behind Authentik, use its LAN address (e.g. http://192.168.114.20:8006/) and fill in the host name, otherwise you get the login page. Apps that build everything with JavaScript only show their empty shell here: use vastleggen.py or Upload page for those.",
+  "urlLabel": "Page URL",
+  "urlHint": "http:// or https://; the app's LAN address works too.",
+  "urlHostHint": "Empty = the host from the URL. Fill in when fetching by IP address.",
+  "urlNameHint": "Empty = from the path (start for /). The same name again replaces the snapshot.",
+  "urlInsecure": "Do not verify the certificate (self-signed)",
+  "urlImport": "Fetch and import",
+  "urlBusy": "Fetching…",
+  "urlLogin": "Note: the server was redirected to {url}, which looks like a login page. Use the app's LAN address.",
+  "urlFailed": "Could not fetch:"
 }

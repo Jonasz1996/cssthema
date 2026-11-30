@@ -3113,6 +3113,57 @@
         }
       }
     },
+    "/api/v1/hosts/huisstijl": {
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Huisstijl op alle hosts: eerst een droge run, dan toepassen",
+        "operationId": "hosts_huisstijl",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuisstijlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuisstijlPlan"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/import": {
       "post": {
         "tags": [
@@ -3403,6 +3454,57 @@
         }
       }
     },
+    "/api/v1/pages/url": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot",
+        "operationId": "pages_import_url",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UrlImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlImportResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "URL niet op te halen of geweigerd",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/services": {
       "get": {
         "tags": [
@@ -3536,6 +3638,69 @@
           },
           "304": {
             "description": "Niet gewijzigd (If-None-Match)"
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshot_id}/analysis": {
+      "get": {
+        "tags": [
+          "services"
+        ],
+        "summary": "DOM-analyse van een snapshot: classes, id's, variabelen, componenten, structuur",
+        "operationId": "snapshots_analysis",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotAnalysis"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           },
           "404": {
             "description": "Niet gevonden",
@@ -4419,6 +4584,49 @@
   },
   "components": {
     "schemas": {
+      "AnalysisComponent": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Soort: navigatie, zijbalk, knop, kaart, login, …"
+          },
+          "selector": {
+            "type": "string",
+            "title": "Selector",
+            "description": "Voorbeeld-selector uit de pagina."
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "selector",
+          "count"
+        ],
+        "title": "AnalysisComponent"
+      },
+      "AnalysisItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "AnalysisItem"
+      },
       "ApiKeyCreate": {
         "properties": {
           "name": {
@@ -6218,6 +6426,173 @@
         ],
         "title": "HostOptions"
       },
+      "HuisstijlHost": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "unchanged",
+              "skip"
+            ],
+            "title": "Action",
+            "description": "`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "Herkende app (bv. Proxmox VE), anders null."
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HuisstijlStack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nu; null zonder eigen koppeling."
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HuisstijlStack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Met de huisstijl; null bij `skip`."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "action",
+          "app",
+          "before",
+          "after"
+        ],
+        "title": "HuisstijlHost"
+      },
+      "HuisstijlPlan": {
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "title": "Applied",
+            "description": "True als de wijzigingen zijn doorgevoerd."
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/HuisstijlHost"
+            },
+            "type": "array",
+            "title": "Hosts",
+            "description": "`*` eerst, dan op naam."
+          },
+          "publish": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Publish",
+            "description": "Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd)."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt."
+          }
+        },
+        "type": "object",
+        "required": [
+          "applied",
+          "hosts",
+          "publish",
+          "missing"
+        ],
+        "title": "HuisstijlPlan"
+      },
+      "HuisstijlRequest": {
+        "properties": {
+          "apply": {
+            "type": "boolean",
+            "title": "Apply",
+            "description": "False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
+            "default": false
+          },
+          "hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostnames",
+            "description": "Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle."
+          }
+        },
+        "type": "object",
+        "title": "HuisstijlRequest",
+        "description": "Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."
+      },
+      "HuisstijlStack": {
+        "properties": {
+          "styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "styles",
+          "scripts"
+        ],
+        "title": "HuisstijlStack"
+      },
       "ImportedTheme": {
         "properties": {
           "id": {
@@ -7460,6 +7835,92 @@
         ],
         "title": "SkippedFile"
       },
+      "SnapshotAnalysis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Frameworks"
+          },
+          "class_count": {
+            "type": "integer",
+            "title": "Class Count"
+          },
+          "id_count": {
+            "type": "integer",
+            "title": "Id Count"
+          },
+          "variable_count": {
+            "type": "integer",
+            "title": "Variable Count"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisItem"
+            },
+            "type": "array",
+            "title": "Classes",
+            "description": "Meest gebruikte classes (top 60)."
+          },
+          "ids": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisItem"
+            },
+            "type": "array",
+            "title": "Ids",
+            "description": "Id's (top 30)."
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisItem"
+            },
+            "type": "array",
+            "title": "Variables",
+            "description": "CSS-variabelen van de app (top 60; `count` is altijd 1)."
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "structure": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Structure",
+            "description": "Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "hostname",
+          "frameworks",
+          "class_count",
+          "id_count",
+          "variable_count",
+          "classes",
+          "ids",
+          "variables",
+          "components",
+          "structure"
+        ],
+        "title": "SnapshotAnalysis"
+      },
       "SnapshotDocument": {
         "properties": {
           "id": {
@@ -8345,6 +8806,153 @@
           "outcome"
         ],
         "title": "UploadedTheme"
+      },
+      "UrlImportRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url",
+            "description": "Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres van de app (http://192.168.114.20:8006/)."
+          },
+          "hostname": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostname",
+            "description": "Host van de app waar de snapshot bij hoort; anders de host uit de URL. Handig als je de app via haar LAN-adres ophaalt (langs Authentik heen)."
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "Naam van de pagina."
+          },
+          "verify_tls": {
+            "type": "boolean",
+            "title": "Verify Tls",
+            "description": "Certificaat controleren (uit voor een zelfondertekend cert).",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "UrlImportRequest"
+      },
+      "UrlImportResult": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id",
+            "description": "De snapshot om in de editor tegen te previewen."
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page",
+            "description": "Naam van de pagina (uit het bestand, of opgegeven)."
+          },
+          "service_created": {
+            "type": "boolean",
+            "title": "Service Created",
+            "description": "Er is een nieuwe dienst voor de host gemaakt."
+          },
+          "stylesheets": {
+            "type": "integer",
+            "title": "Stylesheets",
+            "description": "Gelinkte stylesheets uit de upload."
+          },
+          "inlined_files": {
+            "type": "integer",
+            "title": "Inlined Files",
+            "description": "Afbeeldingen en fonts die in de pagina zijn gezet."
+          },
+          "missing_stylesheets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Stylesheets",
+            "description": "Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`."
+          },
+          "detected_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Url",
+            "description": "Adres van de pagina, als het erin staat."
+          },
+          "final_url": {
+            "type": "string",
+            "title": "Final Url",
+            "description": "Waar de server na redirects uitkwam."
+          },
+          "redirected": {
+            "type": "boolean",
+            "title": "Redirected",
+            "description": "De pagina stuurde door naar een andere host."
+          },
+          "login_page": {
+            "type": "boolean",
+            "title": "Login Page",
+            "description": "Doorgestuurd naar wat op een loginpagina lijkt (bv. Authentik): de snapshot toont dan die login, niet de app."
+          },
+          "failed_stylesheets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed Stylesheets",
+            "description": "Stylesheets die niet op te halen waren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "service_id",
+          "hostname",
+          "page",
+          "service_created",
+          "stylesheets",
+          "inlined_files",
+          "missing_stylesheets",
+          "detected_url",
+          "final_url",
+          "redirected",
+          "login_page",
+          "failed_stylesheets"
+        ],
+        "title": "UrlImportResult"
       },
       "UserOut": {
         "properties": {
