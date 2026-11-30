@@ -1,7 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
-import { makePalette, makeTheme, makeVersionSummary, testId } from "@/api/testing/fixtures";
+import {
+  makePalette,
+  makeServiceSummary,
+  makeSnapshotSummary,
+  makeTheme,
+  makeVersionSummary,
+  testId,
+} from "@/api/testing/fixtures";
 import { setLocale } from "@/lib/i18n";
 import { fx } from "@/lib/fx";
 import { ThemesPage } from "./ThemesPage";
@@ -55,6 +62,34 @@ function server() {
 }
 
 describe("ThemesPage", () => {
+  it("toont voor/na-screenshots van de gekoppelde dienst (D5)", async () => {
+    const service = makeServiceSummary({
+      id: testId(50),
+      hostname: "proxmox.example",
+      snapshots: [
+        makeSnapshotSummary({
+          screenshots: { origineel: "/shots/voor.png", met_thema: "/shots/na.png" },
+        }),
+      ],
+    });
+    const items = themes().map((theme, index) =>
+      index === 0 ? { ...theme, service_id: service.id } : theme,
+    );
+    renderPage(<ThemesPage />, {
+      path: "/themes",
+      server: server()
+        .on("GET", "/api/v1/themes", () => page(items))
+        .on("GET", "/api/v1/services", () => json([service])),
+    });
+    const before = await screen.findByAltText("Screenshot voor van proxmox.example");
+    expect(before).toHaveAttribute("src", "/shots/voor.png");
+    expect(screen.getByAltText("Screenshot na van proxmox.example")).toHaveAttribute(
+      "src",
+      "/shots/na.png",
+    );
+    expect(card("grafana").querySelector("[data-theme-shots]")).toBeNull();
+  });
+
   it("toont een kaart per thema met status, palet en acties", async () => {
     const { server: api } = renderPage(<ThemesPage />, { path: "/themes", server: server() });
     await screen.findByRole("heading", { name: "Proxmox" });

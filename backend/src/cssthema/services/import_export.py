@@ -13,14 +13,16 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
-from cssthema.db.models import Palette, Theme
+from cssthema.db.models import Palette, Service, Theme
 from cssthema.db.models.enums import VersionSource
 from cssthema.domain.css.linter import LintResult
 from cssthema.domain.css.slugs import InvalidSlug, slugify, validate_slug, with_suffix
+from cssthema.domain.export import userstyle
 from cssthema.domain.export.bundle import (
     BUNDLE_SUFFIX,
     MAX_BUNDLE_BYTES,
@@ -99,6 +101,46 @@ async def export_css(
                 detail="Publiceer eerst, of exporteer een specifieke versie (?version=n).",
             )
     return f"{theme.slug}.css", version.css_compiled
+
+
+async def export_userstyle(
+    ctx: ServiceContext, theme_id: uuid.UUID, domain: str | None
+) -> tuple[str, str]:
+    """`<slug>.user.css` voor Stylus: de live versie, alleen op het domein van de dienst."""
+    theme = await load_theme(ctx, theme_id)
+    version = await live_version(ctx, theme)
+    if version is None:
+        raise StateConflictError(
+            "Thema is nog niet gepubliceerd",
+            detail="Publiceer eerst; de userstyle volgt de live versie.",
+        )
+    linked_domain = False
+    if domain is None and theme.service_id is not None:
+        service = await ctx.session.get(Service, theme.service_id)
+        domain = urlsplit(service.base_url).hostname if service else None
+        linked_domain = domain is not None
+    domain = (domain or "").strip().lower()
+    if not domain:
+        raise StateConflictError(
+            "Geen domein",
+            detail="Koppel het thema aan een dienst (🔗 in de preview) of geef ?domain= op.",
+        )
+    if not userstyle.valid_domain(domain):
+        raise InvalidInputError("Ongeldig domein", detail=f"'{domain[:100]}' is geen hostnaam.")
+    text = userstyle.build_userstyle(
+        name=theme.name,
+        slug=theme.slug,
+        version=version.version_number,
+        domain=domain,
+        css=version.css_compiled,
+        description=theme.description,
+        # Alleen als de userstyle het domein van de gekoppelde dienst volgt (zoals de publieke
+        # `.user.css`); anders zou Stylus bij een update een ander domein binnenhalen.
+        update_url=(
+            f"{ctx.settings.public_base}/themes/{theme.slug}.user.css" if linked_domain else None
+        ),
+    )
+    return f"{theme.slug}.user.css", text
 
 
 async def export_bundle(ctx: ServiceContext, theme_id: uuid.UUID) -> tuple[str, bytes]:
