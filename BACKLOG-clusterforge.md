@@ -4,6 +4,25 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 3 (30/11 nacht)
+
+CI op GitHub draaide op dat moment niet (wachtrij vol): elke PR is lokaal getest en meldt
+in de beschrijving dat de CI nog moet lopen.
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 24 | Agent-snapshot zonder `on*`-attributen en `javascript:`-links bewaren (ook buiten de preview schoon) | cssthema | security | ◐ deze PR |
+| 25 | "Nu ophalen" toont het resultaat: zoveel verstuurd, ongewijzigd, overgeslagen, fout | ClusterForge | UX | ☐ |
+| 26 | Statusfilter boven de tabel (alle, fout, overgeslagen, uit) met tellers | ClusterForge | UX | ☐ |
+| 27 | Prometheus-metriek per stand van de pagina's en duur van het leveren | ClusterForge | monitoring | ☐ |
+| 28 | "Opnieuw" per rij haalt alleen die pagina op, niet alle pagina's van de host | ClusterForge | performance | ☐ |
+| 29 | "Wat veranderde" toont ook klassen die in de HTML bijkwamen of verdwenen | cssthema | feature | ☐ |
+| 30 | Agent-snapshots die 30 dagen niet meer gezien zijn in één keer opruimen | cssthema | feature | ☐ |
+| 31 | Editor: snapshotkeuze met een eigen groep "Van ClusterForge" | cssthema | UX | ☐ |
+| 32 | Monitoring: melding als geen enkele `snapshots:push`-key een dag iets leverde | cssthema | monitoring | ☐ |
+| 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☐ |
+| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ☐ |
+
 ## Ronde 2 (30/11 avond)
 
 | # | Punt | Repo | Soort | Status |
@@ -18,7 +37,7 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☑ #91 |
 | 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☑ CF #233 |
 | 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☑ #94 |
-| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☑ deze PR + CF |
+| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☑ #95 + CF #235 |
 
 ## Ronde 1
 
