@@ -271,6 +271,40 @@ describe("ServicesPage", () => {
     expect(card("Oud").getByTestId("agent-stale")).toHaveTextContent("niet meer gezien");
   });
 
+  it("toont wat er aan de CSS veranderde na een app-update", async () => {
+    const start = makeSnapshotSummary({ id: testId(61), page: "start", screenshots: {} });
+    const vorige = makeSnapshotSummary({ id: testId(62), page: "start-vorige", screenshots: {} });
+    const npm = makeServiceSummary({
+      id: testId(6),
+      name: "NPM",
+      slug: "npm",
+      hostname: "nginx.example",
+      snapshots: [start, vorige],
+    });
+    const srv = server([npm, proxmox]).on("GET", "/api/v1/snapshots/:id/changes", ({ params }) =>
+      json({
+        snapshot_id: params.id,
+        previous_id: vorige.id,
+        previous_version: "2.12.3",
+        version: "2.13.0",
+        unified:
+          "--- start-vorige\n+++ start\n@@ -1,2 +1,2 @@\n .kaart{\n-color:red;\n+color:blue;\n",
+        added: 1,
+        removed: 1,
+        truncated: false,
+      }),
+    );
+    renderPage(<ServicesPage />, { path: "/services", server: srv });
+    await screen.findByRole("article", { name: "NPM" });
+    expect(card("Proxmox").queryByRole("button", { name: /Wat veranderde/ })).toBeNull();
+    fireEvent.click(card("NPM").getByRole("button", { name: /Wat veranderde/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Wat veranderde: NPM · start" });
+    expect(await within(dialog).findByText("+color:blue;")).toBeInTheDocument();
+    expect(within(dialog).getByText("-color:red;")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Versie 2.12.3 → 2.13.0: 1 regels erbij, 1 weg");
+    expect(srv.callsTo("GET", `/api/v1/snapshots/${start.id}/changes`)).toHaveLength(1);
+  });
+
   it("neemt zoekterm en filter uit de URL (link vanuit ClusterForge)", async () => {
     renderPage(<ServicesPage />, {
       path: "/services?q=graf&filter=with",

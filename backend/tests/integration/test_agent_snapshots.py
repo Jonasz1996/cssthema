@@ -246,3 +246,20 @@ async def test_push_key_is_rate_limited(api: Api, monkeypatch: pytest.MonkeyPatc
     assert codes == [200, 200, 429]
     assert response.json()["code"] == "rate_limited"
     assert 0 < int(response.headers["Retry-After"]) <= services_api.AGENT_PUSH_WINDOW
+
+
+async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip(".kaart{color:red;margin:0}"))
+    none = await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")
+    assert none.status_code == 404
+
+    await push(api, name, agent_zip(".kaart{color:blue;margin:0}"), app_version="2.13.0")
+    response = await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")
+    assert response.status_code == 200, response.text
+    changes = response.json()
+    assert changes["previous_version"] == "2.12.3" and changes["version"] == "2.13.0"
+    assert changes["added"] == 1 and changes["removed"] == 1
+    assert "-color:red;" in changes["unified"] and "+color:blue;" in changes["unified"]
+    assert " margin:0" in changes["unified"]
+    assert changes["truncated"] is False

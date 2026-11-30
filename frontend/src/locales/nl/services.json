@@ -154,6 +154,12 @@
   "urlBusy": "Ophalen…",
   "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
   "urlFailed": "Niet op te halen:",
-
+  "changes": "Wat veranderde",
+  "changesHint": "De CSS van deze pagina naast die van de vorige versie (na een app-update)",
+  "changesTitle": "Wat veranderde: {name} · {page}",
+  "changesSummary": "Versie {from} → {to}: {added} regels erbij, {removed} weg",
+  "changesLabel": "CSS-verschil met de vorige versie",
+  "changesNone": "De CSS is niet veranderd; alleen de HTML.",
+  "changesTruncated": "Het verschil is groot en hier afgekapt.",
   "appDetected": "Herkende app (uit de pagina)"
 }

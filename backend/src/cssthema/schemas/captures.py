@@ -96,6 +96,19 @@ class SnapshotDocument(BaseModel):
     stylesheets: list[str] = Field(description="De CSS van de app, in de volgorde van de pagina.")
 
 
+class SnapshotChanges(BaseModel):
+    """Wat veranderde aan de CSS tussen de vorige versie van een pagina en deze."""
+
+    snapshot_id: uuid.UUID
+    previous_id: uuid.UUID
+    previous_version: str | None = Field(description="App-versie van de vorige (ClusterForge).")
+    version: str | None = Field(description="App-versie van deze snapshot (ClusterForge).")
+    unified: str = Field(description="Unified diff van de stylesheets, één regel per CSS-regel.")
+    added: int
+    removed: int
+    truncated: bool = Field(description="Het verschil was te groot en is afgekapt.")
+
+
 class PageUploadResult(BaseModel):
     snapshot_id: uuid.UUID = Field(description="De snapshot om in de editor tegen te previewen.")
     service_id: uuid.UUID
