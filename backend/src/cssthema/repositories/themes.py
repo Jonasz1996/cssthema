@@ -382,3 +382,58 @@ async def theme_counts(session: AsyncSession) -> ThemeCounts:
     )
     total, published, dirty, deleted = result.one()
     return ThemeCounts(int(total), int(published), int(dirty), int(deleted))
+
+
+# --- drafts in bulk -----------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class DraftStateRow:
+    """Kort overzicht van een thema voor de bulk-actie op drafts (zonder de draft-tekst)."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    lock_version: int
+    has_live: bool
+    draft_dirty: bool
+    deleted: bool
+
+
+async def draft_state_rows(
+    session: AsyncSession, theme_ids: Sequence[uuid.UUID] | None
+) -> list[DraftStateRow]:
+    """Zonder ids: alle actieve thema's met een gewijzigde draft. Met ids: precies die thema's
+    (ook verwijderde of ongewijzigde, zodat de aanroeper kan zeggen waarom er niets gebeurt).
+    Gesorteerd op naam."""
+    query = (
+        select(
+            Theme.id,
+            Theme.slug,
+            Theme.name,
+            Theme.lock_version,
+            Theme.published_version_id.is_not(None),
+            draft_dirty_expression(),
+            Theme.deleted_at.is_not(None),
+        )
+        .select_from(Theme)
+        .outerjoin(_published, _published.id == Theme.published_version_id)
+        .order_by(func.lower(Theme.name), Theme.id)
+    )
+    if theme_ids is None:
+        query = query.where(Theme.deleted_at.is_(None), draft_dirty_expression())
+    else:
+        query = query.where(Theme.id.in_(list(theme_ids)))
+    result = await session.execute(query)
+    return [
+        DraftStateRow(
+            id=row[0],
+            slug=row[1],
+            name=row[2],
+            lock_version=int(row[3]),
+            has_live=bool(row[4]),
+            draft_dirty=bool(row[5]),
+            deleted=bool(row[6]),
+        )
+        for row in result.all()
+    ]
