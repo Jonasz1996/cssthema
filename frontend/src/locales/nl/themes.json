@@ -187,5 +187,7 @@
   "trashDone_one": "{count} thema in de prullenbak",
   "trashDone_other": "{count} thema's in de prullenbak",
   "trashFailed_one": "{count} thema niet verwijderd",
-  "trashFailed_other": "{count} thema's niet verwijderd"
+  "trashFailed_other": "{count} thema's niet verwijderd",
+  "large": "groot thema",
+  "largeHint": "Groter dan 500 KB: elke app laadt dit bij elke pagina. Overweeg ongebruikte regels te schrappen of het thema op te splitsen."
 }

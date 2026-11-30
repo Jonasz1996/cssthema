@@ -187,5 +187,7 @@
   "trashDone_one": "{count} theme moved to the trash",
   "trashDone_other": "{count} themes moved to the trash",
   "trashFailed_one": "{count} theme not deleted",
-  "trashFailed_other": "{count} themes not deleted"
+  "trashFailed_other": "{count} themes not deleted",
+  "large": "large theme",
+  "largeHint": "Larger than 500 KB: every app loads this on every page. Consider removing unused rules or splitting the theme."
 }

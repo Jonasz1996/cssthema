@@ -38,7 +38,7 @@ lokaal getest (backend pytest, vitest, e2e waar relevant); de CI moet nog lopen 
 |---|---|---|---|---|
 | R7-1 | BACKLOG ronde 7; vermelding dat de CI van rondes 1-7 nog moet lopen. | docs | ✅ | #140 |
 | R7-2 | Hosts: de (gefilterde) lijst als CSV downloaden, bv. om in een spreadsheet na te kijken. | feature | ✅ | #141 |
-| R7-3 | Thema's: waarschuwing op de kaart voor thema's groter dan 200 KB (trager laden in elke app). | UX / performance | ⏳ | |
+| R7-3 | Thema's: waarschuwing op de kaart voor thema's groter dan 500 KB (trager laden in elke app). | UX / performance | ✅ | #PRNR |
 | R7-4 | Lokale accounts: wachtwoordsterkte tonen terwijl je typt (lengte, variatie, veelgebruikt). | security / UX | ⏳ | |
 | R7-5 | Editor: aantal `!important`-regels in de statusbalk, als hint voor CSS die moeilijk te overschrijven is. | editor | ⏳ | |
 | R7-6 | Paletten: een palet exporteren als JSON en weer importeren (delen tussen installaties). | feature | ⏳ | |

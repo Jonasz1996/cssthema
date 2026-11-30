@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { editorPath, type ThemeAction } from "../lib/actions";
 import { formatBytes, formatDateTime, formatRelativeTime } from "../lib/format";
+import { isLargeTheme } from "../lib/size";
 import { isDeleted, themeSeverity } from "../lib/status";
 import { ActionMenu, type ActionMenuItem } from "./ActionMenu";
 import { ThemeStatusTags } from "./ThemeStatusTags";
@@ -238,7 +239,14 @@ export function ThemeCard({
             </time>
           )}
           {" · "}
-          {formatBytes(theme.draft_size_bytes, locale)}
+          {isLargeTheme(theme.draft_size_bytes) ? (
+            <span className="text-mid" title={t("themes.largeHint")}>
+              ⚠ {formatBytes(theme.draft_size_bytes, locale)}
+              <span className="sr-only"> ({t("themes.large")})</span>
+            </span>
+          ) : (
+            formatBytes(theme.draft_size_bytes, locale)
+          )}
         </span>
         {deleted ? (
           <Button
