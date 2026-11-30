@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 8 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 9 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,25 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 9
+
+Ronde 8 is af (#153 → #163). Volgende punten, elk een eigen PR, gestapeld op R8-10 (#163).
+GitHub Actions heeft een lange wachtrij (gratis plan: max. 20 gelijktijdige jobs voor alle
+projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R9-1 | BACKLOG ronde 9. | docs | ✅ | #PRNR |
+| R9-2 | Sneltoets `/` zet de cursor in het zoekveld (Thema's, Hosts, Gebruikers, Services). | UX | ⏳ | |
+| R9-3 | Thema's: de (gefilterde) lijst als CSV downloaden (naam, slug, tags, grootte, live-versie). | feature | ⏳ | |
+| R9-4 | Gebruikers: de (gefilterde) lijst als CSV downloaden. | feature | ⏳ | |
+| R9-5 | Paletten: zoeken op naam. | UX | ⏳ | |
+| R9-6 | Thema-instellingen: bestaande tags voorstellen tijdens het typen. | UX | ⏳ | |
+| R9-7 | Auditlog: filteren op wie het deed (klik op een naam). | feature | ⏳ | |
+| R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ⏳ | |
+| R9-9 | Tests: e2e voor `/`, CSV van thema's en gebruikers, en paletten zoeken. | tests | ⏳ | |
+| R9-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 9. | docs | ⏳ | |
 
 ## Ronde 8
 
