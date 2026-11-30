@@ -2322,7 +2322,8 @@
             "schema": {
               "enum": [
                 "css",
-                "bundle"
+                "bundle",
+                "userstyle"
               ],
               "type": "string",
               "default": "css",
@@ -2348,6 +2349,25 @@
               "title": "Version"
             },
             "description": "Alleen bij `format=css`; standaard de live versie."
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 253
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+              "title": "Domain"
+            },
+            "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst."
           }
         ],
         "responses": {
@@ -2388,7 +2408,7 @@
             }
           },
           "409": {
-            "description": "Nog niet gepubliceerd (format=css)",
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
             "content": {
               "application/json": {
                 "schema": {
@@ -2398,11 +2418,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Ongeldig domein (format=userstyle)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
