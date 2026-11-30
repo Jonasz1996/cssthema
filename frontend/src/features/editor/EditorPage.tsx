@@ -387,6 +387,13 @@ export function EditorPage() {
           run: () => setLayout({ wordWrap: !current.wordWrap }),
         },
         {
+          id: "go-to-line",
+          label: t("editor.goToLine"),
+          hint: "Ctrl+G",
+          keywords: "regel lijn line nummer",
+          run: () => editorHandle.current?.goToLine(),
+        },
+        {
           id: "quick-open",
           label: t("editor.quickOpenTitle"),
           hint: "Ctrl+P",

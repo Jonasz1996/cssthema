@@ -11,6 +11,7 @@ const SHORTCUTS: readonly { keys: string; label: MessageKey }[] = [
   { keys: "Alt+Z", label: "editor.keyWordWrap" },
   { keys: "Ctrl+Z / Ctrl+Y", label: "editor.keyUndo" },
   { keys: "Ctrl+F / Ctrl+H", label: "editor.keyFind" },
+  { keys: "Ctrl+G", label: "editor.keyGoToLine" },
   { keys: "Ctrl+Space", label: "editor.keySuggest" },
   { keys: "Ctrl+/", label: "editor.keyComment" },
   { keys: "Alt+↑ / Alt+↓", label: "editor.keyMoveLine" },

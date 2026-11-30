@@ -390,5 +390,7 @@
   "settingsTagsHint": "Gescheiden door komma's, bv. media, licht. Klik later op een tag op de themakaart om erop te filteren.",
   "previewSourceAgent": "{host} · van ClusterForge",
   "settingsTagsSuggest": "Bestaande tags:",
-  "settingsTagsAdd": "Tag {tag} toevoegen"
+  "settingsTagsAdd": "Tag {tag} toevoegen",
+  "goToLine": "Ga naar regel…",
+  "keyGoToLine": "Ga naar regel"
 }

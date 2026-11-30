@@ -28,6 +28,7 @@ export function CodeEditor({
       format: () => {
         formatCalls.count += 1;
       },
+      goToLine: () => {},
       focus: () => {},
     });
     return () => onReady?.(null);

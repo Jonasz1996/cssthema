@@ -33,6 +33,8 @@ export interface CodeEditorHandle {
   setContent: (text: string, mode: "replace" | "append") => void;
   /** De hele CSS opmaken met de formatter van Monaco (zelfde als Shift+Alt+F; R4-6). */
   format: () => void;
+  /** "Ga naar regel" van Monaco openen (zelfde als Ctrl+G; R9-8). */
+  goToLine: () => void;
   focus: () => void;
 }
 
@@ -125,6 +127,10 @@ export function CodeEditor(props: CodeEditorProps) {
       format: () => {
         editor.focus();
         void editor.getAction("editor.action.formatDocument")?.run();
+      },
+      goToLine: () => {
+        editor.focus();
+        void editor.getAction("editor.action.gotoLine")?.run();
       },
       setContent: (text, mode) => {
         const model = editor.getModel();
