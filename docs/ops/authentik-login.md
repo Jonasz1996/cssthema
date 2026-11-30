@@ -14,6 +14,16 @@ Zonder `AUTH_MODE=oidc` verandert er niets: standaard blijft `AUTH_MODE=geen` (g
 
 Zit iemand in meerdere groepen, dan telt de hoogste rol. Wie in geen enkele zit, komt er niet in (de loginpagina zegt dat). De rol wordt bij elke aanmelding opnieuw uit de groepen gehaald. Andere groepsnamen kies je met `OIDC_ADMIN_GROUPS`, `OIDC_EDITOR_GROUPS` en `OIDC_VIEWER_GROUPS` (komma-gescheiden, zonder spaties in de namen).
 
+## Gebruikers beheren in het dashboard
+
+Een Admin ziet in de navigatie de pagina **👥 Gebruikers** (alleen met `AUTH_MODE` lokaal of oidc):
+
+- Alle gebruikers met bron (Authentik of lokaal), rol, of ze actief zijn en wanneer ze laatst aanmeldden. Een lokaal account zonder MFA krijgt een rood label.
+- **Rol** kiezen zet de rol vast; het vinkje **volgt groepen** gaat dan uit. Vink het weer aan, dan komt de rol bij de volgende aanmelding opnieuw uit Authentik.
+- **Toegang** uitvinken schakelt iemand uit en meldt hem meteen af (ook als Authentik hem nog binnenlaat).
+- Je eigen account kan je daar niet wijzigen, zodat je jezelf niet buitensluit. Lokale accounts maken en resetten blijft op de server met `cssthema-account`.
+- Onderaan staan de laatste 100 aanmeldingen, geweigerde aanmeldingen (fout wachtwoord, foute MFA-code, geen cssthema-groep), resets en wijzigingen, met tijd en IP.
+
 ## 1. In Authentik
 
 In de Authentik-beheerinterface (Admin interface):
@@ -79,3 +89,13 @@ Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oid
 | De aanmelding duurde te lang | Meer dan 10 minuten tussen start en terugkeer, of een ander venster. Opnieuw proberen. |
 
 Gebruik je het dashboard via een andere naam of achter een proxy die de Host verandert, zet de redirect-URI dan vast met `OIDC_REDIRECT_URI` (dezelfde waarde als in Authentik).
+
+## Niemand komt er nog in via Authentik
+
+De algemene stappen (noodaccount, reset, login uitzetten) staan in het runbook, sectie "Niemand kan nog inloggen" (`docs/ops/runbook.md`). Specifiek voor Authentik:
+
+- **Authentik ligt plat of is onbereikbaar**: klik op **Lokaal inloggen** en gebruik je noodaccount. Test de verbinding met het `curl`-commando onder stap 2.
+- **"Je zit in geen enkele cssthema-groep"**: zet jezelf in Authentik terug in `cssthema-admins`.
+- **Per ongeluk uitgeschakeld of op Viewer gezet**: meld je aan met het noodaccount en zet het recht op de pagina **Gebruikers**.
+- **"Te veel aanmeldpogingen"**: nginx laat 10 pogingen per minuut per IP toe. Wacht een minuut.
+

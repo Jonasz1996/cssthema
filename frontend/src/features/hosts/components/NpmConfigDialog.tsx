@@ -91,6 +91,16 @@ export function NpmConfigDialog({ hostname, onClose }: NpmConfigDialogProps) {
                   ? t("hosts.npmConfigFromDefault")
                   : t("hosts.npmConfigFromOwn")}
               </p>
+              {(data.missing ?? []).length > 0 && (
+                <Callout
+                  tone="mid"
+                  title={t("hosts.npmConfigMissingTitle")}
+                  className="mb-2"
+                  data-npm-config-missing=""
+                >
+                  {t("hosts.npmConfigMissing", { list: (data.missing ?? []).join(", ") })}
+                </Callout>
+              )}
               <Pre data-npm-config-block="" className="break-normal [overflow-wrap:anywhere]">
                 {data.block}
               </Pre>
