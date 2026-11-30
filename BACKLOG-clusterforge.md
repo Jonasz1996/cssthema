@@ -4,6 +4,51 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 7 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 65 | `<meta http-equiv="refresh">`, `<base>`, `<iframe>`, `<object>` en `<embed>` uit aangeleverde en geüploade pagina's | cssthema | security | ☑ #197 |
+| 66 | `GET /api/v1/services?source=clusterforge&changed_since=…` voor scripts en Zabbix | cssthema | feature | ☑ #198 |
+| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ☑ #201 |
+| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ☑ #203 |
+| 69 | Docs: "Thema nakijken na een app-update" stap voor stap | cssthema | docs | ☑ #204 |
+| 70 | Een pagina die blijft falen trager opnieuw proberen (30 min, 1 u, 2 u … tot 6 u) | ClusterForge | performance | ☑ CF #362 |
+| 71 | Tonen welke hosts wachten op een nieuwere agent (onder protocol 58) | ClusterForge | ops | ☑ CF #364 |
+| 72 | Waarschuwen als de key over gewoon http naar een publiek adres zou gaan | ClusterForge | security | ☑ CF #365 |
+| 73 | Test: een volledige ronde (`runCssJobs`) met nep-agent en nep-cssthema | ClusterForge | tests | ☑ CF #368 |
+| 74 | Docs: cssthema-paginas.md bijwerken voor rondes 6-7 | ClusterForge | docs | ☑ CF #370 |
+
+## Ronde 6 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ☑ #190 |
+| 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☑ #191 |
+| 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☑ #192 |
+| 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☑ #193 |
+| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☑ #194 |
+| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☑ CF #357 |
+| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☑ CF #351 |
+| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☑ CF #354 |
+| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☑ CF #358 |
+| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☑ CF #349 |
+
+## Ronde 5 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 45 | Dashboard: tegel "Van ClusterForge" met hoeveel er veranderden na publicatie | cssthema | UX | ☑ #183 |
+| 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ☑ #184 |
+| 47 | Tests: een key met alleen `snapshots:push` mag niet opruimen of "Wat veranderde" lezen | cssthema | security | ☑ #185 |
+| 48 | "Wat veranderde" downloaden als `.diff` | cssthema | UX | ☑ #186 |
+| 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ☑ #188 |
+| 50 | Bij een 429 van cssthema de rest van de ronde stoppen in plaats van elke pagina te laten falen | ClusterForge | performance | ☑ CF #339 |
+| 51 | Aandacht nodig (oranje) als de bewaarde key meer mag dan aanleveren | ClusterForge | security | ☑ CF #340 |
+| 52 | Extra pagina's per host (`domein=/pad`) naast de algemene | ClusterForge | feature | ☑ CF #342 |
+| 53 | Kolom Verstuurd en Gecontroleerd relatief ("3 u geleden"), exacte tijd in de tooltip | ClusterForge | UX | ☑ CF #344 |
+| 54 | Docs: cssthema-paginas.md bijwerken voor rondes 4-5 | ClusterForge | docs | ☑ CF #345 |
+
 ## Ronde 4 (1/12 nacht)
 
 CI op GitHub draait traag (Free-plan, 20 jobs voor zes projecten): lokaal getest, de CI moet

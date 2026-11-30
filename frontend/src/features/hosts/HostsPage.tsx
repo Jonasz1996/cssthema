@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   DEFAULT_HOST,
   downloadHostsExport,
@@ -9,6 +9,7 @@ import {
   useUpdateHost,
 } from "@/api/queries/hosts";
 import { useUrlText } from "@/lib/use-url-text";
+import { useServices } from "@/api/queries/services";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
   Button,
@@ -27,6 +28,7 @@ import {
 import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
 import { downloadCsv } from "@/lib/csv";
+import { fromClusterforge } from "@/features/services/lib/services";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BulkHostsDialog } from "./components/BulkHostsDialog";
@@ -68,6 +70,7 @@ export function HostsPage() {
   const { t, tc } = i18n;
   const hosts = useHosts();
   const health = useHostHealth();
+  const services = useServices();
   const { mutate: updateHost } = useUpdateHost();
   const remove = useDeleteHost();
   const listTitleId = useId();
@@ -105,6 +108,10 @@ export function HostsPage() {
   const nameOf = (host: HostBinding) =>
     isDefaultHost(host.hostname) ? defaultLabel : host.hostname;
   const list = listOf(hosts.data);
+  // Hosts waarvan ClusterForge de pagina aanlevert (zelfde hostnaam als de dienst).
+  const clusterforgeHosts = new Set(
+    (services.data ?? []).filter(fromClusterforge).map((service) => service.hostname.toLowerCase()),
+  );
   const healthByHost = new Map<string, HostHealth>(
     (health.data?.hosts ?? []).map((item) => [item.hostname, item]),
   );
@@ -264,6 +271,16 @@ export function HostsPage() {
       cell: (host) => (
         <span className={cn("block min-w-[12ch]", !host.enabled && "opacity-60")}>
           <b className="break-words text-heading">{nameOf(host)}</b>
+          {clusterforgeHosts.has(host.hostname.toLowerCase()) && (
+            <Link
+              to={`/services?q=${encodeURIComponent(host.hostname)}&filter=clusterforge`}
+              title={t("hosts.fromClusterforgeHint")}
+              data-testid="host-clusterforge"
+              className="ml-1.5 no-underline"
+            >
+              <Tag tone="ok">{t("hosts.fromClusterforge")}</Tag>
+            </Link>
+          )}
           {host.note && <span className="mt-0.5 block text-[11.5px] text-dim">{host.note}</span>}
         </span>
       ),
