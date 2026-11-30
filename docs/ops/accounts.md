@@ -1,24 +1,25 @@
 # Aanmelden op het dashboard en accountreset
 
-Standaard heeft het dashboard geen login (`AUTH_MODE=geen`): wie in `TRUSTED_PROXIES` zit, mag alles. Met `AUTH_MODE=lokaal` krijgt het dashboard eigen accounts met een wachtwoord en verplichte MFA (een code uit een authenticator-app zoals Aegis, Google Authenticator, 1Password of Bitwarden). De CSS- en JS-bestanden voor je apps blijven altijd zonder login bereikbaar.
+Aanmelden is verplicht, ook op het LAN: standaard staat `AUTH_MODE=lokaal`. Het dashboard heeft dan eigen accounts met een wachtwoord en verplichte MFA (een code uit een authenticator-app zoals Aegis, Google Authenticator, 1Password of Bitwarden). De CSS- en JS-bestanden voor je apps blijven altijd zonder login bereikbaar.
 
 Aanmelden via Authentik (OIDC) kan ook, met deze lokale accounts als noodweg: zie [authentik-login.md](authentik-login.md).
 
 Accounts beheer je op de server met `cssthema-account` (als root, in de cssthema-container).
 
-## Aanzetten
+## Eerste aanmelding
 
-Eerst het eerste account maken, dan de login aanzetten. Zet op de eerste regel je eigen e-mailadres in plaats van het voorbeeld:
+De installer zet de login aan en maakt, als er nog geen lokaal account is, een admin-account `admin@cssthema` (een ander adres kies je met `ADMIN_EMAIL=...`). Het tijdelijke wachtwoord staat onderaan de uitvoer van de installer. Ook een installatie die vroeger zonder login draaide, krijgt dat bij de eerstvolgende update.
+
+Een extra account maak je zo. Zet op de eerste regel het e-mailadres in plaats van het voorbeeld:
 
 ```bash
 EMAIL=naam@voorbeeld.be
 cssthema-account nieuw "$EMAIL"
-AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
 ```
 
 `cssthema-account nieuw` toont een tijdelijk wachtwoord (24 uur geldig). Open daarna het dashboard en meld je aan met je e-mailadres en dat wachtwoord. Je kiest dan meteen een eigen wachtwoord (minstens 10 tekens) en scant een QR-code met je authenticator-app. Vanaf dan vraagt het dashboard bij elke aanmelding je wachtwoord en de code uit de app. Een aanmelding blijft 12 uur geldig.
 
-Weer uitzetten: `AUTH_MODE=geen bash /opt/cssthema/deploy/debian/install.sh`. De accounts blijven bewaard.
+Uitzetten kan nog (afgeraden: dan kan iedereen in `TRUSTED_PROXIES` zonder login thema's en scripts wijzigen, en het dashboard toont een rode waarschuwing): `AUTH_MODE=geen bash /opt/cssthema/deploy/debian/install.sh`. De accounts blijven bewaard.
 
 ## Kan niet inloggen (wachtwoord vergeten, telefoon kwijt)
 
