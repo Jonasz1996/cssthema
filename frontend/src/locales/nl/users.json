@@ -28,5 +28,7 @@
   "searchPlaceholder": "Zoek op naam of e-mail…",
   "roleFilter": "Filter op rol",
   "allRoles": "Alle rollen",
-  "noMatch": "Geen gebruikers die passen bij de zoekterm of rol."
+  "noMatch": "Geen gebruikers die passen bij de zoekterm of rol.",
+  "csv": "CSV ({count})",
+  "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en rol) als CSV."
 }

@@ -1,6 +1,8 @@
 import { useSearchParams } from "react-router";
+import { downloadCsv } from "@/lib/csv";
 import { useI18n } from "@/lib/i18n";
 import {
+  Button,
   Callout,
   Checkbox,
   Input,
@@ -13,7 +15,7 @@ import {
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
-import { filterUsers, type RoleFilter } from "./filter";
+import { filterUsers, type RoleFilter, usersToCsv } from "./filter";
 import { type LoginEvent, type UserRow, useLoginEvents, useUpdateUser, useUsers } from "./queries";
 
 const ROLES = ["admin", "editor", "viewer"] as const;
@@ -38,6 +40,7 @@ export function UsersPage() {
   const role: RoleFilter = (ROLES as readonly string[]).includes(roleParam)
     ? (roleParam as RoleFilter)
     : "";
+  const shown = users.data ? filterUsers(users.data, query, role) : [];
   const setParam = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -188,11 +191,20 @@ export function UsersPage() {
                 </option>
               ))}
             </Select>
+            {shown.length > 0 && (
+              <Button
+                variant="mini"
+                title={t("users.csvHint")}
+                onClick={() => downloadCsv("cssthema-gebruikers", usersToCsv(shown))}
+              >
+                ⬇ {t("users.csv", { count: shown.length })}
+              </Button>
+            )}
           </div>
           <Table
             caption={t("users.title")}
             columns={columns}
-            rows={filterUsers(users.data, query, role)}
+            rows={shown}
             rowKey={(user) => user.id}
             empty={t("users.noMatch")}
           />
