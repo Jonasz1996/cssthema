@@ -37,7 +37,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 |---|---|---|---|---|
 | R12-1 | BACKLOG ronde 12. | docs | ✅ | #229 |
 | R12-2 | Kleuren in dit thema: een kleur overal in één keer vervangen door een andere. | editor | ✅ | #230 |
-| R12-3 | Editor: "Dubbele selectors" via Ctrl+K: selectors die in meer dan één regel staan, klik springt erheen. | editor | ⏳ | |
+| R12-3 | Editor: "Dubbele selectors" via Ctrl+K: selectors die in meer dan één regel staan, klik springt erheen. | editor | ✅ | #PRNR |
 | R12-4 | Hosts: filter "zonder thema" (hosts met een lege lijst stijlen). | UX | ⏳ | |
 | R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ⏳ | |
 | R12-6 | Paletten: een palet dupliceren. | UX | ⏳ | |

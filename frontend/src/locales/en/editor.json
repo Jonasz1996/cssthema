@@ -419,5 +419,10 @@
   "colorsReplace": "Replace",
   "colorsReplaceNamed": "Replace {color} everywhere",
   "colorsReplaceWith": "New colour for {color}",
-  "colorsReplaced": "{from} → {to} ({count}×). Ctrl+Z undoes it."
+  "colorsReplaced": "{from} → {to} ({count}×). Ctrl+Z undoes it.",
+  "duplicatesTitle": "Duplicate selectors",
+  "duplicatesHint_one": "{count} selector appears in more than one rule of the same block. The last one wins; click to jump there.",
+  "duplicatesHint_other": "{count} selectors appear in more than one rule of the same block. The last one wins; click to jump there.",
+  "duplicatesNone": "No duplicate selectors.",
+  "duplicatesLine": "line {line}"
 }

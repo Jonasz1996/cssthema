@@ -42,7 +42,9 @@ import { ProblemsPanel } from "./components/ProblemsPanel";
 import { PublishDialog } from "./components/PublishDialog";
 import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { DuplicateSelectorsDialog } from "./components/DuplicateSelectorsDialog";
 import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
+import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-selectors";
 import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
@@ -263,6 +265,7 @@ export function EditorPage() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [colors, setColors] = useState<ThemeColor[] | null>(null);
+  const [duplicates, setDuplicates] = useState<DuplicateSelector[] | null>(null);
   const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
   const editorCommands = useRef<() => PaletteItem[]>(() => []);
 
@@ -430,6 +433,12 @@ export function EditorPage() {
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
           run: () => setColors(themeColors(session.getSnapshot().css)),
+        },
+        {
+          id: "duplicate-selectors",
+          label: t("editor.duplicatesTitle"),
+          keywords: "dubbel duplicaat selector herhaald opruimen",
+          run: () => setDuplicates(duplicateSelectors(session.getSnapshot().css)),
         },
         {
           id: "quick-open",
@@ -875,6 +884,14 @@ export function EditorPage() {
       />
       <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <DuplicateSelectorsDialog
+        duplicates={duplicates}
+        onClose={() => setDuplicates(null)}
+        onPick={(place) => {
+          setDuplicates(null);
+          window.setTimeout(() => editorHandle.current?.reveal(place.line, place.column), 50);
+        }}
+      />
       <ThemeColorsDialog
         colors={colors}
         onClose={() => setColors(null)}
