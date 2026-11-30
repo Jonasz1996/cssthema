@@ -101,6 +101,8 @@ class Settings(BaseSettings):
     # Controle van alle hosts (regel actief? breekt een app-update het thema?): elke zoveel
     # minuten via de worker; 0 = alleen met de knop op de Hosts-pagina.
     host_check_interval_minutes: int = Field(default=360, ge=0)
+    # Audit-log: rijen ouder dan zoveel dagen gaan elke nacht weg (0 = alles bewaren).
+    audit_retention_days: int = Field(default=730, ge=0)
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""
