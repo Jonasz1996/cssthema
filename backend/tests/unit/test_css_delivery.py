@@ -30,10 +30,15 @@ def test_keys() -> None:
 
 
 def test_refresh_paths() -> None:
-    assert refresh_paths("proxmox") == ["/proxmox.css", "/themes/proxmox.css"]
+    assert refresh_paths("proxmox") == [
+        "/proxmox.css",
+        "/themes/proxmox.css",
+        "/themes/proxmox.user.css",
+    ]
     assert refresh_paths("proxmox", [2, 1, 2]) == [
         "/proxmox.css",
         "/themes/proxmox.css",
+        "/themes/proxmox.user.css",
         "/themes/proxmox@1.css",
         "/themes/proxmox@2.css",
     ]
