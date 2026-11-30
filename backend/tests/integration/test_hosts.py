@@ -601,6 +601,9 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
     response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
     assert response.json() == {"accepted": [name]}
     assert (await run())["check"]["drift"]["status"] == "same"
+    events = (await api.client.get(f"{HOSTS}/drift")).json()["history"]
+    mine = [e["status"] for e in events if e["hostname"] == name]
+    assert mine == ["accepted", "broken"]
 
 
 async def test_npm_fetch_with_2fa_and_huisstijl_extra(api: Api) -> None:
@@ -768,6 +771,3 @@ async def test_check_flags_an_outdated_per_app_block(api: Api) -> None:
     old = entry(overview, outdated["hostname"])
     assert (old["check"]["code"], old["level"]) == ("per_app_rule", "warn")
     assert "verouderd" in old["check"]["detail"]
-    events = (await api.client.get(f"{HOSTS}/drift")).json()["history"]
-    mine = [e["status"] for e in events if e["hostname"] == name]
-    assert mine == ["accepted", "broken"]
