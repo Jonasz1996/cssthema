@@ -249,3 +249,30 @@ export function withLightMode(styles: readonly string[], mode: LightMode): strin
   const rest = styles.filter((name) => !LIGHT_NAMES.includes(name));
   return mode === "uit" ? rest : [...rest, LIGHT_STYLES[mode]];
 }
+
+/** Kleurvarianten van het algemene thema (`themes/varianten/alg-var-*.css`, zonder licht). */
+export const COLOR_VARIANTS = ["nord", "dracula", "catppuccin", "gruvbox", "oceaan"] as const;
+export type ColorVariant = (typeof COLOR_VARIANTS)[number];
+
+const COLOR_NAMES: readonly string[] = COLOR_VARIANTS.map((name) => `alg-var-${name}`);
+
+/** De kleurvariant van een host, of null (standaardkleuren). */
+export function colorVariantOf(styles: readonly string[] | null | undefined): ColorVariant | null {
+  const found = styles?.find((name) => COLOR_NAMES.includes(name));
+  return found ? (found.slice("alg-var-".length) as ColorVariant) : null;
+}
+
+/**
+ * De thema's met kleurvariant `variant` (null: geen). Hij komt achteraan, maar vóór een lichte
+ * variant: licht/donker moet het laatste woord hebben (R3-4).
+ */
+export function withColorVariant(
+  styles: readonly string[],
+  variant: ColorVariant | null,
+): string[] {
+  const rest = styles.filter((name) => !COLOR_NAMES.includes(name));
+  if (!variant) return rest;
+  const light = rest.findIndex((name) => LIGHT_NAMES.includes(name));
+  const at = light < 0 ? rest.length : light;
+  return [...rest.slice(0, at), `alg-var-${variant}`, ...rest.slice(at)];
+}

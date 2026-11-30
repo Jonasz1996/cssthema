@@ -4,11 +4,13 @@ import {
   BULK_CHOICES,
   brokenByUpdate,
   bulkRequest,
+  colorVariantOf,
   healthLabelKey,
   hasProblem,
   healthSummary,
   lightModeOf,
   nextLightMode,
+  withColorVariant,
   withLightMode,
 } from "./hosts";
 
@@ -195,5 +197,19 @@ describe("hasProblem (R3-3)", () => {
       }),
     });
     expect(hasProblem(broken)).toBe(true);
+  });
+});
+
+describe("kleurvariant per host (R3-4)", () => {
+  it("leest en zet de variant vóór een lichte variant", () => {
+    expect(colorVariantOf(["huisstijl", "alg-var-nord"])).toBe("nord");
+    expect(colorVariantOf(["alg-var-auto"])).toBeNull();
+    expect(withColorVariant(["huisstijl", "alg-var-nord", "alg-var-auto"], "dracula")).toEqual([
+      "huisstijl",
+      "alg-var-dracula",
+      "alg-var-auto",
+    ]);
+    expect(withColorVariant(["huisstijl"], "gruvbox")).toEqual(["huisstijl", "alg-var-gruvbox"]);
+    expect(withColorVariant(["alg-var-oceaan", "x"], null)).toEqual(["x"]);
   });
 });
