@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "@/api/client";
 import { usePreviewStack, useVersion } from "@/api/queries/editor";
 import { useUpdateTheme } from "@/api/queries/themes";
@@ -10,6 +10,8 @@ import { errorText } from "@/features/themes/lib/errors";
 import { type I18n, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession } from "../autosave/draft-session";
+import type { PaletteItem } from "../components/CommandPalette";
+import type { PickedElement } from "../lib/rule-at-cursor";
 import type { EditorShortcut } from "../lib/shortcuts";
 import { paletteCss } from "../palette";
 import {
@@ -20,6 +22,8 @@ import {
   type ViewportPreset,
   viewportSize,
 } from "../store";
+import { useMeta } from "@/features/themes/hooks/use-meta";
+import { AiProposalDialog } from "./AiProposalDialog";
 import { AnalysisDialog } from "./AnalysisDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
@@ -59,6 +63,15 @@ export interface PreviewPaneProps {
    * van de editor of komt eronder. Zonder deze functie geen knop.
    */
   onTemplate?: (css: string, mode: "replace" | "append") => void;
+  /**
+   * Live editor: een element in de preview aangeklikt met de elementkiezer. Zonder deze functie
+   * geen knop "Element kiezen".
+   */
+  onPick?: (pick: PickedElement) => void;
+  /** De selector van de regel onder de cursor: licht kort op in de preview (`null`: niets). */
+  highlightSelector?: string | null;
+  /** De commando's van de preview voor het Ctrl+K-palet (de editor vraagt ze bij het openen). */
+  commandsRef?: RefObject<(() => PaletteItem[]) | null>;
   className?: string;
 }
 
@@ -100,10 +113,13 @@ export function PreviewPane({
   onShortcut,
   theme,
   onTemplate,
+  onPick,
+  highlightSelector = null,
+  commandsRef,
   className,
 }: PreviewPaneProps) {
   const i18n = useI18n();
-  const { t, locale } = i18n;
+  const { t, tc, locale } = i18n;
   const source = usePreviewSource(theme);
   const layout = useEditorStore((state) => state.layout);
   const setLayout = useEditorStore((state) => state.setLayout);
@@ -114,8 +130,12 @@ export function PreviewPane({
   const [frameKey, setFrameKey] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const aiEnabled = useMeta().data?.ai_enabled === true;
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
+  // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
+  const [bare, setBare] = useState(false);
   const publishedNumber = theme?.published_version?.version_number ?? null;
   const published = useVersion(compare ? theme?.id : null, publishedNumber);
   const updateTheme = useUpdateTheme();
@@ -250,9 +270,14 @@ export function PreviewPane({
   const ready = appliedKey === documentKey || tooLargeMax !== null;
 
   const onShortcutRef = useRef(onShortcut);
+  const onPickRef = useRef(onPick);
   useLayoutEffect(() => {
     onShortcutRef.current = onShortcut;
+    onPickRef.current = onPick;
   });
+  // Aan voor één document: een nieuw document (herladen, andere snapshot) zet de kiezer uit.
+  const [inspectingKey, setInspectingKey] = useState<string | null>(null);
+  const [matches, setMatches] = useState<{ selector: string; count: number } | null>(null);
 
   useEffect(() => {
     const channel = new PreviewChannel({
@@ -263,6 +288,9 @@ export function PreviewPane({
       },
       onTooLarge: (_kind, max) => setTooLarge({ key: documentKeyRef.current, max }),
       onShortcut: (action) => onShortcutRef.current?.(action),
+      onPicked: (pick) => onPickRef.current?.(pick),
+      onInspectEnd: () => setInspectingKey(null),
+      onHighlighted: (selector, count) => setMatches({ selector, count }),
     });
     channelRef.current = channel;
     const onMessage = (event: MessageEvent) => channel.handleMessage(event);
@@ -280,13 +308,96 @@ export function PreviewPane({
     channelRef.current?.reset();
   }, [documentKey, srcdoc]);
 
+  // Live editor: de regel onder de cursor kort oplichten (pas als de bridge klaar is).
+  useEffect(() => {
+    if (!ready) return;
+    channelRef.current?.highlight(highlightSelector);
+  }, [highlightSelector, ready]);
+
+  const inspecting = inspectingKey !== null && inspectingKey === documentKey;
+  const toggleInspect = () => {
+    const next = !inspecting;
+    setInspectingKey(next ? documentKey : null);
+    channelRef.current?.setInspect(next);
+  };
+  const matchCount = matches && matches.selector === highlightSelector ? matches.count : null;
+
+  // Ctrl+K: dezelfde knoppen als in de werkbalk, met dezelfde voorwaarden.
+  useLayoutEffect(() => {
+    if (!commandsRef) return;
+    commandsRef.current = () => {
+      const items: PaletteItem[] = [
+        {
+          id: "preview-bare",
+          label: bare ? t("editor.bareOff") : t("editor.bareOn"),
+          keywords: "voor na before after thema",
+          run: () => setBare((value) => !value),
+        },
+      ];
+      if (onPick) {
+        items.push({
+          id: "preview-pick",
+          label: t("editor.pick"),
+          keywords: "inspector element selector",
+          disabled: !ready,
+          run: () => {
+            setInspectingKey(documentKey);
+            channelRef.current?.setInspect(true);
+          },
+        });
+      }
+      if (theme) {
+        items.push(
+          {
+            id: "preview-import",
+            label: t("editor.previewUpload"),
+            keywords: "url upload snapshot pagina",
+            run: () => setUploadOpen(true),
+          },
+          {
+            id: "preview-compare",
+            label: t("editor.previewCompare"),
+            keywords: "gepubliceerd published",
+            run: () => setCompare((value) => !value),
+          },
+        );
+      }
+      if (theme && onTemplate) {
+        items.push({
+          id: "preview-template",
+          label: t("editor.template"),
+          disabled: !srcdoc || !session || template.status === "busy",
+          run: () => void makeTemplate(),
+        });
+      }
+      if (theme && source.snapshotId) {
+        items.push({
+          id: "preview-analysis",
+          label: t("editor.previewAnalysis"),
+          keywords: "classes ids componenten",
+          run: () => setAnalysisOpen(true),
+        });
+      }
+      if (theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at) {
+        items.push({
+          id: "preview-ai",
+          label: t("editor.aiButton"),
+          keywords: "claude ai voorstel",
+          run: () => setAiOpen(true),
+        });
+      }
+      return items;
+    };
+  });
+
   // CSS rechtstreeks uit de sessie, zonder de component bij elke toets te renderen.
   useEffect(() => {
     const channel = channelRef.current;
     if (!session || !channel) return;
-    channel.setCss(session.getSnapshot().css);
-    return session.subscribe(() => channel.setCss(session.getSnapshot().css));
-  }, [session]);
+    const send = () => channel.setCss(bare ? "" : session.getSnapshot().css);
+    send();
+    return session.subscribe(send);
+  }, [session, bare]);
 
   const palette = useMemo(() => paletteCss(paletteTokens), [paletteTokens]);
   useEffect(() => channelRef.current?.setPalette(palette), [palette]);
@@ -397,6 +508,36 @@ export function PreviewPane({
               : t("editor.previewLink")}
           </Button>
         )}
+        <Button
+          variant="mini"
+          aria-pressed={bare}
+          onClick={() => setBare((value) => !value)}
+          title={t("editor.bareHint")}
+          data-testid="preview-bare"
+        >
+          ◐ {t("editor.bare")}
+        </Button>
+        {onPick && (
+          <Button
+            variant="mini"
+            aria-pressed={inspecting}
+            disabled={!ready}
+            onClick={toggleInspect}
+            title={t("editor.pickHint")}
+            data-testid="preview-pick"
+          >
+            🎯 {inspecting ? t("editor.pickActive") : t("editor.pick")}
+          </Button>
+        )}
+        {highlightSelector && matchCount !== null && (
+          <span
+            className="text-[11.5px] text-muted [overflow-wrap:anywhere]"
+            data-testid="preview-matches"
+            title={highlightSelector}
+          >
+            {matchCount < 0 ? t("editor.matchInvalid") : tc("editor.matchCount", matchCount)}
+          </span>
+        )}
         {theme && source.snapshotId && (
           <Button
             variant="mini"
@@ -405,6 +546,16 @@ export function PreviewPane({
             data-testid="preview-analysis"
           >
             🔍 {t("editor.previewAnalysis")}
+          </Button>
+        )}
+        {theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at && (
+          <Button
+            variant="mini"
+            onClick={() => setAiOpen(true)}
+            title={t("editor.aiHint")}
+            data-testid="preview-ai"
+          >
+            ✨ {t("editor.aiButton")}
           </Button>
         )}
         {theme && (
@@ -704,6 +855,15 @@ export function PreviewPane({
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
       />
+      {theme && onTemplate && source.snapshotId && (
+        <AiProposalDialog
+          themeId={theme.id}
+          snapshotId={source.snapshotId}
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          onUse={onTemplate}
+        />
+      )}
     </section>
   );
 }

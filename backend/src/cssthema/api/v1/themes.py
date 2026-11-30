@@ -24,6 +24,8 @@ from cssthema.domain.export.bundle import MAX_BUNDLE_BYTES
 from cssthema.repositories.themes import ThemeFilters
 from cssthema.schemas.common import MAX_INT4, LintFailedProblem, PreconditionFailedProblem
 from cssthema.schemas.themes import (
+    AiProposal,
+    AiProposalRequest,
     Draft,
     DraftReset,
     DraftUpdate,
@@ -47,7 +49,7 @@ from cssthema.schemas.themes import (
     VersionDiff,
     VersionPage,
 )
-from cssthema.services import import_export, publish_service, theme_service
+from cssthema.services import ai_proposal, import_export, publish_service, theme_service
 from cssthema.services.errors import PayloadTooLargeError
 from cssthema.services.locking import lock_etag
 
@@ -339,6 +341,18 @@ async def reset_draft(
     draft = await theme_service.reset_draft(ctx, theme_id, data.version_number, expectation)
     _set_etag(response, draft.lock_version)
     return draft
+
+
+@router.post(
+    "/{theme_id}/ai-voorstel",
+    response_model=AiProposal,
+    operation_id="themes_ai_proposal",
+    summary="CSS-voorstel van Claude voor de app op een snapshot (slaat niets op)",
+    responses={**_NOT_FOUND, 503: {"model": Problem}},
+)
+async def ai_proposal_create(theme_id: uuid.UUID, data: AiProposalRequest, ctx: Ctx) -> AiProposal:
+    result = await ai_proposal.propose(ctx, theme_id, data.snapshot_id, data.style, data.note)
+    return AiProposal(**result)
 
 
 async def client_gone(request: Request) -> bool:

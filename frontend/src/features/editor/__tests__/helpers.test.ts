@@ -90,7 +90,15 @@ describe("keyboard shortcuts", () => {
   it("ignores plain keys and AltGr combinations", () => {
     expect(editorShortcut(key({ key: "s" }))).toBeNull();
     expect(editorShortcut(key({ key: "s", ctrlKey: true, altKey: true }))).toBeNull();
-    expect(editorShortcut(key({ key: "p", ctrlKey: true }))).toBeNull();
+    expect(editorShortcut(key({ key: "x", ctrlKey: true }))).toBeNull();
+  });
+
+  it("Ctrl/⌘+K opens the command palette, Ctrl/⌘+P quick open (also on non-Latin layouts)", () => {
+    expect(editorShortcut(key({ key: "k", ctrlKey: true }))).toBe("commandPalette");
+    expect(editorShortcut(key({ key: "K", metaKey: true }))).toBe("commandPalette");
+    expect(editorShortcut(key({ key: "л", code: "KeyK", ctrlKey: true }))).toBe("commandPalette");
+    expect(editorShortcut(key({ key: "p", ctrlKey: true }))).toBe("quickOpen");
+    expect(editorShortcut(key({ key: "з", code: "KeyP", metaKey: true }))).toBe("quickOpen");
   });
 
   it("lints 400 ms after the last key", () => {
