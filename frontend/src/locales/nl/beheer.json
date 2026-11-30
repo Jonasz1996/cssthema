@@ -61,5 +61,7 @@
   "staleCallout_other": "{count} keys zijn al {days} dagen niet gebruikt. Trek ze in als niets ze nog nodig heeft.",
   "systemBackup": "Back-up",
   "systemBackupLine": "laatste {backup} · proefterugzetting {check}",
-  "systemNever": "nog nooit"
+  "systemNever": "nog nooit",
+  "auditFilter": "Audit log filteren op actie",
+  "auditFilterPlaceholder": "Filter op actie, bv. theme. of auth.login"
 }

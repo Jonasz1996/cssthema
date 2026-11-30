@@ -17,6 +17,21 @@ const key = {
 };
 
 describe("SettingsPage (Beheer)", () => {
+  it("leest de filter van het audit log uit de adresbalk (R7-8)", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }));
+    renderPage(<SettingsPage />, { server, path: "/settings?audit=theme." });
+    expect(await screen.findByLabelText("Audit log filteren op actie")).toHaveValue("theme.");
+    await waitFor(() =>
+      expect(
+        server
+          .callsTo("GET", "/api/v1/audit")
+          .some((call) => call.url.searchParams.get("action") === "theme."),
+      ).toBe(true),
+    );
+  });
+
   it("toont de versie, maakt een key en toont het geheim één keer", async () => {
     const server = createServer()
       .on("GET", "/api/v1/api-keys", () => json([key]))
