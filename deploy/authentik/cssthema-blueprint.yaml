@@ -1,0 +1,86 @@
+# Authentik-blueprint voor cssthema (backlog B5): maakt in één keer
+#   - de groepen cssthema-admins, cssthema-editors en cssthema-viewers;
+#   - de OAuth2/OpenID-provider "cssthema" (confidential, PKCE, scopes openid/email/profile);
+#   - de applicatie "cssthema", die alleen leden van die groepen binnenlaat.
+# Daarna hoef je alleen jezelf in cssthema-admins te zetten en het client secret over te nemen.
+# Uitleg: docs/ops/authentik-login.md, "Snel: met de blueprint".
+#
+# Voor Authentik 2024.12 of nieuwer (redirect-URI's als lijst, invalidation flow verplicht).
+# Een andere redirect-URI? Pas de regel redirect_uri hieronder aan vóór je de blueprint laadt.
+version: 1
+metadata:
+  name: cssthema
+  labels:
+    blueprints.goauthentik.io/description: "cssthema: OIDC-login met de groepen admins, editors en viewers"
+context:
+  redirect_uri: http://192.168.114.154/api/v1/auth/oidc/callback
+  launch_url: http://192.168.114.154/
+entries:
+  - model: authentik_core.group
+    identifiers:
+      name: cssthema-admins
+    attrs:
+      name: cssthema-admins
+  - model: authentik_core.group
+    identifiers:
+      name: cssthema-editors
+    attrs:
+      name: cssthema-editors
+  - model: authentik_core.group
+    identifiers:
+      name: cssthema-viewers
+    attrs:
+      name: cssthema-viewers
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: cssthema-provider
+    identifiers:
+      name: cssthema
+    attrs:
+      name: cssthema
+      client_type: confidential
+      client_id: cssthema
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      redirect_uris:
+        - matching_mode: strict
+          url: !Context redirect_uri
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+      sub_mode: hashed_user_id
+      include_claims_in_id_token: true
+
+  - model: authentik_core.application
+    id: cssthema-app
+    identifiers:
+      slug: cssthema
+    attrs:
+      name: cssthema
+      slug: cssthema
+      provider: !KeyOf cssthema-provider
+      meta_launch_url: !Context launch_url
+      meta_description: Centrale CSS-thema's voor de apps achter NPM
+      policy_engine_mode: any
+
+  # Alleen leden van een cssthema-groep komen binnen (Authentik weigert de rest al).
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf cssthema-app
+      group: !Find [authentik_core.group, [name, cssthema-admins]]
+    attrs:
+      order: 0
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf cssthema-app
+      group: !Find [authentik_core.group, [name, cssthema-editors]]
+    attrs:
+      order: 1
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf cssthema-app
+      group: !Find [authentik_core.group, [name, cssthema-viewers]]
+    attrs:
+      order: 2

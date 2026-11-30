@@ -24,6 +24,35 @@ Een Admin ziet in de navigatie de pagina **👥 Gebruikers** (alleen met `AUTH_M
 - Je eigen account kan je daar niet wijzigen, zodat je jezelf niet buitensluit. Lokale accounts maken en resetten blijft op de server met `cssthema-account`.
 - Onderaan staan de laatste 100 aanmeldingen, geweigerde aanmeldingen (fout wachtwoord, foute MFA-code, geen cssthema-groep), resets en wijzigingen, met tijd en IP.
 
+## Snel: met de blueprint
+
+In plaats van stap 1 hieronder met de hand kan Authentik alles in één keer aanmaken met de
+blueprint `deploy/authentik/cssthema-blueprint.yaml`: de drie groepen, de provider (client ID
+`cssthema`, confidential, scopes `openid email profile`, redirect-URI
+`http://192.168.114.154/api/v1/auth/oidc/callback`) en de applicatie, die alleen leden van die
+groepen binnenlaat. Nodig: Authentik 2024.12 of nieuwer. Opent je dashboard op een ander adres,
+pas dan in het bestand de regels `redirect_uri` en `launch_url` aan.
+
+Op de machine waar Authentik in Docker draait. De eerste regel toont de naam van de
+worker-container; zet die naam op de tweede regel na `=` als hij anders is:
+
+```bash
+docker ps --format '{{.Names}}' | grep -i worker
+WORKER=authentik-worker-1
+curl -fsSL -o /tmp/cssthema-blueprint.yaml https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/authentik/cssthema-blueprint.yaml
+docker cp /tmp/cssthema-blueprint.yaml "$WORKER":/tmp/cssthema-blueprint.yaml
+docker exec "$WORKER" ak apply_blueprint /tmp/cssthema-blueprint.yaml
+```
+
+Daarna in de Authentik-beheerinterface:
+
+1. **Directory > Groups > cssthema-admins > Users > Add existing user**: zet jezelf erin.
+2. **Applications > Providers > cssthema**: noteer **Client Secret** en **OpenID Configuration
+   Issuer** (de Client ID is `cssthema`).
+3. Ga verder met stap 2 hieronder (op de cssthema-server), met `OIDC_CLIENT_ID='cssthema'`.
+
+De blueprint nog eens laden verandert niets aan bestaande leden of aan het client secret.
+
 ## 1. In Authentik
 
 In de Authentik-beheerinterface (Admin interface):
