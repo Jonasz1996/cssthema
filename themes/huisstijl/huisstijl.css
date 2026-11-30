@@ -1,0 +1,93 @@
+/* ==========================================================================
+   huisstijl.css - de huisstijl van jbogaert.be (stijl van de homepage)
+   Laadt direct na alg-kern.css (of na algemeen.css), vóór de framework- en
+   app-modules. Alleen tokens plus een paar algemene details: elke module
+   (alg-fw-*, alg-app-*, alg-<app>) tekent met de --alg-*-tokens, dus zo
+   volgt elke app de homepage zonder eigen regels.
+
+   De homepage (www.jbogaert.be, "Bogaert.be Dashboard"):
+   - achtergrond: radiaal verloop, midden #383838, randen zwart;
+   - kaarten: bijna ondoorzichtig #242424, ronde hoeken 16px, diepe schaduw;
+   - tegels: iets lichter dan de kaart, hoeken 12px, zachte rand;
+   - koppen van kaarten: HOOFDLETTERS, wijd gespatieerd, grijs (#aaa);
+   - knoppen: lichtgrijs (#7e8285 op de homepage; hier #6e7275 zodat witte
+     tekst 4.9:1 haalt), hover lichter met witte gloed;
+   - letter: Courier New, vet voor koppen; netwerk van algemeen.js erachter.
+
+   Een app eigen maken: zet de hs-<app>.css van die app als laatste in de
+   stapel (op de pagina Hosts doet de knop "Huisstijl op alle hosts" dat).
+   Aanpassen voor alle apps tegelijk: alleen hier de tokens veranderen.
+   ========================================================================== */
+
+:root {
+  /* marker: de host-check en testopstelling zien zo dat de huisstijl laadt */
+  --hs-geladen: 1;
+
+  /* ---- eigen huisstijl-tokens (hs-<app>.css gebruikt ze) -------------- */
+  --hs-kaart: rgba(36, 36, 36, .92);            /* kaart van de homepage */
+  --hs-kaart-kop: rgba(255, 255, 255, .025);
+  --hs-tegel: rgba(255, 255, 255, .035);        /* tegel in een kaart */
+  --hs-tegel-hover: rgba(255, 255, 255, .07);
+  --hs-tegel-rand: rgba(255, 255, 255, .06);
+  --hs-lijn: rgba(255, 255, 255, .12);          /* scheidingslijn onder de kop */
+  --hs-kop: #aaa;                               /* KAARTKOPPEN */
+  --hs-kop-spatie: .08em;
+  --hs-kop-gewicht: 700;
+  --hs-titel: #fff;                             /* grote titels */
+  --hs-titel-gloed: 0 0 18px rgba(255, 255, 255, .12);
+  --hs-radius-kaart: 16px;
+  --hs-radius-tegel: 12px;
+  --hs-schaduw-kaart: 0 14px 40px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .05);
+  --hs-schaduw-tegel: 0 4px 14px rgba(0, 0, 0, .35), inset 0 0 0 1px var(--hs-tegel-rand);
+  --hs-knop: #6e7275;
+  --hs-knop-hover: #7e8285;
+  --hs-knop-gloed: 0 0 22px rgba(255, 255, 255, .22);
+  --hs-font: "Courier New", Courier, ui-monospace, "Liberation Mono", monospace;
+
+  /* ---- de algemene tokens naar de homepage --------------------------- */
+  --alg-achtergrond: radial-gradient(circle at 50% 45%, #3a3a3a 0%, #2a2a2a 28%, #181818 58%, #070707 85%, #000 100%) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #141414;
+  --alg-glas: var(--hs-kaart);
+  --alg-glas-sterk: rgba(30, 30, 30, .97);
+  --alg-vlak: #242424;
+  --alg-vlak-2: #2c2c2c;
+  --alg-paneel: var(--hs-kaart-kop);
+  --alg-rij: var(--hs-tegel);
+  --alg-rij-hover: var(--hs-tegel-hover);
+  --alg-rij-actief: rgba(255, 255, 255, .12);
+  --alg-veld: #2a2a2a;                          /* zoekveld van de homepage */
+  --alg-rand: rgba(255, 255, 255, .07);
+  --alg-rand-sterk: rgba(255, 255, 255, .12);
+  --alg-rand-hover: rgba(255, 255, 255, .2);
+  --alg-tekst: #e0e0e0;
+  --alg-gedempt: #a0a0a0;
+  --alg-knop: var(--hs-knop);
+  --alg-knop-hover: var(--hs-knop-hover);
+  --alg-gloed: var(--hs-knop-gloed);
+  --alg-radius: var(--hs-radius-tegel);
+  --alg-radius-midden: 10px;
+  --alg-radius-groot: var(--hs-radius-kaart);
+  --alg-schaduw-midden: 0 14px 40px rgba(0, 0, 0, .55);
+  --alg-font: var(--hs-font);
+}
+
+/* ---------- Kleine algemene details ------------------------------------- */
+::selection {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+h1,
+h2 {
+  text-shadow: var(--hs-titel-gloed);
+}
+
+/* Een app die de huisstijl-kop wil, kan deze klasse niet zelf zetten; de
+   hs-<app>.css past dezelfde declaraties toe op de eigen koppen. Hier als
+   referentie (en voor eigen pagina's zoals de homepage). */
+.hs-kop {
+  color: var(--hs-kop);
+  font-weight: var(--hs-kop-gewicht);
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}

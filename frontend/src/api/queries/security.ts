@@ -1,0 +1,94 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, send, shouldRetry } from "../client";
+import type { components } from "../schema";
+
+/** Beheer (docs/05 § 4.2, § 4.12): versie, API-keys en de audit-log. */
+
+export type ApiKey = components["schemas"]["ApiKeyOut"];
+export type ApiKeyCreated = components["schemas"]["ApiKeyCreated"];
+export type ApiKeyScope = components["schemas"]["ApiKeyScope"];
+export type AuditEntry = components["schemas"]["AuditEntry"];
+export type MetaInfo = components["schemas"]["MetaInfo"];
+
+export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
+  "themes:read",
+  "themes:write",
+  "themes:publish",
+  "services:read",
+  "services:write",
+  "audit:read",
+];
+
+export const securityKeys = {
+  meta: ["meta"] as const,
+  apiKeys: ["api-keys"] as const,
+  audit: ["audit"] as const,
+};
+
+export function useMeta() {
+  return useQuery({
+    queryKey: securityKeys.meta,
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/meta", { signal }))).data,
+    staleTime: 5 * 60_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useApiKeys() {
+  return useQuery({
+    queryKey: securityKeys.apiKeys,
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/api-keys", { signal }))).data,
+    retry: shouldRetry,
+  });
+}
+
+export interface CreateApiKeyInput {
+  name: string;
+  scopes: ApiKeyScope[];
+  expires_at?: string | null;
+}
+
+export function useCreateApiKey() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: CreateApiKeyInput) =>
+      (await send(api.POST("/api/v1/api-keys", { body }))).data,
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: securityKeys.apiKeys }),
+        client.invalidateQueries({ queryKey: securityKeys.audit }),
+      ]),
+  });
+}
+
+export function useRevokeApiKey() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (keyId: string) => {
+      await send(api.DELETE("/api/v1/api-keys/{key_id}", { params: { path: { key_id: keyId } } }));
+    },
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: securityKeys.apiKeys }),
+        client.invalidateQueries({ queryKey: securityKeys.audit }),
+      ]),
+  });
+}
+
+export function useAudit(pageSize = 50) {
+  return useInfiniteQuery({
+    queryKey: [...securityKeys.audit, pageSize],
+    initialPageParam: null as number | null,
+    queryFn: async ({ pageParam, signal }) =>
+      (
+        await send(
+          api.GET("/api/v1/audit", {
+            params: { query: { limit: pageSize, before_id: pageParam ?? undefined } },
+            signal,
+          }),
+        )
+      ).data,
+    getNextPageParam: (last) => last.next_before_id ?? null,
+    retry: shouldRetry,
+  });
+}
