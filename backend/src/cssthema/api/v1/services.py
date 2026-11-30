@@ -10,22 +10,69 @@ from cssthema.api.deps import Ctx
 from cssthema.api.deps import api_key_scopes as api_key_scope_list
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.domain.auth import api_keys as api_keys_domain
+from cssthema.logging import get_logger
 from cssthema.schemas.captures import (
     AgentSnapshotResult,
     CaptureImportResult,
     PageUploadResult,
     ServiceSummary,
     SnapshotAnalysis,
+    SnapshotChanges,
     SnapshotDocument,
     UrlImportRequest,
     UrlImportResult,
 )
-from cssthema.services import capture_import, page_upload, service_catalog, url_import
+from cssthema.services import (
+    capture_import,
+    host_health,
+    page_upload,
+    service_catalog,
+    url_import,
+)
 
 router = APIRouter(tags=["services"])
 
 # De zip van cf-agent is hoogstens 640 kB; ruim daarboven is geen agent meer.
+log = get_logger(__name__)
+
 MAX_AGENT_ZIP = 4 * 1024 * 1024
+# Hoogstens zoveel pagina's per key per venster: ruim boven "Nu ophalen" voor ±100 hosts met
+# extra pagina's, maar een agent of script dat in een lus blijft sturen stopt hier.
+AGENT_PUSH_LIMIT = 600
+AGENT_PUSH_WINDOW = 300
+
+
+async def _start_drift_check(request: Request, ctx: Ctx) -> None:
+    state = request.app.state
+    try:
+        await host_health.start_check(
+            state.sessionmaker, ctx.delivery.redis, ctx.settings, state.background_tasks
+        )
+    except Exception:
+        log.warning("agent_drift_check_not_started", exc_info=True)
+
+
+async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
+    """Telt de push van deze key; geeft de wachttijd in seconden als de grens bereikt is.
+
+    Zonder Redis (of bij een fout) laat hij door: de grens beschermt, ze mag niets breken.
+    """
+    if key_id is None:
+        return None
+    name = f"cssthema:agent-push:{key_id}"
+    try:
+        redis = ctx.delivery.redis
+        count = int(await redis.incr(name))
+        if count == 1:
+            await redis.expire(name, AGENT_PUSH_WINDOW)
+        if count <= AGENT_PUSH_LIMIT:
+            return None
+        ttl = int(await redis.ttl(name))
+    except Exception:
+        log.warning("agent_push_limit_unavailable", exc_info=True)
+        return None
+    return ttl if ttl > 0 else AGENT_PUSH_WINDOW
+
 
 Responses = dict[int | str, dict[str, Any]]
 _NOT_FOUND: Responses = {404: {"model": Problem, "description": "Niet gevonden"}}
@@ -84,6 +131,7 @@ async def upload_page(
         403: {"model": Problem, "description": "Key zonder snapshots:push of services:write"},
         413: {"model": Problem, "description": "Zip groter dan 4 MB"},
         422: {"model": Problem, "description": "Geen bruikbare webpagina"},
+        429: {"model": Problem, "description": "Te veel pagina's van deze key; zie Retry-After"},
     },
 )
 async def push_agent_snapshot(
@@ -106,6 +154,16 @@ async def push_agent_snapshot(
             "Scope ontbreekt",
             detail="Deze key mag geen pagina's aanleveren: geef hem scope snapshots:push.",
         )
+    wait = await _agent_push_allowed(ctx, getattr(request.state, "api_key_id", None))
+    if wait is not None:
+        raise ProblemError(
+            429,
+            "rate_limited",
+            "Te veel pagina's",
+            detail=f"Hoogstens {AGENT_PUSH_LIMIT} pagina's per {AGENT_PUSH_WINDOW // 60} minuten "
+            f"per key; probeer over {wait} s opnieuw.",
+            headers={"Retry-After": str(wait)},
+        )
     data = await file.read(MAX_AGENT_ZIP + 1)
     if len(data) > MAX_AGENT_ZIP:
         raise ProblemError(
@@ -121,9 +179,14 @@ async def push_agent_snapshot(
         "cluster": cluster or "",
         "pad": path or "",
     }
-    return await page_upload.import_page(
+    result = await page_upload.import_page(
         ctx, file.filename or "index.zip", data, hostname, page or "start", agent=agent
     )
+    if not result.unchanged:
+        # De app veranderde (meestal een update): de drift-check meteen draaien in plaats van
+        # op de volgende ronde te wachten. Loopt er al een, dan neemt die het mee.
+        await _start_drift_check(request, ctx)
+    return result
 
 
 @router.post(
@@ -198,6 +261,17 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     ):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return Response(body, media_type="application/json", headers=headers)
+
+
+@router.get(
+    "/snapshots/{snapshot_id}/changes",
+    response_model=SnapshotChanges,
+    operation_id="snapshots_changes",
+    summary="CSS-verschil met de vorige versie van deze pagina (na een app-update)",
+    responses=_NOT_FOUND,
+)
+async def snapshot_changes(snapshot_id: uuid.UUID, ctx: Ctx) -> SnapshotChanges:
+    return await service_catalog.snapshot_changes(ctx, snapshot_id)
 
 
 @router.get(
