@@ -1,0 +1,51 @@
+name: Audit
+
+# Bekende kwetsbaarheden in de afhankelijkheden die op de server draaien (geen dev-tools).
+# Ook wekelijks, want een nieuwe melding komt zonder dat er code verandert.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - backend/pyproject.toml
+      - backend/uv.lock
+      - frontend/package.json
+      - frontend/pnpm-lock.yaml
+      - .github/workflows/audit.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: pip-audit (afhankelijkheden van de api en de worker)
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: pnpm audit (alleen wat in de build komt, vanaf ernst hoog)
+        run: pnpm audit --prod --audit-level high

@@ -2,9 +2,10 @@
 
 import hashlib
 import uuid
-from typing import Annotated, Any
+from datetime import datetime
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, File, Form, Request, Response, UploadFile, status
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile, status
 
 from cssthema.api.deps import Ctx
 from cssthema.api.deps import api_key_scopes as api_key_scope_list
@@ -227,9 +228,21 @@ async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
     response_model=list[ServiceSummary],
     operation_id="services_list",
     summary="Diensten met hun snapshots (nieuwste eerst)",
+    description="Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina "
+    "aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde "
+    "(volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
 )
-async def list_services(ctx: Ctx) -> list[ServiceSummary]:
-    return await service_catalog.list_services(ctx)
+async def list_services(
+    ctx: Ctx,
+    source: Annotated[
+        Literal["clusterforge"] | None, Query(description="Alleen pagina's van deze bron")
+    ] = None,
+    changed_since: Annotated[
+        datetime | None, Query(description="ISO-tijd, bv. 2026-12-01T00:00:00Z")
+    ] = None,
+) -> list[ServiceSummary]:
+    services = await service_catalog.list_services(ctx)
+    return service_catalog.filter_services(services, source=source, changed_since=changed_since)
 
 
 @router.post(
