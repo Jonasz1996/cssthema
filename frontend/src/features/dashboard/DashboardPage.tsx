@@ -20,7 +20,14 @@ import {
   Tag,
 } from "@/components/ui";
 import { healthSummary } from "@/features/hosts/lib/hosts";
+import { useServices } from "@/api/queries/services";
+import { useThemes } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
+import {
+  changedAfterPublish,
+  fromClusterforge,
+  lastPublishByService,
+} from "@/features/services/lib/services";
 import { ThemeStatusTags } from "@/features/themes/components/ThemeStatusTags";
 import { editorPath } from "@/features/themes/lib/actions";
 import { errorText } from "@/features/themes/lib/errors";
@@ -167,6 +174,39 @@ function HostErrorsKpi() {
             {t("hosts.kpiErrorsSub")} →
           </Link>
         ) : undefined
+      }
+    />
+  );
+}
+
+/**
+ * KPI "Van ClusterForge": diensten waarvan ClusterForge de pagina aanlevert, met hoeveel er
+ * veranderden na de publicatie van hun thema. Zonder ClusterForge geen tegel.
+ */
+function ClusterforgeKpi() {
+  const { t, locale } = useI18n();
+  const services = listOf(useServices().data).filter(fromClusterforge);
+  const themes = useThemes({ limit: 200 }, { enabled: services.length > 0 });
+  if (services.length === 0) return null;
+  const published = lastPublishByService(themes.data?.items ?? [], services);
+  const changed = themes.isSuccess
+    ? services.filter((service) => changedAfterPublish(service, published)).length
+    : null;
+  return (
+    <Kpi
+      label={t("dashboard.kpiClusterforge")}
+      value={kpiValue(services.length, intlLocale(locale))}
+      tone={changed ? "mid" : "default"}
+      sub={
+        changed ? (
+          <Link to="/services?filter=changed" className="text-muted hover:text-white">
+            {t("dashboard.kpiClusterforgeChanged", { n: changed })} →
+          </Link>
+        ) : (
+          <Link to="/services?filter=clusterforge" className="text-muted hover:text-white">
+            {t("dashboard.kpiClusterforgeSub")} →
+          </Link>
+        )
       }
     />
   );
@@ -338,6 +378,7 @@ export function DashboardPage() {
           }
         />
         <HostErrorsKpi />
+        <ClusterforgeKpi />
       </KpiGrid>
 
       <Category

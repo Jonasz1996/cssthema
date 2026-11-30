@@ -350,3 +350,46 @@ async def test_export_all_has_one_bundle_per_theme_that_imports_again(api: Api) 
     audit = await api.client.get("/api/v1/audit", params={"action": "theme.export_all"})
     assert audit.status_code == 200, audit.text
     assert audit.json()["items"][0]["action"] == "theme.export_all"
+
+
+async def _linked_theme(api: Api, css: str) -> tuple[dict[str, object], str]:
+    host = f"{unique_slug()}.example.be"
+    upload = await api.client.post(
+        "/api/v1/pages",
+        files={"file": ("p.html", b"<html><body class='a'>x</body></html>", "text/html")},
+        data={"hostname": host},
+    )
+    assert upload.status_code == 200, upload.text
+    theme = await api.published_theme(css=css, service_id=upload.json()["service_id"])
+    return theme, host
+
+
+async def test_userstyle_follows_the_linked_service_with_update_url(api: Api) -> None:
+    theme, host = await _linked_theme(api, "a { color: red }")
+    download = await api.client.get(
+        f"{THEMES}/{theme['id']}/export", params={"format": "userstyle"}
+    )
+    assert download.status_code == 200, download.text
+    assert f'@-moz-document domain("{host}")' in download.text
+    update_url = f"/themes/{theme['slug']}.user.css"
+    assert f"@updateURL      https://css.example.be{update_url}" in download.text
+
+    public = await api.client.get(update_url)
+    assert public.status_code == 200, public.text
+    assert public.headers["Content-Type"] == "text/css; charset=utf-8"
+    assert public.text.startswith("/* ==UserStyle==")
+    assert "@version        1.0.0" in public.text
+    assert f'@-moz-document domain("{host}")' in public.text
+    assert "a{color:red}" in public.text
+
+    # Met een eigen domein geen @updateURL: een update zou het domein terugzetten.
+    other = await api.client.get(
+        f"{THEMES}/{theme['id']}/export", params={"format": "userstyle", "domain": "x.be"}
+    )
+    assert "@updateURL" not in other.text
+
+
+async def test_public_userstyle_needs_a_link_and_a_publication(api: Api) -> None:
+    unlinked = await api.published_theme(css="a{}")
+    assert (await api.client.get(f"/themes/{unlinked['slug']}.user.css")).status_code == 404
+    assert (await api.client.get("/themes/bestaat-niet-xyz.user.css")).status_code == 404

@@ -24,11 +24,14 @@ import json
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from urllib.parse import urlsplit
 
 import httpx
 from redis.asyncio import Redis
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from cssthema.db.models import Service, Theme
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.repositories import themes as theme_repo
@@ -123,7 +126,12 @@ def generation_key(slug: str) -> str:
 
 def refresh_paths(slug: str, fixed_versions: Iterable[int] = ()) -> list[str]:
     """De publieke paden van een slug die nginx cachet."""
-    return [f"/{slug}.css", f"/themes/{slug}.css", *fixed_refresh_paths(slug, fixed_versions)]
+    return [
+        f"/{slug}.css",
+        f"/themes/{slug}.css",
+        f"/themes/{slug}.user.css",
+        *fixed_refresh_paths(slug, fixed_versions),
+    ]
 
 
 def host_refresh_paths(hostname: str) -> list[str]:
@@ -169,6 +177,21 @@ class CssDelivery:
             FIXED_TTL_S,
             lambda s: theme_repo.fixed_version_css(s, slug, number),
         )
+
+    async def userstyle_info(self, slug: str) -> tuple[str, str | None] | None:
+        """Naam en hostnaam van de gekoppelde dienst van een actief thema (voor `.user.css`)."""
+        async with self._sessionmaker() as session:
+            row = (
+                await session.execute(
+                    select(Theme.name, Service.base_url)
+                    .outerjoin(Service, Service.id == Theme.service_id)
+                    .where(Theme.slug == slug, Theme.deleted_at.is_(None))
+                )
+            ).first()
+        if row is None:
+            return None
+        name, base_url = row
+        return name, (urlsplit(base_url).hostname if base_url else None)
 
     async def redirect_target(self, slug: str) -> str | None:
         """Nieuwe slug als `slug` een oude slug is (< 90 dagen); niet gecachet in Redis.
