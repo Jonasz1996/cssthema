@@ -93,8 +93,11 @@ export async function fetchHostHealth(signal?: AbortSignal): Promise<HostHealthO
   return data;
 }
 
-export async function startHostCheck(): Promise<HostCheckStarted> {
-  const { data } = await send(api.POST("/api/v1/hosts/check"));
+/** Alle hosts controleren, of met `hostnames` alleen die (R3-2). */
+export async function startHostCheck(hostnames?: string[]): Promise<HostCheckStarted> {
+  const { data } = await send(
+    api.POST("/api/v1/hosts/check", hostnames ? { body: { hostnames } } : {}),
+  );
   return data;
 }
 
@@ -212,8 +215,8 @@ export function useHostHealth(options: QueryHookOptions = {}) {
  */
 export function useStartHostCheck() {
   const queryClient = useQueryClient();
-  return useMutation<HostCheckStarted, ApiError, void>({
-    mutationFn: startHostCheck,
+  return useMutation<HostCheckStarted, ApiError, string[] | void>({
+    mutationFn: (hostnames) => startHostCheck(hostnames ?? undefined),
     onSuccess: () => {
       queryClient.setQueryData<HostHealthOverview>(hostKeys.health(), (old) =>
         old ? { ...old, check_running: true } : old,

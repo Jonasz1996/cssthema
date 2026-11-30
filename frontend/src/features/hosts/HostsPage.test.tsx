@@ -410,6 +410,25 @@ describe("HostsPage", () => {
       ],
     });
 
+    it("controleert één host opnieuw (R3-2)", async () => {
+      const api = server(undefined, health).on("POST", "/api/v1/hosts/check", () =>
+        json({ started: true }),
+      );
+      renderPage(<HostsPage />, { path: "/hosts", server: api });
+      await screen.findByRole("table", { name: "Host-koppelingen" });
+      fireEvent.click(
+        await screen.findByRole("button", { name: "proxmox.example opnieuw controleren" }),
+      );
+      await waitFor(() => expect(api.callsTo("POST")).toHaveLength(1));
+      expect(api.callsTo("POST")[0]?.body).toEqual({ hostnames: ["proxmox.example"] });
+      await waitFor(() =>
+        expect(toastTexts()).toContainEqual({
+          tone: "ok",
+          text: "proxmox.example wordt opnieuw gecontroleerd.",
+        }),
+      );
+    });
+
     it("toont per koppeling een status met uitleg, ontbrekende delen en laatst geladen", async () => {
       renderPage(<HostsPage />, { path: "/hosts", server: server(undefined, health) });
       await screen.findByRole("table", { name: "Host-koppelingen" });

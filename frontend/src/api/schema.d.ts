@@ -730,7 +730,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Elke host met een eigen koppeling controleren (op de achtergrond) */
+        /**
+         * Elke host met een eigen koppeling controleren (op de achtergrond)
+         * @description Met `hostnames` alleen die hosts; de resultaten van de andere blijven staan.
+         */
         post: operations["hosts_check"];
         delete?: never;
         options?: never;
@@ -2261,6 +2264,14 @@ export interface components {
              * @description Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina.
              */
             per_app?: string | null;
+        };
+        /** HostCheckRequest */
+        HostCheckRequest: {
+            /**
+             * Hostnames
+             * @description Alleen deze hosts opnieuw controleren (R3-2); null of geen body = alle.
+             */
+            hostnames?: string[] | null;
         };
         /** HostCheckStarted */
         HostCheckStarted: {
@@ -6520,7 +6531,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HostCheckRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             202: {
@@ -6529,6 +6544,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HostCheckStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

@@ -249,6 +249,14 @@ class HostDriftAccepted(BaseModel):
     accepted: list[str]
 
 
+class HostCheckRequest(BaseModel):
+    hostnames: list[str] | None = Field(
+        default=None,
+        max_length=100,
+        description="Alleen deze hosts opnieuw controleren (R3-2); null of geen body = alle.",
+    )
+
+
 class HostCheckStarted(BaseModel):
     started: bool = Field(description="False als er al een controle loopt.")
 

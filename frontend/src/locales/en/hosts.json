@@ -298,6 +298,10 @@
   "lightNamed": "Light or dark for {host}: now {mode}. Click for {next}.",
   "lightSaved": "{host}: {mode}.",
   "lightTitle": "Dark, follow the device (prefers-color-scheme) or always light",
+  "recheck": "Check again",
+  "recheckNamed": "Check {host} again",
+  "recheckStarted": "Checking {host} again.",
+  "recheckBusy": "A check is already running; try again in a moment.",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }
