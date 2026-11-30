@@ -263,3 +263,24 @@ async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> 
     assert "-color:red;" in changes["unified"] and "+color:blue;" in changes["unified"]
     assert " margin:0" in changes["unified"]
     assert changes["truncated"] is False
+
+
+async def test_changed_page_starts_the_drift_check(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cssthema.services import host_health
+
+    started: list[bool] = []
+
+    async def fake_start(*_: Any) -> bool:
+        started.append(True)
+        return True
+
+    monkeypatch.setattr(host_health, "start_check", fake_start)
+    name = host()
+    await push(api, name, agent_zip())
+    assert len(started) == 1
+    await push(api, name, agent_zip())  # ongewijzigd: geen controle
+    assert len(started) == 1
+    await push(api, name, agent_zip(".kaart{color:blue}"))
+    assert len(started) == 2

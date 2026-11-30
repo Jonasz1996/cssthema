@@ -22,7 +22,13 @@ from cssthema.schemas.captures import (
     UrlImportRequest,
     UrlImportResult,
 )
-from cssthema.services import capture_import, page_upload, service_catalog, url_import
+from cssthema.services import (
+    capture_import,
+    host_health,
+    page_upload,
+    service_catalog,
+    url_import,
+)
 
 router = APIRouter(tags=["services"])
 
@@ -34,6 +40,16 @@ MAX_AGENT_ZIP = 4 * 1024 * 1024
 # extra pagina's, maar een agent of script dat in een lus blijft sturen stopt hier.
 AGENT_PUSH_LIMIT = 600
 AGENT_PUSH_WINDOW = 300
+
+
+async def _start_drift_check(request: Request, ctx: Ctx) -> None:
+    state = request.app.state
+    try:
+        await host_health.start_check(
+            state.sessionmaker, ctx.delivery.redis, ctx.settings, state.background_tasks
+        )
+    except Exception:
+        log.warning("agent_drift_check_not_started", exc_info=True)
 
 
 async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
@@ -163,9 +179,14 @@ async def push_agent_snapshot(
         "cluster": cluster or "",
         "pad": path or "",
     }
-    return await page_upload.import_page(
+    result = await page_upload.import_page(
         ctx, file.filename or "index.zip", data, hostname, page or "start", agent=agent
     )
+    if not result.unchanged:
+        # De app veranderde (meestal een update): de drift-check meteen draaien in plaats van
+        # op de volgende ronde te wachten. Loopt er al een, dan neemt die het mee.
+        await _start_drift_check(request, ctx)
+    return result
 
 
 @router.post(
