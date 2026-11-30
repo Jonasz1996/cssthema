@@ -53,6 +53,20 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta
 
 `200` = in orde.
 
+## Problemen oplossen
+
+| Wat ClusterForge toont | Oorzaak | Oplossing |
+| --- | --- | --- |
+| `fout` · http 401, "API-key is ongeldig" | Key ingetrokken, verlopen of verkeerd geplakt | Nieuwe key met scope `snapshots:push` maken en in ClusterForge plakken |
+| `fout` · http 403, "geweigerd" | Key zonder `snapshots:push` of `services:write`, of ClusterForge staat niet in `TRUSTED_PROXIES` | Scope nakijken; `TRUSTED_PROXIES=192.168.0.0/16` meegeven aan `install.sh` |
+| `fout` · http 413 | Zip groter dan 4 MB | Komt niet voor met de agent (grens 640 kB); anders een bug melden |
+| `fout` · http 404/405 bij **Verbinding testen** | cssthema is te oud | `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` |
+| `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |
+| `overgeslagen` · "stuurt door naar … (een login op een andere host)" | De app zelf stuurt naar Authentik of een andere host | Die pagina met `vastleggen.py` vastleggen |
+| `verstuurd` · "alleen een lege shell" | De app bouwt alles met JavaScript (React, Vue, Angular) | Snapshot is bruikbaar voor de CSS, maar toont weinig; leg de pagina vast met `vastleggen.py` |
+| Host ontbreekt in de tabel | Agent ouder dan protocol 58, host uit, of het woord staat bij "Niet ophalen" | Agent bijwerken (Nodes → Agents bijwerken, bij prod met "Ook productie"); host aanzetten; woord weghalen |
+| Melding in **Aandacht nodig** | Een pagina geeft al een dag `fout` | Volg de regel hierboven die bij de fout past |
+
 ## Uitschakelen
 
 Key intrekken in **Beheer** → **API-keys**: ClusterForge krijgt dan 401 en toont dat bij
