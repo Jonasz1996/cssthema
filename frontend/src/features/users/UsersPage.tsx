@@ -16,7 +16,14 @@ import {
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
-import { filterUsers, type RoleFilter, usersToCsv } from "./filter";
+import {
+  filterUsers,
+  type RoleFilter,
+  sortUsers,
+  USER_SORTS,
+  type UserSort,
+  usersToCsv,
+} from "./filter";
 import { type LoginEvent, type UserRow, useLoginEvents, useUpdateUser, useUsers } from "./queries";
 
 const ROLES = ["admin", "editor", "viewer"] as const;
@@ -41,7 +48,11 @@ export function UsersPage() {
   const role: RoleFilter = (ROLES as readonly string[]).includes(roleParam)
     ? (roleParam as RoleFilter)
     : "";
-  const shown = users.data ? filterUsers(users.data, query, role) : [];
+  const sortParam = params.get("sort") ?? "";
+  const sort: UserSort = (USER_SORTS as readonly string[]).includes(sortParam)
+    ? (sortParam as UserSort)
+    : "naam";
+  const shown = users.data ? sortUsers(filterUsers(users.data, query, role), sort) : [];
   const setParam = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -190,6 +201,19 @@ export function UsersPage() {
               {ROLES.map((value) => (
                 <option key={value} value={value}>
                   {t(`users.role_${value}`)}
+                </option>
+              ))}
+            </Select>
+            <Select
+              value={sort}
+              onChange={(event) =>
+                setParam("sort", event.target.value === "naam" ? "" : event.target.value)
+              }
+              aria-label={t("users.sortLabel")}
+            >
+              {USER_SORTS.map((value) => (
+                <option key={value} value={value}>
+                  {t(`users.sort_${value}`)}
                 </option>
               ))}
             </Select>
