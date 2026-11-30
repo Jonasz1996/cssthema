@@ -22,6 +22,7 @@ EXPECTED = {
     "themes_import",
     "themes_list_local_files",
     "themes_import_local_files",
+    "themes_bulk_drafts",
     "scripts_list",
     "scripts_upload",
     "scripts_get",
@@ -47,7 +48,11 @@ def test_route_order(settings: Settings) -> None:
     """Statische paden vóór `/{theme_id}`, en de publieke `/{ref}.css` helemaal achteraan."""
     paths = list(create_app(settings).openapi()["paths"])
     by_id = paths.index("/api/v1/themes/{theme_id}")
-    for static in ("/api/v1/themes/import", "/api/v1/themes/local-files"):
+    for static in (
+        "/api/v1/themes/import",
+        "/api/v1/themes/local-files",
+        "/api/v1/themes/bulk-drafts",
+    ):
         assert paths.index(static) < by_id
     assert paths[-2:] == ["/{ref}.css", "/themes/{ref}.css"]
 
