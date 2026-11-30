@@ -55,7 +55,7 @@
   "summary_other": "{count} services",
   "filtered": "{shown} van {total}",
   "search": "Services zoeken",
-  "searchPlaceholder": "Zoek op naam of hostnaam…",
+  "searchPlaceholder": "Zoek op naam, hostnaam of node…",
   "filterLabel": "Filter op snapshot",
   "filterAll": "Alle",
   "filterWith": "Met snapshot",
@@ -154,7 +154,6 @@
   "urlBusy": "Ophalen…",
   "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
   "urlFailed": "Niet op te halen:",
-  "appDetected": "Herkende app (uit de pagina)",
   "changes": "Wat veranderde",
   "changesHint": "De CSS van deze pagina naast die van de vorige versie (na een app-update)",
   "changesTitle": "Wat veranderde: {name} · {page}",
@@ -178,5 +177,6 @@
   "sortLabel": "Sorteren",
   "sortAddress": "Op adres",
   "sortName": "Op naam",
-  "sortChanged": "Laatst veranderd"
+  "sortChanged": "Laatst veranderd",
+  "appDetected": "Herkende app (uit de pagina)"
 }
