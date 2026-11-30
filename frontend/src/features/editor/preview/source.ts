@@ -24,10 +24,10 @@ export interface SnapshotOption {
   capturedAt: string | null;
   /** Uit vastleggen.py: `ok`, `inlogpagina`, `http-502`, … (`null` = onbekend). */
   status: string | null;
-  /** Via URL geïmporteerd: met één klik opnieuw op te halen. */
-  refetchable: boolean;
   /** ClusterForge: wanneer de HTML of CSS van de app het laatst veranderde (`null` = onbekend). */
   changedAt: string | null;
+  /** Via URL geïmporteerd: met één klik opnieuw op te halen. */
+  refetchable: boolean;
 }
 
 /** Eén dienst met de snapshots waartegen je kunt previewen (nieuwste eerst). */
@@ -72,8 +72,8 @@ export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGro
           // Een behouden snapshot (de nieuwe vastlegging mislukte): de tijd van het document.
           capturedAt: snapshot.document_captured_at ?? snapshot.captured_at,
           status: snapshot.status,
-          refetchable: snapshot.refetchable,
           changedAt: snapshot.agent?.changed_at ?? null,
+          refetchable: snapshot.refetchable,
         })),
     }))
     .filter((group) => group.snapshots.length > 0)
