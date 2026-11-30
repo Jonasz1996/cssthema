@@ -19,7 +19,7 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 
 // --- filteren -------------------------------------------------------------------------------
 
-export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge"] as const;
+export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge", "changed"] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
 
 /** De filter uit de URL; een onbekende waarde wordt "all". */
@@ -107,13 +107,45 @@ export function agentStale(
  * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
  */
+/**
+ * Per dienst de laatste publicatie van een gekoppeld thema (`service_id`), voor de filter
+ * "veranderd na publicatie".
+ */
+export function lastPublishByService(
+  themes: readonly {
+    service_id?: string | null;
+    published_version?: { created_at: string } | null;
+  }[],
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const theme of themes) {
+    const at = theme.published_version?.created_at;
+    if (!theme.service_id || !at) continue;
+    const known = out.get(theme.service_id);
+    if (!known || Date.parse(at) > Date.parse(known)) out.set(theme.service_id, at);
+  }
+  return out;
+}
+
+/** ClusterForge zag de pagina veranderen na de laatste publicatie van een gekoppeld thema. */
+export function changedAfterPublish(
+  service: ServiceSummary,
+  published: ReadonlyMap<string, string>,
+): boolean {
+  const changed = lastPageChange(service);
+  const at = published.get(service.id);
+  return !!changed && !!at && Date.parse(changed) > Date.parse(at);
+}
+
 export function filterServices(
   services: readonly ServiceSummary[],
   query: string,
   filter: SnapshotFilter,
+  published: ReadonlyMap<string, string> = new Map(),
 ): ServiceSummary[] {
   const q = query.trim().toLowerCase();
   return services.filter((service) => {
+    if (filter === "changed" && !changedAfterPublish(service, published)) return false;
     if (filter === "with" && !hasDocument(service)) return false;
     if (filter === "without" && hasDocument(service)) return false;
     if (filter === "clusterforge" && !fromClusterforge(service)) return false;

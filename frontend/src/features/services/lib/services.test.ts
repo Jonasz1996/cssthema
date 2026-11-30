@@ -6,6 +6,7 @@ import {
   captureProblem,
   cleanupCandidates,
   filterServices,
+  lastPublishByService,
   safeHttpUrl,
   screenshotsOf,
   statusHintKey,
@@ -130,5 +131,32 @@ describe("services", () => {
     expect(agentQuietSince([yesterday], now)).toBe("2026-11-30T08:00:00Z");
     expect(agentQuietSince([yesterday, today], now)).toBeNull();
     expect(agentQuietSince([makeServiceSummary()], now)).toBeNull();
+  });
+
+  it("filtert op diensten waarvan de pagina veranderde na de laatste publicatie", () => {
+    const agent = (changed_at: string) =>
+      makeSnapshotSummary({
+        agent: {
+          system: "clusterforge",
+          app: null,
+          app_version: null,
+          node: null,
+          cluster: null,
+          path: "/",
+          checked_at: changed_at,
+          changed_at,
+        },
+      });
+    const npm = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
+    const pve = makeServiceSummary({ snapshots: [agent("2026-11-20T12:00:00Z")] });
+    const loose = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
+    const published = lastPublishByService([
+      { service_id: npm.id, published_version: { created_at: "2026-11-29T08:00:00Z" } },
+      { service_id: npm.id, published_version: { created_at: "2026-11-01T08:00:00Z" } },
+      { service_id: pve.id, published_version: { created_at: "2026-11-29T08:00:00Z" } },
+      { service_id: loose.id, published_version: null },
+    ]);
+    expect(published.get(npm.id)).toBe("2026-11-29T08:00:00Z");
+    expect(filterServices([npm, pve, loose], "", "changed", published)).toEqual([npm]);
   });
 });
