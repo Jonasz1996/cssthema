@@ -92,6 +92,24 @@ Het capture-script `vastleggen.py` (op je pc, zie zijn README) legt per app de p
 - De snapshots, CSS en screenshots staan in `/var/lib/cssthema/storage/` (en dus in de back-ups). Ze bevatten de tekst van de vastgelegde pagina's, geen wachtwoorden; leg je met `--anoniem` vast, dan ook geen paginatekst.
 - Afbeeldingen van de app zelf (logo's, iconen) laadt de preview niet: die komen van de app en de preview mag niets van buiten laden.
 
+### AI-voorstellen (optioneel)
+
+Met een API-sleutel van Anthropic krijgt de preview in de editor de knop **✨ AI-voorstel** (bij een snapshot). Claude krijgt dan de analyse van de pagina (herkende app met zijn valkuilen, componenten, classes, id's, CSS-variabelen), de schermafbeelding uit `vastleggen.py` als die er is, het palet en de huidige draft, en schrijft er CSS voor. Je kiest een stijl (huisstijl, Nord, Dracula, …) en eventueel een wens; het voorstel komt pas in de draft als jij op Vervangen of Onderaan toevoegen klikt. Er wordt nooit iets gepubliceerd.
+
+Een sleutel maak je op console.anthropic.com (API keys). Open het configuratiebestand:
+
+```bash
+nano /etc/cssthema/cssthema.env
+```
+
+Voeg onderaan een regel toe die begint met `ANTHROPIC_API_KEY=` en waar direct achter het `=` je sleutel staat (die begint met `sk-ant-`), sla op (Ctrl+O, Enter, Ctrl+X) en herstart:
+
+```bash
+systemctl restart cssthema-api
+```
+
+Zonder sleutel blijft de knop weg. De server moet `api.anthropic.com` kunnen bereiken (uitgaand HTTPS). Elk voorstel kost een paar cent aan API-gebruik; in het log (`journalctl -u cssthema-api | grep ai_proposal`) staat per voorstel hoeveel tokens het gebruikte. Het model zet je met `AI_MODEL=` in hetzelfde bestand; standaard is dat het nieuwste Opus-model.
+
 ## 4. Nginx Proxy Manager
 
 Eén proxy host wijst naar deze container, of twee als het dashboard via NPM gaat:
@@ -305,11 +323,11 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
 - *laatst geladen*: wanneer een browser `/host/<host>.css` ophaalde (op ± 1 minuut). Hosts die de regel gebruiken maar geen eigen koppeling hebben, staan apart onder *Geladen zonder eigen koppeling*;
 - ontbrekende thema's of scripts in een koppeling;
 - het resultaat van de controle: cssthema opent `https://<host>/` en kijkt of de regel in de pagina staat en of de Content-Security-Policy van de app het CSS-domein toelaat. Dat gebeurt elke 6 uur (worker, `HOST_CHECK_INTERVAL_MINUTES=360`; `0` = alleen met de knop) en met de knop *Alles controleren*. Hosts achter Authentik tonen *achter login*: daar zegt *laatst geladen* meer. De container moet de hostnamen van je apps kunnen opzoeken en bereiken (meestal via NPM).
-- **breekt een app-update het thema?** Bij dezelfde controle onthoudt cssthema van elke pagina de scripts en stylesheets van de app (hun namen dragen meestal een versie of hash) en de klassen en id's in de HTML. De eerste controle is de *basis*. Veranderen de scripts later, dan staat de host één controle lang oranje op *App bijgewerkt*. Staan klassen of id's die het thema van die host gebruikt en die in de basis wél in de pagina stonden er niet meer, dan wordt de host rood: *Thema gebroken door app-update*, met de lijst. Dat blijft zo tot je het thema aanpast en in de statuscel op *Aanvaarden als nieuwe basis* klikt. Alleen wat de app als HTML stuurt telt: wat een single-page app pas met JavaScript opbouwt, ziet de controle niet; daar is *App bijgewerkt* het signaal om even te kijken.
+- **breekt een app-update het thema?** Bij dezelfde controle onthoudt cssthema van elke pagina de scripts en stylesheets van de app (hun namen dragen meestal een versie of hash) en de klassen en id's in de HTML. De eerste controle is de *basis*. Veranderen de scripts later, dan staat de host één controle lang oranje op *App bijgewerkt*. Staan klassen of id's die het thema van die host gebruikt en die in de basis wél in de pagina stonden er niet meer, dan wordt de host rood: *Thema gebroken door app-update*, met de lijst. Dat blijft zo tot je het thema aanpast en in de statuscel op *Aanvaarden als nieuwe basis* klikt. Voor single-page apps (die hun HTML pas met JavaScript opbouwen) kijkt de controle ook in de scripts en stylesheets van de app zelf (alleen van die host, alleen als de app veranderde): een klasse of id van het thema die daar vóór de update als naam in stond en erna nergens meer, telt ook als gebroken. Gehashte klassennamen (CSS-modules) vindt ze zo niet; daar blijft *App bijgewerkt* het signaal om even te kijken.
 
   Meldingen buiten het dashboard:
   - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
-  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...]}`; in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
+  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
   - **Webhook.** Zet `HOST_CHECK_WEBHOOK_URL=` met de URL van een Discord-, Gotify-, ntfy- of n8n-webhook in `/etc/cssthema/cssthema.env` en draai install.sh opnieuw. cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
 
 ### Wie mag de api gebruiken
@@ -425,6 +443,10 @@ pct set <id> -mp0 /srv/backup/cssthema,mp=/mnt/backup/cssthema   # daarna de con
 Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 ## 7. Handige commando's en problemen
+
+Stappenplannen voor de vaakste noodgevallen (app kapot door een thema, update mislukt, niemand kan inloggen, LXC weg): [runbook.md](runbook.md).
+
+Problemen met de preview, de URL-import, de live editor, AI-voorstellen of paletten: zie [preview-en-editor.md](preview-en-editor.md).
 
 | Wat | Commando |
 |---|---|

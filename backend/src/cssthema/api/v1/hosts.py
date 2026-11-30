@@ -24,11 +24,16 @@ from cssthema.schemas.hosts import (
     HostHealthOverview,
     HostImportRequest,
     HostImportResult,
+    HostNpmConfig,
+    HostNpmOverview,
     HostOptions,
     HuisstijlPlan,
     HuisstijlRequest,
+    NpmFetchRequest,
+    NpmFetchResult,
+    NpmVariant,
 )
-from cssthema.services import host_health, host_service, huisstijl_service
+from cssthema.services import host_health, host_service, huisstijl_service, npm_service
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 
@@ -58,6 +63,31 @@ async def list_hosts(ctx: Ctx) -> list[HostBinding]:
 )
 async def host_options(ctx: Ctx) -> HostOptions:
     return await host_service.options(ctx)
+
+
+@router.get(
+    "/npm-config",
+    response_model=HostNpmConfig,
+    operation_id="hosts_npm_config",
+    summary="Vast Advanced-blok voor één proxy host: de thema's van zijn koppeling als losse links",
+    description=(
+        "Alternatief voor de regel met `$host`: het blok noemt elk thema en script van de "
+        "koppeling (of `*`) bij naam, zoals `<basis>/proxmox.css`. Na een wijziging op Hosts "
+        "opnieuw kopiëren; de hostcontrole meldt een verouderd blok."
+    ),
+)
+async def host_npm_config(ctx: Ctx, hostname: str, variant: NpmVariant = "main") -> HostNpmConfig:
+    return await host_service.npm_config(ctx, hostname, variant)
+
+
+@router.get(
+    "/npm-config/overview",
+    response_model=HostNpmOverview,
+    operation_id="hosts_npm_overview",
+    summary="Alle koppelingen voor `scripts/npm/regel.py --per-app`",
+)
+async def host_npm_overview(ctx: Ctx) -> HostNpmOverview:
+    return await host_service.npm_overview(ctx)
 
 
 @router.get(
@@ -147,6 +177,20 @@ async def forget_all_seen(ctx: Ctx) -> Response:
 )
 async def bulk_hosts(data: HostBulkRequest, ctx: Ctx) -> HostBulkResult:
     return await host_service.bulk_update(ctx, data)
+
+
+@router.post(
+    "/npm",
+    response_model=NpmFetchResult,
+    operation_id="hosts_npm_fetch",
+    summary="Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard)",
+    responses={
+        422: {"model": Problem, "description": "`npm_login_failed` of `validation_error`"},
+        502: {"model": Problem, "description": "`npm_unavailable`"},
+    },
+)
+async def npm_fetch(data: NpmFetchRequest, ctx: Ctx) -> NpmFetchResult:
+    return await npm_service.fetch(ctx, data)
 
 
 @router.post(

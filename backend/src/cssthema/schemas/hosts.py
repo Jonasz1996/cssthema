@@ -149,8 +149,8 @@ class HostDrift(BaseModel):
 class HostCheck(BaseModel):
     level: HealthLevel
     code: str = Field(
-        description="rule_active, old_rule, no_rule, csp_blocked, login, not_html, http_error, "
-        "unreachable"
+        description="rule_active, per_app_rule, old_rule, no_rule, csp_blocked, login, not_html, "
+        "http_error, unreachable"
     )
     detail: str
     http_status: int | None
@@ -162,6 +162,10 @@ class HostCheck(BaseModel):
     )
     drift: HostDrift | None = Field(
         default=None, description="Alleen als de pagina zelf gelezen kon worden (geen login)."
+    )
+    per_app: str | None = Field(
+        default=None,
+        description="Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina.",
     )
 
 
@@ -204,6 +208,16 @@ class HostDriftEntry(HostDrift):
     checked_at: datetime
 
 
+class HostDriftEvent(BaseModel):
+    hostname: str
+    status: Literal["broken", "updated", "accepted"] = Field(
+        description="`broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis."
+    )
+    missing: list[str] = Field(default_factory=list)
+    generator: str | None = None
+    at: datetime
+
+
 class HostDriftOverview(BaseModel):
     """Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt."""
 
@@ -211,6 +225,9 @@ class HostDriftOverview(BaseModel):
     updated: list[HostDriftEntry]
     checked: int = Field(description="Hosts waarvan de pagina gelezen kon worden.")
     check_finished_at: datetime | None
+    history: list[HostDriftEvent] = Field(
+        default_factory=list, description="De laatste 50 meldingen, nieuwste eerst."
+    )
 
 
 class HostDriftAccept(BaseModel):
@@ -291,6 +308,56 @@ class HostBulkResult(BaseModel):
     )
 
 
+NpmVariant = Literal["main", "own_domain", "own_domain_script"]
+
+
+class HostNpmConfig(BaseModel):
+    """Het vaste Advanced-blok voor één proxy host (knop "NPM-config kopiëren")."""
+
+    hostname: str
+    matched: str | None = Field(
+        description="De koppeling die geldt: de host zelf, `*`, of null (geen koppeling)."
+    )
+    enabled: bool
+    excluded: bool = Field(description="DASHBOARD_HOST, CSS-domein of EXCLUDED_HOSTS.")
+    variant: NpmVariant
+    styles: list[str]
+    scripts: list[str] = Field(
+        description="Wat de koppeling heeft; zie `block` voor wat erin staat."
+    )
+    fingerprint: str = Field(description="Staat in het blok; de hostcontrole vergelijkt hem.")
+    block: str = Field(
+        description="Het blok voor Advanced (server-niveau), tussen `# cssthema…` en "
+        "`# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
+    )
+    reason: str = ""
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
+
+
+class HostResolved(BaseModel):
+    hostname: str
+    enabled: bool
+    styles: list[str]
+    scripts: list[str]
+    fingerprint: str
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
+
+
+class HostNpmOverview(BaseModel):
+    """Alle koppelingen zoals `regel.py --per-app` ze nodig heeft."""
+
+    public_base_url: str
+    default: HostResolved | None = Field(description="De koppeling `*`, of null.")
+    hosts: list[HostResolved] = Field(description="Elke eigen koppeling (zonder `*`).")
+    excluded_hosts: list[str]
+
+
 class HuisstijlRequest(BaseModel):
     """Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."""
 
@@ -298,11 +365,33 @@ class HuisstijlRequest(BaseModel):
         default=False,
         description="False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
     )
+    remove: bool = Field(
+        default=False,
+        description="True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).",
+    )
     hostnames: list[str] | None = Field(
         default=None,
         max_length=5000,
         description="Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.",
     )
+    extra_hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).",
+    )
+
+    @field_validator("extra_hostnames")
+    @classmethod
+    def _extra(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        names: list[str] = []
+        for name in value:
+            try:
+                names.append(domain.normalize_hostname(name))
+            except ValueError:
+                continue
+        return list(dict.fromkeys(names))
 
     @field_validator("hostnames")
     @classmethod
@@ -342,3 +431,39 @@ class HuisstijlPlan(BaseModel):
         description="Namen die niet op de server en niet in de repo staan: die hosts tonen een "
         "melding in hun bundel tot je ze uploadt."
     )
+
+
+class NpmFetchRequest(BaseModel):
+    """Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard."""
+
+    base_url: str = Field(
+        max_length=300,
+        examples=["http://192.168.1.10:81"],
+        description="Adres van de beheerpagina van NPM.",
+    )
+    identity: str = Field(default="", max_length=300, description="E-mailadres in NPM.")
+    secret: str = Field(default="", max_length=500, description="Wachtwoord (niet bewaard).")
+    challenge_token: str | None = Field(
+        default=None, max_length=4000, description="Uit het eerste antwoord als NPM 2FA vraagt."
+    )
+    code: str | None = Field(
+        default=None, max_length=40, description="Code uit de authenticator-app (bij 2FA)."
+    )
+
+
+class NpmProxyHost(BaseModel):
+    id: int
+    hostnames: list[str]
+    enabled: bool
+    forward: str = Field(examples=["http://192.168.114.20:8006"])
+    rule: Literal["active", "old", "none"] = Field(
+        description="`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter "
+        "naar .css/.js (oude manier); `none`: geen regel."
+    )
+    excluded: bool = Field(description="Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).")
+
+
+class NpmFetchResult(BaseModel):
+    requires_2fa: bool = Field(description="True: stuur hetzelfde verzoek met `code` en dit token.")
+    challenge_token: str | None
+    hosts: list[NpmProxyHost]

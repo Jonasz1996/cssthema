@@ -277,6 +277,118 @@ async def options(ctx: ServiceContext) -> schemas.HostOptions:
     )
 
 
+def _resolve(
+    bindings: list[HostBinding], hostname: str
+) -> tuple[HostBinding | None, HostBinding | None]:
+    """(eigen koppeling, die van `*`)."""
+    own = next((b for b in bindings if b.hostname == hostname), None)
+    default = next((b for b in bindings if b.hostname == domain.DEFAULT_HOST), None)
+    return own, default
+
+
+async def _missing(
+    ctx: ServiceContext,
+    styles: list[str],
+    scripts: list[str],
+    cache: dict[str, bool] | None = None,
+) -> list[str]:
+    """Namen die het vaste blok zou linken maar die niet bestaan (scripts als `naam.js`)."""
+    known = cache if cache is not None else {}
+    directory = ctx.settings.css_files_dir
+    missing: list[str] = []
+    for name in styles:
+        if name not in known:
+            known[name] = await _style_exists(ctx.delivery, directory, name)
+        if not known[name]:
+            missing.append(name)
+    for name in scripts:
+        key = f"{name}.js"
+        if key not in known:
+            known[key] = await run_in_threadpool(_is_file, directory / key)
+        if not known[key]:
+            missing.append(key)
+    return missing
+
+
+async def _resolved(
+    ctx: ServiceContext, binding: HostBinding, cache: dict[str, bool]
+) -> schemas.HostResolved:
+    styles = [str(n) for n in binding.styles]
+    scripts = [str(n) for n in binding.scripts]
+    return schemas.HostResolved(
+        hostname=binding.hostname,
+        enabled=binding.enabled,
+        styles=styles,
+        scripts=scripts,
+        fingerprint=domain.per_app_fingerprint(styles, scripts),
+        missing=await _missing(ctx, styles, scripts, cache),
+    )
+
+
+async def npm_config(
+    ctx: ServiceContext, hostname: str, variant: schemas.NpmVariant
+) -> schemas.HostNpmConfig:
+    """Het vaste Advanced-blok voor één host: de thema's en scripts van zijn koppeling (of `*`)
+    als losse links. Een host die nooit iets krijgt, krijgt een leeg blok met de reden."""
+    try:
+        name = domain.normalize_hostname(hostname)
+    except ValueError as exc:
+        raise ServiceError(str(exc)) from exc
+    if name == domain.DEFAULT_HOST:
+        raise ServiceError("Kies een echte host: het blok noemt de thema's van die host.")
+    bindings = list(await host_repo.list_bindings(ctx.session))
+    own, default = _resolve(bindings, name)
+    binding = own or default
+    styles = [str(n) for n in binding.styles] if binding else []
+    scripts = [str(n) for n in binding.scripts] if binding else []
+    excluded = name in ctx.settings.never_inject_hosts
+    reason = ""
+    block = ""
+    if excluded:
+        reason = "Deze host krijgt nooit iets (dashboard, CSS-domein of EXCLUDED_HOSTS)."
+    elif binding is None:
+        reason = "Geen koppeling voor deze host en geen standaard (*)."
+    elif not binding.enabled:
+        reason = f"De koppeling {binding.hostname} staat uit."
+    else:
+        block = domain.snippet_per_app(
+            ctx.settings.public_base_url, name, styles, scripts, variant=variant
+        )
+        if not block:
+            reason = "Niets te laden: de koppeling heeft geen thema's" + (
+                " (scripts gaan via het eigen domein alleen mee met de scriptvariant)."
+                if scripts
+                else "."
+            )
+    return schemas.HostNpmConfig(
+        hostname=name,
+        matched=binding.hostname if binding else None,
+        enabled=binding.enabled if binding else False,
+        excluded=excluded,
+        variant=variant,
+        styles=styles,
+        scripts=scripts,
+        fingerprint=domain.per_app_fingerprint(styles, scripts),
+        block=block,
+        reason=reason,
+        missing=await _missing(ctx, styles, scripts) if block else [],
+    )
+
+
+async def npm_overview(ctx: ServiceContext) -> schemas.HostNpmOverview:
+    bindings = list(await host_repo.list_bindings(ctx.session))
+    default = next((b for b in bindings if b.hostname == domain.DEFAULT_HOST), None)
+    cache: dict[str, bool] = {}
+    return schemas.HostNpmOverview(
+        public_base_url=ctx.settings.public_base_url.rstrip("/"),
+        default=await _resolved(ctx, default, cache) if default else None,
+        hosts=[
+            await _resolved(ctx, b, cache) for b in bindings if b.hostname != domain.DEFAULT_HOST
+        ],
+        excluded_hosts=sorted(ctx.settings.never_inject_hosts),
+    )
+
+
 def _list_files(directory: Path) -> tuple[list[str], list[str]]:
     styles: list[str] = []
     scripts: list[str] = []
@@ -415,9 +527,12 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
         if missing_styles or missing_scripts:
             level = _at_least(level, "warn")
         last_seen = seen_at.get(binding.hostname)
+        # Het vaste blok laadt de losse bestanden, nooit /host/<host>.css: "laatst geladen"
+        # zegt daar niets.
         stale = (
             active
             and binding.hostname != domain.DEFAULT_HOST
+            and not (check and check.code == "per_app_rule")
             and (last_seen is None or last_seen < stale_before)
         )
         if stale:
@@ -506,7 +621,19 @@ async def drift_overview(ctx: ServiceContext) -> schemas.HostDriftOverview:
         updated=updated,
         checked=checked,
         check_finished_at=datetime.fromisoformat(finished) if finished else None,
+        history=[
+            event
+            for raw in await host_health.history(ctx.delivery.redis)
+            if (event := _event_view(raw)) is not None
+        ],
     )
+
+
+def _event_view(raw: dict[str, Any]) -> schemas.HostDriftEvent | None:
+    try:
+        return schemas.HostDriftEvent.model_validate(raw)
+    except ValueError:
+        return None
 
 
 def _check_view(raw: dict[str, Any] | None) -> schemas.HostCheck | None:

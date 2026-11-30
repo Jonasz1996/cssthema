@@ -26,10 +26,12 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BulkHostsDialog } from "./components/BulkHostsDialog";
 import { HuisstijlDialog } from "./components/HuisstijlDialog";
+import { NpmHostsDialog } from "./components/NpmHostsDialog";
 import { HostCheckBar } from "./components/HostCheckBar";
 import { HostDialog, type HostDialogTarget } from "./components/HostDialog";
 import { HostStatus } from "./components/HostStatus";
 import { ImportHostsDialog } from "./components/ImportHostsDialog";
+import { NpmConfigDialog } from "./components/NpmConfigDialog";
 import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
 import { filterHosts, HOST_ERROR_KEYS, isDefaultHost, toInput } from "./lib/hosts";
@@ -57,7 +59,10 @@ export function HostsPage() {
   const [toggling, setToggling] = useState<ReadonlySet<string>>(() => new Set());
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [npmConfigHost, setNpmConfigHost] = useState<string | null>(null);
   const [huisstijlOpen, setHuisstijlOpen] = useState(false);
+  const [huisstijlExtra, setHuisstijlExtra] = useState<string[] | undefined>(undefined);
+  const [npmOpen, setNpmOpen] = useState(false);
 
   const defaultLabel = t("hosts.defaultLabel");
   const nameOf = (host: HostBinding) =>
@@ -249,6 +254,15 @@ export function HostsPage() {
           >
             JS ↗
           </a>
+          {!isDefaultHost(host.hostname) && (
+            <Button
+              variant="mini"
+              aria-label={t("hosts.npmConfigNamed", { host: nameOf(host) })}
+              onClick={() => setNpmConfigHost(host.hostname)}
+            >
+              ⧉ {t("hosts.npmConfig")}
+            </Button>
+          )}
           <Button
             variant="mini"
             aria-label={t("hosts.editNamed", { host: nameOf(host) })}
@@ -276,7 +290,17 @@ export function HostsPage() {
         <span aria-hidden>📥</span>
         {t("hosts.import")}
       </Button>
-      <Button variant="alt" onClick={() => setHuisstijlOpen(true)}>
+      <Button variant="alt" onClick={() => setNpmOpen(true)}>
+        <span aria-hidden>🔌</span>
+        {t("hosts.npm")}
+      </Button>
+      <Button
+        variant="alt"
+        onClick={() => {
+          setHuisstijlExtra(undefined);
+          setHuisstijlOpen(true);
+        }}
+      >
         <span aria-hidden>🎨</span>
         {t("hosts.huisstijl")}
       </Button>
@@ -408,9 +432,25 @@ export function HostsPage() {
         }}
       />
 
+      <NpmConfigDialog hostname={npmConfigHost} onClose={() => setNpmConfigHost(null)} />
+
       <ImportHostsDialog open={importOpen} onClose={() => setImportOpen(false)} />
 
-      <HuisstijlDialog open={huisstijlOpen} onClose={() => setHuisstijlOpen(false)} />
+      <HuisstijlDialog
+        open={huisstijlOpen}
+        extraHostnames={huisstijlExtra}
+        onClose={() => setHuisstijlOpen(false)}
+      />
+
+      <NpmHostsDialog
+        open={npmOpen}
+        onClose={() => setNpmOpen(false)}
+        onHuisstijl={(hostnames) => {
+          setNpmOpen(false);
+          setHuisstijlExtra(hostnames);
+          setHuisstijlOpen(true);
+        }}
+      />
 
       <BulkHostsDialog
         open={bulkOpen}
