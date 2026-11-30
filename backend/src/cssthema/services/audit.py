@@ -5,10 +5,14 @@ CSS of geheimen (docs/03 § 4.13). Autosaves van de draft worden niet gelogd.
 """
 
 import uuid
+from datetime import timedelta
 from typing import Any
 
+from sqlalchemy import delete, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from cssthema.db.models import AuditLog
-from cssthema.services.context import ServiceContext
+from cssthema.services.context import ServiceContext, utcnow
 
 
 def record(
@@ -33,3 +37,25 @@ def record(
             changes=changes or {},
         )
     )
+
+
+async def prune(session: AsyncSession, retention_days: int) -> int:
+    """Verwijdert audit-rijen ouder dan `retention_days` (0 = niets). Geeft het aantal terug."""
+    if retention_days <= 0:
+        return 0
+    cutoff = utcnow() - timedelta(days=retention_days)
+    # audit_logs is append-only (trigger, migratie 0001); alleen deze transactie mag wissen.
+    await session.execute(text("SELECT set_config('cssthema.allow_mutation', 'on', true)"))
+    result = await session.execute(delete(AuditLog).where(AuditLog.at < cutoff))
+    removed = int(result.rowcount or 0)  # type: ignore[attr-defined]
+    if removed:
+        # Het wissen zelf blijft zichtbaar in het logboek.
+        session.add(
+            AuditLog(
+                action="audit.prune",
+                entity_type="audit",
+                changes={"removed": removed, "older_than_days": retention_days},
+            )
+        )
+    await session.commit()
+    return removed
