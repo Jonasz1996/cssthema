@@ -315,6 +315,7 @@
   "analysisCounts": "{classes} classes, {ids} id's, {variables} variabelen",
   "analysisNone": "Niets gevonden.",
   "previewSourceAgent": "{host} · van ClusterForge",
+  "previewSourceChanged": "{label} · veranderd na publicatie",
   "analysisApp": "Herkend: {name}",
   "analysisRoots": "Goede startpunten:",
   "analysisNoApp": "Geen bekende app herkend.",
