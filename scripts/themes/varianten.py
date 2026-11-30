@@ -330,6 +330,7 @@ LIGHT: dict[str, str] = {
     "--hs-knop": "#5a5e62",
     "--hs-knop-hover": "#45494d",
     "--hs-knop-gloed": "0 0 0 transparent",
+    "--hs-selectie": "rgba(31, 98, 224, .2)",
 }
 LIGHT_CHECKS = {
     "tekst/vlak-2": ("--alg-tekst", "--alg-vlak-2"),
