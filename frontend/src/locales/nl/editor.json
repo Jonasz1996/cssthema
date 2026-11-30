@@ -401,5 +401,13 @@
   "fontReset": "Lettergrootte standaard",
   "showPrevious": "◐ Vorige versie van de pagina",
   "showCurrent": "↺ Terug naar de huidige versie",
-  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update)."
+  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update).",
+  "colorsTitle": "Kleuren in dit thema",
+  "colorsCmd": "Kleuren in dit thema",
+  "colorsHint_one": "{count} kleur, meest gebruikt eerst. Klik om naar de eerste plek te springen.",
+  "colorsHint_other": "{count} kleuren, meest gebruikt eerst. Klik om naar de eerste plek te springen.",
+  "colorsEmpty": "Er staan nog geen kleuren in dit thema.",
+  "colorsJump": "Spring naar regel {line}",
+  "colorsCount_one": "{count}×",
+  "colorsCount_other": "{count}×"
 }
