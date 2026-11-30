@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useCreatePalette, useDeletePalette, usePalettes } from "@/api/queries/palettes";
+import { saveBlob } from "@/api/client";
 import type { Palette } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import {
@@ -21,12 +22,13 @@ import {
 import { copyText } from "@/features/themes/lib/clipboard";
 import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
-import { useI18n } from "@/lib/i18n";
+import { type MessageKey, useI18n } from "@/lib/i18n";
 import { prefersReducedMotion } from "@/lib/motion";
 import { PaletteEditor } from "./components/PaletteEditor";
 import { ContrastReport } from "./components/ContrastReport";
 import { PalettePreview } from "./components/PalettePreview";
 import { PaletteSwatches } from "./components/PaletteSwatches";
+import { type PaletteFileError, paletteToFile, parsePaletteFile } from "./lib/palette-file";
 import { orderedTokens, paletteCss, tokenKind, tokenVar } from "./lib/tokens";
 
 type TokenRow = [name: string, value: string];
@@ -155,6 +157,19 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
           >
             ⧉ {t("palettes.duplicate")}
           </Button>
+          <Button
+            variant="mini"
+            title={t("palettes.exportJsonHint")}
+            onClick={() =>
+              saveBlob(
+                new Blob([paletteToFile(palette)], { type: "application/json" }),
+                `palet-${palette.slug}.json`,
+              )
+            }
+            data-testid="palette-export"
+          >
+            ⬇ {t("palettes.exportJson")}
+          </Button>
           {!palette.is_builtin && !editing && (
             <Button variant="mini" onClick={() => onEditing(true)} data-testid="palette-edit">
               ✎ {t("palettes.edit")}
@@ -253,6 +268,64 @@ function PaletteView({ palette, css }: { palette: Palette; css: string }) {
  * Paletten (`/palettes`, docs/04 § 3.10): de ingebouwde paletten met kleurstalen, een
  * voorbeeld en hun tokens als `--ct-*`-variabelen. Eigen paletten maak je door er een te dupliceren; die kun je bewerken en verwijderen (D8).
  */
+const IMPORT_ERRORS: Record<PaletteFileError, MessageKey> = {
+  json: "palettes.importError_json",
+  format: "palettes.importError_format",
+  tokens: "palettes.importError_tokens",
+};
+
+/** Knop "Palet importeren": leest een JSON-bestand (export van R7-6) en maakt er een nieuw palet van. */
+function ImportPaletteButton({ onImported }: { onImported: (slug: string) => void }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const input = useRef<HTMLInputElement>(null);
+  const create = useCreatePalette();
+
+  const onFile = async (file: File) => {
+    const parsed = parsePaletteFile(await file.text(), file.name.replace(/\.json$/i, ""));
+    if (!parsed.ok) {
+      toast.err(t(IMPORT_ERRORS[parsed.error]));
+      return;
+    }
+    create.mutate(
+      { name: parsed.name, tokens: parsed.tokens },
+      {
+        onSuccess: (palette) => {
+          toast.ok(t("palettes.imported", { name: palette.name }));
+          onImported(palette.slug);
+        },
+        onError: (error) => toast.err(errorText(error, i18n)),
+      },
+    );
+  };
+
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        data-testid="palette-import-input"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void onFile(file);
+        }}
+      />
+      <Button
+        variant="alt"
+        onClick={() => input.current?.click()}
+        disabled={create.isPending}
+        aria-busy={create.isPending || undefined}
+      >
+        <span aria-hidden>📥</span>
+        {t("palettes.importJson")}
+      </Button>
+    </>
+  );
+}
+
 export function PalettesPage() {
   const i18n = useI18n();
   const { t, tc } = i18n;
@@ -279,7 +352,11 @@ export function PalettesPage() {
 
   return (
     <section>
-      <PageHeader title={t("palettes.title")} hint={t("palettes.hint")} />
+      <PageHeader
+        title={t("palettes.title")}
+        hint={t("palettes.hint")}
+        actions={<ImportPaletteButton onImported={(slug) => setParams({ palette: slug })} />}
+      />
       {palettes.isPending ? (
         <Loading />
       ) : palettes.isError ? (

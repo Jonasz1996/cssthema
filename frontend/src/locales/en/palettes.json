@@ -55,5 +55,12 @@
   "saveFailed": "Saving failed",
   "contrast": "Contrast (WCAG)",
   "contrastOk": "all pass AA",
-  "contrastFailing": "{count} below {min}:1, hard to read"
+  "contrastFailing": "{count} below {min}:1, hard to read",
+  "exportJson": "JSON",
+  "exportJsonHint": "Download this palette as a JSON file, to import into another cssthema.",
+  "importJson": "Import palette",
+  "imported": "Palette \"{name}\" imported.",
+  "importError_json": "This file is not valid JSON.",
+  "importError_format": "This is not a cssthema palette.",
+  "importError_tokens": "The file contains no tokens (name → value)."
 }

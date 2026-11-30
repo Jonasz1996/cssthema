@@ -41,7 +41,7 @@ lokaal getest (backend pytest, vitest, e2e waar relevant); de CI moet nog lopen 
 | R7-3 | Thema's: waarschuwing op de kaart voor thema's groter dan 500 KB (trager laden in elke app). | UX / performance | ✅ | #143 |
 | R7-4 | Lokale accounts: wachtwoordsterkte tonen terwijl je typt (lengte, variatie, veelgebruikt). | security / UX | ✅ | #144 |
 | R7-5 | Editor: aantal `!important`-regels in de statusbalk, als hint voor CSS die moeilijk te overschrijven is. | editor | ✅ | #145 |
-| R7-6 | Paletten: een palet exporteren als JSON en weer importeren (delen tussen installaties). | feature | ⏳ | |
+| R7-6 | Paletten: een palet exporteren als JSON en weer importeren (delen tussen installaties). | feature | ✅ | #PRNR |
 | R7-7 | Toegankelijkheid: axe-test ook op Hosts, Paletten en Beheer. | tests | ⏳ | |
 | R7-8 | Beheer: de filter van het audit log in de adresbalk, zodat een gefilterde lijst te delen is. | UX | ⏳ | |
 | R7-9 | Tests: e2e voor CSV-download, palet exporteren/importeren en de wachtwoordmeter. | tests | ⏳ | |
