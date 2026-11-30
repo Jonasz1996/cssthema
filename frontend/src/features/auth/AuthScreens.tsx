@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { api, fieldErrorsOf, isApiError, send } from "@/api/client";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
 import {
@@ -17,6 +17,8 @@ import {
 } from "@/components/ui";
 import { copyText } from "@/features/themes/lib/clipboard";
 import { useI18n } from "@/lib/i18n";
+import { passwordAccepted, passwordLevel } from "./password-strength";
+import { PasswordStrength } from "./PasswordStrength";
 import { type AuthState, resetCommand, useSetAuthState } from "./queries";
 
 /** Kaart in de stijl van het dashboard, zonder navigatie (voor aanmelden en instellen). */
@@ -275,6 +277,8 @@ function ChangePassword() {
   const [error, setError] = useState<unknown>(null);
   const fields = fieldErrorsOf(error);
   const mismatch = repeat.length > 0 && next !== repeat;
+  const strengthId = useId();
+  const strongEnough = passwordAccepted(passwordLevel(next));
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -314,7 +318,9 @@ function ChangePassword() {
             autoComplete="new-password"
             value={next}
             onChange={(event) => setNext(event.target.value)}
+            aria-describedby={next ? strengthId : undefined}
           />
+          <PasswordStrength password={next} id={strengthId} />
         </Field>
         <Field
           label={t("auth.repeatPassword")}
@@ -333,7 +339,7 @@ function ChangePassword() {
           </Callout>
         ) : null}
         <div className="mt-5">
-          <Button type="submit" disabled={busy || !current || !next || next !== repeat}>
+          <Button type="submit" disabled={busy || !current || !strongEnough || next !== repeat}>
             {t("auth.savePassword")}
           </Button>
         </div>
