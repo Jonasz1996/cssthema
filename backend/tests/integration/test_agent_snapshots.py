@@ -135,8 +135,17 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert pushed.status_code == 200, pushed.text
-    for method, path in (("GET", "/api/v1/services"), ("GET", "/api/v1/themes")):
-        denied = await api.client.request(method, path, headers=headers)
+    snapshot = pushed.json()["snapshot_id"]
+    service = pushed.json()["service_id"]
+    for method, path in (
+        ("GET", "/api/v1/services"),
+        ("GET", "/api/v1/themes"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/document"),
+        ("GET", f"/api/v1/snapshots/{snapshot}/changes"),
+        ("POST", "/api/v1/services/agent-cleanup"),
+        ("DELETE", f"/api/v1/services/{service}"),
+    ):
+        denied = await api.client.request(method, path, headers=headers, json={"days": 30})
         assert denied.status_code == 403, path
         assert denied.json()["code"] == "forbidden_scope"
     upload = await api.client.post(
@@ -146,6 +155,19 @@ async def test_push_only_key_can_only_push(api: Api) -> None:
         headers=headers,
     )
     assert upload.status_code == 403
+
+
+async def test_read_only_key_cannot_clean_up(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "lezer", "scopes": ["services:read"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    assert (await api.client.get("/api/v1/services", headers=headers)).status_code == 200
+    denied = await api.client.post(
+        "/api/v1/services/agent-cleanup", json={"days": 30}, headers=headers
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "forbidden_role"
 
 
 async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
