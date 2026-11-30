@@ -5,6 +5,7 @@ import { useRefetchSnapshot } from "@/api/queries/services";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
+import { ChangesDialog, type ChangesTarget } from "@/features/services/components/ChangesDialog";
 import { PageUpload } from "@/features/services/components/PageUpload";
 import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
@@ -36,6 +37,7 @@ import { PreviewError, previewErrorText } from "./errors";
 import { buildSnapshotDocument, type SnapshotStack } from "./snapshot-document";
 import {
   changedSincePublish,
+  otherVersion,
   DEMO_SOURCE,
   type PreviewSourceTheme,
   type SnapshotOption,
@@ -139,6 +141,7 @@ export function PreviewPane({
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const aiEnabled = useMeta().data?.ai_enabled === true;
+  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
@@ -440,6 +443,10 @@ export function PreviewPane({
   // De dienst van de gekozen snapshot aan het thema koppelen (`service_id`): de editor kiest
   // dan standaard haar nieuwste snapshot, ook in een andere browser.
   const linkHost = source.selected?.group.hostname ?? null;
+  // De vorige versie van deze pagina (na een app-update), of terug naar de huidige.
+  const versionSwitch = source.selected
+    ? otherVersion(source.selected.group, source.selected.snapshot)
+    : null;
   const linkedHere = Boolean(
     theme?.service_id && source.selected && source.selected.group.serviceId === theme.service_id,
   );
@@ -493,7 +500,9 @@ export function PreviewPane({
         <span className="mr-1 text-[11px] tracking-[.08em] text-muted uppercase">
           {t("editor.previewTitle")}
         </span>
-        {theme && <SourcePicker source={source} />}
+        {theme && (
+          <SourcePicker source={source} publishedAt={theme.published_version?.created_at ?? null} />
+        )}
         {theme && (
           <Button
             variant="mini"
@@ -748,6 +757,23 @@ export function PreviewPane({
               className="mb-2"
               data-testid="page-changed"
               title={t("editor.pageChangedTitle")}
+              actions={
+                <Button
+                  variant="alt"
+                  size="sm"
+                  data-testid="page-changed-diff"
+                  onClick={() =>
+                    source.selected &&
+                    setChanges({
+                      snapshotId: source.selected.snapshot.id,
+                      name: source.selected.group.hostname,
+                      page: source.selected.snapshot.page,
+                    })
+                  }
+                >
+                  ± {t("services.changes")}
+                </Button>
+              }
             >
               {t("editor.pageChangedBody", {
                 changed: formatRelativeTime(source.selected.snapshot.changedAt ?? "", locale),
@@ -756,6 +782,20 @@ export function PreviewPane({
               })}
             </Callout>
           )}
+        {srcdoc && versionSwitch && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-[12px] text-muted">
+            {versionSwitch.previous ? null : (
+              <span data-testid="viewing-previous">{t("editor.viewingPrevious")}</span>
+            )}
+            <Button
+              variant="mini"
+              data-testid="version-switch"
+              onClick={() => source.select(versionSwitch.snapshot.id)}
+            >
+              {versionSwitch.previous ? t("editor.showPrevious") : t("editor.showCurrent")}
+            </Button>
+          </div>
+        )}
         {srcdoc && tooLargeMax && (
           <Callout tone="mid" role="status" title={t("editor.previewTooLarge")}>
             {t("editor.previewTooLargeBody", {
@@ -919,6 +959,7 @@ export function PreviewPane({
           onUse={onTemplate}
         />
       )}
+      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
     </section>
   );
 }
@@ -1004,7 +1045,14 @@ function ComparisonFrame({
  * Keuze van de bron: de demo-pagina of een snapshot, gegroepeerd per dienst (hostnaam). Een
  * gewone `<select>`: typen springt naar de eerste passende optie.
  */
-function SourcePicker({ source }: { source: PreviewSource }) {
+function SourcePicker({
+  source,
+  publishedAt,
+}: {
+  source: PreviewSource;
+  /** Publicatie van het thema: pagina's die daarna veranderden, krijgen een markering. */
+  publishedAt: string | null;
+}) {
   const { t } = useI18n();
   const known = source.snapshotId === null || source.selected !== null;
   return (
@@ -1025,10 +1073,19 @@ function SourcePicker({ source }: { source: PreviewSource }) {
         </option>
       )}
       {source.groups.map((group) => (
-        <optgroup key={group.serviceId} label={group.hostname}>
+        <optgroup
+          key={group.serviceId}
+          label={
+            group.fromAgent
+              ? t("editor.previewSourceAgent", { host: group.hostname })
+              : group.hostname
+          }
+        >
           {group.snapshots.map((snapshot) => (
             <option key={snapshot.id} value={snapshot.id}>
-              {snapshotLabel(snapshot)}
+              {changedSincePublish(snapshot, publishedAt)
+                ? t("editor.previewSourceChanged", { label: snapshotLabel(snapshot) })
+                : snapshotLabel(snapshot)}
             </option>
           ))}
         </optgroup>

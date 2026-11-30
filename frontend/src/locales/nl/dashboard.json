@@ -35,5 +35,8 @@
   "localFilesTotal_other": "{count} bestanden",
   "localFilesImportable_one": "{count} importeerbaar",
   "localFilesImportable_other": "{count} importeerbaar",
-  "localFilesOpen": "Bekijken"
+  "localFilesOpen": "Bekijken",
+  "kpiClusterforge": "Van ClusterForge",
+  "kpiClusterforgeSub": "pagina's bij Services",
+  "kpiClusterforgeChanged": "{n} veranderd na publicatie"
 }
