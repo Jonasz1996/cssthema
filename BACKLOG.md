@@ -28,6 +28,24 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
 
+## Ronde 13
+
+Ronde 12 is af (#229 → #238). Volgende punten, elk een eigen PR, gestapeld op R12-10 (#238).
+Elke PR is lokaal getest; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R13-1 | BACKLOG ronde 13. | docs | ✅ | #PRNR |
+| R13-2 | Editor: "Lege stijlregels opruimen" via Ctrl+K (regels zonder declaraties weg). | editor | ⏳ | |
+| R13-3 | Thema's: aantal per tag zichtbaar in de tagfilter ("#media (4)"). | UX | ⏳ | |
+| R13-4 | Hosts: per host het aantal stijlen en scripts als kolom, sorteerbaar. | UX | ⏳ | |
+| R13-5 | Editor: kleurstaal in "Onbekende paletvariabelen" voor de fallback-waarde als die er is. | editor | ⏳ | |
+| R13-6 | Dashboard: "Laatst geopend" kan je wissen. | UX | ⏳ | |
+| R13-7 | Editor: Ctrl+K "Kopieer CSS" kopieert de hele draft naar het klembord. | editor | ⏳ | |
+| R13-8 | Gebruikers: laatste aanmelding relatief ("3 dagen geleden") met de datum als tooltip. | UX | ⏳ | |
+| R13-9 | Tests: e2e voor ronde 13. | tests | ⏳ | |
+| R13-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 13. | docs | ⏳ | |
+
 ## Ronde 12
 
 Ronde 11 is af (#214 → #228). Volgende punten, elk een eigen PR, gestapeld op R11-10 (#228).
