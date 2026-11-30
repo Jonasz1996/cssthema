@@ -37,6 +37,7 @@ import { PreviewError, previewErrorText } from "./errors";
 import { buildSnapshotDocument, type SnapshotStack } from "./snapshot-document";
 import {
   changedSincePublish,
+  otherVersion,
   DEMO_SOURCE,
   type PreviewSourceTheme,
   type SnapshotOption,
@@ -442,6 +443,10 @@ export function PreviewPane({
   // De dienst van de gekozen snapshot aan het thema koppelen (`service_id`): de editor kiest
   // dan standaard haar nieuwste snapshot, ook in een andere browser.
   const linkHost = source.selected?.group.hostname ?? null;
+  // De vorige versie van deze pagina (na een app-update), of terug naar de huidige.
+  const versionSwitch = source.selected
+    ? otherVersion(source.selected.group, source.selected.snapshot)
+    : null;
   const linkedHere = Boolean(
     theme?.service_id && source.selected && source.selected.group.serviceId === theme.service_id,
   );
@@ -777,6 +782,20 @@ export function PreviewPane({
               })}
             </Callout>
           )}
+        {srcdoc && versionSwitch && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-[12px] text-muted">
+            {versionSwitch.previous ? null : (
+              <span data-testid="viewing-previous">{t("editor.viewingPrevious")}</span>
+            )}
+            <Button
+              variant="mini"
+              data-testid="version-switch"
+              onClick={() => source.select(versionSwitch.snapshot.id)}
+            >
+              {versionSwitch.previous ? t("editor.showPrevious") : t("editor.showCurrent")}
+            </Button>
+          </div>
+        )}
         {srcdoc && tooLargeMax && (
           <Callout tone="mid" role="status" title={t("editor.previewTooLarge")}>
             {t("editor.previewTooLargeBody", {
