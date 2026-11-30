@@ -70,7 +70,14 @@ test("zonder aanmelding niets, met wachtwoord en MFA binnen", async ({
   // Eerste aanmelding: eigen wachtwoord kiezen.
   await expect(page.getByRole("heading", { name: "Kies een nieuw wachtwoord" })).toBeVisible();
   await page.getByLabel("Tijdelijk (huidig) wachtwoord").fill(temp);
+  // R7-4: de sterktemeter; te kort of te bekend houdt Opslaan uit.
+  await page.getByLabel("Nieuw wachtwoord").fill("kort");
+  await expect(page.getByText("Te kort: kies minstens 10 tekens.")).toBeVisible();
+  await page.getByLabel("Nieuw wachtwoord").fill("Wachtwoord2024!");
+  await expect(page.locator('[data-password-level="bekend"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Wachtwoord opslaan" })).toBeDisabled();
   await page.getByLabel("Nieuw wachtwoord").fill(password);
+  await expect(page.locator('[data-password-level="sterk"]')).toBeVisible();
   await page.getByLabel("Herhaal het nieuwe wachtwoord").fill(password);
   await page.getByRole("button", { name: "Wachtwoord opslaan" }).click();
 
