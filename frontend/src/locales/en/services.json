@@ -178,5 +178,7 @@
   "sortLabel": "Sort",
   "sortAddress": "By address",
   "sortName": "By name",
-  "sortChanged": "Last changed"
+  "sortChanged": "Last changed",
+  "csv": "CSV ({count})",
+  "csvHint": "The list as shown (with search and filter) as CSV."
 }

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
+import { downloadCsv } from "@/lib/csv";
 import { useUrlText } from "@/lib/use-url-text";
 import { useThemes } from "@/api/queries/themes";
 import type { ServiceSummary } from "@/api/types";
@@ -36,6 +37,7 @@ import {
   parseSnapshotFilter,
   SERVICE_SORTS,
   type ServiceSort,
+  servicesToCsv,
   sortServices,
   SERVICE_ERROR_KEYS,
   SNAPSHOT_FILTERS,
@@ -209,6 +211,15 @@ export function ServicesPage() {
           >
             ⟳ {t("services.refresh")}
           </Button>
+          {visible.length > 0 && (
+            <Button
+              variant="mini"
+              title={t("services.csvHint")}
+              onClick={() => downloadCsv("cssthema-services", servicesToCsv(visible))}
+            >
+              ⬇ {t("services.csv", { count: visible.length })}
+            </Button>
+          )}
           {oldAgents.length > 0 && (
             <Button
               variant="mini"

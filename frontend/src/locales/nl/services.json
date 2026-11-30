@@ -178,5 +178,7 @@
   "sortLabel": "Sorteren",
   "sortAddress": "Op adres",
   "sortName": "Op naam",
-  "sortChanged": "Laatst veranderd"
+  "sortChanged": "Laatst veranderd",
+  "csv": "CSV ({count})",
+  "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en filter) als CSV."
 }
