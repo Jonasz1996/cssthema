@@ -59,16 +59,21 @@ sequenceDiagram
 
 Verandert de pagina (bv. na een app-update), dan bewaart cssthema de vorige
 versie als pagina `<pagina>-vorige` (zoals `start-vorige`) bij dezelfde dienst.
-Kies die in de editor als bron van de preview om voor en na te vergelijken. Er
-is hoogstens één vorige versie per pagina; de volgende wijziging vervangt hem.
+In de editor wissel je met **◐ Vorige versie van de pagina** en **↺ Terug naar de huidige
+versie** tussen voor en na. Er is hoogstens één vorige versie per pagina; de volgende wijziging
+vervangt hem.
 
 ## Instellen (eenmalig)
 
 1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope
    `snapshots:push`. Kopieer het geheim (`ct_…`): je ziet het één keer. Zo'n key kan enkel
    pagina's aanleveren; met een gelekte key kan niemand thema's lezen of wijzigen.
-2. ClusterForge → **Publicatie** → **cssthema**: adres `http://192.168.114.154` en de key
-   plakken, opslaan. Zie de ClusterForge-PR voor de rest.
+2. ClusterForge → **Publicatie** → **Pagina's naar cssthema**: adres `http://192.168.114.154`
+   en de key plakken, **Bewaren**, dan **Verbinding testen**. Een blauwe melding "de key mag
+   ook meer" betekent dat de key meer scopes heeft dan `snapshots:push`: maak een nieuwe en
+   trek de oude in.
+3. Een app die niet op `/` staat (Plex op `/web`): vul bij **Startpad per host**
+   `plex.jbogaert.be=/web` in. Extra pagina's (`/login`) staan bij **Extra pagina's per host**.
 
 De ClusterForge-server moet cssthema rechtstreeks bereiken op het LAN. De nginx van
 cssthema laat schrijven naar `/api/` alleen toe van adressen in `TRUSTED_PROXIES`; met
@@ -81,20 +86,57 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta
 
 `200` = in orde.
 
+## In cssthema volgen
+
+- **Dashboard**: tegel **Van ClusterForge** met het aantal diensten en hoeveel er veranderden
+  na de publicatie van hun thema; een oranje melding als ClusterForge al een dag niets meer
+  controleerde.
+- **Services**: filters **Van ClusterForge** en **Veranderd na publicatie** (ook als link:
+  `/services?filter=changed`), per dienst "pagina veranderd", "niet meer gezien" na drie dagen,
+  **± Wat veranderde** (CSS-verschil en klassen in de HTML, ook als `.diff`) en **🧹 Opruimen**
+  voor pagina's die 30 dagen niet meer gezien zijn.
+- **Thema's**: tag **pagina veranderd** op de kaart.
+- **Editor**: melding met knop **Wat veranderde**, en in de keuzelijst
+  "· veranderd na publicatie" en een eigen groep "· van ClusterForge".
+
+## Thema nakijken na een app-update
+
+Zo zie je binnen vijf minuten of een update je thema brak:
+
+1. **Dashboard**: staat er bij **Van ClusterForge** "N veranderd na publicatie", klik erop. Je
+   komt op Services met het filter **Veranderd na publicatie**.
+2. **Services**: klik bij de dienst op **± Wat veranderde**. Kijk vooral naar **klassen die
+   verdwenen** uit de HTML: selectors in je thema met die klassen raken niets meer.
+3. Klik bij het thema van die dienst (Thema's, tag **pagina veranderd**) op **Bewerken**. De
+   preview toont de nieuwe pagina met je thema. Wissel met **◐ Vorige versie van de pagina**
+   om te zien hoe het er vóór de update uitzag.
+4. Pas de CSS aan (zoek in de editor met Ctrl+F op een verdwenen klasse) tot de nieuwe
+   pagina er weer goed uitziet, en **Publiceer**. De melding "pagina veranderd" verdwijnt,
+   want de publicatie is nu nieuwer dan de verandering.
+5. Was er niets te doen (alleen een andere versie, zelfde opmaak), laat het zo: de melding is
+   alleen ter info en verdwijnt bij de volgende publicatie van dat thema.
+
+Voor scripts of Zabbix: `GET /api/v1/services?source=clusterforge&changed_since=<ISO-tijd>`
+geeft de diensten waarvan ClusterForge sinds dat moment een verandering zag.
+
 ## Problemen oplossen
 
 | Wat ClusterForge toont | Oorzaak | Oplossing |
 | --- | --- | --- |
 | `fout` · http 401, "API-key is ongeldig" | Key ingetrokken, verlopen of verkeerd geplakt | Nieuwe key met scope `snapshots:push` maken en in ClusterForge plakken |
-| `fout` · http 403, "geweigerd" | Key zonder `snapshots:push` of `services:write`, of ClusterForge staat niet in `TRUSTED_PROXIES` | Scope nakijken; `TRUSTED_PROXIES=192.168.0.0/16` meegeven aan `install.sh` |
+| `fout` · http 403, "geweigerd" | Key zonder `snapshots:push`, of ClusterForge staat niet in `TRUSTED_PROXIES` | Scope nakijken; `TRUSTED_PROXIES=192.168.0.0/16` meegeven aan `install.sh` |
+| Blauwe melding bij **Verbinding testen**: "de key mag ook meer" | De key heeft meer scopes dan `snapshots:push` | Nieuwe key met alleen `snapshots:push`, de oude intrekken |
 | `fout` · http 429 | Meer dan 600 pagina's per 5 minuten van dezelfde key (een lus?) | ClusterForge probeert later vanzelf opnieuw; blijft het, kijk de extra pagina's en het aantal hosts na |
-| `fout` · http 413 | Zip groter dan 4 MB | Komt niet voor met de agent (grens 640 kB); anders een bug melden |
+| `fout` · "te groot voor cssthema" (http 413) | Zip groter dan 4 MB | Dat pad uitzetten of de pagina met `vastleggen.py` vastleggen |
+| `fout` · "cssthema kon de pagina niet lezen" (http 422) | Kapotte zip, of een agent die een ander formaat stuurt | Agent op die node bijwerken; blijft het, de foutmelding melden |
 | `fout` · http 404/405 bij **Verbinding testen** | cssthema is te oud | `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` |
 | `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |
 | `overgeslagen` · "stuurt door naar … (een login op een andere host)" | De app zelf stuurt naar Authentik of een andere host | Die pagina met `vastleggen.py` vastleggen |
 | `verstuurd` · "alleen een lege shell" | De app bouwt alles met JavaScript (React, Vue, Angular) | Snapshot is bruikbaar voor de CSS, maar toont weinig; leg de pagina vast met `vastleggen.py` |
 | Host ontbreekt in de tabel | Agent ouder dan protocol 58, host uit, of het woord staat bij "Niet ophalen" | Agent bijwerken (Nodes → Agents bijwerken, bij prod met "Ook productie"); host aanzetten; woord weghalen |
 | Melding in **Aandacht nodig** | Een pagina geeft al een dag `fout` | Volg de regel hierboven die bij de fout past |
+| `overgeslagen` of doorverwijzing op de startpagina | De app staat niet op `/` (Plex: `/web`) | **Startpad per host**: `domein=/pad` |
+| Oranje melding in cssthema: "ClusterForge levert al een dag niets" | Koppeling uit, key ingetrokken of ClusterForge bereikt cssthema niet | In ClusterForge **Verbinding testen**; de activiteit toont `publish.cssthema_failed` met de reden |
 
 ## Uitschakelen
 
