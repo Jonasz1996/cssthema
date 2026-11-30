@@ -437,11 +437,14 @@ pct set <id> -mp0 /srv/backup/cssthema,mp=/mnt/backup/cssthema   # daarna de con
 | Nu een back-up maken | `cssthema-backup` |
 | Back-ups bekijken | `cssthema-backup lijst` |
 | Terugzetten | `cssthema-backup terugzetten <map>` |
+| Proefterugzetten in een aparte database (ook elke nacht) | `cssthema-backup controleren` |
 | Wanneer draait de volgende | `systemctl list-timers cssthema-backup.timer` |
 
 Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 ## 7. Handige commando's en problemen
+
+Stappenplannen voor de vaakste noodgevallen (app kapot door een thema, update mislukt, niemand kan inloggen, LXC weg): [runbook.md](runbook.md).
 
 Problemen met de preview, de URL-import, de live editor, AI-voorstellen of paletten: zie [preview-en-editor.md](preview-en-editor.md).
 
