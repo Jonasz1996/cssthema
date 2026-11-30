@@ -4532,9 +4532,11 @@ export interface operations {
     themes_export: {
         parameters: {
             query?: {
-                format?: "css" | "bundle";
+                format?: "css" | "bundle" | "userstyle";
                 /** @description Alleen bij `format=css`; standaard de live versie. */
                 version?: number | null;
+                /** @description Alleen bij `format=userstyle`; standaard de gekoppelde dienst. */
+                domain?: string | null;
             };
             header?: never;
             path: {
@@ -4563,7 +4565,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Nog niet gepubliceerd (format=css) */
+            /** @description Nog niet gepubliceerd, of (userstyle) geen domein */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4572,13 +4574,13 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Ongeldig domein (format=userstyle) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */

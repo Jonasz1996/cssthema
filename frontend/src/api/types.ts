@@ -65,7 +65,7 @@ export type ThemeSort = NonNullable<ThemesListQuery["sort"]>;
 /** Eén kant van een diff: een versienummer of de huidige draft. */
 export type DiffRef = number | "draft";
 
-export type ExportFormat = "css" | "bundle";
+export type ExportFormat = "css" | "bundle" | "userstyle";
 export type ImportConflict = Schemas["Body_themes_import"]["on_conflict"];
 
 /**

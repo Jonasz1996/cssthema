@@ -199,7 +199,9 @@ cssthema serveert per thema `https://css.domain.be/themes/{slug}.user.css`:
 }
 ```
 
-Installeren: URL openen met Stylus geïnstalleerd → *Installeren*. Stylus controleert periodiek `@updateURL`; `@version` volgt het versienummer van het thema, dus elke publicatie wordt automatisch opgepikt. Het domein komt uit de `base_url` van de gekoppelde service.
+**Gebouwd (eerste stap):** in de editor onder ⤓ **Userstyle voor Stylus (.user.css)**, of `GET /api/v1/themes/{id}/export?format=userstyle` (met `&domain=` voor een ander domein dan dat van de gekoppelde dienst). Installeren: open het bestand in Stylus (*Beheren* → *Importeren*, of sleep het naar het Stylus-venster). Zonder publieke `.user.css`-URL is er nog geen `@updateURL`: na een nieuwe publicatie download en installeer je het opnieuw (`@version` stijgt mee).
+
+Ontwerp (later): Installeren: URL openen met Stylus geïnstalleerd → *Installeren*. Stylus controleert periodiek `@updateURL`; `@version` volgt het versienummer van het thema, dus elke publicatie wordt automatisch opgepikt. Het domein komt uit de `base_url` van de gekoppelde service.
 
 ## 5. Methode D — Userscript (met Shadow DOM)
 
