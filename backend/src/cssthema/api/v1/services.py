@@ -2,9 +2,10 @@
 
 import hashlib
 import uuid
-from typing import Annotated, Any
+from datetime import datetime
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, File, Form, Request, Response, UploadFile, status
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile, status
 
 from cssthema.api.deps import Ctx
 from cssthema.api.deps import api_key_scopes as api_key_scope_list
@@ -12,6 +13,8 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.logging import get_logger
 from cssthema.schemas.captures import (
+    AgentCleanupRequest,
+    AgentCleanupResult,
     AgentSnapshotResult,
     CaptureImportResult,
     PageUploadResult,
@@ -129,6 +132,7 @@ async def upload_page(
     "API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.",
     responses={
         403: {"model": Problem, "description": "Key zonder snapshots:push of services:write"},
+        409: {"model": Problem, "description": "Al 20 agent-pagina's voor deze host"},
         413: {"model": Problem, "description": "Zip groter dan 4 MB"},
         422: {"model": Problem, "description": "Geen bruikbare webpagina"},
         429: {"model": Problem, "description": "Te veel pagina's van deze key; zie Retry-After"},
@@ -221,9 +225,31 @@ async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
     response_model=list[ServiceSummary],
     operation_id="services_list",
     summary="Diensten met hun snapshots (nieuwste eerst)",
+    description="Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina "
+    "aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde "
+    "(volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
 )
-async def list_services(ctx: Ctx) -> list[ServiceSummary]:
-    return await service_catalog.list_services(ctx)
+async def list_services(
+    ctx: Ctx,
+    source: Annotated[
+        Literal["clusterforge"] | None, Query(description="Alleen pagina's van deze bron")
+    ] = None,
+    changed_since: Annotated[
+        datetime | None, Query(description="ISO-tijd, bv. 2026-12-01T00:00:00Z")
+    ] = None,
+) -> list[ServiceSummary]:
+    services = await service_catalog.list_services(ctx)
+    return service_catalog.filter_services(services, source=source, changed_since=changed_since)
+
+
+@router.post(
+    "/services/agent-cleanup",
+    response_model=AgentCleanupResult,
+    operation_id="services_agent_cleanup",
+    summary="Agent-snapshots die ClusterForge al lang niet meer zag opruimen",
+)
+async def agent_cleanup(body: AgentCleanupRequest, ctx: Ctx) -> AgentCleanupResult:
+    return await service_catalog.cleanup_agent_snapshots(ctx, body.days)
 
 
 @router.delete(
@@ -237,6 +263,13 @@ async def list_services(ctx: Ctx) -> list[ServiceSummary]:
 async def delete_service(service_id: uuid.UUID, ctx: Ctx) -> Response:
     await service_catalog.delete_service(ctx, service_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _matches(if_none_match: str | None, etag: str) -> bool:
+    """`If-None-Match` past bij de ETag; nginx maakt hem zwak (`W/`) als hij comprimeert."""
+    return if_none_match is not None and any(
+        part.strip().removeprefix("W/") in (etag, "*") for part in if_none_match.split(",")
+    )
 
 
 @router.get(
@@ -254,11 +287,7 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     body = document.model_dump_json().encode("utf-8")
     etag = f'"sha256-{hashlib.sha256(body).hexdigest()[:32]}"'
     headers = {"ETag": etag, "Cache-Control": "private, no-cache"}
-    if_none_match = request.headers.get("if-none-match")
-    # nginx maakt de ETag zwak (`W/`) als hij de response comprimeert.
-    if if_none_match is not None and any(
-        part.strip().removeprefix("W/") in (etag, "*") for part in if_none_match.split(",")
-    ):
+    if _matches(request.headers.get("if-none-match"), etag):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return Response(body, media_type="application/json", headers=headers)
 
@@ -268,10 +297,17 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     response_model=SnapshotChanges,
     operation_id="snapshots_changes",
     summary="CSS-verschil met de vorige versie van deze pagina (na een app-update)",
-    responses=_NOT_FOUND,
+    responses={304: {"description": "Niet gewijzigd (If-None-Match)"}, **_NOT_FOUND},
 )
-async def snapshot_changes(snapshot_id: uuid.UUID, ctx: Ctx) -> SnapshotChanges:
-    return await service_catalog.snapshot_changes(ctx, snapshot_id)
+async def snapshot_changes(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) -> Response:
+    # Het diffen kost tijd en het verschil verandert alleen bij een nieuwe pagina: eerst een
+    # goedkope ETag uit de ids van de inhoud, en bij een match meteen 304.
+    etag = await service_catalog.snapshot_changes_tag(ctx, snapshot_id)
+    headers = {"ETag": etag, "Cache-Control": "private, no-cache"} if etag else {}
+    if etag and _matches(request.headers.get("if-none-match"), etag):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    changes = await service_catalog.snapshot_changes(ctx, snapshot_id)
+    return Response(changes.model_dump_json(), media_type="application/json", headers=headers)
 
 
 @router.get(
