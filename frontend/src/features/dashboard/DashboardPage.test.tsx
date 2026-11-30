@@ -67,6 +67,41 @@ describe("DashboardPage", () => {
     expect(kpi("Paletten").getByText("7")).toBeInTheDocument();
   });
 
+  it("waarschuwt als een schijf bijna vol is (R5-5)", async () => {
+    const server = createServer().on("GET", "/api/v1/system", () =>
+      json({
+        version: "1",
+        environment: "test",
+        python: "3.13",
+        auth_mode: "lokaal",
+        disks: [
+          {
+            name: "storage",
+            path: "/var/lib/cssthema/storage",
+            exists: true,
+            total_bytes: 100,
+            free_bytes: 4,
+          },
+          {
+            name: "css-files",
+            path: "/var/lib/cssthema/css-files",
+            exists: true,
+            total_bytes: 100,
+            free_bytes: 50,
+          },
+        ],
+      }),
+    );
+    renderPage(<DashboardPage />, { server });
+    const warning = await waitFor(() => {
+      const found = document.querySelector("[data-disk-warning]");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    expect(warning).toHaveTextContent("storage (/var/lib/cssthema/storage): nog 4%");
+    expect(warning).not.toHaveTextContent("css-files");
+  });
+
   it("toont '—' zolang de cijfers er niet zijn", () => {
     renderPage(<DashboardPage />);
     expect(screen.getAllByText("—")).toHaveLength(5);

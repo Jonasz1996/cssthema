@@ -35,5 +35,9 @@
   "localFilesTotal_other": "{count} files",
   "localFilesImportable_one": "{count} importable",
   "localFilesImportable_other": "{count} importable",
-  "localFilesOpen": "View"
+  "localFilesOpen": "View",
+  "diskLowTitle": "Disk almost full",
+  "diskLowLine": "{name} ({path}): {percent} free",
+  "diskLowHelp": "A full disk means no new versions or snapshots. Clean up as in the runbook § 7 (backups, logs, CSS cache).",
+  "diskLowAction": "Go to System"
 }
