@@ -9,7 +9,7 @@ https://css.domain.be/proxmox.css                → gepubliceerd Proxmox-thema 
 https://css.domain.be/host/pve.domain.be.css     → alles wat die host krijgt (pagina Hosts)
 ```
 
-**Status:** fase 1 staat: thema's maken en bewerken met live preview, publiceren, versies en terugzetten, paletten, import van bestaande CSS en het beheer van thema-scripts (`.js`). Daarbij: **Hosts** (één NPM-regel voor alle proxy hosts; per host kies je in het dashboard welke thema's en scripts hij krijgt, met een gezondheidscontrole), **Services** (de vastgelegde pagina's van je apps als preview in de editor) en back-ups met terugzetten. De eigen login volgt in fase 3; tot dan heeft het dashboard geen login: open het alleen op het LAN, of zet het in NPM achter Authentik. Zie [`docs/`](docs/README.md) voor het ontwerp en de [MVP-roadmap](docs/07-mvp-roadmap.md).
+**Wat het kan:** thema's maken met live preview op de echte pagina van je app, publiceren met versies, één NPM-regel voor al je proxy hosts met per host de thema's in het dashboard, een huisstijl voor alle apps (ook licht/donker volgens het toestel), meldingen als een app-update het thema breekt, login via Authentik (OIDC) of lokale accounts met MFA, en back-ups. Het volledige overzicht met waar je alles vindt: [`docs/functies.md`](docs/functies.md). Wat nog komt: [`BACKLOG.md`](BACKLOG.md).
 
 ## Installeren
 
