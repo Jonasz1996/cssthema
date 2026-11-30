@@ -5,6 +5,7 @@ import { useRefetchSnapshot } from "@/api/queries/services";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
+import { ChangesDialog, type ChangesTarget } from "@/features/services/components/ChangesDialog";
 import { PageUpload } from "@/features/services/components/PageUpload";
 import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
@@ -139,6 +140,7 @@ export function PreviewPane({
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const aiEnabled = useMeta().data?.ai_enabled === true;
+  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
@@ -748,6 +750,23 @@ export function PreviewPane({
               className="mb-2"
               data-testid="page-changed"
               title={t("editor.pageChangedTitle")}
+              actions={
+                <Button
+                  variant="alt"
+                  size="sm"
+                  data-testid="page-changed-diff"
+                  onClick={() =>
+                    source.selected &&
+                    setChanges({
+                      snapshotId: source.selected.snapshot.id,
+                      name: source.selected.group.hostname,
+                      page: source.selected.snapshot.page,
+                    })
+                  }
+                >
+                  ± {t("services.changes")}
+                </Button>
+              }
             >
               {t("editor.pageChangedBody", {
                 changed: formatRelativeTime(source.selected.snapshot.changedAt ?? "", locale),
@@ -919,6 +938,7 @@ export function PreviewPane({
           onUse={onTemplate}
         />
       )}
+      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
     </section>
   );
 }

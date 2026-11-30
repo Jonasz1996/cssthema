@@ -267,6 +267,16 @@ async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> 
     assert changes["truncated"] is False
     assert changes["classes_added"] == [] and changes["classes_removed"] == []
 
+    # Zelfde paar: 304 zonder opnieuw te diffen; een nieuwe pagina geeft een nieuwe ETag.
+    etag = response.headers["ETag"]
+    url = f"/api/v1/snapshots/{first['snapshot_id']}/changes"
+    cached = await api.client.get(url, headers={"If-None-Match": f"W/{etag}"})
+    assert cached.status_code == 304 and cached.headers["ETag"] == etag
+    await push(api, name, agent_zip(".kaart{color:green;margin:0}"), app_version="2.14.0")
+    fresh = await api.client.get(url, headers={"If-None-Match": etag})
+    assert fresh.status_code == 200 and fresh.headers["ETag"] != etag
+    assert "+color:green;" in fresh.json()["unified"]
+
 
 async def test_changes_list_classes_that_came_and_went_in_the_html(api: Api) -> None:
     name = host()

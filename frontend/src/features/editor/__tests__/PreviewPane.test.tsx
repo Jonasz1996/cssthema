@@ -209,6 +209,9 @@ describe("PreviewPane: bron van de preview", () => {
     const note = await screen.findByTestId("page-changed");
     expect(note).toHaveTextContent("De app-pagina veranderde na de publicatie");
     expect(note).toHaveTextContent("na versie 4");
+    // Meteen naar "Wat veranderde" voor deze pagina.
+    fireEvent.click(screen.getByTestId("page-changed-diff"));
+    expect(await screen.findByText("Wat veranderde: npm.lan · start")).toBeInTheDocument();
     unmount();
 
     // Gepubliceerd na de laatste wijziging: geen melding.

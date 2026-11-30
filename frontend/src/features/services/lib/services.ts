@@ -19,7 +19,7 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 
 // --- filteren -------------------------------------------------------------------------------
 
-export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge"] as const;
+export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge", "changed"] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
 
 /** De filter uit de URL; een onbekende waarde wordt "all". */
@@ -37,6 +37,16 @@ export function hasDocument(service: ServiceSummary): boolean {
 /** Of ClusterForge de pagina van deze dienst automatisch aanlevert. */
 export function fromClusterforge(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.agent != null);
+}
+
+/** Wanneer ClusterForge de pagina van deze dienst het laatst zag veranderen (`null`: nooit). */
+export function lastPageChange(service: ServiceSummary): string | null {
+  let last: string | null = null;
+  for (const snapshot of service.snapshots) {
+    const at = snapshot.agent?.changed_at;
+    if (at && (last === null || Date.parse(at) > Date.parse(last))) last = at;
+  }
+  return last;
 }
 
 /** Opruimen haalt agent-pagina's weg die ClusterForge zo lang niet meer zag (zie backend). */
@@ -97,13 +107,67 @@ export function agentStale(
  * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
  */
+interface LinkedTheme {
+  slug: string;
+  service_id?: string | null;
+  published_version?: { created_at: string } | null;
+}
+
+/**
+ * De dienst van een thema: de gekoppelde (`service_id`), anders zoals de editor hem raadt uit de
+ * slug (`alg-npm` of `npm` → `npm.<domein>`).
+ */
+export function serviceOfTheme(
+  theme: LinkedTheme,
+  services: readonly ServiceSummary[],
+): ServiceSummary | undefined {
+  if (theme.service_id) return services.find((service) => service.id === theme.service_id);
+  const name = theme.slug.toLowerCase().replace(/^alg-/, "");
+  if (!name) return undefined;
+  return (
+    services.find((service) => service.hostname.toLowerCase().startsWith(`${name}.`)) ??
+    services.find((service) => service.slug.toLowerCase().startsWith(name))
+  );
+}
+
+/**
+ * Per dienst de laatste publicatie van een thema voor die dienst, voor de filter "veranderd na
+ * publicatie".
+ */
+export function lastPublishByService(
+  themes: readonly LinkedTheme[],
+  services: readonly ServiceSummary[],
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const theme of themes) {
+    const at = theme.published_version?.created_at;
+    const service = at ? serviceOfTheme(theme, services) : undefined;
+    if (!service || !at) continue;
+    const known = out.get(service.id);
+    if (!known || Date.parse(at) > Date.parse(known)) out.set(service.id, at);
+  }
+  return out;
+}
+
+/** ClusterForge zag de pagina veranderen na de laatste publicatie van een gekoppeld thema. */
+export function changedAfterPublish(
+  service: ServiceSummary,
+  published: ReadonlyMap<string, string>,
+): boolean {
+  const changed = lastPageChange(service);
+  const at = published.get(service.id);
+  return !!changed && !!at && Date.parse(changed) > Date.parse(at);
+}
+
 export function filterServices(
   services: readonly ServiceSummary[],
   query: string,
   filter: SnapshotFilter,
+  published: ReadonlyMap<string, string> = new Map(),
 ): ServiceSummary[] {
   const q = query.trim().toLowerCase();
   return services.filter((service) => {
+    if (filter === "changed" && !changedAfterPublish(service, published)) return false;
     if (filter === "with" && !hasDocument(service)) return false;
     if (filter === "without" && hasDocument(service)) return false;
     if (filter === "clusterforge" && !fromClusterforge(service)) return false;
