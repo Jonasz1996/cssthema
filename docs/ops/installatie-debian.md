@@ -325,10 +325,19 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
 - het resultaat van de controle: cssthema opent `https://<host>/` en kijkt of de regel in de pagina staat en of de Content-Security-Policy van de app het CSS-domein toelaat. Dat gebeurt elke 6 uur (worker, `HOST_CHECK_INTERVAL_MINUTES=360`; `0` = alleen met de knop) en met de knop *Alles controleren*. Hosts achter Authentik tonen *achter login*: daar zegt *laatst geladen* meer. De container moet de hostnamen van je apps kunnen opzoeken en bereiken (meestal via NPM).
 - **breekt een app-update het thema?** Bij dezelfde controle onthoudt cssthema van elke pagina de scripts en stylesheets van de app (hun namen dragen meestal een versie of hash) en de klassen en id's in de HTML. De eerste controle is de *basis*. Veranderen de scripts later, dan staat de host één controle lang oranje op *App bijgewerkt*. Staan klassen of id's die het thema van die host gebruikt en die in de basis wél in de pagina stonden er niet meer, dan wordt de host rood: *Thema gebroken door app-update*, met de lijst. Dat blijft zo tot je het thema aanpast en in de statuscel op *Aanvaarden als nieuwe basis* klikt. Voor single-page apps (die hun HTML pas met JavaScript opbouwen) kijkt de controle ook in de scripts en stylesheets van de app zelf (alleen van die host, alleen als de app veranderde): een klasse of id van het thema die daar vóór de update als naam in stond en erna nergens meer, telt ook als gebroken. Gehashte klassennamen (CSS-modules) vindt ze zo niet; daar blijft *App bijgewerkt* het signaal om even te kijken.
 
+  Wat te doen bij een rode host: [runbook-thema-gebroken.md](runbook-thema-gebroken.md).
+
   Meldingen buiten het dashboard:
   - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
   - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
-  - **Webhook.** Zet `HOST_CHECK_WEBHOOK_URL=` met de URL van een Discord-, Gotify-, ntfy- of n8n-webhook in `/etc/cssthema/cssthema.env` en draai install.sh opnieuw. cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
+  - **Webhook.** Kopieer de webhook-URL uit Discord, Gotify, ntfy of n8n en zet hem in de eerste regel hieronder, tussen de enkele aanhalingstekens, op de plaats van `plak-hier-je-url`. Draai dan beide regels. Laat je `plak-hier-je-url` staan, dan stopt install.sh met een foutmelding en verandert er niets.
+
+    ```
+    WEBHOOK='plak-hier-je-url'
+    HOST_CHECK_WEBHOOK_URL="$WEBHOOK" bash /opt/cssthema/deploy/debian/install.sh
+    ```
+
+    Weghalen: `HOST_CHECK_WEBHOOK_URL=uit bash /opt/cssthema/deploy/debian/install.sh`. Om de controle bv. elk uur te laten lopen: `HOST_CHECK_INTERVAL_MINUTES=60 bash /opt/cssthema/deploy/debian/install.sh` (`0` = alleen met de knop). cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
 
 ### Wie mag de api gebruiken
 
