@@ -95,6 +95,7 @@ describe("StatusBar: size", () => {
     environment: "test",
     public_base_url: "https://css.example",
     css_max_bytes: max,
+    ai_enabled: false,
   });
 
   it("shows the size against the server limit and colours it near/over the limit", async () => {
