@@ -171,6 +171,10 @@
   "exportAll": "Alles exporteren",
   "exportAllBusy": "Bezig…",
   "exportAllHint": "Eén zip met alle thema's (elk als .cssthema.zip met alle versies). Terugzetten: Import › Uploaden en de zip kiezen.",
+  "usedBy_one": "gebruikt door {count} host",
+  "usedBy_other": "gebruikt door {count} hosts",
+  "usedByAll": "standaard op alle hosts",
+  "usedByNone": "op geen enkele host",
   "pageChanged": "pagina veranderd",
   "pageChangedHint": "ClusterForge zag de app-pagina {time} veranderen, na de laatste publicatie. Test het thema opnieuw in de editor."
 }

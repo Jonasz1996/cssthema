@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
+import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
 import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
 import { exportAllThemes, useThemesInfinite } from "@/api/queries/themes";
@@ -98,6 +99,16 @@ export function ThemesPage() {
     return service ? lastPageChange(service) : null;
   };
   // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
+  // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.
+  const hostList = useHosts().data;
+  const hostsBySlug = new Map<string, string[]>();
+  for (const host of hostList ?? []) {
+    if (!host.enabled) continue;
+    for (const style of host.styles ?? []) {
+      hostsBySlug.set(style, [...(hostsBySlug.get(style) ?? []), host.hostname]);
+    }
+  }
+
   const shotsByService = new Map<string, ThemeShots>();
   for (const service of serviceList) {
     const snapshot = service.snapshots.find(
@@ -419,6 +430,7 @@ export function ThemesPage() {
                   selectable={selecting}
                   selected={selection.has(theme.id)}
                   onSelectedChange={toggleSelected}
+                  usedBy={hostList ? (hostsBySlug.get(theme.slug) ?? []) : null}
                 />
               </li>
             ))}

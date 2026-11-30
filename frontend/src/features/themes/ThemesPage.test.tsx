@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
 import {
+  makeHost,
   makePalette,
   makeServiceSummary,
   makeSnapshotSummary,
@@ -88,6 +89,27 @@ describe("ThemesPage", () => {
       "/shots/na.png",
     );
     expect(card("grafana").querySelector("[data-theme-shots]")).toBeNull();
+  });
+
+  it("toont welke hosts het thema gebruiken (R4-4)", async () => {
+    renderPage(<ThemesPage />, {
+      path: "/themes",
+      server: server().on("GET", "/api/v1/hosts", () =>
+        json([
+          makeHost({ hostname: "*", styles: ["jellyfin"] }),
+          makeHost({ hostname: "pve.example", styles: ["proxmox", "jellyfin"] }),
+          makeHost({ hostname: "pve2.example", styles: ["proxmox"] }),
+        ]),
+      ),
+    });
+    const proxmox = await screen.findByText("gebruikt door 2 hosts");
+    expect(proxmox.closest("[data-theme-used-by]")).toHaveAttribute(
+      "title",
+      "pve.example, pve2.example",
+    );
+    expect(within(card("proxmox")).getByText("gebruikt door 2 hosts")).toBeInTheDocument();
+    expect(within(card("grafana")).getByText("op geen enkele host")).toBeInTheDocument();
+    expect(card("jellyfin")).toHaveTextContent("standaard op alle hosts (+gebruikt door 1 host)");
   });
 
   it("toont een kaart per thema met status, palet en acties", async () => {

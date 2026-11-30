@@ -171,6 +171,10 @@
   "exportAll": "Export all",
   "exportAllBusy": "Working…",
   "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip.",
+  "usedBy_one": "used by {count} host",
+  "usedBy_other": "used by {count} hosts",
+  "usedByAll": "default on all hosts",
+  "usedByNone": "not on any host",
   "pageChanged": "page changed",
   "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }
