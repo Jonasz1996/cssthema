@@ -1,0 +1,50 @@
+import { useSnapshotChanges } from "@/api/queries/services";
+import { Callout, Dialog, Loading } from "@/components/ui";
+import { UnifiedDiff } from "@/features/editor/components/UnifiedDiff";
+import { errorText } from "@/features/themes/lib/errors";
+import { useI18n } from "@/lib/i18n";
+
+export interface ChangesTarget {
+  snapshotId: string;
+  name: string;
+  page: string;
+}
+
+/**
+ * "Wat veranderde": het CSS-verschil tussen `<pagina>-vorige` en `<pagina>`, na een app-update
+ * die ClusterForge aanleverde. Eén CSS-regel per lijn, rood weg, groen erbij.
+ */
+export function ChangesDialog({ target, onClose }: { target: ChangesTarget; onClose: () => void }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const changes = useSnapshotChanges(target.snapshotId);
+  const data = changes.data;
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      size="lg"
+      title={t("services.changesTitle", { name: target.name, page: target.page })}
+      description={
+        data
+          ? t("services.changesSummary", {
+              from: data.previous_version ?? "?",
+              to: data.version ?? "?",
+              added: data.added,
+              removed: data.removed,
+            })
+          : undefined
+      }
+    >
+      {changes.isPending && <Loading />}
+      {changes.isError && <Callout tone="err">{errorText(changes.error, i18n)}</Callout>}
+      {data && data.unified === "" && <p className="text-muted">{t("services.changesNone")}</p>}
+      {data && data.unified !== "" && (
+        <UnifiedDiff unified={data.unified} label={t("services.changesLabel")} />
+      )}
+      {data?.truncated && (
+        <p className="mt-2 text-[12px] text-muted">{t("services.changesTruncated")}</p>
+      )}
+    </Dialog>
+  );
+}
