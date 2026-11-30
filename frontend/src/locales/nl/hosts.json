@@ -282,6 +282,7 @@
   "huisstijlLight_auto": "Volgens de systeeminstelling",
   "huisstijlLight_licht": "Altijd licht",
   "huisstijlLight_uit": "Altijd donker",
+  "driftVersionNow": "App-versie: {version}",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

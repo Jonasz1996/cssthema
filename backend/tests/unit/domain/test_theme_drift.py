@@ -1,5 +1,6 @@
 """Breekt een app-update het thema? (domain/theme_drift.py)"""
 
+from cssthema.domain import theme_drift as d
 from cssthema.domain.theme_drift import (
     DriftStatus,
     Page,
@@ -93,3 +94,24 @@ def test_spa_class_gone_from_bundles_breaks_the_theme() -> None:
     assert drift.missing == [".sidebar"]
     # Zonder bundels in een van beide: alleen de HTML telt (zoals voorheen).
     assert compare(shell_v1, gone, theme).status is DriftStatus.UPDATED
+
+
+def test_app_version_from_generator_or_asset_urls() -> None:
+    assert d.app_version("Grafana v11.2.0", []) == "11.2.0"
+    assert (
+        d.app_version("WordPress", ["/a.js?ver=3.7.1", "/b.css?ver=6.4.2", "/c.js?ver=6.4.2"])
+        == "6.4.2"
+    )
+    assert d.app_version(None, ["https://10.0.0.1/web/10.10.3/main.js"]) == "10.10.3"
+    assert d.app_version(None, ["/static/js/main.4f2a9c.js", "/js/v2/app.js"]) is None
+
+
+def test_version_change_lands_in_drift_and_webhook_text() -> None:
+    old = d.parse_page('<script src="/web/10.10.3/main.js"></script><div class="login"></div>')
+    new = d.parse_page('<script src="/web/10.11.0/main.js"></script><div class="aanmelden"></div>')
+    drift = d.compare(old, new, frozenset({".login"}))
+    assert (drift.baseline_version, drift.version) == ("10.10.3", "10.11.0")
+    text = d.summary_text("jellyfin.example.be", drift.to_json())
+    assert text == "jellyfin.example.be: app-update 10.10.3 → 10.11.0 breekt het thema (.login)"
+    same = d.compare(old, old, frozenset())
+    assert d.version_change(same.to_json()) is None
