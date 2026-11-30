@@ -549,7 +549,6 @@ async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
     assert again.json()["hosts"][0]["action"] == "unchanged"
 
 
-
 async def test_huisstijl_light_auto_publishes_the_variant(api: Api) -> None:
     name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
     await create(api, hostname=name, styles=["alg-kern", "alg-proxmox"], scripts=[])
@@ -563,6 +562,7 @@ async def test_huisstijl_light_auto_publishes_the_variant(api: Api) -> None:
     assert "alg-var-auto" in bundle.text
     bad = await api.client.post(f"{HOSTS}/huisstijl", json={"light": "paars"})
     assert bad.status_code == 422
+
 
 async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> None:
     (api.css_dir / "it-drift.css").write_text(".login-box { color: red; }\n")
