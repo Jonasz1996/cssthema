@@ -96,7 +96,10 @@ function HostErrorsKpi() {
       tone={errors ? "bad" : "default"}
       sub={
         summary ? (
-          <Link to="/hosts" className="text-muted hover:text-white">
+          <Link
+            to={errors ? "/hosts?problemen=1" : "/hosts"}
+            className="text-muted hover:text-white"
+          >
             {t("hosts.kpiErrorsSub")} →
           </Link>
         ) : undefined

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useSearchParams } from "react-router";
 import {
   DEFAULT_HOST,
   downloadHostsExport,
@@ -68,8 +69,23 @@ export function HostsPage() {
   const remove = useDeleteHost();
   const listTitleId = useId();
 
-  const [query, setQuery] = useState("");
-  const [onlyProblems, setOnlyProblems] = useState(false);
+  // Zoekterm en "alleen problemen" staan in de URL (R4-5): ?q=…&problemen=1, deelbaar en
+  // bruikbaar als link vanaf het dashboard. Typen vervangt de geschiedenis, geen nieuwe stap.
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const onlyProblems = params.get("problemen") === "1";
+  const setParam = (key: string, value: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  const setQuery = (value: string) => setParam("q", value || null);
+  const setOnlyProblems = (on: boolean) => setParam("problemen", on ? "1" : null);
   const [dialog, setDialog] = useState<HostDialogTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<HostBinding | null>(null);
@@ -480,7 +496,7 @@ export function HostsPage() {
           <Button
             variant="mini"
             aria-pressed={onlyProblems}
-            onClick={() => setOnlyProblems((on) => !on)}
+            onClick={() => setOnlyProblems(!onlyProblems)}
             className={cn(onlyProblems && "border-white/40 bg-white/16")}
           >
             ⚠ {t("hosts.onlyProblems", { count: problems })}
