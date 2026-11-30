@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "@/api/client";
-import { usePreviewStack } from "@/api/queries/editor";
-import type { PreviewStack } from "@/api/types";
-import { Button, Callout, Dialog, Input, Loading, Select } from "@/components/ui";
+import { usePreviewStack, useVersion } from "@/api/queries/editor";
+import { useUpdateTheme } from "@/api/queries/themes";
+import type { PreviewStack, Theme } from "@/api/types";
+import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
 import { PageUpload } from "@/features/services/components/PageUpload";
+import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
 import { type I18n, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ import {
   type ViewportPreset,
   viewportSize,
 } from "../store";
+import { AnalysisDialog } from "./AnalysisDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
 import { formatBytes } from "../lib/format";
@@ -32,6 +35,13 @@ import { useBridge } from "./use-bridge";
 import { type PreviewSource, usePreviewSource } from "./use-preview-source";
 
 const PRESETS: readonly ViewportPreset[] = ["desktop", "tablet", "mobile", "custom"];
+/** Ruimte tussen draft en gepubliceerd naast elkaar, en voor hun bijschrift. */
+const COMPARE_GAP = 12;
+const CAPTION_HEIGHT = 22;
+
+/** Het thema zoals de preview het nodig heeft; de rest alleen voor koppelen en vergelijken. */
+export type PreviewPaneTheme = PreviewSourceTheme &
+  Partial<Pick<Theme, "published_version" | "deleted_at">>;
 
 export interface PreviewPaneProps {
   session: DraftSession | undefined;
@@ -43,7 +53,7 @@ export interface PreviewPaneProps {
    * Het thema: bepaalt de bron (demo-pagina of een snapshot van de app, zie `source.ts`) en
    * waar de keuze onthouden wordt. Zonder thema alleen de demo-pagina, zonder keuzelijst.
    */
-  theme?: PreviewSourceTheme | null;
+  theme?: PreviewPaneTheme | null;
   /**
    * "CSS-template maken": de CSS die uit de pagina in de preview gemaakt is, vervangt de inhoud
    * van de editor of komt eronder. Zonder deze functie geen knop.
@@ -103,6 +113,12 @@ export function PreviewPane({
   const channelRef = useRef<PreviewChannel | null>(null);
   const [frameKey, setFrameKey] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
+  // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
+  const [compare, setCompare] = useState(false);
+  const publishedNumber = theme?.published_version?.version_number ?? null;
+  const published = useVersion(compare ? theme?.id : null, publishedNumber);
+  const updateTheme = useUpdateTheme();
   const [template, setTemplate] = useState<TemplateState>({ status: "idle" });
   const [available, setAvailable] = useState(0);
   const [availableHeight, setAvailableHeight] = useState(0);
@@ -291,14 +307,42 @@ export function PreviewPane({
   }, []);
 
   const size = viewportSize(layout);
-  const scale = previewScale(available, size.width);
+  const scale = previewScale(
+    compare ? Math.max(0, (available - COMPARE_GAP) / 2) : available,
+    size.width,
+  );
   const percent = Math.round(scale * 100);
   const frameHeight = previewFrameHeight(
     size.height,
-    availableHeight,
+    compare ? Math.max(0, availableHeight - CAPTION_HEIGHT) : availableHeight,
     scale,
     layout.viewport !== "custom",
   );
+
+  // De dienst van de gekozen snapshot aan het thema koppelen (`service_id`): de editor kiest
+  // dan standaard haar nieuwste snapshot, ook in een andere browser.
+  const linkHost = source.selected?.group.hostname ?? null;
+  const linkedHere = Boolean(
+    theme?.service_id && source.selected && source.selected.group.serviceId === theme.service_id,
+  );
+  const linkService = async (retried = false): Promise<void> => {
+    const target = source.selected;
+    if (!theme || !session || !target || updateTheme.isPending) return;
+    try {
+      await session.flush();
+      const { data } = await updateTheme.mutateAsync({
+        themeId: theme.id,
+        lockVersion: session.getSnapshot().lockVersion,
+        patch: { service_id: target.group.serviceId },
+      });
+      session.setLockVersion(data.lock_version);
+      toast.ok(t("editor.previewLinkDone", { host: target.group.hostname }));
+    } catch (error) {
+      if (isApiError(error) && error.status === 412 && !retried && (await session.refreshLock()))
+        return linkService(true);
+      toast.err(errorText(error, i18n));
+    }
+  };
 
   const setCustom = (dimension: "width" | "height", value: number) =>
     setLayout({ customViewport: { ...layout.customViewport, [dimension]: value } });
@@ -332,6 +376,46 @@ export function PreviewPane({
             data-testid="preview-template"
           >
             🎨 {template.status === "busy" ? t("editor.templateBusy") : t("editor.template")}
+          </Button>
+        )}
+        {theme && source.selected && session && !theme.deleted_at && (
+          <Button
+            variant="mini"
+            aria-pressed={linkedHere}
+            disabled={linkedHere || updateTheme.isPending}
+            onClick={() => void linkService()}
+            title={
+              linkedHere
+                ? t("editor.previewLinkedHint")
+                : t("editor.previewLinkHint", { host: linkHost ?? "" })
+            }
+            data-testid="preview-link"
+          >
+            🔗{" "}
+            {linkedHere
+              ? t("editor.previewLinked", { host: linkHost ?? "" })
+              : t("editor.previewLink")}
+          </Button>
+        )}
+        {theme && source.snapshotId && (
+          <Button
+            variant="mini"
+            onClick={() => setAnalysisOpen(true)}
+            title={t("editor.previewAnalysisHint")}
+            data-testid="preview-analysis"
+          >
+            🔍 {t("editor.previewAnalysis")}
+          </Button>
+        )}
+        {theme && (
+          <Button
+            variant="mini"
+            aria-pressed={compare}
+            onClick={() => setCompare((value) => !value)}
+            title={t("editor.previewCompareHint")}
+            data-testid="preview-compare"
+          >
+            ⇆ {t("editor.previewCompare")}
           </Button>
         )}
         {source.snapshotId && stack && <StackInfo stack={stack} />}
@@ -476,24 +560,67 @@ export function PreviewPane({
         )}
         {srcdoc && (
           <div
-            className="relative mx-auto overflow-hidden rounded-md border border-line-strong bg-white shadow-card"
-            style={{ width: size.width * scale, height: frameHeight * scale }}
+            className={cn(compare && "flex items-start justify-center")}
+            style={compare ? { gap: COMPARE_GAP } : undefined}
           >
-            <iframe
-              key={frameKey}
-              ref={iframeRef}
-              title={frameTitle}
-              sandbox="allow-scripts"
-              referrerPolicy="no-referrer"
-              srcDoc={srcdoc}
-              data-ready={ready}
-              className="absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-150 data-[ready=false]:opacity-0"
-              style={{
-                width: size.width,
-                height: frameHeight,
-                transform: scale === 1 ? undefined : `scale(${scale})`,
-              }}
-            />
+            <figure className="m-0">
+              {compare && (
+                <figcaption
+                  className="truncate text-[11.5px] text-muted"
+                  style={{ height: CAPTION_HEIGHT, maxWidth: size.width * scale }}
+                >
+                  {t("editor.previewCompareDraft")}
+                </figcaption>
+              )}
+              <div
+                className="relative mx-auto overflow-hidden rounded-md border border-line-strong bg-white shadow-card"
+                style={{ width: size.width * scale, height: frameHeight * scale }}
+              >
+                <iframe
+                  key={frameKey}
+                  ref={iframeRef}
+                  title={frameTitle}
+                  sandbox="allow-scripts"
+                  referrerPolicy="no-referrer"
+                  srcDoc={srcdoc}
+                  data-ready={ready}
+                  className="absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-150 data-[ready=false]:opacity-0"
+                  style={{
+                    width: size.width,
+                    height: frameHeight,
+                    transform: scale === 1 ? undefined : `scale(${scale})`,
+                  }}
+                />
+              </div>
+            </figure>
+            {compare && (
+              <figure className="m-0" data-preview-published="">
+                <figcaption
+                  className="truncate text-[11.5px] text-muted"
+                  style={{ height: CAPTION_HEIGHT, maxWidth: size.width * scale }}
+                >
+                  {publishedNumber === null
+                    ? t("editor.previewCompareNone")
+                    : t("editor.previewComparePublished", { version: publishedNumber })}
+                </figcaption>
+                <ComparisonFrame
+                  srcdoc={srcdoc}
+                  css={
+                    publishedNumber === null
+                      ? ""
+                      : published.data?.version_number === publishedNumber
+                        ? published.data.css_compiled
+                        : null
+                  }
+                  palette={palette}
+                  title={`${frameTitle} · ${t("editor.previewCompare")}`}
+                  width={size.width}
+                  height={frameHeight}
+                  scale={scale}
+                  loadingLabel={t("editor.previewCompareLoading")}
+                />
+              </figure>
+            )}
           </div>
         )}
       </div>
@@ -543,17 +670,118 @@ export function PreviewPane({
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
         size="md"
-        title={t("editor.previewUploadTitle")}
+        title={t("editor.previewImportTitle")}
         command="cssthema pages upload"
       >
-        <PageUpload
-          onUploaded={(result) => {
-            source.select(result.snapshot_id);
-            setUploadOpen(false);
-          }}
-        />
+        <div className="flex flex-col gap-4">
+          <section>
+            <h3 className="m-0 mb-2 text-[12.5px] font-bold text-heading">
+              {t("editor.previewImportUrl")}
+            </h3>
+            <UrlImport
+              onImported={(result) => {
+                source.select(result.snapshot_id);
+                setUploadOpen(false);
+              }}
+            />
+          </section>
+          <section className="border-t border-line pt-3">
+            <h3 className="m-0 mb-2 text-[12.5px] font-bold text-heading">
+              {t("editor.previewImportFile")}
+            </h3>
+            <PageUpload
+              onUploaded={(result) => {
+                source.select(result.snapshot_id);
+                setUploadOpen(false);
+              }}
+            />
+          </section>
+        </div>
       </Dialog>
+      <AnalysisDialog
+        snapshotId={source.snapshotId}
+        name={snapshotDocument?.hostname ?? ""}
+        open={analysisOpen}
+        onClose={() => setAnalysisOpen(false)}
+      />
     </section>
+  );
+}
+
+/**
+ * Tweede iframe met hetzelfde document en de gepubliceerde CSS (vast, niet live). Een eigen
+ * kanaal naar de bridge; `css === null` zolang de versie laadt.
+ */
+function ComparisonFrame({
+  srcdoc,
+  css,
+  palette,
+  title,
+  width,
+  height,
+  scale,
+  loadingLabel,
+}: {
+  srcdoc: string;
+  css: string | null;
+  palette: string;
+  title: string;
+  width: number;
+  height: number;
+  scale: number;
+  loadingLabel: string;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const channelRef = useRef<PreviewChannel | null>(null);
+  const [applied, setApplied] = useState<string | null>(null);
+  const srcdocRef = useRef(srcdoc);
+
+  useEffect(() => {
+    const channel = new PreviewChannel({
+      getTarget: () => iframeRef.current?.contentWindow ?? null,
+      onApplied: () => setApplied(srcdocRef.current),
+    });
+    channelRef.current = channel;
+    const onMessage = (event: MessageEvent) => channel.handleMessage(event);
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      channel.dispose();
+      channelRef.current = null;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    srcdocRef.current = srcdoc;
+    channelRef.current?.reset();
+  }, [srcdoc]);
+  useEffect(() => {
+    if (css !== null) channelRef.current?.setCss(css);
+  }, [css, srcdoc]);
+  useEffect(() => channelRef.current?.setPalette(palette), [palette, srcdoc]);
+
+  const ready = css !== null && applied === srcdoc;
+  return (
+    <div
+      className="relative overflow-hidden rounded-md border border-line-strong bg-white shadow-card"
+      style={{ width: width * scale, height: height * scale }}
+    >
+      {!ready && (
+        <div className="absolute inset-0 grid place-items-center">
+          <Loading label={loadingLabel} />
+        </div>
+      )}
+      <iframe
+        title={title}
+        ref={iframeRef}
+        sandbox="allow-scripts"
+        referrerPolicy="no-referrer"
+        srcDoc={srcdoc}
+        data-ready={ready}
+        className="absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-150 data-[ready=false]:opacity-0"
+        style={{ width, height, transform: scale === 1 ? undefined : `scale(${scale})` }}
+      />
+    </div>
   );
 }
 

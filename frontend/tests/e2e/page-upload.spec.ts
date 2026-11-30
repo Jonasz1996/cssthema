@@ -40,7 +40,7 @@ test("webpagina uploaden en het thema daarop previewen", async ({ page, api }) =
   await page.goto(`/editor/${theme.id}`);
   await waitForEditor(page);
   await page.getByTestId("preview-upload").click();
-  const dialog = page.getByRole("dialog", { name: "Eigen pagina als preview" });
+  const dialog = page.getByRole("dialog", { name: "Pagina importeren als preview" });
   await dialog.getByTestId("page-input").setInputFiles({
     name: "Mijn app.zip",
     mimeType: "application/zip",

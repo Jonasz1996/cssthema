@@ -1,0 +1,56 @@
+/* ==========================================================================
+   hs-clusterforge.css - huisstijl voor ClusterForge
+   Host: clusterforge.<domein> (elke host waarvan het eerste deel
+   clusterforge is)
+   Stapel: de stapel van * (alg-kern, huisstijl, frameworks), dan dit.
+
+   ClusterForge is nog niet vastgelegd; dit bestand gebruikt alleen brede,
+   veilige selectors (kaarten, panelen, koppen, knoppen, tabellen,
+   zijbalk) van de gangbare frameworks, zodat het werkt zonder de app te
+   kennen. Leg ClusterForge vast met vastleggen.py en laad de zip op de
+   pagina Diensten: dan kunnen hier gerichte regels bij.
+   ========================================================================== */
+
+:is(.card, .panel, .box, .tile, [class*="Card_"], [class*="card-"]):not(.card-body, .card-header, .card-footer, .card-title, .card-text) {
+  background: var(--hs-kaart) !important;
+  border-color: transparent !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+:is(.card-header, .panel-heading, .box-header) {
+  background: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+:is(.card-title, .panel-title, .box-title, .section-title) {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+:is(aside, nav.sidebar, .sidebar) {
+  background: var(--hs-kaart) !important;
+}
+
+:is(header, .navbar, .topbar) {
+  background: transparent !important;
+  border-color: var(--hs-lijn) !important;
+}
+
+:is(.btn-primary, button[type="submit"]) {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+}
+
+:is(.btn-primary, button[type="submit"]):hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+table tbody tr:hover > * {
+  background: var(--hs-tegel-hover) !important;
+}

@@ -1,0 +1,119 @@
+/* ==========================================================================
+   hs-media.css - huisstijl voor het media-platform
+   Hosts: plex, jellyfin, emby, tautulli, jellyseerr, overseerr (elke host
+   waarvan het eerste deel zo heet)
+   Stapel: alg-kern, huisstijl, (frameworks van die app), alg-<app>, hs-media.
+
+   Eén bestand voor alle media-apps, zodat ze er als één platform uitzien:
+   - Jellyfin/Emby: kop doorzichtig, kaarten en dialogen als kaarten van de
+     homepage, sectiekoppen in HOOFDLETTERS, knoppen lichtgrijs;
+   - Tautulli (Bootstrap 3): modale vensters, panelen en de wizard als
+     kaart, koppen als huisstijl-kop;
+   - Plex: gehashte klassen, dus alleen de tokens (achtergrond, letter) en
+     de dialogen via hun rol; Plex blijft verder zijn eigen donkere zelf.
+   Getest: Tautulli-wizard en Plex-login (vastgelegd); Jellyfin was offline
+   bij het vastleggen, die regels zijn uit de klassen van Jellyfin 10.10.
+   ========================================================================== */
+
+/* ---------- Jellyfin / Emby -------------------------------------------- */
+.skinHeader,
+.skinHeader.semiTransparent {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.backgroundContainer,
+.backdropContainer {
+  background: var(--alg-achtergrond) !important;
+}
+
+.dialog,
+.formDialog,
+.paperList,
+.cardBox:not(.visualCardBox),
+.visualCardBox {
+  background: var(--hs-kaart) !important;
+  border-radius: var(--hs-radius-tegel) !important;
+  box-shadow: var(--hs-schaduw-tegel) !important;
+}
+
+.sectionTitle,
+.sectionTitle-cards,
+.dashboardSection h3 {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.raised.button-submit,
+.emby-button.raised.button-submit,
+.button-submit {
+  background: var(--hs-knop) !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+}
+
+.raised.button-submit:hover,
+.button-submit:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+.manualLoginForm,
+.visualLoginForm,
+#loginPage .padded-left.padded-right {
+  background: var(--hs-kaart);
+  border-radius: var(--hs-radius-kaart);
+  box-shadow: var(--hs-schaduw-kaart);
+  padding: 24px;
+}
+
+/* ---------- Tautulli (Bootstrap 3) ------------------------------------- */
+.modal-content,
+.wizard-card,
+.dashboard-instance,
+.panel {
+  background: var(--hs-kaart) !important;
+  border: 0 !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+.modal-header,
+.wizard-header,
+.panel-heading {
+  background: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+.modal-title,
+.wizard-title,
+.dashboard-section-header h3,
+.home-platforms-instance-name {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.btn-dark,
+.btn-bright {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+}
+
+.btn-dark:hover,
+.btn-bright:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* ---------- Plex ------------------------------------------------------- */
+#plex [role="dialog"] {
+  border-radius: var(--hs-radius-kaart);
+  box-shadow: var(--hs-schaduw-kaart);
+}

@@ -25,6 +25,7 @@ import { listOf } from "@/features/themes/lib/list";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BulkHostsDialog } from "./components/BulkHostsDialog";
+import { HuisstijlDialog } from "./components/HuisstijlDialog";
 import { HostCheckBar } from "./components/HostCheckBar";
 import { HostDialog, type HostDialogTarget } from "./components/HostDialog";
 import { HostStatus } from "./components/HostStatus";
@@ -56,6 +57,7 @@ export function HostsPage() {
   const [toggling, setToggling] = useState<ReadonlySet<string>>(() => new Set());
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [huisstijlOpen, setHuisstijlOpen] = useState(false);
 
   const defaultLabel = t("hosts.defaultLabel");
   const nameOf = (host: HostBinding) =>
@@ -274,6 +276,10 @@ export function HostsPage() {
         <span aria-hidden>📥</span>
         {t("hosts.import")}
       </Button>
+      <Button variant="alt" onClick={() => setHuisstijlOpen(true)}>
+        <span aria-hidden>🎨</span>
+        {t("hosts.huisstijl")}
+      </Button>
     </>
   );
 
@@ -403,6 +409,8 @@ export function HostsPage() {
       />
 
       <ImportHostsDialog open={importOpen} onClose={() => setImportOpen(false)} />
+
+      <HuisstijlDialog open={huisstijlOpen} onClose={() => setHuisstijlOpen(false)} />
 
       <BulkHostsDialog
         open={bulkOpen}
