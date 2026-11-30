@@ -54,5 +54,6 @@
   "keySearch": "Naar het zoekveld van de lijst",
   "keyHelp": "Dit overzicht",
   "keyGo": "Naar {page}",
-  "keyPalette": "Commando's in de editor"
+  "keyPalette": "Commando's in de editor",
+  "notFoundNav": "Naar een andere pagina"
 }

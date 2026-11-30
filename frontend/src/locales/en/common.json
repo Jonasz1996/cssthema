@@ -54,5 +54,6 @@
   "keySearch": "Go to the list's search field",
   "keyHelp": "This overview",
   "keyGo": "Go to {page}",
-  "keyPalette": "Commands in the editor"
+  "keyPalette": "Commands in the editor",
+  "notFoundNav": "Go to another page"
 }
