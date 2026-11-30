@@ -177,5 +177,6 @@
   "cssSearchNone": "No theme has that text in its CSS.",
   "cssSearchLines_one": "{count} line",
   "cssSearchLines_other": "{count} lines",
-  "cssSearchOpenLine": "Open {name} at line {line} in the editor"
+  "cssSearchOpenLine": "Open {name} at line {line} in the editor",
+  "statusUnused": "Not on any host"
 }

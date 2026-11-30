@@ -70,6 +70,20 @@ describe("toApiFilters", () => {
 });
 
 describe("matchesStatus", () => {
+  it("'unused' toont thema's die op geen enkele host staan (R5-3)", () => {
+    const theme = (slug: string, deleted_at: string | null = null) => ({
+      slug,
+      deleted_at,
+      draft_dirty: false,
+    });
+    const used = new Set(["proxmox", "algemeen"]);
+    expect(matchesStatus(theme("proxmox"), "unused", used)).toBe(false);
+    expect(matchesStatus(theme("grafana"), "unused", used)).toBe(true);
+    expect(matchesStatus(theme("grafana", "2026-11-01T00:00:00Z"), "unused", used)).toBe(false);
+    // Hosts nog niet geladen: niet filteren.
+    expect(matchesStatus(theme("proxmox"), "unused", null)).toBe(true);
+  });
+
   const live = makeTheme({ status: "published", draft_dirty: false });
   const dirty = makeTheme({ status: "published", draft_dirty: true });
   const neverButDirty = makeTheme({ status: "draft", draft_dirty: true });
@@ -100,6 +114,7 @@ describe("matchesStatus", () => {
 
   it("weet welke statussen in de browser filteren", () => {
     expect(filtersClientSide("dirty")).toBe(true);
+    expect(filtersClientSide("unused")).toBe(true);
     expect(filtersClientSide("deleted")).toBe(true);
     expect(filtersClientSide("live")).toBe(false);
     expect(filtersClientSide("all")).toBe(false);
