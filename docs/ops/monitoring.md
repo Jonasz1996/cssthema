@@ -7,7 +7,7 @@ en herstart de agent:
 
 | Bestand | Items |
 | --- | --- |
-| `cssthema-beheer.conf` | `cssthema.gezond`, `cssthema.versie`, `cssthema.backup.leeftijd`, `cssthema.backup.controle` |
+| `cssthema-beheer.conf` | `cssthema.gezond`, `cssthema.versie`, `cssthema.backup.leeftijd`, `cssthema.backup.controle`, `cssthema.systeem.database`, `cssthema.systeem.vrij[storage]`, `cssthema.systeem.vrij[css-files]` |
 | `cssthema.conf` (thema-controle per host) | `cssthema.thema.gebroken`, `cssthema.thema.hosts`, `cssthema.thema.bijgewerkt` |
 
 Items en triggers die je in Zabbix op de host van de LXC aanmaakt (type *Zabbix agent*):
@@ -19,6 +19,8 @@ Items en triggers die je in Zabbix op de host van de LXC aanmaakt (type *Zabbix 
 | `cssthema.backup.leeftijd` | numeriek (s) | 10m | `last(/jbogaertcssthema/cssthema.backup.leeftijd)>129600 or last(/jbogaertcssthema/cssthema.backup.leeftijd)=-1` | Gemiddeld |
 | `cssthema.backup.controle` | numeriek (s) | 10m | `last(/jbogaertcssthema/cssthema.backup.controle)>129600 or last(/jbogaertcssthema/cssthema.backup.controle)=-1` | Gemiddeld |
 | `cssthema.thema.gebroken` | numeriek | 15m | `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` | Waarschuwing |
+| `cssthema.systeem.vrij[storage]` | numeriek (%) | 15m | `last(/jbogaertcssthema/cssthema.systeem.vrij[storage])<10 and last(/jbogaertcssthema/cssthema.systeem.vrij[storage])>=0` | Gemiddeld |
+| `cssthema.systeem.database` | numeriek (B) | 1h | geen (grafiek: groeit de database?) | — |
 
 `jbogaertcssthema` is de naam van de host in Zabbix; staat hij er anders, gebruik dan die naam.
 129600 s = 36 uur: de back-up draait elke nacht, dus één gemiste nacht geeft een melding.
@@ -77,6 +79,9 @@ CSSTHEMA_KEY=ct_0123abcd_plak-hier-de-rest
 printf 'Authorization: Bearer %s\n' "$CSSTHEMA_KEY" > /etc/zabbix/cssthema-api.header
 chown root:zabbix /etc/zabbix/cssthema-api.header && chmod 0640 /etc/zabbix/cssthema-api.header
 ```
+
+Voor de items `cssthema.systeem.*` (uit 🔐 Beheer › Systeem) heeft de key ook scope
+`audit:read` nodig: vink bij het maken van de key `services:read` én `audit:read` aan.
 
 Zodra dat bestand bestaat, sturen de items het mee (`curl -H @/etc/zabbix/cssthema-api.header`, sinds PR #40).
 Zonder aanmelden (`AUTH_MODE=geen`, de standaard) is het niet nodig.
