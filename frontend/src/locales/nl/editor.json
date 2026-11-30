@@ -333,5 +333,19 @@
   "matchCount_one": "{count} element in de preview",
   "matchCount_other": "{count} elementen in de preview",
   "pickAdded": "Regel voor {selector} toegevoegd",
-  "pickFound": "Naar de regel voor {selector}"
+  "pickFound": "Naar de regel voor {selector}",
+  "bare": "Zonder thema",
+  "bareHint": "Voor/na: de pagina even zonder je CSS (nog eens klikken zet het thema terug)",
+  "bareOn": "Preview zonder thema (voor/na)",
+  "bareOff": "Preview weer met thema",
+  "paletteTitle": "Commando's",
+  "palettePlaceholder": "Typ een commando…",
+  "paletteEmpty": "Geen commando gevonden",
+  "quickOpenTitle": "Thema openen",
+  "quickOpenPlaceholder": "Naam of slug van een thema…",
+  "quickOpenEmpty": "Geen thema gevonden",
+  "cmdShowPreview": "Preview tonen",
+  "cmdHidePreview": "Preview verbergen",
+  "cmdShowProblems": "Problemen tonen",
+  "cmdHideProblems": "Problemen verbergen"
 }

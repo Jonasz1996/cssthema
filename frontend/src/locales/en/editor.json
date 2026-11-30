@@ -333,5 +333,19 @@
   "matchCount_one": "{count} element in the preview",
   "matchCount_other": "{count} elements in the preview",
   "pickAdded": "Rule for {selector} added",
-  "pickFound": "Jumped to the rule for {selector}"
+  "pickFound": "Jumped to the rule for {selector}",
+  "bare": "Without theme",
+  "bareHint": "Before/after: the page without your CSS for a moment (click again to bring the theme back)",
+  "bareOn": "Preview without theme (before/after)",
+  "bareOff": "Preview with theme again",
+  "paletteTitle": "Commands",
+  "palettePlaceholder": "Type a command…",
+  "paletteEmpty": "No command found",
+  "quickOpenTitle": "Open theme",
+  "quickOpenPlaceholder": "Name or slug of a theme…",
+  "quickOpenEmpty": "No theme found",
+  "cmdShowPreview": "Show preview",
+  "cmdHidePreview": "Hide preview",
+  "cmdShowProblems": "Show problems",
+  "cmdHideProblems": "Hide problems"
 }

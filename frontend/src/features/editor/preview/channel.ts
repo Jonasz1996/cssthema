@@ -68,7 +68,10 @@ export function parseBridgeMessage(data: unknown): BridgeInbound | null {
   }
   if (
     message.type === "cssthema:shortcut" &&
-    (message.action === "publish" || message.action === "togglePreview")
+    (message.action === "publish" ||
+      message.action === "togglePreview" ||
+      message.action === "commandPalette" ||
+      message.action === "quickOpen")
   ) {
     return { type: "cssthema:shortcut", action: message.action };
   }

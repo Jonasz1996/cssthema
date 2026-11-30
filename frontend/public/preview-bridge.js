@@ -24,7 +24,8 @@
  *   { type: "cssthema:applied", seq }        after a "css" message was applied
  *   { type: "cssthema:too-large", kind, max } a "css"/"palette" message was over the size cap
  *                                            (max characters) and was NOT applied
- *   { type: "cssthema:shortcut", action }    Ctrl/Cmd+S ("publish") or Ctrl+\ ("togglePreview")
+ *   { type: "cssthema:shortcut", action }    Ctrl/Cmd+S ("publish"), Ctrl+\ ("togglePreview"),
+ *                                            Ctrl/Cmd+K ("commandPalette"), Ctrl/Cmd+P ("quickOpen")
  *                                            pressed while the preview has focus; the browser
  *                                            default ("Save page as") is prevented here, the
  *                                            editor decides what to do
@@ -162,6 +163,12 @@
     if (key === "s" || key === "S") return "publish";
     if (event.code === "KeyS" && !/^[a-z]$/i.test(key)) return "publish";
     if (key === "\\" || event.code === "Backslash") return "togglePreview";
+    if (key === "k" || key === "K" || (event.code === "KeyK" && !/^[a-z]$/i.test(key))) {
+      return "commandPalette";
+    }
+    if (key === "p" || key === "P" || (event.code === "KeyP" && !/^[a-z]$/i.test(key))) {
+      return "quickOpen";
+    }
     return null;
   }
 
