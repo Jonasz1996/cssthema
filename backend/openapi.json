@@ -4330,6 +4330,16 @@
               }
             }
           },
+          "409": {
+            "description": "Al 20 agent-pagina's voor deze host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Zip groter dan 4 MB",
             "content": {
@@ -4483,17 +4493,58 @@
           "services"
         ],
         "summary": "Diensten met hun snapshots (nieuwste eerst)",
+        "description": "Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
         "operationId": "services_list",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "clusterforge",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen pagina's van deze bron",
+              "title": "Source"
+            },
+            "description": "Alleen pagina's van deze bron"
+          },
+          {
+            "name": "changed_since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z",
+              "title": "Changed Since"
+            },
+            "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ServiceSummary"
                   },
-                  "type": "array",
                   "title": "Response Services List"
                 }
               }
@@ -4505,6 +4556,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -4724,6 +4785,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match)"
           },
           "404": {
             "description": "Niet gevonden",
@@ -5644,6 +5708,71 @@
           },
           "304": {
             "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/themes/{slug}.user.css": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+        "operationId": "public_theme_userstyle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De CSS",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "404": {
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Onbekend"
           },
           "422": {
             "description": "Validation Error",
