@@ -32,3 +32,11 @@ def test_parse_hosts_skips_junk_and_sorts() -> None:
     assert hosts[0].enabled is False
     assert hosts[1].forward == "https://192.168.114.20:8006"
     assert n.parse_hosts({"error": 1}) == []
+
+
+def test_per_app_block_counts_as_active() -> None:
+    from cssthema.domain.hosts import snippet_per_app
+
+    block = snippet_per_app("https://css.example.be", "a.example.be", ["huisstijl"], [])
+    assert n.rule_state(block) == "active"
+    assert n.rule_state(block.replace('data-cssthema="vast-', 'data-x="')) == "old"
