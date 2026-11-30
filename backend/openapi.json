@@ -3113,6 +3113,67 @@
         }
       }
     },
+    "/api/v1/hosts/npm": {
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard)",
+        "operationId": "hosts_npm_fetch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NpmFetchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpmFetchResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`npm_login_failed` of `validation_error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`npm_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/huisstijl": {
       "post": {
         "tags": [
@@ -5607,6 +5668,22 @@
             ],
             "title": "Hostnames",
             "description": "Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle."
+          },
+          "extra_hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Hostnames",
+            "description": "Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM)."
           }
         },
         "type": "object",
@@ -6266,6 +6343,150 @@
           "qr_svg"
         ],
         "title": "MfaStart"
+      },
+      "NpmFetchRequest": {
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Base Url",
+            "description": "Adres van de beheerpagina van NPM.",
+            "examples": [
+              "http://192.168.1.10:81"
+            ]
+          },
+          "identity": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Identity",
+            "description": "E-mailadres in NPM.",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Secret",
+            "description": "Wachtwoord (niet bewaard).",
+            "default": ""
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token",
+            "description": "Uit het eerste antwoord als NPM 2FA vraagt."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "Code uit de authenticator-app (bij 2FA)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_url"
+        ],
+        "title": "NpmFetchRequest",
+        "description": "Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard."
+      },
+      "NpmFetchResult": {
+        "properties": {
+          "requires_2fa": {
+            "type": "boolean",
+            "title": "Requires 2Fa",
+            "description": "True: stuur hetzelfde verzoek met `code` en dit token."
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/NpmProxyHost"
+            },
+            "type": "array",
+            "title": "Hosts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requires_2fa",
+          "challenge_token",
+          "hosts"
+        ],
+        "title": "NpmFetchResult"
+      },
+      "NpmProxyHost": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "hostnames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hostnames"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "forward": {
+            "type": "string",
+            "title": "Forward",
+            "examples": [
+              "http://192.168.114.20:8006"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "active",
+              "old",
+              "none"
+            ],
+            "title": "Rule",
+            "description": "`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel."
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "hostnames",
+          "enabled",
+          "forward",
+          "rule",
+          "excluded"
+        ],
+        "title": "NpmProxyHost"
       },
       "PageUploadResult": {
         "properties": {
