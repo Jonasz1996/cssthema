@@ -22,12 +22,16 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
   en fonts als `data:`-URL.
 - Dezelfde HTML en CSS als de vorige keer: de snapshot blijft staan (`unchanged: true`),
   alleen het controlemoment schuift op. De editor-preview springt dus niet bij elke ronde.
+- Hoogstens 4 MB per aanlevering (de zip van de agent is hoogstens 640 kB).
+- Een key met scope `snapshots:push` of `services:write` mag aanleveren; een key met alleen
+  `snapshots:push` krijgt op elk ander endpoint 403 `forbidden_scope`.
 - Elke aanlevering staat in de audit-log als `page.agent`.
 
 ## Instellen (eenmalig)
 
-1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, scopes
-   `services:read` en `services:write`. Kopieer het geheim (`ct_…`): je ziet het één keer.
+1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope
+   `snapshots:push`. Kopieer het geheim (`ct_…`): je ziet het één keer. Zo'n key kan enkel
+   pagina's aanleveren; met een gelekte key kan niemand thema's lezen of wijzigen.
 2. ClusterForge → **Publicatie** → **cssthema**: adres `http://192.168.114.154` en de key
    plakken, opslaan. Zie de ClusterForge-PR voor de rest.
 
