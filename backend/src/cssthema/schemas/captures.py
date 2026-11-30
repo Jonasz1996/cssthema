@@ -116,6 +116,12 @@ class AgentSnapshotResult(PageUploadResult):
         description="HTML en CSS waren dezelfde als de vorige keer: alleen `checked_at` is "
         "bijgewerkt, de snapshot (en de editor-preview) bleef staan."
     )
+    host_check_started: bool = Field(
+        default=False,
+        description="De pagina veranderde (bv. na een app-update): de thema-controle van alle "
+        "hosts is meteen gestart, in plaats van pas bij de volgende ronde. False als er niets "
+        "veranderde of er al een controle liep.",
+    )
 
 
 class UrlImportRequest(BaseModel):

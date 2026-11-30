@@ -5,7 +5,19 @@ import uuid
 import zipfile
 from typing import Any
 
+import pytest
+
+from cssthema.services import host_health
 from tests.integration.api_helpers import Api
+
+
+@pytest.fixture(autouse=True)
+async def no_real_host_check(api: Api) -> Any:
+    """Een veranderde pagina start de thema-controle; in de tests nooit echt (geen netwerk)."""
+    redis = api.app.state.redis
+    await redis.set(host_health.CHECK_LOCK_KEY, "1")
+    yield
+    await redis.delete(host_health.CHECK_LOCK_KEY)
 
 
 def host() -> str:
@@ -165,3 +177,29 @@ async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
         data={"hostname": host()},
     )
     assert big.status_code == 413
+
+
+async def test_a_changed_page_starts_the_theme_check(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+
+    async def fake_start(*args: Any) -> bool:
+        calls.append("start")
+        return True
+
+    monkeypatch.setattr(host_health, "start_check", fake_start)
+    name = host()
+    first = await push(api, name, agent_zip())
+    assert first["host_check_started"] is True
+    same = await push(api, name, agent_zip())
+    assert same["unchanged"] is True and same["host_check_started"] is False
+    changed = await push(api, name, agent_zip(".kaart{color:blue}"))
+    assert changed["host_check_started"] is True
+    assert calls == ["start", "start"]
+
+
+async def test_no_second_check_while_one_runs(api: Api) -> None:
+    # De autouse-fixture houdt het slot vast: dan start er geen tweede controle.
+    result = await push(api, host(), agent_zip())
+    assert result["host_check_started"] is False

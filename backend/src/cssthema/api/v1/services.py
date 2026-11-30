@@ -20,7 +20,7 @@ from cssthema.schemas.captures import (
     UrlImportRequest,
     UrlImportResult,
 )
-from cssthema.services import capture_import, page_upload, service_catalog, url_import
+from cssthema.services import capture_import, host_health, page_upload, service_catalog, url_import
 
 router = APIRouter(tags=["services"])
 
@@ -121,9 +121,19 @@ async def push_agent_snapshot(
         "cluster": cluster or "",
         "pad": path or "",
     }
-    return await page_upload.import_page(
+    result = await page_upload.import_page(
         ctx, file.filename or "index.zip", data, hostname, page or "start", agent=agent
     )
+    if not result.unchanged:
+        # Na een app-update (ClusterForge deployde net) meteen kijken of het thema nog past,
+        # niet pas na de volgende ronde van 6 uur. Loopt er al een controle: niets doen.
+        result.host_check_started = await host_health.start_check(
+            request.app.state.sessionmaker,
+            ctx.delivery.redis,
+            ctx.settings,
+            request.app.state.background_tasks,
+        )
+    return result
 
 
 @router.post(
