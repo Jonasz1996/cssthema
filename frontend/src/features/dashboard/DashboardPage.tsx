@@ -271,11 +271,6 @@ export function DashboardPage() {
       <Category
         title={t("dashboard.recent")}
         count={dashboard.isPending ? undefined : recent.length}
-        meta={
-          <Link to="/themes" className="text-dim hover:text-white">
-            {t("dashboard.allThemes")} →
-          </Link>
-        }
         storageKey="dashboard.recent"
       >
         {dashboard.isPending ? (
@@ -285,6 +280,12 @@ export function DashboardPage() {
         ) : (
           <Empty>{t("dashboard.recentEmpty")}</Empty>
         )}
+        {/* Niet in de kop: een link in <summary> is voor schermlezers onbruikbaar (R3-8). */}
+        <p className="m-0 mt-1.5 text-right text-[11.5px]">
+          <Link to="/themes" className="text-dim hover:text-white">
+            {t("dashboard.allThemes")} →
+          </Link>
+        </p>
       </Category>
 
       <Category title={t("dashboard.systemStatus")} storageKey="dashboard.system">
