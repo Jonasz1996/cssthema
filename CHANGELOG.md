@@ -32,6 +32,13 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Hosts: licht/donker per host in één klik (🌙 donker → 🌓 toestel → ☀ licht) (#96).
 - Authentik-blueprint die de huisstijl in de Custom CSS van de brand zet, zodat het
   loginscherm meteen de huisstijl heeft; zit ook in het themapakket (#98).
+- Hosts: één host opnieuw controleren (#101), filter "alleen problemen" (#102) en een
+  kleurvariant (Nord, Dracula, …) per host in één klik (#103).
+- Afmelden meldt een Authentik-gebruiker ook af bij Authentik (`OIDC_LOGOUT_AT_PROVIDER`) (#105).
+- Beheer: de audit-log als CSV downloaden, met filter op actie en periode (#108).
+
+### Sneller
+- Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
 
 ### Security
 - CI wordt rood bij bekende lekken in afhankelijkheden (`pip-audit`, `pnpm audit`);
@@ -42,6 +49,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - `docs/ops/snelstart.md`: je eerste thema in 5 minuten (#97).
 - E2E-tests voor drafts in bulk en alles exporteren (#84) en voor de verplichte login, met een
   tweede api met `AUTH_MODE=lokaal` (#99).
+- Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
+  host en het e-mailvoorbeeld (#107).
 
 ## [1.0.0] - 2026-12-01
 
