@@ -84,7 +84,8 @@ _APPS: tuple[tuple[re.Pattern[str], App], ...] = tuple(
         (r"vault-?x", App("vaultx", "Vault-X", styles=("hs-vaultx",), script=False)),
         (r"(vaultwarden|bitwarden|vault)", App("vaultwarden", "Vaultwarden", script=False)),
         (
-            r"(plex|jellyfin|emby|tautulli|jellyseerr|overseerr)",
+            r"(plex|jellyfin|emby|tautulli|jellyseerr|overseerr|sonarr|radarr|lidarr|readarr|prowlarr|bazarr|"
+            r"photoprism|immich|navidrome|audiobookshelf|metube|threadfin)\d*",
             App("media", "Media-platform", styles=("hs-media",)),
         ),
         (r"clusterforge", App("clusterforge", "ClusterForge", styles=("hs-clusterforge",))),
@@ -198,3 +199,16 @@ def wants_binding(hostname: str) -> bool:
     """Een dienst zonder koppeling krijgt er alleen een als de huisstijl een app-thema heeft."""
     app = app_for(hostname)
     return app is not None and app.skip is None and bool(app.styles or not app.script)
+
+
+def plan_removal(hostname: str, *, current: Stack, enabled: bool = True) -> HostPlan:
+    """De huisstijl weer weghalen: `huisstijl` en elke `hs-*` uit de stapel; de rest (ook een
+    framework dat de huisstijl erbij zette, en scripts) blijft zoals hij is."""
+    app = app_for(hostname)
+    label = app.label if app else None
+    styles = _without_huisstijl(current.styles)
+    if styles == list(current.styles):
+        return HostPlan(hostname, "unchanged", label, current, current)
+    if not enabled:
+        return HostPlan(hostname, "skip", label, current, None, "Koppeling staat uit.")
+    return HostPlan(hostname, "update", label, current, Stack(styles, list(current.scripts)))
