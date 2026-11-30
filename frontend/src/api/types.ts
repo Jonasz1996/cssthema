@@ -30,6 +30,8 @@ export type PaletteCreate = Schemas["PaletteCreate"];
 export type PaletteUpdate = Schemas["PaletteUpdate"];
 export type Dashboard = Schemas["Dashboard"];
 export type LocalCssFile = Schemas["LocalCssFile"];
+/** Antwoord van `GET /themes/search-css` (R4-9). */
+export type CssSearchResult = Schemas["CssSearchResult"];
 export type LocalFilesSummary = Schemas["LocalFilesSummary"];
 export type LocalImportRequest = Schemas["LocalImportRequest"];
 export type LocalImportResult = Schemas["LocalImportResult"];

@@ -91,6 +91,43 @@ describe("ThemesPage", () => {
     expect(card("grafana").querySelector("[data-theme-shots]")).toBeNull();
   });
 
+  it("zoekt ook in de CSS van alle thema's (R4-9)", async () => {
+    const api = server().on("GET", "/api/v1/themes/search-css", (request) =>
+      json({
+        query: request.url.searchParams.get("q"),
+        items: [
+          {
+            id: testId(1),
+            slug: "proxmox",
+            name: "Proxmox",
+            matches: 2,
+            lines: [
+              { line: 3, text: ".x-panel { background: #222 }" },
+              { line: 9, text: ".x-panel-header {}" },
+            ],
+          },
+        ],
+        truncated: false,
+      }),
+    );
+    renderPage(<ThemesPage />, { path: "/themes?q=x-panel", server: api });
+    const section = await waitFor(() => {
+      const found = document.querySelector("[data-css-search]");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    expect(screen.getByText("Ook in de CSS: “x-panel”")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: "Proxmox" })).toHaveAttribute(
+      "href",
+      `/editor/${testId(1)}`,
+    );
+    expect(section).toHaveTextContent("/proxmox.css · 2 regels");
+    expect(within(section).getByText(".x-panel { background: #222 }")).toBeInTheDocument();
+    expect(api.callsTo("GET", "/api/v1/themes/search-css")[0]!.url.searchParams.get("q")).toBe(
+      "x-panel",
+    );
+  });
+
   it("toont welke hosts het thema gebruiken (R4-4)", async () => {
     renderPage(<ThemesPage />, {
       path: "/themes",

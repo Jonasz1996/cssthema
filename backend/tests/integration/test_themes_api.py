@@ -747,3 +747,40 @@ async def test_list_search_escapes_like_wildcards(api: Api) -> None:
     # een NUL-teken in de zoektekst is geen 500
     response = await api.client.get(THEMES, params={"q": f"{marker}\0", "tag": "\0"})
     assert response.status_code == 200
+
+
+# --- zoeken in de CSS (R4-9) -----------------------------------------------------------------
+
+
+async def test_search_css_finds_lines_in_drafts(api: Api) -> None:
+    marker = f"x-{uuid.uuid4().hex[:8]}"
+    one = await api.create_theme(name=f"Zoek A {marker}", css=f".{marker} {{ color: red }}\n")
+    two = await api.create_theme(
+        name=f"Zoek B {marker}",
+        css="".join(f"/* {i} */ .{marker.upper()}-{i} {{ margin: 0 }}\n" for i in range(7)),
+    )
+    gone = await api.create_theme(name=f"Zoek C {marker}", css=f".{marker} {{}}\n")
+    assert (await api.client.delete(f"{THEMES}/{gone['id']}")).status_code == 204
+    await api.create_theme(name=f"Zoek D {marker}", css=".iets-anders {}\n")
+
+    response = await api.client.get(f"{THEMES}/search-css", params={"q": marker})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["query"] == marker
+    assert result["truncated"] is False
+    assert [item["id"] for item in result["items"]] == [one["id"], two["id"]]
+    assert result["items"][0]["lines"] == [{"line": 1, "text": f".{marker} {{ color: red }}"}]
+    # Hoofdletterongevoelig; tel alle regels, toon er vijf.
+    assert result["items"][1]["matches"] == 7
+    assert [line["line"] for line in result["items"][1]["lines"]] == [1, 2, 3, 4, 5]
+
+    limited = (
+        await api.client.get(f"{THEMES}/search-css", params={"q": marker, "limit": 1})
+    ).json()
+    assert [item["id"] for item in limited["items"]] == [one["id"]]
+    assert limited["truncated"] is True
+
+    # % en _ zijn gewone tekens, geen jokers.
+    none = (await api.client.get(f"{THEMES}/search-css", params={"q": "%_%"})).json()
+    assert all("%_%" in line["text"] for item in none["items"] for line in item["lines"])
+    assert (await api.client.get(f"{THEMES}/search-css", params={"q": "x"})).status_code == 422

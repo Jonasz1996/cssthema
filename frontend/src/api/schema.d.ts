@@ -275,6 +275,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/themes/search-css": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Zoeken in de CSS (draft) van alle thema's
+         * @description Welke thema's bevatten deze tekst (bv. `.x-panel`, `--ct-bg`)? Hoofdletterongevoelig, in
+         *     de draft; per thema het aantal regels en de eerste vijf.
+         */
+        get: operations["themes_search_css"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/themes/local-files": {
         parameters: {
             query?: never;
@@ -2010,6 +2031,53 @@ export interface components {
             path: string;
             /** Reason */
             reason: string;
+        };
+        /** CssSearchHit */
+        CssSearchHit: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Matches
+             * @description Aantal regels in de draft met de zoekterm.
+             */
+            matches: number;
+            /**
+             * Lines
+             * @description De eerste regels met de zoekterm (max. 5).
+             */
+            lines: components["schemas"]["CssSearchLine"][];
+        };
+        /** CssSearchLine */
+        CssSearchLine: {
+            /**
+             * Line
+             * @description Regelnummer in de draft (vanaf 1).
+             */
+            line: number;
+            /**
+             * Text
+             * @description De regel, ingekort tot 200 tekens.
+             */
+            text: string;
+        };
+        /** CssSearchResult */
+        CssSearchResult: {
+            /** Query */
+            query: string;
+            /** Items */
+            items: components["schemas"]["CssSearchHit"][];
+            /**
+             * Truncated
+             * @description Er zijn meer thema's dan `limit` met de zoekterm.
+             */
+            truncated: boolean;
         };
         /** Dashboard */
         Dashboard: {
@@ -4729,6 +4797,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LintFailedProblem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themes_search_css: {
+        parameters: {
+            query: {
+                /** @description Tekst om te zoeken. */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CssSearchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

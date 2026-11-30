@@ -28,6 +28,7 @@ from cssthema.schemas.themes import (
     AiProposalRequest,
     BulkDraftRequest,
     BulkDraftResult,
+    CssSearchResult,
     Draft,
     DraftReset,
     DraftUpdate,
@@ -51,7 +52,7 @@ from cssthema.schemas.themes import (
     VersionDiff,
     VersionPage,
 )
-from cssthema.services import ai_proposal, import_export, publish_service, theme_service
+from cssthema.services import ai_proposal, css_search, import_export, publish_service, theme_service
 from cssthema.services import bulk_drafts as bulk_drafts_service
 from cssthema.services.errors import PayloadTooLargeError
 from cssthema.services.locking import lock_etag
@@ -208,6 +209,25 @@ async def import_theme(
         response.status_code = status.HTTP_200_OK
     _set_etag(response, theme.lock_version)
     return UploadedTheme(**theme.model_dump(), outcome=outcome)
+
+
+@router.get(
+    "/search-css",
+    response_model=CssSearchResult,
+    operation_id="themes_search_css",
+    summary="Zoeken in de CSS (draft) van alle thema's",
+)
+async def search_css(
+    ctx: Ctx,
+    q: Annotated[str, Query(min_length=2, max_length=200, description="Tekst om te zoeken.")],
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> CssSearchResult:
+    """Welke thema's bevatten deze tekst (bv. `.x-panel`, `--ct-bg`)? Hoofdletterongevoelig, in
+    de draft; per thema het aantal regels en de eerste vijf."""
+    query = _search_text(q)
+    if query is None or len(query) < 2:
+        return CssSearchResult(query=query or "", items=[], truncated=False)
+    return await css_search.search(ctx, query, limit=limit)
 
 
 @router.get(
