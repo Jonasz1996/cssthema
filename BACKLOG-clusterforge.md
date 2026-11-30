@@ -4,6 +4,21 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 7 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 65 | `<meta http-equiv="refresh">`, `<base>`, `<iframe>`, `<object>` en `<embed>` uit aangeleverde en geüploade pagina's | cssthema | security | ☑ #197 |
+| 66 | `GET /api/v1/services?source=clusterforge&changed_since=…` voor scripts en Zabbix | cssthema | feature | ☑ #198 |
+| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ☑ #201 |
+| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ☑ #203 |
+| 69 | Docs: "Thema nakijken na een app-update" stap voor stap | cssthema | docs | ☑ #204 |
+| 70 | Een pagina die blijft falen trager opnieuw proberen (30 min, 1 u, 2 u … tot 6 u) | ClusterForge | performance | ☑ CF #362 |
+| 71 | Tonen welke hosts wachten op een nieuwere agent (onder protocol 58) | ClusterForge | ops | ☑ CF #364 |
+| 72 | Waarschuwen als de key over gewoon http naar een publiek adres zou gaan | ClusterForge | security | ☑ CF #365 |
+| 73 | Test: een volledige ronde (`runCssJobs`) met nep-agent en nep-cssthema | ClusterForge | tests | ☑ CF #368 |
+| 74 | Docs: cssthema-paginas.md bijwerken voor rondes 6-7 | ClusterForge | docs | ☑ CF #370 |
+
 ## Ronde 6 (1/12 nacht)
 
 | # | Punt | Repo | Soort | Status |
@@ -12,12 +27,12 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☑ #191 |
 | 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☑ #192 |
 | 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☑ #193 |
-| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ◐ deze PR |
-| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☐ |
-| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☐ |
-| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☐ |
-| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☐ |
-| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☐ |
+| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☑ #194 |
+| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☑ CF #357 |
+| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☑ CF #351 |
+| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☑ CF #354 |
+| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☑ CF #358 |
+| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☑ CF #349 |
 
 ## Ronde 5 (1/12 nacht)
 
