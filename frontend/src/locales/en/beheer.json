@@ -4,7 +4,7 @@
   "version": "Version",
   "versionLine": "cssthema {version} ({environment})",
   "apiKeys": "API keys",
-  "apiKeysHint": "Use as `Authorization: Bearer ct_…`. A key without a write scope can only read.",
+  "apiKeysHint": "Use as `Authorization: Bearer ct_…`. A key without a write scope can only read. For ClusterForge: only `snapshots:push` (can only deliver pages).",
   "name": "Name",
   "scopes": "Scopes",
   "expires": "Expires (optional)",

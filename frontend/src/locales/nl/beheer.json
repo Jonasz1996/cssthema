@@ -4,7 +4,7 @@
   "version": "Versie",
   "versionLine": "cssthema {version} ({environment})",
   "apiKeys": "API-keys",
-  "apiKeysHint": "Gebruik als `Authorization: Bearer ct_…`. Een key zonder schrijf-scope mag alleen lezen.",
+  "apiKeysHint": "Gebruik als `Authorization: Bearer ct_…`. Een key zonder schrijf-scope mag alleen lezen. Voor ClusterForge: alleen `snapshots:push` (kan enkel pagina's aanleveren).",
   "name": "Naam",
   "scopes": "Scopes",
   "expires": "Vervalt op (optioneel)",

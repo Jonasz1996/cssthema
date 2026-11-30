@@ -115,3 +115,53 @@ async def test_agent_key_with_services_write_may_push(api: Api) -> None:
         headers={"Authorization": f"Bearer {read_only.json()['secret']}"},
     )
     assert denied.status_code == 403
+
+
+async def test_push_only_key_can_only_push(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "cf-push", "scopes": ["snapshots:push"]}
+    )
+    assert created.status_code == 201, created.text
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    pushed = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+        headers=headers,
+    )
+    assert pushed.status_code == 200, pushed.text
+    for method, path in (("GET", "/api/v1/services"), ("GET", "/api/v1/themes")):
+        denied = await api.client.request(method, path, headers=headers)
+        assert denied.status_code == 403, path
+        assert denied.json()["code"] == "forbidden_scope"
+    upload = await api.client.post(
+        "/api/v1/pages",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+        headers=headers,
+    )
+    assert upload.status_code == 403
+
+
+async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "thema", "scopes": ["themes:read", "themes:write"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    denied = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+        headers=headers,
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "forbidden_scope"
+
+    big = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={
+            "file": ("index.zip", b"PK\x03\x04" + b"0" * (4 * 1024 * 1024 + 10), "application/zip")
+        },
+        data={"hostname": host()},
+    )
+    assert big.status_code == 413

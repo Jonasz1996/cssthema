@@ -3460,7 +3460,7 @@
           "services"
         ],
         "summary": "Een agent (ClusterForge) levert de pagina van zijn eigen app aan",
-        "description": "Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).",
+        "description": "Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.",
         "operationId": "agent_snapshots_push",
         "requestBody": {
           "content": {
@@ -3485,6 +3485,26 @@
           },
           "500": {
             "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key zonder snapshots:push of services:write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Zip groter dan 4 MB",
             "content": {
               "application/json": {
                 "schema": {
@@ -4692,7 +4712,7 @@
               "$ref": "#/components/schemas/ApiKeyScope"
             },
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 9,
             "minItems": 1,
             "title": "Scopes"
           },
@@ -4898,7 +4918,8 @@
           "services:write",
           "discovery:run",
           "ai:generate",
-          "audit:read"
+          "audit:read",
+          "snapshots:push"
         ],
         "title": "ApiKeyScope",
         "description": "Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes."

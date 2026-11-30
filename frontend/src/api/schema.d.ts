@@ -826,7 +826,7 @@ export interface paths {
         put?: never;
         /**
          * Een agent (ClusterForge) levert de pagina van zijn eigen app aan
-         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).
+         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.
          */
         post: operations["agent_snapshots_push"];
         delete?: never;
@@ -1296,7 +1296,7 @@ export interface components {
          * @description Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes.
          * @enum {string}
          */
-        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read" | "snapshots:push";
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -5775,6 +5775,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentSnapshotResult"];
+                };
+            };
+            /** @description Key zonder snapshots:push of services:write */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Zip groter dan 4 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Geen bruikbare webpagina */
