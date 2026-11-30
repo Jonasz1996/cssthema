@@ -42,7 +42,7 @@ lokaal getest (backend pytest, vitest, e2e waar relevant); de CI moet nog lopen 
 | R7-4 | Lokale accounts: wachtwoordsterkte tonen terwijl je typt (lengte, variatie, veelgebruikt). | security / UX | ✅ | #144 |
 | R7-5 | Editor: aantal `!important`-regels in de statusbalk, als hint voor CSS die moeilijk te overschrijven is. | editor | ✅ | #145 |
 | R7-6 | Paletten: een palet exporteren als JSON en weer importeren (delen tussen installaties). | feature | ✅ | #147 |
-| R7-7 | Toegankelijkheid: axe-test ook op Hosts, Paletten en Beheer. | tests | ⏳ | |
+| R7-7 | Toegankelijkheid: 🟰 Hosts, Paletten en Beheer hadden al een axe-test (R3-8). Nieuw: axe ook met een open dialoog (Nieuwe host, Nieuw thema). | tests | ✅ | #148 |
 | R7-8 | Beheer: de filter van het audit log in de adresbalk, zodat een gefilterde lijst te delen is. | UX | ⏳ | |
 | R7-9 | Tests: e2e voor CSV-download, palet exporteren/importeren en de wachtwoordmeter. | tests | ⏳ | |
 | R7-10 | Docs: `docs/functies.md`, runbook en CHANGELOG bij met ronde 7. | docs | ⏳ | |
