@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { makeServiceSummary, makeSnapshotSummary } from "@/api/testing/fixtures";
 import {
+  agentQuietSince,
   CAPTURE_MAX_BYTES,
   captureProblem,
+  cleanupCandidates,
   filterServices,
+  lastPublishByService,
   safeHttpUrl,
   screenshotsOf,
   statusHintKey,
   statusLabelKey,
   statusTone,
+  parseServiceSort,
+  sortServices,
 } from "./services";
 
 describe("services", () => {
@@ -70,5 +75,139 @@ describe("services", () => {
     expect(safeHttpUrl("https://pve.example:8006/")).toBe("https://pve.example:8006/");
     expect(safeHttpUrl("javascript:alert(1)")).toBeNull();
     expect(safeHttpUrl("geen url")).toBeNull();
+  });
+
+  it("vindt diensten met een ClusterForge-pagina die 30 dagen niet meer gezien is", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const agent = (checked: string) =>
+      makeSnapshotSummary({
+        agent: {
+          system: "clusterforge",
+          app: null,
+          app_version: null,
+          node: null,
+          cluster: null,
+          path: "/",
+          checked_at: checked,
+          changed_at: checked,
+        },
+      });
+    const old = makeServiceSummary({
+      hostname: "oud.example",
+      snapshots: [agent("2026-10-01T00:00:00Z")],
+    });
+    const fresh = makeServiceSummary({
+      hostname: "vers.example",
+      snapshots: [agent("2026-11-25T00:00:00Z")],
+    });
+    const manual = makeServiceSummary({
+      hostname: "hand.example",
+      snapshots: [makeSnapshotSummary()],
+    });
+    expect(cleanupCandidates([old, fresh, manual], now).map((s) => s.hostname)).toEqual([
+      "oud.example",
+    ]);
+  });
+
+  it("meldt een stille ClusterForge pas na een dag zonder enige controle", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const checked = (at: string) =>
+      makeServiceSummary({
+        snapshots: [
+          makeSnapshotSummary({
+            agent: {
+              system: "clusterforge",
+              app: null,
+              app_version: null,
+              node: null,
+              cluster: null,
+              path: "/",
+              checked_at: at,
+              changed_at: at,
+            },
+          }),
+        ],
+      });
+    const yesterday = checked("2026-11-30T08:00:00Z");
+    const today = checked("2026-12-01T09:00:00Z");
+    expect(agentQuietSince([yesterday], now)).toBe("2026-11-30T08:00:00Z");
+    expect(agentQuietSince([yesterday, today], now)).toBeNull();
+    expect(agentQuietSince([makeServiceSummary()], now)).toBeNull();
+  });
+
+  it("filtert op diensten waarvan de pagina veranderde na de laatste publicatie", () => {
+    const agent = (changed_at: string) =>
+      makeSnapshotSummary({
+        agent: {
+          system: "clusterforge",
+          app: null,
+          app_version: null,
+          node: null,
+          cluster: null,
+          path: "/",
+          checked_at: changed_at,
+          changed_at,
+        },
+      });
+    const npm = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
+    const pve = makeServiceSummary({ snapshots: [agent("2026-11-20T12:00:00Z")] });
+    const loose = makeServiceSummary({ snapshots: [agent("2026-11-30T12:00:00Z")] });
+    const at = (created_at: string) => ({ created_at });
+    const published = lastPublishByService(
+      [
+        { slug: "a", service_id: npm.id, published_version: at("2026-11-29T08:00:00Z") },
+        { slug: "b", service_id: npm.id, published_version: at("2026-11-01T08:00:00Z") },
+        { slug: "c", service_id: pve.id, published_version: at("2026-11-29T08:00:00Z") },
+        { slug: "d", service_id: loose.id, published_version: null },
+      ],
+      [npm, pve, loose],
+    );
+    expect(published.get(npm.id)).toBe("2026-11-29T08:00:00Z");
+    expect(filterServices([npm, pve, loose], "", "changed", published)).toEqual([npm]);
+
+    // Zonder koppeling: de dienst geraden uit de slug, zoals in de editor.
+    const named = makeServiceSummary({ hostname: "kuma.example.be" });
+    const guessed = lastPublishByService(
+      [{ slug: "alg-kuma", published_version: at("2026-11-29T08:00:00Z") }],
+      [npm, named],
+    );
+    expect([...guessed.keys()]).toEqual([named.id]);
+  });
+});
+
+describe("sortServices", () => {
+  const snap = (iso: string, changed?: string) =>
+    makeSnapshotSummary({
+      captured_at: iso,
+      agent: changed ? { system: "clusterforge", changed_at: changed } : null,
+    });
+  const a = makeServiceSummary({
+    id: "a",
+    name: "Beta",
+    snapshots: [snap("2026-11-01T00:00:00Z")],
+  });
+  const b = makeServiceSummary({
+    id: "b",
+    name: "alpha",
+    snapshots: [snap("2026-10-01T00:00:00Z", "2026-11-20T00:00:00Z")],
+  });
+  const c = makeServiceSummary({ id: "c", name: "Gamma", snapshots: [] });
+
+  it("laat de volgorde van de server staan op adres", () => {
+    expect(sortServices([a, c, b], "address").map((s) => s.id)).toEqual(["a", "c", "b"]);
+  });
+
+  it("sorteert op naam zonder op hoofdletters te letten", () => {
+    expect(sortServices([a, c, b], "name").map((s) => s.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("zet het laatst veranderd eerst; een ClusterForge-verandering telt mee", () => {
+    expect(sortServices([a, c, b], "changed").map((s) => s.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("leest de sortering uit de URL", () => {
+    expect(parseServiceSort("changed")).toBe("changed");
+    expect(parseServiceSort("x")).toBe("address");
+    expect(parseServiceSort(null)).toBe("address");
   });
 });
