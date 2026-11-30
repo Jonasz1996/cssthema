@@ -6,6 +6,8 @@
 #                                      en databasemigratie
 #   cssthema-backup lijst              bestaande back-ups, nieuwste onderaan
 #   cssthema-backup terugzetten <map>  een back-up terugzetten (vraagt eerst bevestiging)
+#   cssthema-backup controleren [map]  de nieuwste (of gegeven) back-up proefterugzetten in een
+#                                      aparte database en tellen; raakt cssthema zelf niet
 #
 # Instellingen in /etc/cssthema/cssthema.env:
 #   BACKUP_DIR=/var/backups/cssthema   zet dit op een gedeelde map (NFS, SMB, bind mount van
@@ -194,11 +196,50 @@ terugzetten() {
     fi
 }
 
+# Proefterugzetting: database in een tijdelijke database, archieven lezen, rijen tellen en
+# vergelijken met de live database. Een back-up die je nooit terugzette, is geen back-up.
+controleren() {
+    local src=${1:-} db=cssthema_controle tabel live proef verschil=0
+    if [ -z "$src" ]; then
+        src=$(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '2*' 2>/dev/null | sort | tail -n 1)
+        [ -n "$src" ] || die "nog geen back-ups in $BACKUP_DIR (maak er een met: cssthema-backup maak)"
+    fi
+    [ -d "$src" ] || src=$BACKUP_DIR/$src
+    [ -f "$src/database.dump" ] && [ -f "$src/css-files.tar.gz" ] || die "geen volledige back-up in $src"
+    echo "Controle van $src"
+    tar -tzf "$src/css-files.tar.gz" >/dev/null || die "css-files.tar.gz is beschadigd"
+    echo "  css-files.tar.gz: $(tar -tzf "$src/css-files.tar.gz" | grep -vc '/$') bestanden"
+    if [ -f "$src/storage.tar.gz" ]; then
+        tar -tzf "$src/storage.tar.gz" >/dev/null || die "storage.tar.gz is beschadigd"
+        echo "  storage.tar.gz: $(tar -tzf "$src/storage.tar.gz" | grep -vc '/$') bestanden"
+    fi
+    [ -s "$src/cssthema.env" ] || die "cssthema.env ontbreekt in de back-up"
+    runuser -u postgres -- dropdb --if-exists "$db"
+    runuser -u postgres -- createdb -E UTF8 -T template0 --locale=C.UTF-8 "$db"
+    if ! runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$db" <"$src/database.dump" 2>"$BACKUP_DIR/.controle.log"; then
+        runuser -u postgres -- dropdb --if-exists "$db"
+        die "pg_restore mislukt, zie $BACKUP_DIR/.controle.log"
+    fi
+    echo "  database: teruggezet in $db, migratie $(psql_admin -d "$db" -tAc 'SELECT version_num FROM alembic_version')"
+    for tabel in themes theme_versions host_bindings services users audit_logs; do
+        proef=$(psql_admin -d "$db" -tAc "SELECT count(*) FROM $tabel" 2>/dev/null || echo -)
+        live=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM $tabel" 2>/dev/null || echo -)
+        printf '  %-15s back-up %6s   nu %6s\n' "$tabel" "$proef" "$live"
+        [ "$proef" != - ] || verschil=1
+    done
+    runuser -u postgres -- dropdb --if-exists "$db"
+    rm -f "$BACKUP_DIR/.controle.log"
+    [ "$verschil" = 0 ] || die "een tabel ontbreekt in de back-up"
+    date -Iseconds >"$DATA_DIR/laatste-controle"
+    echo "Back-up is bruikbaar (proefterugzetting gelukt; nu = de live database, mag sindsdien gegroeid zijn)."
+}
+
 cmd=${1:-maak}
 case $cmd in
     maak) shift || true; maak "$@" ;;
     lijst) lijst ;;
     terugzetten) shift; terugzetten "$@" ;;
-    -h | --help | help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
+    controleren) shift; controleren "$@" ;;
+    -h | --help | help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
     *) maak "$cmd" ;;
 esac

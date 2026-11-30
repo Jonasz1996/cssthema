@@ -3,6 +3,7 @@ import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from cssthema import __version__
 from cssthema.api import health
 from cssthema.config import Settings
 from cssthema.main import create_app
@@ -20,6 +21,7 @@ async def test_readyz_checks_database_and_redis(settings: Settings) -> None:
     assert response.json() == {
         "status": "ok",
         "checks": {"database": "ok", "database_encoding": "ok", "redis": "ok"},
+        "version": __version__,
     }
 
 

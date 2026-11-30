@@ -9,6 +9,7 @@
  * `i18n.test.ts` controleert dat het Nederlands dezelfde sleutels heeft.
  */
 import enAuth from "./en/auth.json";
+import enBeheer from "./en/beheer.json";
 import enUsers from "./en/users.json";
 import enCommon from "./en/common.json";
 import enDashboard from "./en/dashboard.json";
@@ -21,6 +22,7 @@ import enServices from "./en/services.json";
 import enThemes from "./en/themes.json";
 import enVersions from "./en/versions.json";
 import nlAuth from "./nl/auth.json";
+import nlBeheer from "./nl/beheer.json";
 import nlUsers from "./nl/users.json";
 import nlCommon from "./nl/common.json";
 import nlDashboard from "./nl/dashboard.json";
@@ -45,6 +47,7 @@ export const en = {
   hosts: enHosts,
   services: enServices,
   auth: enAuth,
+  beheer: enBeheer,
   users: enUsers,
 };
 
@@ -64,5 +67,6 @@ export const nl: { [N in NamespaceName]: Partial<Record<keyof Namespaces[N], str
   hosts: nlHosts,
   services: nlServices,
   auth: nlAuth,
+  beheer: nlBeheer,
   users: nlUsers,
 };

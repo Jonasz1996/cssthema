@@ -641,6 +641,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hosts waar een app-update het thema breekt (of de app veranderde)
+         * @description Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.
+         */
+        get: operations["hosts_drift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hosts/drift/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** De huidige pagina aanvaarden als nieuwe basis (melding wissen) */
+        post: operations["hosts_drift_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/seen/{hostname}": {
         parameters: {
             query?: never;
@@ -863,6 +900,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Api Keys */
+        get: operations["api_keys_list"];
+        put?: never;
+        /** Create Api Key */
+        post: operations["api_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Api Key */
+        delete: operations["api_keys_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit
+         * @description Nieuwste eerst. Admin, of een API-key met scope `audit:read`.
+         */
+        get: operations["audit_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -992,6 +1084,126 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ApiKeyCreate */
+        ApiKeyCreate: {
+            /** Name */
+            name: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at?: string | null;
+        };
+        /** ApiKeyCreated */
+        ApiKeyCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Secret
+             * @description Het volledige token `ct_<prefix>_<geheim>`; alleen in dit antwoord.
+             */
+            secret: string;
+        };
+        /** ApiKeyOut */
+        ApiKeyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ApiKeyScope
+         * @description Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes.
+         * @enum {string}
+         */
+        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        /** AuditEntry */
+        AuditEntry: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Actor User Id */
+            actor_user_id: string | null;
+            /** Actor Name */
+            actor_name?: string | null;
+            /** Actor Api Key Id */
+            actor_api_key_id: string | null;
+            /** Action */
+            action: string;
+            /** Entity Type */
+            entity_type: string | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Ip */
+            ip: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Changes */
+            changes: {
+                [key: string]: unknown;
+            };
+        };
+        /** AuditPage */
+        AuditPage: {
+            /** Items */
+            items: components["schemas"]["AuditEntry"][];
+            /**
+             * Next Before Id
+             * @description Geef mee als `before_id` voor de volgende (oudere) pagina.
+             */
+            next_before_id?: number | null;
+        };
         /** AuthState */
         AuthState: {
             /**
@@ -1228,6 +1440,11 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "error";
             };
+            /**
+             * Version
+             * @default 1.0.0
+             */
+            version: string;
         };
         /** HostBinding */
         HostBinding: {
@@ -1409,6 +1626,8 @@ export interface components {
              * @description Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null.
              */
             content_encoding?: string | null;
+            /** @description Alleen als de pagina zelf gelezen kon worden (geen login). */
+            drift?: components["schemas"]["HostDrift"] | null;
         };
         /** HostCheckStarted */
         HostCheckStarted: {
@@ -1417,6 +1636,109 @@ export interface components {
              * @description False als er al een controle loopt.
              */
             started: boolean;
+        };
+        /**
+         * HostDrift
+         * @description Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,
+         *     of de pagina die je laatst aanvaardde).
+         */
+        HostDrift: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+        };
+        /** HostDriftAccept */
+        HostDriftAccept: {
+            /**
+             * Hostnames
+             * @description null: alle hosts met een gebroken thema.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HostDriftAccepted */
+        HostDriftAccepted: {
+            /** Accepted */
+            accepted: string[];
+        };
+        /** HostDriftEntry */
+        HostDriftEntry: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
+        /**
+         * HostDriftOverview
+         * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
+         */
+        HostDriftOverview: {
+            /** Broken */
+            broken: components["schemas"]["HostDriftEntry"][];
+            /** Updated */
+            updated: components["schemas"]["HostDriftEntry"][];
+            /**
+             * Checked
+             * @description Hosts waarvan de pagina gelezen kon worden.
+             */
+            checked: number;
+            /** Check Finished At */
+            check_finished_at: string | null;
         };
         /** HostHealth */
         HostHealth: {
@@ -4681,6 +5003,77 @@ export interface operations {
             };
         };
     };
+    hosts_drift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftOverview"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_drift_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostDriftAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     hosts_forget_seen: {
         parameters: {
             query?: never;
@@ -5266,6 +5659,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThemeUsage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyOut"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+            /** @description Ongeldige naam, scopes of vervaldatum */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Key niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    audit_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                before_id?: number | null;
+                action?: string | null;
+                entity_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
                 };
             };
             /** @description Validation Error */

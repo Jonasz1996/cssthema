@@ -89,3 +89,13 @@ Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oid
 | De aanmelding duurde te lang | Meer dan 10 minuten tussen start en terugkeer, of een ander venster. Opnieuw proberen. |
 
 Gebruik je het dashboard via een andere naam of achter een proxy die de Host verandert, zet de redirect-URI dan vast met `OIDC_REDIRECT_URI` (dezelfde waarde als in Authentik).
+
+## Niemand komt er nog in via Authentik
+
+De algemene stappen (noodaccount, reset, login uitzetten) staan in het runbook, sectie "Niemand kan nog inloggen" (`docs/ops/runbook.md`). Specifiek voor Authentik:
+
+- **Authentik ligt plat of is onbereikbaar**: klik op **Lokaal inloggen** en gebruik je noodaccount. Test de verbinding met het `curl`-commando onder stap 2.
+- **"Je zit in geen enkele cssthema-groep"**: zet jezelf in Authentik terug in `cssthema-admins`.
+- **Per ongeluk uitgeschakeld of op Viewer gezet**: meld je aan met het noodaccount en zet het recht op de pagina **Gebruikers**.
+- **"Te veel aanmeldpogingen"**: nginx laat 10 pogingen per minuut per IP toe. Wacht een minuut.
+

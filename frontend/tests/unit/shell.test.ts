@@ -23,7 +23,7 @@ describe("routeCommand()", () => {
 describe("navigatie", () => {
   const item = (to: string) => mainNav.find((n) => n.to === to)!;
 
-  it("bevat precies dashboard, thema's, paletten, hosts, services, import en (admin) gebruikers", () => {
+  it("bevat precies dashboard, thema's, paletten, hosts, services, import, beheer en (admin) gebruikers", () => {
     expect(mainNav.map((n) => n.to)).toEqual([
       "/",
       "/themes",
@@ -31,9 +31,10 @@ describe("navigatie", () => {
       "/hosts",
       "/services",
       "/import",
+      "/settings",
       "/users",
     ]);
-    expect(mainNav.map((n) => n.emoji)).toEqual(["📊", "🎨", "🖌️", "🌐", "📸", "📥", "👥"]);
+    expect(mainNav.map((n) => n.emoji)).toEqual(["📊", "🎨", "🖌️", "🌐", "📸", "📥", "🔐", "👥"]);
     expect(mainNav.filter((n) => n.adminOnly).map((n) => n.to)).toEqual(["/users"]);
   });
 
