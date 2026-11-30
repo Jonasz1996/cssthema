@@ -8,8 +8,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 
 | # | Punt | Repo | Soort | Status |
 | --- | --- | --- | --- | --- |
-| 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ◐ deze PR |
-| 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☐ |
+| 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ☑ #190 |
+| 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ◐ deze PR |
 | 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☐ |
 | 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☐ |
 | 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☐ |
