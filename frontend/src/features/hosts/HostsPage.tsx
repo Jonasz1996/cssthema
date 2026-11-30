@@ -330,11 +330,14 @@ export function HostsPage() {
     {
       key: "styles",
       header: t("hosts.colStyles"),
+      // R13-4: sorteren op aantal stijlen (meeste of minste eerst).
+      sortValue: (host) => (host.styles ?? []).length,
       cell: (host) => <NameTags names={host.styles ?? []} empty={t("hosts.noStyles")} ordered />,
     },
     {
       key: "scripts",
       header: t("hosts.colScripts"),
+      sortValue: (host) => (host.scripts ?? []).length,
       cell: (host) => <NameTags names={host.scripts ?? []} empty={t("hosts.noScripts")} />,
     },
     {

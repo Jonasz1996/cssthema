@@ -952,4 +952,15 @@ describe("HostsPage", () => {
     expect(within(table).getByText("kaal.example")).toBeInTheDocument();
     expect(within(table).queryByText("proxmox.example")).toBeNull();
   });
+
+  it("sorteert op aantal thema's (R13-4)", async () => {
+    renderPage(<HostsPage />, { path: "/hosts", server: server() });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    const names = () => rows().map((row) => within(row).getAllByRole("cell")[1]!.textContent);
+    const header = screen.getByRole("columnheader", { name: "Thema's" });
+    fireEvent.click(within(header).getByRole("button"));
+    await waitFor(() => expect(names().at(-1)).toContain("proxmox.example"));
+    fireEvent.click(within(header).getByRole("button"));
+    expect(names()[0]).toContain("proxmox.example");
+  });
 });
