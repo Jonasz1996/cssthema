@@ -1,0 +1,81 @@
+/* ==========================================================================
+   hs-nginx-proxy-manager.css - huisstijl voor Nginx Proxy Manager (NPM)
+   Hosts: nginx.jbogaert.be, nginx105.jbogaert.be (beheerpagina, poort 81)
+
+   ANDERS DAN DE ANDERE APPS: de beheerpagina van NPM krijgt NOOIT de
+   NPM-regel (een fout in de regel zou je NPM-beheer onbereikbaar maken; de
+   hosts staan in EXCLUDED_HOSTS). Wil je de huisstijl toch in NPM, laad
+   hem dan in je eigen browser met de extensie Stylus: nieuwe stijl voor
+   "URLs op het domein" nginx.jbogaert.be met als inhoud
+
+     @import url("https://cssthema.jbogaert.be/alg-kern.css");
+     @import url("https://cssthema.jbogaert.be/huisstijl.css");
+     @import url("https://cssthema.jbogaert.be/alg-fw-bootstrap.css");
+     @import url("https://cssthema.jbogaert.be/alg-fw-tabler.css");
+     @import url("https://cssthema.jbogaert.be/alg-app-nginx-proxy-manager.css");
+     @import url("https://cssthema.jbogaert.be/alg-nginx-proxy-manager.css");
+     @import url("https://cssthema.jbogaert.be/hs-nginx-proxy-manager.css");
+
+   (de thema's moeten gepubliceerd zijn; de knop "Huisstijl op alle hosts"
+   doet dat). NPM 2.13+ is Tabler met lightningcss; alg-kern zet die al
+   donker.
+   ========================================================================== */
+
+/* login- en andere kaarten als kaart van de homepage */
+.card {
+  background: var(--hs-kaart) !important;
+  border: 0 !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+.card-header,
+.card-status-top {
+  background: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+.card-title,
+.card-header h3,
+.page-title {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.card-md .card-body .h2 {
+  color: var(--hs-titel) !important;
+  text-shadow: var(--hs-titel-gloed);
+}
+
+/* knoppen */
+.btn-primary,
+.btn-teal,
+.btn-success {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+  font-weight: var(--hs-kop-gewicht);
+}
+
+.btn-primary:hover,
+.btn-teal:hover,
+.btn-success:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* tabel met proxy hosts: rijen als tegels bij hover */
+.table-vcenter tbody tr:hover > * {
+  background: var(--hs-tegel-hover) !important;
+}
+
+/* bovenbalk en menubalk doorzichtig zoals de kop van de homepage */
+.navbar,
+.header,
+.navbar-expand-md {
+  background: transparent !important;
+  border-color: var(--hs-lijn) !important;
+}

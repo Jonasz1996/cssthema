@@ -1,0 +1,71 @@
+# cssthema op één node, als recept voor ClusterForge (Recepten → Nieuw, of
+# Cluster uitrollen → Zelf samenstellen). Zie deploy/clusterforge/README.md.
+#
+# Doet hetzelfde als de handinstallatie: deploy/debian/install.sh van een
+# release (tag v<versie>), met nginx op 80, de api op 127.0.0.1:8000, de
+# worker, Redis en een lokale PostgreSQL. Geheimen maakt install.sh zelf aan
+# in /etc/cssthema/cssthema.env; ze komen nooit in ClusterForge.
+# Drie nodes met overname zonder verlies: de template "cssthema (HA)" van
+# ClusterForge zelf.
+RECIPE cssthema 1.0
+FROM debian:13
+
+PARAM versie version 1.0.0            # een release van github.com/Jonasz1996/cssthema (tag v1.0.0)
+PARAM publieke_url string https://cssthema.jbogaert.be   # het CSS-domein in NPM (PUBLIC_BASE_URL)
+PARAM vertrouwd string 192.168.0.0/16 # wie de api mag gebruiken: je LAN en NPM (TRUSTED_PROXIES)
+# Hosts die nooit een thema krijgen (Authentik en de NPM-beheerpagina's), komma-gescheiden.
+PARAM nooit_thema string authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be
+PARAM aanmelden string geen           # geen, lokaal of oidc (AUTH_MODE)
+
+APT git ca-certificates curl
+
+# a. Code ophalen (één keer; bijwerken haalt de tags hieronder)
+RUN CREATES /opt/cssthema/.git TITLE "cssthema ophalen" \
+    git clone -q https://github.com/Jonasz1996/cssthema.git /opt/cssthema
+
+# b. De instellingen uit het formulier; install.sh leest ze als omgevingsvariabelen.
+#    Het dashboard staat altijd op http://<IP van de node>/ (alleen het LAN); een naam in
+#    NPM (DASHBOARD_HOST) zet je met de hand in /etc/cssthema/cssthema.env.
+FILE /etc/default/cssthema-clusterforge MODE 0600 <<EOF
+CSSTHEMA_VERSIE=v{{ param.versie }}
+PUBLIC_BASE_URL={{ param.publieke_url }}
+TRUSTED_PROXIES={{ param.vertrouwd }}
+EXCLUDED_HOSTS={{ param.nooit_thema }}
+AUTH_MODE={{ param.aanmelden }}
+EOF
+
+# c. Installeren of bijwerken. Draait alleen als de versie of de instellingen
+#    veranderden; install.sh maakt vooraf een back-up (cssthema-backup lijst).
+FILE /usr/local/sbin/cssthema-clusterforge MODE 0755 <<EOF
+#!/bin/sh
+# Door ClusterForge geschreven (recept cssthema). Gebruik: actueel | installeren
+set -eu
+INST=/etc/default/cssthema-clusterforge
+KLAAR=/var/lib/cssthema/clusterforge-toegepast
+versie=$(sed -n 's/^CSSTHEMA_VERSIE=//p' "$INST")
+case ${1:-} in
+  actueel)
+    commit=$(git -C /opt/cssthema rev-parse -q --verify "$versie^{commit}" 2>/dev/null) || exit 1
+    [ "$(cat /var/lib/cssthema/geinstalleerde-commit 2>/dev/null)" = "$commit" ] &&
+      cmp -s "$INST" "$KLAAR" && systemctl is-active --quiet cssthema-api
+    ;;
+  installeren)
+    git -C /opt/cssthema fetch -q --tags --force origin
+    git -C /opt/cssthema checkout -q --detach "$versie"
+    set -a
+    . "$INST"
+    set +a
+    bash /opt/cssthema/deploy/debian/install.sh
+    cp "$INST" "$KLAAR"
+    ;;
+  *) echo "gebruik: $0 actueel|installeren" >&2; exit 2 ;;
+esac
+EOF
+RUN UNLESS "/usr/local/sbin/cssthema-clusterforge actueel" \
+    TITLE "cssthema installeren of bijwerken (enkele minuten)" \
+    /usr/local/sbin/cssthema-clusterforge installeren
+
+HEALTH service cssthema-api
+HEALTH service cssthema-worker
+HEALTH service nginx
+HEALTH http http://localhost/readyz 200

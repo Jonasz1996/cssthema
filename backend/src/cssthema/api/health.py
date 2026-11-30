@@ -7,6 +7,8 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from cssthema import __version__
+
 router = APIRouter(tags=["health"])
 
 # Een afhankelijkheid die de verbinding aanneemt maar niet antwoordt, telt als "error".
@@ -19,6 +21,7 @@ ENCODING_QUERY = (
 class HealthStatus(BaseModel):
     status: Literal["ok", "unavailable"]
     checks: dict[str, Literal["ok", "error"]] = {}
+    version: str = __version__
 
 
 @router.get("/healthz", response_model=HealthStatus, operation_id="health_live")
