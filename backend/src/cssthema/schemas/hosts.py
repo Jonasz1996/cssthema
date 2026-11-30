@@ -123,6 +123,29 @@ class HostOptions(BaseModel):
 HealthLevel = Literal["ok", "warn", "error", "unknown"]
 
 
+class HostDrift(BaseModel):
+    """Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,
+    of de pagina die je laatst aanvaardde)."""
+
+    status: Literal["new", "same", "updated", "broken"] = Field(
+        description="`new`: eerste controle, nu de basis; `same`: app niet veranderd; "
+        "`updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); "
+        "`broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je "
+        "aanvaardt)."
+    )
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.",
+    )
+    checked_tokens: int = Field(
+        default=0, description="Hoeveel klassen/id's van het thema in de basispagina stonden."
+    )
+    fingerprint: str = Field(description="Hash van de scripts/stylesheets van de app.")
+    baseline_fingerprint: str
+    generator: str | None = None
+    baseline_generator: str | None = None
+
+
 class HostCheck(BaseModel):
     level: HealthLevel
     code: str = Field(
@@ -136,6 +159,9 @@ class HostCheck(BaseModel):
         default=None,
         description="Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie "
         "staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null.",
+    )
+    drift: HostDrift | None = Field(
+        default=None, description="Alleen als de pagina zelf gelezen kon worden (geen login)."
     )
 
 
@@ -171,6 +197,32 @@ class HostHealthOverview(BaseModel):
     check_running: bool
     check_started_at: datetime | None
     check_finished_at: datetime | None
+
+
+class HostDriftEntry(HostDrift):
+    hostname: str
+    checked_at: datetime
+
+
+class HostDriftOverview(BaseModel):
+    """Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt."""
+
+    broken: list[HostDriftEntry]
+    updated: list[HostDriftEntry]
+    checked: int = Field(description="Hosts waarvan de pagina gelezen kon worden.")
+    check_finished_at: datetime | None
+
+
+class HostDriftAccept(BaseModel):
+    hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="null: alle hosts met een gebroken thema.",
+    )
+
+
+class HostDriftAccepted(BaseModel):
+    accepted: list[str]
 
 
 class HostCheckStarted(BaseModel):
@@ -236,4 +288,57 @@ class HostBulkResult(BaseModel):
     unchanged: list[str] = Field(description="Al zoals gevraagd (of de naam stond er niet in).")
     skipped: list[HostBulkSkipped] = Field(
         description="Niet aangepast: geen koppeling, uitgesloten host of te veel namen."
+    )
+
+
+class HuisstijlRequest(BaseModel):
+    """Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."""
+
+    apply: bool = Field(
+        default=False,
+        description="False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
+    )
+    hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.",
+    )
+
+    @field_validator("hostnames")
+    @classmethod
+    def _hostnames(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        return list(dict.fromkeys(domain.normalize_hostname(name) for name in value))
+
+
+class HuisstijlStack(BaseModel):
+    styles: list[str]
+    scripts: list[str]
+
+
+HuisstijlAction = Literal["create", "update", "unchanged", "skip"]
+
+
+class HuisstijlHost(BaseModel):
+    hostname: str
+    action: HuisstijlAction = Field(
+        description="`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
+    )
+    app: str | None = Field(description="Herkende app (bv. Proxmox VE), anders null.")
+    before: HuisstijlStack | None = Field(description="Nu; null zonder eigen koppeling.")
+    after: HuisstijlStack | None = Field(description="Met de huisstijl; null bij `skip`.")
+    reason: str | None = None
+
+
+class HuisstijlPlan(BaseModel):
+    applied: bool = Field(description="True als de wijzigingen zijn doorgevoerd.")
+    hosts: list[HuisstijlHost] = Field(description="`*` eerst, dan op naam.")
+    publish: list[str] = Field(
+        description="Thema's en scripts die nog niet op de server staan en uit de repo "
+        "(themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd)."
+    )
+    missing: list[str] = Field(
+        description="Namen die niet op de server en niet in de repo staan: die hosts tonen een "
+        "melding in hun bundel tot je ze uploadt."
     )

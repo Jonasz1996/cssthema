@@ -33,6 +33,7 @@ import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
 import { type EditorShortcut, editorShortcut, LINT_DEBOUNCE_MS } from "./lib/shortcuts";
+import { selectorDocument, unmatchedSelectors, withSelectorWarnings } from "./lib/selector-match";
 import { collectSnapshotSymbols } from "./lib/snapshot-symbols";
 import { themeStatusTags } from "./lib/theme-status";
 import { disposeThemeModel } from "./monaco/load";
@@ -102,6 +103,26 @@ export function EditorPage() {
       symbols: collectSnapshotSymbols(snapshotData),
     };
   }, [previewSource.snapshotId, snapshotData, snapshotPage]);
+  // "Selector matcht niets" (fase 2.11): de CSS tegen het document van dezelfde snapshot,
+  // in de browser; komt als waarschuwingen bij de lint van de server.
+  const selectorDoc = useMemo(
+    () => (snapshotCompletions && snapshotData ? selectorDocument(snapshotData.html) : null),
+    [snapshotCompletions, snapshotData],
+  );
+  const unmatched = useMemo(
+    () => (selectorDoc && lintCss !== undefined ? unmatchedSelectors(lintCss, selectorDoc) : null),
+    [selectorDoc, lintCss],
+  );
+  const snapshotName = snapshotCompletions
+    ? `${snapshotCompletions.hostname} · ${snapshotCompletions.page}`
+    : "";
+  const lintResult = useMemo(
+    () =>
+      withSelectorWarnings(lint.data, unmatched, (selector) =>
+        t("editor.selectorUnmatched", { selector, snapshot: snapshotName }),
+      ),
+    [lint.data, unmatched, t, snapshotName],
+  );
 
   const tabs = useEditorStore((state) => state.tabs);
   const openTab = useEditorStore((state) => state.openTab);
@@ -526,7 +547,7 @@ export function EditorPage() {
                       session={session}
                       palette={palette}
                       snapshot={snapshotCompletions}
-                      lint={lint.data}
+                      lint={lintResult}
                       readOnly={readOnly}
                       compact={narrow}
                       ariaLabel={t("editor.editorLabel", { slug: theme.slug })}
@@ -542,7 +563,7 @@ export function EditorPage() {
             {layout.problemsOpen && (
               <ProblemsPanel
                 id={problemsId}
-                lint={lint.data}
+                lint={lintResult}
                 onSelect={selectIssue}
                 onClose={() => setLayout({ problemsOpen: false })}
               />
@@ -590,7 +611,7 @@ export function EditorPage() {
 
       <StatusBar
         session={session}
-        lint={lint.data}
+        lint={lintResult}
         lintPending={lint.isFetching}
         cursor={cursor}
         paletteName={palette?.name ?? null}

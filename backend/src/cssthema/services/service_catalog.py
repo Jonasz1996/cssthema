@@ -10,6 +10,7 @@ from sqlalchemy import delete, select
 from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service
+from cssthema.domain import dom_analysis
 from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
 from cssthema.services.context import ServiceContext, utcnow
@@ -189,3 +190,30 @@ async def image(ctx: ServiceContext, asset_id: uuid.UUID) -> tuple[bytes, str]:
     if data is None:
         raise NotFoundError("Afbeelding niet gevonden")
     return data, asset.content_type
+
+
+async def snapshot_analysis(
+    ctx: ServiceContext, snapshot_id: uuid.UUID
+) -> schemas.SnapshotAnalysis:
+    """DOM-analyse van een snapshot (classes, id's, variabelen, componenten, structuur).
+
+    Altijd uit het document zelf berekend, zodat ook snapshots van vóór de analyse er een
+    hebben; dezelfde analyse staat bij de import in `snapshot_selectors`.
+    """
+    document = await snapshot_document(ctx, snapshot_id)
+    analysis = await run_in_threadpool(dom_analysis.analyse, document.html, document.stylesheets)
+    return schemas.SnapshotAnalysis(
+        id=document.id,
+        hostname=document.hostname,
+        frameworks=analysis.frameworks,
+        class_count=len(analysis.classes),
+        id_count=len(analysis.ids),
+        variable_count=len(analysis.variables),
+        classes=[
+            schemas.AnalysisItem(name=n, count=c) for n, c in analysis.classes.most_common(60)
+        ],
+        ids=[schemas.AnalysisItem(name=n, count=c) for n, c in analysis.ids.most_common(30)],
+        variables=[schemas.AnalysisItem(name=n, count=1) for n in list(analysis.variables)[:60]],
+        components=[schemas.AnalysisComponent(**c) for c in analysis.components],
+        structure=analysis.structure,
+    )

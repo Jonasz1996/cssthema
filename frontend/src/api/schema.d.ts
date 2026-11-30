@@ -641,6 +641,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hosts waar een app-update het thema breekt (of de app veranderde)
+         * @description Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.
+         */
+        get: operations["hosts_drift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hosts/drift/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** De huidige pagina aanvaarden als nieuwe basis (melding wissen) */
+        post: operations["hosts_drift_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/seen/{hostname}": {
         parameters: {
             query?: never;
@@ -686,6 +723,23 @@ export interface paths {
         put?: never;
         /** Veel koppelingen tegelijk: een naam toevoegen, weghalen of vervangen, of aan/uit */
         post: operations["hosts_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hosts/huisstijl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huisstijl op alle hosts: eerst een droge run, dan toepassen */
+        post: operations["hosts_huisstijl"];
         delete?: never;
         options?: never;
         head?: never;
@@ -781,6 +835,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pages/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot */
+        post: operations["pages_import_url"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services": {
         parameters: {
             query?: never;
@@ -824,6 +895,23 @@ export interface paths {
         };
         /** HTML en stylesheets van een snapshot, voor de preview in de editor */
         get: operations["snapshots_document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshot_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DOM-analyse van een snapshot: classes, id's, variabelen, componenten, structuur */
+        get: operations["snapshots_analysis"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1106,6 +1194,28 @@ export interface components {
              * @description Laatste keer dat de HTML of CSS echt anders was.
              */
             changed_at?: string | null;
+        };
+        /** AnalysisComponent */
+        AnalysisComponent: {
+            /**
+             * Name
+             * @description Soort: navigatie, zijbalk, knop, kaart, login, …
+             */
+            name: string;
+            /**
+             * Selector
+             * @description Voorbeeld-selector uit de pagina.
+             */
+            selector: string;
+            /** Count */
+            count: number;
+        };
+        /** AnalysisItem */
+        AnalysisItem: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
         };
         /** ApiKeyCreate */
         ApiKeyCreate: {
@@ -1681,6 +1791,8 @@ export interface components {
              * @description Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null.
              */
             content_encoding?: string | null;
+            /** @description Alleen als de pagina zelf gelezen kon worden (geen login). */
+            drift?: components["schemas"]["HostDrift"] | null;
         };
         /** HostCheckStarted */
         HostCheckStarted: {
@@ -1689,6 +1801,109 @@ export interface components {
              * @description False als er al een controle loopt.
              */
             started: boolean;
+        };
+        /**
+         * HostDrift
+         * @description Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,
+         *     of de pagina die je laatst aanvaardde).
+         */
+        HostDrift: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+        };
+        /** HostDriftAccept */
+        HostDriftAccept: {
+            /**
+             * Hostnames
+             * @description null: alle hosts met een gebroken thema.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HostDriftAccepted */
+        HostDriftAccepted: {
+            /** Accepted */
+            accepted: string[];
+        };
+        /** HostDriftEntry */
+        HostDriftEntry: {
+            /**
+             * Status
+             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @enum {string}
+             */
+            status: "new" | "same" | "updated" | "broken";
+            /**
+             * Missing
+             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             */
+            missing?: string[];
+            /**
+             * Checked Tokens
+             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @default 0
+             */
+            checked_tokens: number;
+            /**
+             * Fingerprint
+             * @description Hash van de scripts/stylesheets van de app.
+             */
+            fingerprint: string;
+            /** Baseline Fingerprint */
+            baseline_fingerprint: string;
+            /** Generator */
+            generator?: string | null;
+            /** Baseline Generator */
+            baseline_generator?: string | null;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
+        /**
+         * HostDriftOverview
+         * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
+         */
+        HostDriftOverview: {
+            /** Broken */
+            broken: components["schemas"]["HostDriftEntry"][];
+            /** Updated */
+            updated: components["schemas"]["HostDriftEntry"][];
+            /**
+             * Checked
+             * @description Hosts waarvan de pagina gelezen kon worden.
+             */
+            checked: number;
+            /** Check Finished At */
+            check_finished_at: string | null;
         };
         /** HostHealth */
         HostHealth: {
@@ -1811,6 +2026,75 @@ export interface components {
              * @description Hosts die nooit iets krijgen (DASHBOARD_HOST, de host van PUBLIC_BASE_URL en EXCLUDED_HOSTS): de regel hoort daar niet.
              */
             excluded_hosts?: string[];
+        };
+        /** HuisstijlHost */
+        HuisstijlHost: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Action
+             * @description `create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden).
+             * @enum {string}
+             */
+            action: "create" | "update" | "unchanged" | "skip";
+            /**
+             * App
+             * @description Herkende app (bv. Proxmox VE), anders null.
+             */
+            app: string | null;
+            /** @description Nu; null zonder eigen koppeling. */
+            before: components["schemas"]["HuisstijlStack"] | null;
+            /** @description Met de huisstijl; null bij `skip`. */
+            after: components["schemas"]["HuisstijlStack"] | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** HuisstijlPlan */
+        HuisstijlPlan: {
+            /**
+             * Applied
+             * @description True als de wijzigingen zijn doorgevoerd.
+             */
+            applied: boolean;
+            /**
+             * Hosts
+             * @description `*` eerst, dan op naam.
+             */
+            hosts: components["schemas"]["HuisstijlHost"][];
+            /**
+             * Publish
+             * @description Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd).
+             */
+            publish: string[];
+            /**
+             * Missing
+             * @description Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt.
+             */
+            missing: string[];
+        };
+        /**
+         * HuisstijlRequest
+         * @description Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts.
+         */
+        HuisstijlRequest: {
+            /**
+             * Apply
+             * @description False: alleen tonen wat er zou veranderen (droge run). True: toepassen.
+             * @default false
+             */
+            apply: boolean;
+            /**
+             * Hostnames
+             * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HuisstijlStack */
+        HuisstijlStack: {
+            /** Styles */
+            styles: string[];
+            /** Scripts */
+            scripts: string[];
         };
         /** ImportedTheme */
         ImportedTheme: {
@@ -2307,6 +2591,46 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** SnapshotAnalysis */
+        SnapshotAnalysis: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Hostname */
+            hostname: string;
+            /** Frameworks */
+            frameworks: string[];
+            /** Class Count */
+            class_count: number;
+            /** Id Count */
+            id_count: number;
+            /** Variable Count */
+            variable_count: number;
+            /**
+             * Classes
+             * @description Meest gebruikte classes (top 60).
+             */
+            classes: components["schemas"]["AnalysisItem"][];
+            /**
+             * Ids
+             * @description Id's (top 30).
+             */
+            ids: components["schemas"]["AnalysisItem"][];
+            /**
+             * Variables
+             * @description CSS-variabelen van de app (top 60; `count` is altijd 1).
+             */
+            variables: components["schemas"]["AnalysisItem"][];
+            /** Components */
+            components: components["schemas"]["AnalysisComponent"][];
+            /**
+             * Structure
+             * @description Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau.
+             */
+            structure: string[];
+        };
         /** SnapshotDocument */
         SnapshotDocument: {
             /**
@@ -2639,6 +2963,96 @@ export interface components {
              * @enum {string}
              */
             outcome: "created" | "new_version" | "unchanged";
+        };
+        /** UrlImportRequest */
+        UrlImportRequest: {
+            /**
+             * Url
+             * @description Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres van de app (http://192.168.114.20:8006/).
+             */
+            url: string;
+            /**
+             * Hostname
+             * @description Host van de app waar de snapshot bij hoort; anders de host uit de URL. Handig als je de app via haar LAN-adres ophaalt (langs Authentik heen).
+             */
+            hostname?: string | null;
+            /**
+             * Page
+             * @description Naam van de pagina.
+             */
+            page?: string | null;
+            /**
+             * Verify Tls
+             * @description Certificaat controleren (uit voor een zelfondertekend cert).
+             * @default true
+             */
+            verify_tls: boolean;
+        };
+        /** UrlImportResult */
+        UrlImportResult: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             * @description De snapshot om in de editor tegen te previewen.
+             */
+            snapshot_id: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Page
+             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             */
+            page: string;
+            /**
+             * Service Created
+             * @description Er is een nieuwe dienst voor de host gemaakt.
+             */
+            service_created: boolean;
+            /**
+             * Stylesheets
+             * @description Gelinkte stylesheets uit de upload.
+             */
+            stylesheets: number;
+            /**
+             * Inlined Files
+             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             */
+            inlined_files: number;
+            /**
+             * Missing Stylesheets
+             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             */
+            missing_stylesheets: string[];
+            /**
+             * Detected Url
+             * @description Adres van de pagina, als het erin staat.
+             */
+            detected_url: string | null;
+            /**
+             * Final Url
+             * @description Waar de server na redirects uitkwam.
+             */
+            final_url: string;
+            /**
+             * Redirected
+             * @description De pagina stuurde door naar een andere host.
+             */
+            redirected: boolean;
+            /**
+             * Login Page
+             * @description Doorgestuurd naar wat op een loginpagina lijkt (bv. Authentik): de snapshot toont dan die login, niet de app.
+             */
+            login_page: boolean;
+            /**
+             * Failed Stylesheets
+             * @description Stylesheets die niet op te halen waren.
+             */
+            failed_stylesheets: string[];
         };
         /** UserRef */
         UserRef: {
@@ -4886,6 +5300,77 @@ export interface operations {
             };
         };
     };
+    hosts_drift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftOverview"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_drift_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostDriftAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostDriftAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     hosts_forget_seen: {
         parameters: {
             query?: never;
@@ -4971,6 +5456,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HostBulkResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_huisstijl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuisstijlRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuisstijlPlan"];
                 };
             };
             /** @description Validation Error */
@@ -5270,6 +5797,48 @@ export interface operations {
             };
         };
     };
+    pages_import_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UrlImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlImportResult"];
+                };
+            };
+            /** @description URL niet op te halen of geweigerd */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     services_list: {
         parameters: {
             query?: never;
@@ -5372,6 +5941,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotAnalysis"];
+                };
             };
             /** @description Niet gevonden */
             404: {

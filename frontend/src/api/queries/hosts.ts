@@ -12,10 +12,13 @@ import type {
   HostBulkRequest,
   HostBulkResult,
   HostCheckStarted,
+  HostDriftAccepted,
   HostHealthOverview,
   HostImportRequest,
   HostImportResult,
   HostOptions,
+  HuisstijlPlan,
+  HuisstijlRequest,
 } from "../types";
 import { hostKeys } from "./keys";
 import type { QueryHookOptions } from "./options";
@@ -79,6 +82,11 @@ export async function startHostCheck(): Promise<HostCheckStarted> {
   return data;
 }
 
+export async function acceptDrift(hostnames: string[] | null): Promise<HostDriftAccepted> {
+  const { data } = await send(api.POST("/api/v1/hosts/drift/accept", { body: { hostnames } }));
+  return data;
+}
+
 export async function forgetSeenHost(hostname: string): Promise<void> {
   await send(api.DELETE("/api/v1/hosts/seen/{hostname}", { params: { path: { hostname } } }));
 }
@@ -89,6 +97,11 @@ export async function forgetAllSeenHosts(): Promise<void> {
 
 export async function bulkHosts(body: HostBulkRequest): Promise<HostBulkResult> {
   const { data } = await send(api.POST("/api/v1/hosts/bulk", { body }));
+  return data;
+}
+
+export async function huisstijlHosts(body: HuisstijlRequest): Promise<HuisstijlPlan> {
+  const { data } = await send(api.POST("/api/v1/hosts/huisstijl", { body }));
   return data;
 }
 
@@ -179,6 +192,18 @@ export function useStartHostCheck() {
   });
 }
 
+/**
+ * `POST /hosts/drift/accept`: de huidige pagina wordt de nieuwe basis van de thema-controle
+ * (na het thema bijgewerkt te hebben, of als de melding vals was).
+ */
+export function useAcceptDrift() {
+  const queryClient = useQueryClient();
+  return useMutation<HostDriftAccepted, ApiError, string[] | null>({
+    mutationFn: acceptDrift,
+    onSettled: () => refreshHealth(queryClient),
+  });
+}
+
 /** `DELETE /hosts/seen/{hostname}`: de host verdwijnt uit "laatst geladen". */
 export function useForgetSeenHost() {
   const queryClient = useQueryClient();
@@ -217,6 +242,20 @@ export function useBulkHosts() {
   return useMutation<HostBulkResult, ApiError, HostBulkRequest>({
     mutationFn: bulkHosts,
     onSuccess: () => refreshHosts(queryClient),
+  });
+}
+
+/**
+ * `POST /hosts/huisstijl`: zonder `apply` een droge run (verandert niets), met `apply` de
+ * huisstijl op de gekozen hosts zetten en ontbrekende thema's uit de repo publiceren.
+ */
+export function useHuisstijlHosts() {
+  const queryClient = useQueryClient();
+  return useMutation<HuisstijlPlan, ApiError, HuisstijlRequest>({
+    mutationFn: huisstijlHosts,
+    onSuccess: (plan) => {
+      if (plan.applied) refreshHosts(queryClient);
+    },
   });
 }
 
