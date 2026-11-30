@@ -4,6 +4,21 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 7 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 65 | `<meta http-equiv="refresh">`, `<base>`, `<iframe>`, `<object>` en `<embed>` uit aangeleverde en geüploade pagina's | cssthema | security | ◐ deze PR |
+| 66 | `GET /api/v1/services?source=clusterforge&changed_since=…` voor scripts en Zabbix | cssthema | feature | ☐ |
+| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ☐ |
+| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ☐ |
+| 69 | Docs: "Thema nakijken na een app-update" stap voor stap | cssthema | docs | ☐ |
+| 70 | Een pagina die blijft falen trager opnieuw proberen (30 min, 1 u, 2 u … tot 6 u) | ClusterForge | performance | ☐ |
+| 71 | Tonen welke hosts wachten op een nieuwere agent (onder protocol 58) | ClusterForge | ops | ☐ |
+| 72 | Waarschuwen als de key over gewoon http naar een publiek adres zou gaan | ClusterForge | security | ☐ |
+| 73 | Test: een volledige ronde (`SyncCssthema`) met nep-NPM, nep-agent en nep-cssthema | ClusterForge | tests | ☐ |
+| 74 | Docs: cssthema-paginas.md bijwerken voor rondes 6-7 | ClusterForge | docs | ☐ |
+
 ## Ronde 6 (1/12 nacht)
 
 | # | Punt | Repo | Soort | Status |

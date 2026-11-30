@@ -73,6 +73,12 @@ HTML_SUFFIXES = (".html", ".htm", ".xhtml")
 
 _SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
 _LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
+# Wat de preview naar een andere pagina of het netwerk kan sturen: doorsturen, een andere basis
+# voor relatieve links, en ingebedde pagina's of plugins.
+_REFRESH_RE = re.compile(r"""<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>""", re.I)
+_BASE_TAG_RE = re.compile(r"<base\b[^>]*>", re.I)
+_EMBED_BLOCK_RE = re.compile(r"<(iframe|object|frameset)\b.*?</\1\s*>", re.I | re.S)
+_EMBED_TAG_RE = re.compile(r"</?(?:iframe|object|embed|frame|frameset)\b[^>]*>", re.I)
 # Een starttag; `on*`-handlers en `javascript:`-links gaan eruit, zodat de bewaarde HTML ook
 # buiten de preview (met zijn CSP) geen code meer draagt.
 _OPEN_TAG_RE = re.compile(r"<[A-Za-z][^<>]*>")
@@ -337,13 +343,17 @@ def _srcset(value: str, base_dir: str, files: _Files) -> str:
 
 
 def _strip_code(html: str) -> str:
-    """Scripts, `on*`-handlers en `javascript:`-links eruit; de opmaak blijft."""
+    """Scripts, `on*`-handlers, `javascript:`-links, doorsturen, `<base>` en ingebedde pagina's
+    eruit; de opmaak blijft."""
 
     def clean(match: re.Match[str]) -> str:
         tag = _HANDLER_ATTR_RE.sub("", match.group(0))
         return _JS_URL_ATTR_RE.sub(lambda m: f'{m.group(1)}"#"', tag)
 
-    return _OPEN_TAG_RE.sub(clean, _SCRIPT_RE.sub("", html))
+    html = _SCRIPT_RE.sub("", html)
+    html = _EMBED_TAG_RE.sub("", _EMBED_BLOCK_RE.sub("", html))
+    html = _BASE_TAG_RE.sub("", _REFRESH_RE.sub("", html))
+    return _OPEN_TAG_RE.sub(clean, html)
 
 
 def _rewrite_html(
