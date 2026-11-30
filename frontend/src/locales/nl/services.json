@@ -60,6 +60,7 @@
   "filterAll": "Alle",
   "filterWith": "Met snapshot",
   "filterWithout": "Zonder snapshot",
+  "filterClusterforge": "Van ClusterForge",
   "refresh": "Vernieuwen",
   "loading": "Services laden…",
   "loadError": "De services konden niet geladen worden",
@@ -138,7 +139,10 @@
   "pageResult": "Snapshot {page} van {host}: {sheets} stylesheet(s) en {files} afbeelding(en)/font(s) meegenomen.",
   "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):",
   "agentHint": "Automatisch aangeleverd door de ClusterForge-agent op node {node} (cluster {cluster}), pad {path}. Bij een update van de app volgt een nieuwe snapshot.",
+  "agentChanged": "pagina veranderd {time}",
   "agentChecked": "ClusterForge controleerde {time}",
+  "agentStale": "niet meer gezien",
+  "agentStaleHint": "ClusterForge controleerde deze pagina al meer dan drie dagen niet. De app staat niet meer in NPM, de koppeling staat uit of de agent bereikt cssthema niet. Kijk in ClusterForge bij Publicatie → Pagina's naar cssthema.",
   "urlTitle": "Pagina via URL importeren",
   "urlIntro": "De server haalt de pagina op met haar CSS, afbeeldingen en fonts (geen scripts) en maakt er een snapshot van, met een analyse van classes, id's, variabelen en componenten. Zit de app achter Authentik, gebruik dan haar LAN-adres (bv. http://192.168.114.20:8006/) en vul de hostnaam in, anders krijg je de loginpagina. Apps die alles met JavaScript opbouwen tonen hier alleen hun lege begin: gebruik daarvoor vastleggen.py of Pagina uploaden.",
   "urlLabel": "URL van de pagina",
@@ -150,6 +154,12 @@
   "urlBusy": "Ophalen…",
   "urlLogin": "Let op: de server werd doorgestuurd naar {url}, dat lijkt een loginpagina. Gebruik het LAN-adres van de app.",
   "urlFailed": "Niet op te halen:",
-
-  "appDetected": "Herkende app (uit de pagina)"
+  "appDetected": "Herkende app (uit de pagina)",
+  "changes": "Wat veranderde",
+  "changesHint": "De CSS van deze pagina naast die van de vorige versie (na een app-update)",
+  "changesTitle": "Wat veranderde: {name} · {page}",
+  "changesSummary": "Versie {from} → {to}: {added} regels erbij, {removed} weg",
+  "changesLabel": "CSS-verschil met de vorige versie",
+  "changesNone": "De CSS is niet veranderd; alleen de HTML.",
+  "changesTruncated": "Het verschil is groot en hier afgekapt."
 }
