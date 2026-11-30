@@ -118,6 +118,8 @@
   "errorAuthExpired": "Your login has expired: reload the page to log in again.",
   "errorCsrf": "Refused: changes can only be made from the dashboard itself, not from another page.",
   "errorProxyRequired": "Refused: this device is not in TRUSTED_PROXIES. Put your PC's network there (dashboard on the LAN) or the IP of Nginx Proxy Manager (dashboard through your domain).",
+  "pageChanged": "page changed",
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor.",
   "shotBefore": "before",
   "shotAfter": "after",
   "shotAlt": "Screenshot {shot} of {name}",
@@ -165,7 +167,5 @@
   "selectedCount_other": "{count} selected",
   "selectVisibleDirty": "All visible drafts",
   "selectClear": "Clear selection",
-  "bulkSelected": "Bulk action on selection",
-  "pageChanged": "page changed",
-  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
+  "bulkSelected": "Bulk action on selection"
 }
