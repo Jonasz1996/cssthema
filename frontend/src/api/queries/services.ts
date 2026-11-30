@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, multipart, send, shouldRetry, type ApiError } from "../client";
 import type {
+  AgentCleanupResult,
   CaptureImportResult,
   PageUploadResult,
   ServiceSummary,
@@ -90,6 +91,12 @@ export async function uploadPage({
 /** Een pagina via haar URL laten ophalen door de server (HTML, CSS, afbeeldingen; geen scripts). */
 export async function importUrl(body: UrlImportRequest): Promise<UrlImportResult> {
   const { data } = await send(api.POST("/api/v1/pages/url", { body }));
+  return data;
+}
+
+/** Agent-snapshots die ClusterForge `days` dagen niet meer zag, weg (met lege diensten). */
+export async function cleanupAgentSnapshots(days: number): Promise<AgentCleanupResult> {
+  const { data } = await send(api.POST("/api/v1/services/agent-cleanup", { body: { days } }));
   return data;
 }
 
@@ -198,6 +205,14 @@ export function useDeleteService() {
       queryClient.setQueryData<ServiceSummary[]>(serviceKeys.list(), (old) =>
         old?.filter((service) => service.id !== id),
       ),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.list() }),
+  });
+}
+
+export function useAgentCleanup() {
+  const queryClient = useQueryClient();
+  return useMutation<AgentCleanupResult, ApiError, number>({
+    mutationFn: cleanupAgentSnapshots,
     onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.list() }),
   });
 }

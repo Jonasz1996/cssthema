@@ -3622,6 +3622,57 @@
         }
       }
     },
+    "/api/v1/services/agent-cleanup": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Agent-snapshots die ClusterForge al lang niet meer zag opruimen",
+        "operationId": "services_agent_cleanup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentCleanupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentCleanupResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/services/{service_id}": {
       "delete": {
         "tags": [
@@ -4550,6 +4601,41 @@
   },
   "components": {
     "schemas": {
+      "AgentCleanupRequest": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 7.0,
+            "title": "Days",
+            "description": "Niet meer gezien door ClusterForge sinds.",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "AgentCleanupRequest"
+      },
+      "AgentCleanupResult": {
+        "properties": {
+          "snapshots": {
+            "type": "integer",
+            "title": "Snapshots",
+            "description": "Verwijderde snapshots (met hun vorige versies)."
+          },
+          "services": {
+            "type": "integer",
+            "title": "Services",
+            "description": "Diensten die daarna leeg waren en ook weg zijn."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshots",
+          "services"
+        ],
+        "title": "AgentCleanupResult",
+        "description": "Wat het opruimen van oude agent-snapshots weghaalde."
+      },
       "AgentSnapshotResult": {
         "properties": {
           "snapshot_id": {

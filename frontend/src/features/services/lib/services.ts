@@ -39,6 +39,23 @@ export function fromClusterforge(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.agent != null);
 }
 
+/** Opruimen haalt agent-pagina's weg die ClusterForge zo lang niet meer zag (zie backend). */
+export const AGENT_CLEANUP_DAYS = 30;
+
+/** Diensten met een ClusterForge-pagina die al `AGENT_CLEANUP_DAYS` niet meer gezien is. */
+export function cleanupCandidates(
+  services: readonly ServiceSummary[],
+  now: number = Date.now(),
+): ServiceSummary[] {
+  const limit = AGENT_CLEANUP_DAYS * 24 * 60 * 60 * 1000;
+  return services.filter((service) =>
+    service.snapshots.some((snapshot) => {
+      const at = snapshot.agent?.checked_at ? Date.parse(snapshot.agent.checked_at) : NaN;
+      return Number.isFinite(at) && now - at > limit;
+    }),
+  );
+}
+
 /** Na zoveel tijd zonder controle door ClusterForge geldt een dienst als "niet meer gezien". */
 export const AGENT_STALE_MS = 3 * 24 * 60 * 60 * 1000;
 

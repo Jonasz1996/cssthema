@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from tests.integration.api_helpers import Api
 
@@ -320,3 +322,36 @@ async def test_agent_snapshot_keeps_no_handlers_or_javascript_links(api: Api) ->
     assert 'href="#" class="knop"' in body
     assert 'href="/gewoon"' in body and 'class="kaart"' in body
     assert 'alt="onerror=bewaard"' in body
+
+
+async def _age(engine: AsyncEngine, hostname: str) -> None:
+    """Laat ClusterForge deze host lang geleden voor het laatst gezien hebben."""
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE dom_snapshots d SET capture_info = jsonb_set(d.capture_info, "
+                "'{agent,gecontroleerd}', '\"2020-01-01T00:00:00+00:00\"') "
+                "FROM services s WHERE s.id = d.service_id AND s.base_url LIKE :url"
+            ),
+            {"url": f"%{hostname}%"},
+        )
+
+
+async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: AsyncEngine) -> None:
+    old, fresh = host(), host()
+    await push(api, old, agent_zip())
+    await push(api, old, agent_zip(".kaart{color:blue}"))  # met een -vorige
+    await push(api, fresh, agent_zip())
+    await _age(engine, old)
+
+    response = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["snapshots"] >= 2 and result["services"] >= 1
+    names = {s["hostname"] for s in (await api.client.get("/api/v1/services")).json()}
+    assert old not in names and fresh in names
+
+    again = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
+    assert again.json() == {"snapshots": 0, "services": 0}
+    too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
+    assert too_short.status_code == 422

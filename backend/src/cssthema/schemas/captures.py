@@ -113,6 +113,19 @@ class SnapshotChanges(BaseModel):
     )
 
 
+class AgentCleanupRequest(BaseModel):
+    days: int = Field(
+        default=30, ge=7, le=3650, description="Niet meer gezien door ClusterForge sinds."
+    )
+
+
+class AgentCleanupResult(BaseModel):
+    """Wat het opruimen van oude agent-snapshots weghaalde."""
+
+    snapshots: int = Field(description="Verwijderde snapshots (met hun vorige versies).")
+    services: int = Field(description="Diensten die daarna leeg waren en ook weg zijn.")
+
+
 class PageUploadResult(BaseModel):
     snapshot_id: uuid.UUID = Field(description="De snapshot om in de editor tegen te previewen.")
     service_id: uuid.UUID
