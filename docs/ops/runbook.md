@@ -122,6 +122,11 @@ Nodig: een back-upmap van `cssthema-backup` (in `BACKUP_DIR`, of uit een vzdump 
 4. Heeft de nieuwe LXC een ander IP, zet het dan in NPM bij het CSS-domein (poort 80).
 5. Controle: `cssthema-backup controleren` en Dashboard → Hosts → *Alles controleren*.
 
+Geen back-upmap meer, maar wel een download van **Thema's › Alles exporteren**
+(`cssthema-alle-themas-<datum>.zip`)? Installeer cssthema opnieuw en kies die zip bij
+**Import › Uploaden**: elk thema komt terug met al zijn versies (hosts, scripts en accounts
+zitten er niet in; die staan alleen in de back-up van `cssthema-backup`).
+
 ## 7. De schijf loopt vol
 
 ```bash

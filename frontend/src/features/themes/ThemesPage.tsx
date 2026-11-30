@@ -4,7 +4,7 @@ import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
 import { useServices } from "@/api/queries/services";
 import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
-import { useThemesInfinite } from "@/api/queries/themes";
+import { exportAllThemes, useThemesInfinite } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import {
@@ -142,6 +142,7 @@ export function ThemesPage() {
   const [selecting, setSelecting] = useState(false);
   const [selection, setSelection] = useState<Map<string, number>>(() => new Map());
   const [bulkScope, setBulkScope] = useState<BulkScope | undefined>(undefined);
+  const [exportingAll, setExportingAll] = useState(false);
   const resultsRef = useRef<HTMLElement>(null);
   const resultsTitleId = useId();
   const newOpen = params.get("new") === "1";
@@ -245,6 +246,21 @@ export function ThemesPage() {
             <Button variant="alt" onClick={() => setBulkScope(null)}>
               <span aria-hidden>🧹</span>
               {t("themes.bulkOpen")}
+            </Button>
+            <Button
+              variant="alt"
+              title={t("themes.exportAllHint")}
+              disabled={exportingAll}
+              aria-busy={exportingAll || undefined}
+              onClick={() => {
+                setExportingAll(true);
+                exportAllThemes()
+                  .catch((failure: unknown) => toast.err(errorText(failure, i18n)))
+                  .finally(() => setExportingAll(false));
+              }}
+            >
+              <span aria-hidden>📦</span>
+              {t(exportingAll ? "themes.exportAllBusy" : "themes.exportAll")}
             </Button>
           </>
         }

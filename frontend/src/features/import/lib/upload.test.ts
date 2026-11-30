@@ -50,8 +50,11 @@ describe("uploadKind / uploadProblem", () => {
   it("meldt verkeerd type, leeg bestand en te grote bundel", () => {
     expect(uploadProblem({ name: "a.txt", size: 10 })).toBe("type");
     expect(uploadProblem({ name: "a.css", size: 0 })).toBe("empty");
-    expect(uploadProblem({ name: "a.zip", size: MAX_BUNDLE_BYTES + 1 })).toBe("tooLarge");
-    expect(uploadProblem({ name: "a.zip", size: MAX_BUNDLE_BYTES })).toBeNull();
+    expect(uploadProblem({ name: "a.cssthema.zip", size: MAX_BUNDLE_BYTES + 1 })).toBe("tooLarge");
+    expect(uploadProblem({ name: "a.cssthema.zip", size: MAX_BUNDLE_BYTES })).toBeNull();
+    // Een gewone zip pakt de browser uit (bv. "alle thema's"): die mag groter zijn.
+    expect(uploadProblem({ name: "a.zip", size: MAX_BUNDLE_BYTES + 1 })).toBeNull();
+    expect(uploadProblem({ name: "a.zip", size: 128 * 1024 * 1024 + 1 })).toBe("tooLarge");
     // De CSS-limiet kent alleen de server.
     expect(uploadProblem({ name: "a.css", size: MAX_BUNDLE_BYTES + 1 })).toBeNull();
   });
@@ -107,6 +110,22 @@ describe("needsUnpacking / unpackUpload", () => {
     expect(await result.files[0]!.text()).toBe("x{}");
     expect(new Date(result.files[0]!.lastModified).getFullYear()).toBe(2026);
     expect(result.skipped).toEqual(["notities.md"]);
+  });
+
+  it("alle thema's (B13): elke .cssthema.zip in de zip wordt een eigen upload", async () => {
+    const inner = await zipFile("x.cssthema.zip", [{ name: "manifest.json", data: "{}" }]);
+    const bytes = new Uint8Array(await inner.arrayBuffer());
+    const zip = await zipFile("cssthema-alle-themas-20261130-1800.zip", [
+      { name: "grafana-nord.cssthema.zip", data: bytes },
+      { name: "proxmox.cssthema.zip", data: bytes },
+    ]);
+    const result = await unpackUpload(zip);
+    if (result.kind !== "files") throw new Error(result.kind);
+    expect(result.files.map((f) => [f.name, f.type, f.size])).toEqual([
+      ["grafana-nord.cssthema.zip", "application/zip", bytes.length],
+      ["proxmox.cssthema.zip", "application/zip", bytes.length],
+    ]);
+    expect(result.files.every((f) => uploadKind(f.name) === "bundle")).toBe(true);
   });
 
   it("twee bestanden met dezelfde naam in verschillende mappen blijven allebei", async () => {

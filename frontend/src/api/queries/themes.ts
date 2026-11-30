@@ -156,6 +156,16 @@ export interface ExportThemeInput {
   save?: boolean;
 }
 
+/** Alle thema's als zip, één `.cssthema.zip` per thema (B13); terugzetten via Import › Uploaden. */
+export async function exportAllThemes(): Promise<DownloadedFile> {
+  const file = await sendDownload(
+    api.GET("/api/v1/themes/export-all", { parseAs: "blob" }),
+    "cssthema-alle-themas.zip",
+  );
+  saveBlob(file.blob, file.filename);
+  return file;
+}
+
 export async function exportTheme({
   themeId,
   format = "css",

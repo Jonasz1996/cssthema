@@ -41,7 +41,9 @@ export function uploadProblem(file: Pick<File, "name" | "size">): UploadProblem 
   const kind = uploadKind(file.name);
   if (kind === "unsupported") return "type";
   if (file.size === 0) return "empty";
-  if (kind === "bundle" && file.size > MAX_BUNDLE_BYTES) return "tooLarge";
+  // Een zip die de browser uitpakt (bv. "alle thema's"), mag groter zijn dan één bundel.
+  const limit = needsUnpacking(file.name) ? ZIP_LIMITS.maxTotalBytes : MAX_BUNDLE_BYTES;
+  if (kind === "bundle" && file.size > limit) return "tooLarge";
   if (kind === "script" && file.size > MAX_SCRIPT_BYTES) return "scriptTooLarge";
   return null;
 }
@@ -104,7 +106,7 @@ function ignoredPath(parts: readonly string[]): boolean {
  * er mis is.
  */
 export async function unpackUpload(file: File, limits: ZipLimits = ZIP_LIMITS): Promise<Unpacked> {
-  if (file.size === 0 || file.size > MAX_BUNDLE_BYTES) return { kind: "keep" };
+  if (file.size === 0 || file.size > limits.maxTotalBytes) return { kind: "keep" };
   try {
     const archive = openZip(await file.arrayBuffer(), limits);
     const names = new Set(archive.entries.map((entry) => entry.name));
@@ -123,6 +125,17 @@ export async function unpackUpload(file: File, limits: ZipLimits = ZIP_LIMITS): 
       const parts = entry.name.split("/");
       if (ignoredPath(parts)) continue;
       const base = parts[parts.length - 1] ?? "";
+      // "Alle thema's exporteren" (B13): een zip met een .cssthema.zip per thema.
+      if (base.toLowerCase().endsWith(".cssthema.zip")) {
+        const data = await archive.read(entry);
+        files.push(
+          new File([data], base, {
+            type: "application/zip",
+            lastModified: entry.lastModified || file.lastModified,
+          }),
+        );
+        continue;
+      }
       const kind = uploadKind(base);
       if (kind !== "css" && kind !== "script") {
         skipped.push(entry.name);

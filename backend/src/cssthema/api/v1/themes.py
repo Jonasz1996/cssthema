@@ -248,6 +248,23 @@ async def bulk_drafts(data: BulkDraftRequest, ctx: Ctx) -> BulkDraftResult:
 # --- één thema ----------------------------------------------------------------------------
 
 
+@router.get(
+    "/export-all",
+    response_class=Response,
+    operation_id="themes_export_all",
+    summary="Alle thema's als zip (één .cssthema.zip per thema, met alle versies)",
+    responses={
+        200: {
+            "description": "Download (`Content-Disposition: attachment`)",
+            "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
+async def export_all_themes(ctx: Ctx) -> Response:
+    filename, data = await import_export.export_all(ctx)
+    return _download(data, filename, "application/zip")
+
+
 @router.get("/{theme_id}", response_model=Theme, operation_id="themes_get", responses=_NOT_FOUND)
 async def get_theme(theme_id: uuid.UUID, ctx: Ctx, response: Response) -> Theme:
     theme = await theme_service.get_theme(ctx, theme_id)

@@ -972,6 +972,38 @@
         }
       }
     },
+    "/api/v1/themes/export-all": {
+      "get": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "Alle thema's als zip (één .cssthema.zip per thema, met alle versies)",
+        "operationId": "themes_export_all",
+        "responses": {
+          "200": {
+            "description": "Download (`Content-Disposition: attachment`)",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}": {
       "get": {
         "tags": [
