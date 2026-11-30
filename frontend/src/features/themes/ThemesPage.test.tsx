@@ -327,7 +327,26 @@ describe("ThemesPage", () => {
     renderPage(<ThemesPage />, { path: "/themes?status=dirty", server: api });
     await screen.findByRole("heading", { name: "Vuil" });
     expect(cards()).toEqual(["vuil"]);
-    expect(api.callsTo("GET", "/api/v1/themes")).toHaveLength(2);
+    // De lijst zelf: twee pagina's (de tagfilter vraagt apart 200 thema's op, R13-3).
+    const pages = api
+      .callsTo("GET", "/api/v1/themes")
+      .filter((call) => call.url.searchParams.get("limit") !== "200");
+    expect(pages).toHaveLength(2);
+  });
+
+  it("toont alle tags met hun aantal in een keuzelijst (R13-3)", async () => {
+    const tagged = [
+      makeTheme({ id: testId(500), slug: "a", name: "A", tags: ["media"] }),
+      makeTheme({ id: testId(501), slug: "b", name: "B", tags: ["media", "auth"] }),
+    ];
+    const { router } = renderPage(<ThemesPage />, {
+      path: "/themes",
+      server: server().on("GET", "/api/v1/themes", () => page(tagged)),
+    });
+    const select = await screen.findByRole("combobox", { name: "Filter op tag" });
+    expect(within(select).getByRole("option", { name: "#media (2)" })).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: "auth" } });
+    await waitFor(() => expect(currentUrl(router)).toBe("/themes?tag=auth"));
   });
 
   it("lege lijst: uitnodiging om te maken of te importeren; met filters: filters wissen", async () => {

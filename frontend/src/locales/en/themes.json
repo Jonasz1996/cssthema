@@ -202,5 +202,7 @@
   "sortSize": "Largest first",
   "updatedAgoBy": "changed {time} by {name}",
   "mine": "Changed by me",
-  "mineHint": "Only themes whose draft you changed last."
+  "mineHint": "Only themes whose draft you changed last.",
+  "filterTag": "Filter by tag",
+  "allTags": "All tags"
 }

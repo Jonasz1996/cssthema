@@ -202,5 +202,7 @@
   "sortSize": "Grootste eerst",
   "updatedAgoBy": "gewijzigd {time} door {name}",
   "mine": "Door mij gewijzigd",
-  "mineHint": "Alleen thema's waarvan jij de draft het laatst wijzigde."
+  "mineHint": "Alleen thema's waarvan jij de draft het laatst wijzigde.",
+  "filterTag": "Filter op tag",
+  "allTags": "Alle tags"
 }
