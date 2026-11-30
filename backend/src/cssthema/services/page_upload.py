@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
-from sqlalchemy import delete, insert, literal, select
+from sqlalchemy import delete, func, insert, literal, select
 
 from cssthema.db.models import Asset, DomSnapshot, Service, SnapshotSelector
 from cssthema.db.models.enums import PageKind, SnapshotOrigin
@@ -44,7 +44,7 @@ from cssthema.services.capture_import import (
     _upsert_service,
 )
 from cssthema.services.context import ServiceContext
-from cssthema.services.errors import InvalidInputError
+from cssthema.services.errors import InvalidInputError, StateConflictError
 
 log = get_logger(__name__)
 
@@ -73,6 +73,20 @@ HTML_SUFFIXES = (".html", ".htm", ".xhtml")
 
 _SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
 _LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
+# Wat de preview naar een andere pagina of het netwerk kan sturen: doorsturen, een andere basis
+# voor relatieve links, en ingebedde pagina's of plugins.
+_REFRESH_RE = re.compile(r"""<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>""", re.I)
+_BASE_TAG_RE = re.compile(r"<base\b[^>]*>", re.I)
+_EMBED_BLOCK_RE = re.compile(r"<(iframe|object|frameset)\b.*?</\1\s*>", re.I | re.S)
+_EMBED_TAG_RE = re.compile(r"</?(?:iframe|object|embed|frame|frameset)\b[^>]*>", re.I)
+# Een starttag; `on*`-handlers en `javascript:`-links gaan eruit, zodat de bewaarde HTML ook
+# buiten de preview (met zijn CSP) geen code meer draagt.
+_OPEN_TAG_RE = re.compile(r"<[A-Za-z][^<>]*>")
+_HANDLER_ATTR_RE = re.compile(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)""", re.I)
+_JS_URL_ATTR_RE = re.compile(
+    r"""(\s(?:href|src|action|formaction|xlink:href)\s*=\s*)(["']?)\s*javascript:[^"'>]*\2""",
+    re.I,
+)
 _STYLE_BLOCK_RE = re.compile(r"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
 _ATTR_RE = re.compile(r"""([^\s"'<>/=]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
 # Attributen buiten `<style>`; `href` alleen als het naar een afbeelding wijst (SVG `<image>`,
@@ -103,11 +117,31 @@ _PAGE_CLEAN_RE = re.compile(r"[^a-z0-9-]+")
 
 
 AGENT_SOURCE = "clusterforge"
+# Zoveel pagina's mag een agent per dienst aanleveren (start, extra paden, paden per host).
+MAX_AGENT_PAGES = 20
 AGENT_FIELDS = ("app", "app_versie", "node", "cluster", "pad")
 
 
 def _agent_info(agent: dict[str, str]) -> dict[str, str]:
     return {k: _text(agent[k])[:120] for k in AGENT_FIELDS if agent.get(k)}
+
+
+async def _check_agent_page_limit(ctx: ServiceContext, service: Service, host: str) -> None:
+    """Een nieuwe agent-pagina weigeren als de dienst er al `MAX_AGENT_PAGES` heeft."""
+    page = DomSnapshot.capture_info["pagina"].astext
+    count = await ctx.session.scalar(
+        select(func.count(func.distinct(page))).where(
+            DomSnapshot.service_id == service.id,
+            DomSnapshot.capture_info["bron"].astext == AGENT_SOURCE,
+            ~page.endswith(PREVIOUS_SUFFIX),
+        )
+    )
+    if (count or 0) >= MAX_AGENT_PAGES:
+        raise StateConflictError(
+            "Te veel pagina's voor deze host",
+            detail=f"{host} heeft al {MAX_AGENT_PAGES} pagina's van ClusterForge. Haal paden "
+            "weg in ClusterForge (Publicatie → cssthema) of ruim oude pagina's op in Services.",
+        )
 
 
 def _invalid(message: str) -> InvalidInputError:
@@ -308,6 +342,20 @@ def _srcset(value: str, base_dir: str, files: _Files) -> str:
     return ", ".join(candidates)
 
 
+def _strip_code(html: str) -> str:
+    """Scripts, `on*`-handlers, `javascript:`-links, doorsturen, `<base>` en ingebedde pagina's
+    eruit; de opmaak blijft."""
+
+    def clean(match: re.Match[str]) -> str:
+        tag = _HANDLER_ATTR_RE.sub("", match.group(0))
+        return _JS_URL_ATTR_RE.sub(lambda m: f'{m.group(1)}"#"', tag)
+
+    html = _SCRIPT_RE.sub("", html)
+    html = _EMBED_TAG_RE.sub("", _EMBED_BLOCK_RE.sub("", html))
+    html = _BASE_TAG_RE.sub("", _REFRESH_RE.sub("", html))
+    return _OPEN_TAG_RE.sub(clean, html)
+
+
 def _rewrite_html(
     html: str, base_dir: str, files: _Files
 ) -> tuple[str, list[tuple[str, str]], list[str]]:
@@ -316,7 +364,7 @@ def _rewrite_html(
     Geeft de HTML, de stylesheets (naam, CSS) in paginavolgorde en de CSS-links die niet in de
     upload zaten.
     """
-    html = _SCRIPT_RE.sub("", html)
+    html = _strip_code(html)
     sheets: dict[str, str] = {}
     missing: list[str] = []
 
@@ -518,6 +566,8 @@ async def store_page(
             stylesheets.append({"name": sheet_name, "asset_id": str(asset.id)})
 
         snapshot = await _previous_snapshot(ctx, service, name)
+        if agent is not None and snapshot is None:
+            await _check_agent_page_limit(ctx, service, host)
         unchanged = (
             agent is not None
             and snapshot is not None

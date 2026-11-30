@@ -39,5 +39,8 @@
   "diskLowTitle": "Schijf bijna vol",
   "diskLowLine": "{name} ({path}): nog {percent} vrij",
   "diskLowHelp": "Volle schijf = geen nieuwe versies of snapshots meer. Ruim op zoals in het runbook § 7 (back-ups, logs, CSS-cache).",
-  "diskLowAction": "Naar Systeem"
+  "diskLowAction": "Naar Systeem",
+  "kpiClusterforge": "Van ClusterForge",
+  "kpiClusterforgeSub": "pagina's bij Services",
+  "kpiClusterforgeChanged": "{n} veranderd na publicatie"
 }

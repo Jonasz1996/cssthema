@@ -39,5 +39,8 @@
   "diskLowTitle": "Disk almost full",
   "diskLowLine": "{name} ({path}): {percent} free",
   "diskLowHelp": "A full disk means no new versions or snapshots. Clean up as in the runbook § 7 (backups, logs, CSS cache).",
-  "diskLowAction": "Go to System"
+  "diskLowAction": "Go to System",
+  "kpiClusterforge": "From ClusterForge",
+  "kpiClusterforgeSub": "pages in Services",
+  "kpiClusterforgeChanged": "{n} changed after publish"
 }
