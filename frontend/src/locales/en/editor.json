@@ -280,7 +280,6 @@
   "templateAppend": "Add at the bottom",
   "templateCancel": "Cancel",
   "templateFailed": "The template could not be made",
-
   "selectorUnmatched": "{selector} matches nothing on the snapshot {snapshot}",
   "previewCompare": "Published alongside",
   "previewCompareHint": "Show the published version next to the draft, on the same page",
@@ -307,5 +306,8 @@
   "analysisVariables": "CSS variables",
   "analysisCounts": "{classes} classes, {ids} ids, {variables} variables",
   "analysisNone": "Nothing found.",
-  "previewSourceAgent": "{host} · from ClusterForge"
+  "previewSourceAgent": "{host} · from ClusterForge",
+  "analysisApp": "Detected: {name}",
+  "analysisRoots": "Good starting points:",
+  "analysisNoApp": "No known app detected."
 }
