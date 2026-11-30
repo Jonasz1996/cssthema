@@ -114,9 +114,11 @@ async def export_userstyle(
             "Thema is nog niet gepubliceerd",
             detail="Publiceer eerst; de userstyle volgt de live versie.",
         )
+    linked_domain = False
     if domain is None and theme.service_id is not None:
         service = await ctx.session.get(Service, theme.service_id)
         domain = urlsplit(service.base_url).hostname if service else None
+        linked_domain = domain is not None
     domain = (domain or "").strip().lower()
     if not domain:
         raise StateConflictError(
@@ -132,6 +134,11 @@ async def export_userstyle(
         domain=domain,
         css=version.css_compiled,
         description=theme.description,
+        # Alleen als de userstyle het domein van de gekoppelde dienst volgt (zoals de publieke
+        # `.user.css`); anders zou Stylus bij een update een ander domein binnenhalen.
+        update_url=(
+            f"{ctx.settings.public_base}/themes/{theme.slug}.user.css" if linked_domain else None
+        ),
     )
     return f"{theme.slug}.user.css", text
 

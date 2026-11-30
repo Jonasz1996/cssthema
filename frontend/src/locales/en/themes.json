@@ -165,5 +165,7 @@
   "selectedCount_other": "{count} selected",
   "selectVisibleDirty": "All visible drafts",
   "selectClear": "Clear selection",
-  "bulkSelected": "Bulk action on selection"
+  "bulkSelected": "Bulk action on selection",
+  "pageChanged": "page changed",
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }
