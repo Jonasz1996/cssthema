@@ -137,7 +137,7 @@ Alle thema's gebruiken al alleen `--alg-*`-tokens. Een variant (Nord, Dracula, C
 | D5 | **Voor/na-screenshots** in de thema browser (v0.5) | Komen uit de capture-zips of de gezondheidscheck (C3). | M |
 | D6 | **AI-voorstellen** (v0.6) — *gebouwd*: knop ✨ AI-voorstel in de preview, `POST /themes/{id}/ai-voorstel`, aan met `ANTHROPIC_API_KEY` | Claude krijgt de snapshot + screenshots van een dienst en schrijft een `alg-<app>.css` op de bestaande tokens, als concept dat je in de editor nakijkt. Zo werk ik nu ook met de hand. | L |
 | D7 | **Shadow DOM-apps** (v0.7) | Voor Home Assistant een thema-YAML op dezelfde tokens, voor Authentik de Custom CSS van het merk; userstyle-/userscript-export voor apps die geen injectie toelaten. | M |
-| D8 | **Editor-comfort** | Ctrl+K-commandopalet en Ctrl+P snel openen (stonden in het ontwerp), paletten bewerken en dupliceren, voor/na-schakelaar in de preview. | M |
+| D8 | **Editor-comfort** — *grotendeels gebouwd*: Ctrl+K commandopalet, Ctrl+P snel openen, "Zonder thema" (voor/na) in de preview; paletten bewerken staat nog open | Ctrl+K-commandopalet en Ctrl+P snel openen (stonden in het ontwerp), paletten bewerken en dupliceren, voor/na-schakelaar in de preview. | M |
 | D9 | **Kubernetes, multi-arch images, k6-loadtest** (fase 4 / v0.8) | Voor jouw opstelling (één LXC, geen Docker) weinig nut. Mijn voorstel: laten vallen of helemaal achteraan. | — |
 
 ---

@@ -1,4 +1,13 @@
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AUTH_EXPIRED, saveBlob } from "@/api/client";
 import { useDraft, useLint, useSaveDraft, useThemeUsage } from "@/api/queries/editor";
@@ -21,6 +30,8 @@ import {
   useSessionValue,
 } from "./autosave/sessions";
 import { CodeEditor, type CodeEditorHandle, type CursorPosition } from "./components/CodeEditor";
+import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
+import { QuickOpen } from "./components/QuickOpen";
 import { ConflictDialog } from "./components/ConflictDialog";
 import { EditorTabs } from "./components/EditorTabs";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -217,12 +228,22 @@ export function EditorPage() {
     [setLayout],
   );
 
+  // Ctrl+K / Ctrl+P (D8). De lijst wordt bij het openen gemaakt: de preview geeft haar eigen
+  // commando's mee, met de toestand van dat moment.
+  const [paletteItems, setPaletteItems] = useState<PaletteItem[] | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
+  const editorCommands = useRef<() => PaletteItem[]>(() => []);
+
   const runShortcut = useCallback(
     (action: EditorShortcut) => {
       // Niet als er al een dialoog openstaat: de browseractie ("Pagina opslaan als") blijft
       // wel tegengehouden, maar een tweede Ctrl+S opent niets nieuws.
       if (document.querySelector("[role=dialog][aria-modal=true]")) return;
       if (action === "publish") openPublish();
+      else if (action === "commandPalette") {
+        setPaletteItems([...editorCommands.current(), ...(previewCommands.current?.() ?? [])]);
+      } else if (action === "quickOpen") setQuickOpen(true);
       else togglePreview();
     },
     [openPublish, togglePreview],
@@ -305,6 +326,74 @@ export function EditorPage() {
     if (await copyText(theme.public_url)) toast.ok(t("editor.urlCopied"));
     else toast.err(t("editor.urlCopyFailed"));
   };
+
+  useLayoutEffect(() => {
+    editorCommands.current = () => {
+      if (!theme) return [];
+      const editable = Boolean(session) && !theme.deleted_at;
+      const { layout: current } = useEditorStore.getState();
+      return [
+        {
+          id: "publish",
+          label: t("editor.publish"),
+          hint: "Ctrl+S",
+          disabled: !editable,
+          run: openPublish,
+        },
+        {
+          id: "quick-open",
+          label: t("editor.quickOpenTitle"),
+          hint: "Ctrl+P",
+          keywords: "thema openen",
+          run: () => setQuickOpen(true),
+        },
+        {
+          id: "toggle-preview",
+          label: current.previewOpen ? t("editor.cmdHidePreview") : t("editor.cmdShowPreview"),
+          hint: "Ctrl+\\",
+          run: togglePreview,
+        },
+        {
+          id: "toggle-problems",
+          label: current.problemsOpen ? t("editor.cmdHideProblems") : t("editor.cmdShowProblems"),
+          keywords: "lint fouten waarschuwingen",
+          run: () => setLayout({ problemsOpen: !useEditorStore.getState().layout.problemsOpen }),
+        },
+        {
+          id: "toggle-explorer",
+          label: t("editor.toggleExplorer"),
+          run: () => {
+            if (narrow) setOverlayExplorerFor((open) => (open === themeId ? null : themeId));
+            else setLayout({ explorerOpen: !useEditorStore.getState().layout.explorerOpen });
+          },
+        },
+        {
+          id: "diff",
+          label: t("editor.diff"),
+          keywords: "verschil live draft",
+          run: () => void navigate(`/editor/${theme.id}/versions?from=live&to=draft`),
+        },
+        {
+          id: "versions",
+          label: t("editor.versions"),
+          keywords: "geschiedenis rollback",
+          run: () => void navigate(`/editor/${theme.id}/versions`),
+        },
+        {
+          id: "settings",
+          label: t("editor.settings"),
+          disabled: !editable,
+          run: () => setSettingsOpen(true),
+        },
+        {
+          id: "download-draft",
+          label: t("editor.downloadDraft"),
+          disabled: !session,
+          run: downloadDraft,
+        },
+      ];
+    };
+  });
 
   // --- weergave ---------------------------------------------------------------------------------
 
@@ -635,12 +724,23 @@ export function EditorPage() {
                   }
                   onPick={readOnly ? undefined : pickElement}
                   highlightSelector={highlightSelector}
+                  commandsRef={previewCommands}
                 />
               </div>
             </>
           )}
         </div>
       </div>
+
+      <CommandPalette
+        open={paletteItems !== null}
+        onClose={() => setPaletteItems(null)}
+        title={t("editor.paletteTitle")}
+        placeholder={t("editor.palettePlaceholder")}
+        items={paletteItems ?? []}
+        empty={t("editor.paletteEmpty")}
+      />
+      <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
 
       <StatusBar
         session={session}
