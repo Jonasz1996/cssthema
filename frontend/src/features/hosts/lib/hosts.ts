@@ -45,7 +45,14 @@ export function filterHosts(
   if (!q) return [...hosts];
   return hosts.filter((host) => {
     const label = isDefaultHost(host.hostname) ? defaultLabel : host.hostname;
-    return [host.hostname, label, host.note ?? ""].some((text) => text.toLowerCase().includes(q));
+    // Ook thema- en scriptnamen (R8-7): "alg-jellyfin" toont welke hosts dat thema krijgen.
+    return [
+      host.hostname,
+      label,
+      host.note ?? "",
+      ...(host.styles ?? []),
+      ...(host.scripts ?? []),
+    ].some((text) => text.toLowerCase().includes(q));
   });
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeHost, makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
 import {
+  filterHosts,
   hostsToCsv,
   BULK_CHOICES,
   brokenByUpdate,
@@ -245,5 +246,20 @@ describe("hostsToCsv", () => {
       () => undefined,
     );
     expect(csv).toContain(`"'=1+1; ""x"""`);
+  });
+});
+
+describe("filterHosts op thema en script (R8-7)", () => {
+  it("vindt hosts op de naam van een thema of script", () => {
+    const hosts = [
+      makeHost({ hostname: "jellyfin.example", styles: ["algemeen", "alg-jellyfin"], scripts: [] }),
+      makeHost({ hostname: "proxmox.example", styles: ["algemeen"], scripts: ["netwerk"] }),
+    ];
+    expect(filterHosts(hosts, "alg-jelly", "Standaard").map((h) => h.hostname)).toEqual([
+      "jellyfin.example",
+    ]);
+    expect(filterHosts(hosts, "NETWERK", "Standaard").map((h) => h.hostname)).toEqual([
+      "proxmox.example",
+    ]);
   });
 });

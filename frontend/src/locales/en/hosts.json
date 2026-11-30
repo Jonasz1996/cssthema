@@ -17,7 +17,7 @@
   "import": "Import from NPM config",
   "refresh": "Refresh",
   "search": "Search hosts",
-  "searchPlaceholder": "Search by hostname…",
+  "searchPlaceholder": "Search by host, theme, script or note…",
   "listTitle": "Host bindings",
   "summary_one": "{count} host",
   "summary_other": "{count} hosts",

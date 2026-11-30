@@ -17,7 +17,7 @@
   "import": "Importeren uit NPM-config",
   "refresh": "Vernieuwen",
   "search": "Hosts zoeken",
-  "searchPlaceholder": "Zoek op hostnaam…",
+  "searchPlaceholder": "Zoek op host, thema, script of notitie…",
   "listTitle": "Host-koppelingen",
   "summary_one": "{count} host",
   "summary_other": "{count} hosts",
