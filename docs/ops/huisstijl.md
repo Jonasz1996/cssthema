@@ -1,0 +1,65 @@
+# Runbook: huisstijl uitrollen, controleren en terugdraaien
+
+Voor de LXC van cssthema (dashboard op `http://192.168.114.154/`). Uitleg over de thema's zelf:
+[themes/huisstijl/README.md](../../themes/huisstijl/README.md).
+
+## 1. Uitrollen
+
+1. Bijwerken op de LXC (zoals altijd):
+
+   ```bash
+   git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh
+   ```
+
+2. Dashboard → *Hosts* → **Huisstijl op alle hosts**. Lees de droge run:
+   - *nieuw*: host die nog geen koppeling had (uit `themes/hosts-modules.conf`, een dienst of NPM);
+   - *aangepast*: `+naam` komt erbij, `−naam` gaat weg, en eventueel "geen script" (kluizen);
+   - "Wordt gepubliceerd uit de repo": thema's die nog niet op de server stonden;
+   - "Ontbreekt": staat nergens; upload het zelf, anders toont die host een melding in zijn bundel.
+3. **Toepassen**. Nog eens openen moet "al goed" tonen voor alles.
+4. Optioneel alle NPM-hosts erbij: *Hosts* → **Uit NPM** (inloggen met 2FA) → **Huisstijl-droge run
+   met deze hosts** → **Toepassen**.
+5. Authentik apart: plak `themes/huisstijl/hs-authentik.css` in Authentik bij *System > Brands >
+   (brand) > Custom CSS*. Het NPM-beheer met Stylus (stappen bovenaan
+   `themes/huisstijl/hs-nginx-proxy-manager.css`).
+
+## 2. Controleren
+
+- Open twee apps (bv. proxmox100 en uptimekuma) met **Ctrl+F5**. Je ziet kaarten met ronde hoeken
+  en koppen in HOOFDLETTERS.
+- Op de LXC, de bundel van één host:
+
+  ```bash
+  curl -s -H 'Host: cssthema.jbogaert.be' http://127.0.0.1/host/proxmox100.jbogaert.be.css | grep -c -- '--hs-geladen'
+  ```
+
+  `1` (of meer) betekent: de huisstijl zit in de bundel. `0`: de koppeling heeft hem niet (kijk op
+  *Hosts*). Staat er `niet gevonden` in de bundel, dan ontbreekt een thema (stap 1.2).
+- *Hosts* → **Nu controleren**: hosts met de regel blijven groen.
+
+## 3. Aanpassen voor alle apps
+
+Editor → thema `huisstijl` → de tokens bovenaan (`--hs-kaart`, `--hs-knop`, `--hs-kop` ...) →
+publiceren. Elke host krijgt het binnen een minuut (nginx-cache); Ctrl+F5 in de app.
+
+Een app-specifiek detail: thema `hs-<app>` (bv. `hs-proxmox`). Tip: de preview in de editor op de
+snapshot van die app toont de hele stapel van de host.
+
+## 4. Terugdraaien
+
+- **Eén thema**: editor → *Versies* → oudere versie → *Terugzetten* (maakt een nieuwe versie).
+- **Huisstijl overal weg**: *Hosts* → **Huisstijl op alle hosts** → **Huisstijl weer weghalen…**
+  → droge run → **Toepassen**. Haalt `huisstijl` en elke `hs-*` uit alle koppelingen; de rest
+  (modules, `alg-<app>`, scripts) blijft. Kluizen krijgen hun script niet terug (bewust).
+- **Alles van vandaag terug**: de installer maakt bij elke update een back-up
+  (`cssthema-backup lijst`, `cssthema-backup terugzetten <naam>`).
+
+## 5. Problemen
+
+| Wat je ziet | Oorzaak | Oplossing |
+|---|---|---|
+| App ongewijzigd | browsercache of de regel staat niet in die proxy host | Ctrl+F5; *Hosts* → **Uit NPM** toont *geen regel*: zet hem met `scripts/npm/regel.py` |
+| Wit vlak of onleesbare tekst in één app | selector van de app veranderd (update) | *Hosts* meldt "Thema gebroken door app-update"; pas `hs-<app>` of `alg-<app>` aan |
+| Alles traag in een grote app | iemand zette `algemeen` op die host | haal `algemeen` weg, gebruik `alg-kern` + modules (de knop doet dat nooit) |
+| Kluis toont het netwerk | script op de kluis-host | huisstijl-knop opnieuw: kluizen krijgen geen script |
+| "Inloggen bij NPM mislukt" | verkeerde code of wachtwoord | nieuwe code afwachten (30 s) en opnieuw |

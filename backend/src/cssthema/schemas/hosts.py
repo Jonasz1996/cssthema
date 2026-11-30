@@ -289,3 +289,114 @@ class HostBulkResult(BaseModel):
     skipped: list[HostBulkSkipped] = Field(
         description="Niet aangepast: geen koppeling, uitgesloten host of te veel namen."
     )
+
+
+class HuisstijlRequest(BaseModel):
+    """Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts."""
+
+    apply: bool = Field(
+        default=False,
+        description="False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
+    )
+    remove: bool = Field(
+        default=False,
+        description="True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).",
+    )
+    hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.",
+    )
+    extra_hostnames: list[str] | None = Field(
+        default=None,
+        max_length=5000,
+        description="Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).",
+    )
+
+    @field_validator("extra_hostnames")
+    @classmethod
+    def _extra(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        names: list[str] = []
+        for name in value:
+            try:
+                names.append(domain.normalize_hostname(name))
+            except ValueError:
+                continue
+        return list(dict.fromkeys(names))
+
+    @field_validator("hostnames")
+    @classmethod
+    def _hostnames(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        return list(dict.fromkeys(domain.normalize_hostname(name) for name in value))
+
+
+class HuisstijlStack(BaseModel):
+    styles: list[str]
+    scripts: list[str]
+
+
+HuisstijlAction = Literal["create", "update", "unchanged", "skip"]
+
+
+class HuisstijlHost(BaseModel):
+    hostname: str
+    action: HuisstijlAction = Field(
+        description="`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
+    )
+    app: str | None = Field(description="Herkende app (bv. Proxmox VE), anders null.")
+    before: HuisstijlStack | None = Field(description="Nu; null zonder eigen koppeling.")
+    after: HuisstijlStack | None = Field(description="Met de huisstijl; null bij `skip`.")
+    reason: str | None = None
+
+
+class HuisstijlPlan(BaseModel):
+    applied: bool = Field(description="True als de wijzigingen zijn doorgevoerd.")
+    hosts: list[HuisstijlHost] = Field(description="`*` eerst, dan op naam.")
+    publish: list[str] = Field(
+        description="Thema's en scripts die nog niet op de server staan en uit de repo "
+        "(themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd)."
+    )
+    missing: list[str] = Field(
+        description="Namen die niet op de server en niet in de repo staan: die hosts tonen een "
+        "melding in hun bundel tot je ze uploadt."
+    )
+
+
+class NpmFetchRequest(BaseModel):
+    """Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard."""
+
+    base_url: str = Field(
+        max_length=300,
+        examples=["http://192.168.1.10:81"],
+        description="Adres van de beheerpagina van NPM.",
+    )
+    identity: str = Field(default="", max_length=300, description="E-mailadres in NPM.")
+    secret: str = Field(default="", max_length=500, description="Wachtwoord (niet bewaard).")
+    challenge_token: str | None = Field(
+        default=None, max_length=4000, description="Uit het eerste antwoord als NPM 2FA vraagt."
+    )
+    code: str | None = Field(
+        default=None, max_length=40, description="Code uit de authenticator-app (bij 2FA)."
+    )
+
+
+class NpmProxyHost(BaseModel):
+    id: int
+    hostnames: list[str]
+    enabled: bool
+    forward: str = Field(examples=["http://192.168.114.20:8006"])
+    rule: Literal["active", "old", "none"] = Field(
+        description="`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter "
+        "naar .css/.js (oude manier); `none`: geen regel."
+    )
+    excluded: bool = Field(description="Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).")
+
+
+class NpmFetchResult(BaseModel):
+    requires_2fa: bool = Field(description="True: stuur hetzelfde verzoek met `code` en dit token.")
+    challenge_token: str | None
+    hosts: list[NpmProxyHost]

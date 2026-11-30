@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from httpx import ASGITransport, AsyncClient
 from pydantic import BaseModel
 
+from cssthema import __version__
 from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.main import create_app
@@ -46,7 +47,7 @@ async def client(settings: Settings) -> AsyncIterator[AsyncClient]:
 async def test_healthz(client: AsyncClient) -> None:
     response = await client.get("/healthz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "checks": {}}
+    assert response.json() == {"status": "ok", "checks": {}, "version": __version__}
 
 
 async def test_request_id_is_generated_and_echoed(client: AsyncClient) -> None:
@@ -150,3 +151,16 @@ async def test_openapi_is_served_under_api_v1(client: AsyncClient) -> None:
         op["operationId"] for path in response.json()["paths"].values() for op in path.values()
     }
     assert {"health_live", "health_ready", "meta_get"} <= operation_ids
+
+
+def test_version_is_the_same_everywhere() -> None:
+    import json
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    pyproject = tomllib.loads((root / "backend/pyproject.toml").read_text())
+    package = json.loads((root / "frontend/package.json").read_text())
+    assert pyproject["project"]["version"] == __version__
+    assert package["version"] == __version__
+    assert f"## [{__version__}]" in (root / "CHANGELOG.md").read_text()
