@@ -12,6 +12,7 @@ from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import User
 from cssthema.db.models.enums import UserRole
+from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts
@@ -132,6 +133,18 @@ async def require_login(request: Request, user: CurrentUser) -> None:
     API-key zonder schrijf-scope ook niet.
     """
     scopes = api_key_scopes(request)
+    if (
+        scopes is not None
+        and api_keys_domain.push_only(scopes)
+        and not (request.method == "POST" and request.url.path == api_keys_domain.PUSH_PATH)
+    ):
+        raise ProblemError(
+            403,
+            "forbidden_scope",
+            "Key mag alleen pagina's aanleveren",
+            detail="Een key met alleen scope snapshots:push kan enkel POST "
+            f"{api_keys_domain.PUSH_PATH} gebruiken.",
+        )
     role = user.role if scopes is None else api_key_service.effective_role(user, scopes)
     if request.method not in SAFE_METHODS and role == UserRole.VIEWER:
         raise ProblemError(

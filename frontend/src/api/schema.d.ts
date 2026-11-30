@@ -940,7 +940,7 @@ export interface paths {
         put?: never;
         /**
          * Een agent (ClusterForge) levert de pagina van zijn eigen app aan
-         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).
+         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.
          */
         post: operations["agent_snapshots_push"];
         delete?: never;
@@ -960,6 +960,23 @@ export interface paths {
         put?: never;
         /** Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot */
         post: operations["pages_import_url"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/snapshots/{snapshot_id}/refetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina) */
+        post: operations["snapshots_refetch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1492,7 +1509,7 @@ export interface components {
          * @description Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes.
          * @enum {string}
          */
-        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read" | "snapshots:push";
         /** AppDetection */
         AppDetection: {
             /**
@@ -3329,6 +3346,12 @@ export interface components {
             imported_at: string;
             /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
             agent?: components["schemas"]["AgentSource"] | null;
+            /**
+             * Refetchable
+             * @description Via URL geïmporteerd: opnieuw op te halen met één klik.
+             * @default false
+             */
+            refetchable: boolean;
         };
         /** StackPart */
         StackPart: {
@@ -5506,9 +5529,11 @@ export interface operations {
     themes_export: {
         parameters: {
             query?: {
-                format?: "css" | "bundle";
+                format?: "css" | "bundle" | "userstyle";
                 /** @description Alleen bij `format=css`; standaard de live versie. */
                 version?: number | null;
+                /** @description Alleen bij `format=userstyle`; standaard de gekoppelde dienst. */
+                domain?: string | null;
             };
             header?: never;
             path: {
@@ -5537,7 +5562,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Nog niet gepubliceerd (format=css) */
+            /** @description Nog niet gepubliceerd, of (userstyle) geen domein */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5546,13 +5571,13 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Ongeldig domein (format=userstyle) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
@@ -6860,6 +6885,24 @@ export interface operations {
                     "application/json": components["schemas"]["AgentSnapshotResult"];
                 };
             };
+            /** @description Key zonder snapshots:push of services:write */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Zip groter dan 4 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Geen bruikbare webpagina */
             422: {
                 headers: {
@@ -6903,6 +6946,55 @@ export interface operations {
                 };
             };
             /** @description URL niet op te halen of geweigerd */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_refetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlImportResult"];
+                };
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Geen URL-import, of niet op te halen */
             422: {
                 headers: {
                     [name: string]: unknown;

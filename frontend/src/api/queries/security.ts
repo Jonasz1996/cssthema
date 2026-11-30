@@ -17,6 +17,7 @@ export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "services:read",
   "services:write",
   "audit:read",
+  "snapshots:push",
 ];
 
 export const securityKeys = {
