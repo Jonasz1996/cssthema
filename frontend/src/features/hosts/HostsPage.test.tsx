@@ -228,6 +228,22 @@ describe("HostsPage", () => {
     );
   });
 
+  it("kiest een kleurvariant per host (R3-4)", async () => {
+    const api = server().on("PUT", "/api/v1/hosts/:id", ({ body }) =>
+      json({ ...vault, ...(body as Partial<HostBinding>) }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Kleurvariant voor vault.example" }), {
+      target: { value: "nord" },
+    });
+    await waitFor(() => expect(api.callsTo("PUT")).toHaveLength(1));
+    expect(api.callsTo("PUT")[0]?.body).toMatchObject({ styles: ["nord", "alg-var-nord"] });
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({ tone: "ok", text: "vault.example: kleuren Nord." }),
+    );
+  });
+
   it("verwijdert na bevestiging", async () => {
     const api = server().on("DELETE", "/api/v1/hosts/:id", () => noContent());
     renderPage(<HostsPage />, { path: "/hosts", server: api });

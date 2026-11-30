@@ -15,6 +15,7 @@ import {
   ConfirmDialog,
   Empty,
   Input,
+  Select,
   Loading,
   PageHeader,
   Table,
@@ -38,6 +39,9 @@ import { NpmConfigDialog } from "./components/NpmConfigDialog";
 import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
 import {
+  COLOR_VARIANTS,
+  type ColorVariant,
+  colorVariantOf,
   filterHosts,
   hasProblem,
   HOST_ERROR_KEYS,
@@ -46,6 +50,7 @@ import {
   lightModeOf,
   nextLightMode,
   toInput,
+  withColorVariant,
   withLightMode,
 } from "./lib/hosts";
 
@@ -141,6 +146,28 @@ export function HostsPage() {
       {
         onSuccess: (saved) =>
           toast.ok(t("hosts.lightSaved", { host: nameOf(saved), mode: lightLabel(next) })),
+        onError: (error) => toast.err(errorText(error, i18n, HOST_ERROR_KEYS)),
+        onSettled: () => setBusy(host.id, false),
+      },
+    );
+  };
+
+  // R3-4: kleurvariant per host, zonder het bewerkvenster.
+  const setColor = (host: HostBinding, variant: ColorVariant | null) => {
+    setBusy(host.id, true);
+    updateHost(
+      {
+        id: host.id,
+        body: { ...toInput(host), styles: withColorVariant(host.styles ?? [], variant) },
+      },
+      {
+        onSuccess: (saved) =>
+          toast.ok(
+            t("hosts.colorSaved", {
+              host: nameOf(saved),
+              variant: variant ? t(`hosts.color_${variant}`) : t("hosts.colorNone"),
+            }),
+          ),
         onError: (error) => toast.err(errorText(error, i18n, HOST_ERROR_KEYS)),
         onSettled: () => setBusy(host.id, false),
       },
@@ -281,6 +308,27 @@ export function HostsPage() {
           </Button>
         );
       },
+    },
+    {
+      key: "color",
+      header: t("hosts.colColor"),
+      className: "w-[1%] whitespace-nowrap",
+      cell: (host) => (
+        <Select
+          aria-label={t("hosts.colorNamed", { host: nameOf(host) })}
+          value={colorVariantOf(host.styles) ?? ""}
+          disabled={toggling.has(host.id)}
+          onChange={(event) => setColor(host, (event.target.value || null) as ColorVariant | null)}
+          className="w-auto py-[3px] text-[12px]"
+        >
+          <option value="">{t("hosts.colorNone")}</option>
+          {COLOR_VARIANTS.map((variant) => (
+            <option key={variant} value={variant}>
+              {t(`hosts.color_${variant}`)}
+            </option>
+          ))}
+        </Select>
+      ),
     },
     {
       key: "enabled",

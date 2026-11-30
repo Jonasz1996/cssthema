@@ -304,6 +304,15 @@
   "recheckBusy": "A check is already running; try again in a moment.",
   "onlyProblems": "Only problems ({count})",
   "noProblems": "No problems: every host is fine or not checked yet.",
+  "colColor": "Colour",
+  "colorNone": "default",
+  "colorNamed": "Colour variant for {host}",
+  "colorSaved": "{host}: colours {variant}.",
+  "color_nord": "Nord",
+  "color_dracula": "Dracula",
+  "color_catppuccin": "Catppuccin",
+  "color_gruvbox": "Gruvbox",
+  "color_oceaan": "Ocean",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }

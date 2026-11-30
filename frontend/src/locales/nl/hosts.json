@@ -304,6 +304,15 @@
   "recheckBusy": "Er loopt al een controle; probeer zo meteen opnieuw.",
   "onlyProblems": "Alleen problemen ({count})",
   "noProblems": "Geen problemen: elke host is in orde of nog niet gecontroleerd.",
+  "colColor": "Kleur",
+  "colorNone": "standaard",
+  "colorNamed": "Kleurvariant voor {host}",
+  "colorSaved": "{host}: kleuren {variant}.",
+  "color_nord": "Nord",
+  "color_dracula": "Dracula",
+  "color_catppuccin": "Catppuccin",
+  "color_gruvbox": "Gruvbox",
+  "color_oceaan": "Oceaan",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }
