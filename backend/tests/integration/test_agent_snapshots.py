@@ -6,6 +6,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from tests.integration.api_helpers import Api
 
 
@@ -221,3 +223,26 @@ async def test_clusterforge_contract_zip_imports_completely(api: Api) -> None:
     assert "data:font/woff2;base64," in app or "data:application/font-woff2;base64," in app
     assert "url(../img" not in app and "/fonts/contract.woff2" not in app
     assert thema == "#inhoud{padding:1rem}"
+
+
+async def test_push_key_is_rate_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cssthema.api.v1 import services as services_api
+
+    monkeypatch.setattr(services_api, "AGENT_PUSH_LIMIT", 2)
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "cf-lus", "scopes": ["snapshots:push"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    name = host()
+    codes = []
+    for _ in range(3):
+        response = await api.client.post(
+            "/api/v1/agent-snapshots",
+            files={"file": ("index.zip", agent_zip(), "application/zip")},
+            data={"hostname": name},
+            headers=headers,
+        )
+        codes.append(response.status_code)
+    assert codes == [200, 200, 429]
+    assert response.json()["code"] == "rate_limited"
+    assert 0 < int(response.headers["Retry-After"]) <= services_api.AGENT_PUSH_WINDOW
