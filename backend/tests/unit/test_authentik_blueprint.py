@@ -62,3 +62,20 @@ def test_every_group_is_bound_to_the_application() -> None:
     bound = {b["identifiers"]["group"]["value"][1][1] for b in bindings}
     assert bound == {e["attrs"]["name"] for e in _entries("authentik_core.group")}
     assert len({b["attrs"]["order"] for b in bindings}) == len(bindings)
+
+
+BRAND_BLUEPRINT = BLUEPRINT.with_name("cssthema-brand-blueprint.yaml")
+HS_AUTHENTIK = BLUEPRINT.parents[2] / "themes" / "huisstijl" / "hs-authentik.css"
+
+
+def test_brand_blueprint_puts_the_huisstijl_in_custom_css() -> None:
+    """R2-10: alleen `branding_custom_css` van de brand, met precies hs-authentik.css."""
+    data = yaml.load(BRAND_BLUEPRINT.read_text(), Loader=_Loader)
+    assert data["version"] == 1
+    assert data["context"]["brand_domain"] == "authentik-default"
+    [entry] = data["entries"]
+    assert entry["model"] == "authentik_brands.brand"
+    assert entry["state"] == "present"
+    assert entry["identifiers"] == {"domain": {"tag": "!Context", "value": "brand_domain"}}
+    assert set(entry["attrs"]) == {"branding_custom_css"}
+    assert entry["attrs"]["branding_custom_css"].strip() == HS_AUTHENTIK.read_text().strip()
