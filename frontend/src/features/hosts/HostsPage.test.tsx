@@ -209,6 +209,25 @@ describe("HostsPage", () => {
     );
   });
 
+  it("kiest licht/donker per host in één klik (R2-9)", async () => {
+    const api = server().on("PUT", "/api/v1/hosts/:id", ({ body }) =>
+      json({ ...vault, ...(body as Partial<HostBinding>) }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Licht of donker voor vault.example: nu 🌙 donker. Klik voor 🌓 toestel.",
+      }),
+    );
+
+    await waitFor(() => expect(api.callsTo("PUT")).toHaveLength(1));
+    expect(api.callsTo("PUT")[0]?.body).toMatchObject({ styles: ["nord", "alg-var-auto"] });
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({ tone: "ok", text: "vault.example: 🌓 toestel." }),
+    );
+  });
+
   it("verwijdert na bevestiging", async () => {
     const api = server().on("DELETE", "/api/v1/hosts/:id", () => noContent());
     renderPage(<HostsPage />, { path: "/hosts", server: api });

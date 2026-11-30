@@ -209,3 +209,32 @@ export function bulkRequest(
     replacement: action === "replace" ? replacement.trim() : null,
   };
 }
+
+/** Lichte varianten (zelfde namen als `LIGHT_STYLES` in `domain/huisstijl.py`). */
+export const LIGHT_STYLES = { auto: "alg-var-auto", licht: "alg-var-licht" } as const;
+export type LightMode = "uit" | keyof typeof LIGHT_STYLES;
+/** Volgorde van de knop op de Hosts-pagina: donker → volgens het toestel → altijd licht. */
+export const LIGHT_MODES: readonly LightMode[] = ["uit", "auto", "licht"];
+
+const LIGHT_NAMES: readonly string[] = Object.values(LIGHT_STYLES);
+
+/** Welke lichte variant een host heeft (`uit` = geen, dus donker). */
+export function lightModeOf(styles: readonly string[] | null | undefined): LightMode {
+  if (styles?.includes(LIGHT_STYLES.licht)) return "licht";
+  if (styles?.includes(LIGHT_STYLES.auto)) return "auto";
+  return "uit";
+}
+
+/** De volgende stand van de knop. */
+export function nextLightMode(mode: LightMode): LightMode {
+  return LIGHT_MODES[(LIGHT_MODES.indexOf(mode) + 1) % LIGHT_MODES.length] ?? "uit";
+}
+
+/**
+ * De thema's met de lichte variant van `mode` als laatste (zoals de huisstijl-knop het doet,
+ * zodat hij alles erboven overschrijft); `uit` haalt hem weg.
+ */
+export function withLightMode(styles: readonly string[], mode: LightMode): string[] {
+  const rest = styles.filter((name) => !LIGHT_NAMES.includes(name));
+  return mode === "uit" ? rest : [...rest, LIGHT_STYLES[mode]];
+}

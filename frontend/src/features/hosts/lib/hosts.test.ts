@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
-import { BULK_CHOICES, brokenByUpdate, bulkRequest, healthLabelKey, healthSummary } from "./hosts";
+import {
+  BULK_CHOICES,
+  brokenByUpdate,
+  bulkRequest,
+  healthLabelKey,
+  healthSummary,
+  lightModeOf,
+  nextLightMode,
+  withLightMode,
+} from "./hosts";
 
 describe("healthSummary", () => {
   it("telt eigen koppelingen en diensten, niet *, uitgesloten, uitgeschakelde of alleen geladen", () => {
@@ -141,5 +150,25 @@ describe("brokenByUpdate", () => {
         makeHostHealth({ hostname: "c.example" }),
       ]),
     ).toEqual(["a.example"]);
+  });
+});
+
+describe("licht/donker per host (R2-9)", () => {
+  it("leest de stand en wisselt donker → toestel → licht → donker", () => {
+    expect(lightModeOf(["algemeen-kern", "huisstijl"])).toBe("uit");
+    expect(lightModeOf(["huisstijl", "alg-var-auto"])).toBe("auto");
+    expect(lightModeOf(["alg-var-licht"])).toBe("licht");
+    expect(nextLightMode("uit")).toBe("auto");
+    expect(nextLightMode("auto")).toBe("licht");
+    expect(nextLightMode("licht")).toBe("uit");
+  });
+
+  it("zet de variant als laatste en haalt hem weer weg", () => {
+    expect(withLightMode(["alg-var-auto", "huisstijl", "hs-npm"], "licht")).toEqual([
+      "huisstijl",
+      "hs-npm",
+      "alg-var-licht",
+    ]);
+    expect(withLightMode(["huisstijl", "alg-var-licht"], "uit")).toEqual(["huisstijl"]);
   });
 });

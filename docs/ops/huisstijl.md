@@ -75,8 +75,12 @@ In het venster **Huisstijl op alle hosts** kies je bij *Licht of donker*:
 - **Altijd donker**: haalt de lichte variant weer weg.
 - **Laten zoals het is** (standaard): verandert niets aan de lichte variant.
 
-Zoals altijd zie je eerst een droge run. Zonder huisstijl kan het ook: zet `alg-var-auto`
-onderaan de thema's van `*` (of van één host) op de pagina Hosts.
+Zoals altijd zie je eerst een droge run.
+
+Voor één host gaat het sneller: op de pagina **Hosts** staat per host een knop in de kolom
+*Licht/donker*. Elke klik wisselt 🌙 donker → 🌓 toestel → ☀ licht en slaat meteen op (de knop zet
+`alg-var-auto` of `alg-var-licht` onderaan de thema's van die host, of haalt hem weg). Dat werkt
+ook zonder huisstijl, en ook voor `*`.
 
 Een app met vaste donkere kleuren in haar eigen thema volgt niet en blijft donker; alles wat
 met de `--alg-*`- en `--hs-*`-tokens tekent, volgt wel.

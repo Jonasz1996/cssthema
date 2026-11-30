@@ -291,6 +291,13 @@
   "emailsLoading": "E-mails laden…",
   "emailsChoose": "E-mail",
   "emailsFrame": "Voorbeeld van {name}",
+  "colLight": "Licht/donker",
+  "lightUit": "🌙 donker",
+  "lightAuto": "🌓 toestel",
+  "lightLicht": "☀ licht",
+  "lightNamed": "Licht of donker voor {host}: nu {mode}. Klik voor {next}.",
+  "lightSaved": "{host}: {mode}.",
+  "lightTitle": "Donker, volgens het toestel (prefers-color-scheme) of altijd licht",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

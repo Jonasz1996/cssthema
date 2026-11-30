@@ -37,7 +37,16 @@ import { ImportHostsDialog } from "./components/ImportHostsDialog";
 import { NpmConfigDialog } from "./components/NpmConfigDialog";
 import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
-import { filterHosts, HOST_ERROR_KEYS, isDefaultHost, toInput } from "./lib/hosts";
+import {
+  filterHosts,
+  HOST_ERROR_KEYS,
+  isDefaultHost,
+  type LightMode,
+  lightModeOf,
+  nextLightMode,
+  toInput,
+  withLightMode,
+} from "./lib/hosts";
 
 /**
  * Hosts (`/hosts`): elke proxy host in NPM krijgt dezelfde `sub_filter`-regel met `$host`; hier
@@ -113,6 +122,25 @@ export function HostsPage() {
       else next.delete(id);
       return next;
     });
+
+  const lightLabel = (mode: LightMode) =>
+    t(mode === "uit" ? "hosts.lightUit" : mode === "auto" ? "hosts.lightAuto" : "hosts.lightLicht");
+
+  // R2-9: licht/donker in één klik, zonder het huisstijlvenster.
+  const cycleLight = (host: HostBinding) => {
+    const next = nextLightMode(lightModeOf(host.styles));
+    const styles = withLightMode(host.styles ?? [], next);
+    setBusy(host.id, true);
+    updateHost(
+      { id: host.id, body: { ...toInput(host), styles } },
+      {
+        onSuccess: (saved) =>
+          toast.ok(t("hosts.lightSaved", { host: nameOf(saved), mode: lightLabel(next) })),
+        onError: (error) => toast.err(errorText(error, i18n, HOST_ERROR_KEYS)),
+        onSettled: () => setBusy(host.id, false),
+      },
+    );
+  };
 
   const toggle = (host: HostBinding) => {
     setBusy(host.id, true);
@@ -224,6 +252,30 @@ export function HostsPage() {
       key: "scripts",
       header: t("hosts.colScripts"),
       cell: (host) => <NameTags names={host.scripts ?? []} empty={t("hosts.noScripts")} />,
+    },
+    {
+      key: "light",
+      header: t("hosts.colLight"),
+      className: "w-[1%] whitespace-nowrap",
+      cell: (host) => {
+        const mode = lightModeOf(host.styles);
+        return (
+          <Button
+            variant="mini"
+            aria-label={t("hosts.lightNamed", {
+              host: nameOf(host),
+              mode: lightLabel(mode),
+              next: lightLabel(nextLightMode(mode)),
+            })}
+            title={t("hosts.lightTitle")}
+            disabled={toggling.has(host.id)}
+            aria-busy={toggling.has(host.id) || undefined}
+            onClick={() => cycleLight(host)}
+          >
+            {lightLabel(mode)}
+          </Button>
+        );
+      },
     },
     {
       key: "enabled",

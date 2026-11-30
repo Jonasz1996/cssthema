@@ -291,6 +291,13 @@
   "emailsLoading": "Loading emails…",
   "emailsChoose": "Email",
   "emailsFrame": "Preview of {name}",
+  "colLight": "Light/dark",
+  "lightUit": "🌙 dark",
+  "lightAuto": "🌓 device",
+  "lightLicht": "☀ light",
+  "lightNamed": "Light or dark for {host}: now {mode}. Click for {next}.",
+  "lightSaved": "{host}: {mode}.",
+  "lightTitle": "Dark, follow the device (prefers-color-scheme) or always light",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }

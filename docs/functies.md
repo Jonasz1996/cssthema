@@ -46,7 +46,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Vast NPM-blok per app (alternatief voor de regel) | Hosts › NPM-config | — | [huisstijl](ops/huisstijl.md) |
 | Proxy hosts uit NPM lezen | Hosts › Uit NPM | NPM-login met MFA-code | [huisstijl](ops/huisstijl.md) |
 | Huisstijl (stijl van de homepage) op alle hosts, per app een eigen thema | Hosts › Huisstijl op alle hosts | — | [huisstijl](ops/huisstijl.md) |
-| Licht/donker volgens de systeeminstelling (of altijd licht) | Hosts › Huisstijl › Licht of donker | — | [huisstijl](ops/huisstijl.md) |
+| Licht/donker volgens de systeeminstelling (of altijd licht) | Hosts › Huisstijl › Licht of donker, of per host de knop Licht/donker | — | [huisstijl](ops/huisstijl.md) |
 | Kleurvarianten Nord, Dracula, Catppuccin, Gruvbox, Oceaan | `alg-var-*` bij een host | — | [themes/README](../themes/README.md) |
 | Themapakket voor Authentik-login, e-mails van Authentik en NPM (Stylus) | Hosts › Huisstijl › Pakket | — | [huisstijl](ops/huisstijl.md) |
 | Publieke CSS met ETag, cache en versies (`/<slug>.css`, `/<slug>@<n>.css`) | CSS-domein | `PUBLIC_BASE_URL` | [05-api-specificatie](05-api-specificatie.md) |
