@@ -195,6 +195,8 @@
   "filterByTag": "Alleen thema's met #{tag}",
   "tagFilter": "Tag #{tag}",
   "tagFilterClear": "Filter op tag #{tag} weghalen",
+  "actionCopyLink": "<link>-tag kopiëren",
+  "linkCopied": "<link>-tag gekopieerd. Plak die in de <head> van de app.",
   "pageChanged": "pagina veranderd",
   "pageChangedHint": "ClusterForge zag de app-pagina {time} veranderen, na de laatste publicatie. Test het thema opnieuw in de editor."
 }

@@ -195,6 +195,8 @@
   "filterByTag": "Only themes tagged #{tag}",
   "tagFilter": "Tag #{tag}",
   "tagFilterClear": "Remove tag filter #{tag}",
+  "actionCopyLink": "Copy <link> tag",
+  "linkCopied": "<link> tag copied. Paste it in the app's <head>.",
   "pageChanged": "page changed",
   "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }

@@ -1,6 +1,13 @@
 /** Acties op een thema vanuit een kaart of lijst. */
 export type ThemeAction =
-  "duplicate" | "export-css" | "export-bundle" | "copy-url" | "delete" | "restore" | "purge";
+  | "duplicate"
+  | "export-css"
+  | "export-bundle"
+  | "copy-url"
+  | "copy-link"
+  | "delete"
+  | "restore"
+  | "purge";
 
 /** De editor van een thema (route van de editor-feature). */
 export function editorPath(themeId: string): string {

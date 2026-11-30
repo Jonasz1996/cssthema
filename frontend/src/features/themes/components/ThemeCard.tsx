@@ -145,6 +145,11 @@ export function ThemeCard({
         },
         { id: "copy-url", label: `🔗 ${t("themes.actionCopyUrl")}`, onSelect: run("copy-url") },
         {
+          id: "copy-link",
+          label: `</> ${t("themes.actionCopyLink")}`,
+          onSelect: run("copy-link"),
+        },
+        {
           id: "delete",
           label: `⚡ ${t("themes.actionDelete")}`,
           onSelect: run("delete"),
