@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 6 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 7 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,25 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 7
+
+Ronde 6 is af (#130 → #139). Volgende punten, elk een eigen PR, gestapeld op R6-10 (#139).
+GitHub Actions draait sinds 30/11 ~16:20 niets (alle runs blijven in de wachtrij). Elke PR is
+lokaal getest (backend pytest, vitest, e2e waar relevant); de CI moet nog lopen zodra Actions weer werkt.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R7-1 | BACKLOG ronde 7; vermelding dat de CI van rondes 1-7 nog moet lopen. | docs | ✅ | #PRNR |
+| R7-2 | Hosts: de (gefilterde) lijst als CSV downloaden, bv. om in een spreadsheet na te kijken. | feature | ⏳ | |
+| R7-3 | Thema's: waarschuwing op de kaart voor thema's groter dan 200 KB (trager laden in elke app). | UX / performance | ⏳ | |
+| R7-4 | Lokale accounts: wachtwoordsterkte tonen terwijl je typt (lengte, variatie, veelgebruikt). | security / UX | ⏳ | |
+| R7-5 | Editor: aantal `!important`-regels in de statusbalk, als hint voor CSS die moeilijk te overschrijven is. | editor | ⏳ | |
+| R7-6 | Paletten: een palet exporteren als JSON en weer importeren (delen tussen installaties). | feature | ⏳ | |
+| R7-7 | Toegankelijkheid: axe-test ook op Hosts, Paletten en Beheer. | tests | ⏳ | |
+| R7-8 | Beheer: de filter van het audit log in de adresbalk, zodat een gefilterde lijst te delen is. | UX | ⏳ | |
+| R7-9 | Tests: e2e voor CSV-download, palet exporteren/importeren en de wachtwoordmeter. | tests | ⏳ | |
+| R7-10 | Docs: `docs/functies.md`, runbook en CHANGELOG bij met ronde 7. | docs | ⏳ | |
 
 ## Ronde 6
 
