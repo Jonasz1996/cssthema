@@ -88,6 +88,12 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Editor: knop Opmaken (Shift+Alt+F) (#115).
 - Beheer: "Overal afmelden" maakt alle sessies van je account ongeldig (#116); kaart
   Systeem met PostgreSQL, Redis, migratie en vrije schijfruimte (#119).
+- Editor: openen op een regel (`?regel=12`), ook vanuit "Ook in de CSS" (#121); overzicht van
+  de sneltoetsen (knop `?`) (#128).
+- Thema's: filter "Op geen enkele host" (#122).
+- Beheer › Mijn account: je laatste aanmeldingen met IP (#123).
+- Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (#124);
+  Zabbix-items voor databasegrootte en vrije ruimte (#129).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
@@ -102,7 +108,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - E2E-tests voor drafts in bulk en alles exporteren (#84) en voor de verplichte login, met een
   tweede api met `AUTH_MODE=lokaal` (#99).
 - `docs/ops/na-de-merge.md`: de server bijwerken na de grote merge, en hoe terug (#111).
-- CI meet de testdekking van de backend en faalt onder 80 % (#117).
+- CI meet de testdekking van de backend (#117) en de frontend (#126) en faalt onder de drempel.
+- E2E voor Overal afmelden en zoeken in de CSS (#125); docs bij met ronde 4 en 5 (#127).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

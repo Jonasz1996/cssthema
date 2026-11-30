@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 5 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 6 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,23 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 6
+
+Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R5-10 (#129).
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R6-1 | CHANGELOG: ronde 5 in "Nog niet uitgebracht"; BACKLOG ronde 6. | docs | ✅ | #130 |
+| R6-2 | Thema's: een selectie in één keer naar de prullenbak (met bevestiging; terug via "Verwijderd"). Handig samen met het filter "Op geen enkele host". | feature | ⏳ | |
+| R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ⏳ | |
+| R6-4 | Beheer: API-keys die 90 dagen niet gebruikt zijn, markeren (kandidaat om in te trekken). | security | ⏳ | |
+| R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ⏳ | |
+| R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ⏳ | |
+| R6-7 | Hosts: kolommen sorteren (naam, status, aan/uit). | UX | ⏳ | |
+| R6-8 | Tests: toegankelijkheidstest (axe) ook op de editor en de versiepagina. | tests | ⏳ | |
+| R6-9 | Tests: e2e voor de prullenbak in bulk en de contrastcontrole. | tests | ⏳ | |
+| R6-10 | Docs: `docs/functies.md` en het runbook bij met ronde 6. | docs | ⏳ | |
 
 ## Ronde 5
 
