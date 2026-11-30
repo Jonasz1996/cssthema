@@ -1,0 +1,88 @@
+/* ==========================================================================
+   hs-uptime-kuma.css - huisstijl voor Uptime Kuma (ook statuspagina's)
+   Host: uptimekuma.jbogaert.be (en elke uptime*, status*)
+   Stapel: alg-kern, huisstijl, alg-fw-bootstrap, alg-fw-vue,
+           alg-app-uptime-kuma, alg-uptime-kuma, hs-uptime-kuma.
+
+   Uptime Kuma lijkt al op de homepage (lijst met diensten en bolletjes);
+   hier krijgt het dezelfde vorm: de lijst en de detailvakken als kaarten,
+   elke monitor als tegel, de hartslagbalkjes in de ok/fout-tinten van de
+   homepage. Alleen de loginpagina is vastgelegd.
+   ========================================================================== */
+
+/* login: het formulier als kaart */
+.form-container .form {
+  background: var(--hs-kaart);
+  border-radius: var(--hs-radius-kaart);
+  box-shadow: var(--hs-schaduw-kaart);
+  padding: 28px;
+}
+
+.form-container .form h1,
+.form-container .form .h3 {
+  color: var(--hs-titel);
+  font-weight: var(--hs-kop-gewicht) !important;
+  text-shadow: var(--hs-titel-gloed);
+}
+
+/* kop (logo + menu) doorzichtig */
+header.d-flex.flex-wrap,
+header {
+  background: transparent !important;
+  border-bottom-color: var(--hs-lijn) !important;
+}
+
+/* vakken: lijst links, details rechts */
+.shadow-box {
+  background: var(--hs-kaart) !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+/* monitor in de lijst als tegel */
+.monitor-list .item {
+  background: var(--hs-tegel);
+  border-radius: var(--hs-radius-tegel) !important;
+  box-shadow: var(--hs-schaduw-tegel);
+  margin-bottom: 8px;
+}
+
+.monitor-list .item:hover,
+.monitor-list .item.active {
+  background: var(--hs-tegel-hover) !important;
+}
+
+/* hartslag: ok/fout van de homepage */
+.hp-bar-big .beat,
+.hp-bar .beat {
+  background-color: var(--alg-ok) !important;
+}
+
+.hp-bar-big .beat.down,
+.hp-bar .beat.down {
+  background-color: var(--alg-fout) !important;
+}
+
+.hp-bar-big .beat.empty,
+.hp-bar .beat.empty {
+  background-color: rgba(255, 255, 255, .1) !important;
+}
+
+/* groepkoppen op statuspagina's */
+.group-title,
+.monitor-list .header-top h1 {
+  color: var(--hs-kop) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+}
+
+.btn-primary:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
