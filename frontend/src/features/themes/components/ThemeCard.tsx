@@ -18,6 +18,8 @@ export interface ThemeCardProps {
   palette?: Palette | null;
   /** Er loopt een actie op dit thema: knoppen uit. */
   busy?: boolean;
+  /** ClusterForge zag de app-pagina van de gekoppelde dienst toen veranderen. */
+  pageChangedAt?: string | null;
   onAction: (action: ThemeAction, theme: Theme, card: HTMLElement | null) => void;
 }
 
@@ -25,7 +27,13 @@ export interface ThemeCardProps {
  * Kaart in de themabrowser (docs/04 § 3.5, zonder screenshot): naam, URL, status-badges,
  * palet, laatste wijziging en grootte, met `Openen` en een actiemenu (`⋯`).
  */
-export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardProps) {
+export function ThemeCard({
+  theme,
+  palette,
+  busy = false,
+  pageChangedAt = null,
+  onAction,
+}: ThemeCardProps) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   // Het element zelf (voor de effecten bij verwijderen/herstellen), als state zodat de
@@ -108,6 +116,20 @@ export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardP
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <ThemeStatusTags theme={theme} />
+        {!deleted &&
+          pageChangedAt &&
+          theme.published_version &&
+          Date.parse(pageChangedAt) > Date.parse(theme.published_version.created_at) && (
+            <Tag
+              tone="mid"
+              data-testid="theme-page-changed"
+              title={t("themes.pageChangedHint", {
+                time: formatRelativeTime(pageChangedAt, locale),
+              })}
+            >
+              {t("themes.pageChanged")}
+            </Tag>
+          )}
         {theme.tags.map((tag) => (
           <Tag key={tag}>#{tag}</Tag>
         ))}
