@@ -59,6 +59,11 @@ jobs:
           uv run alembic downgrade base
           uv run alembic upgrade head
           uv run alembic check
+      - name: Bekende lekken in afhankelijkheden (pip-audit)
+        if: matrix.python == '3.12'
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
       - name: Tests
         run: uv run pytest
       - name: Tests van scripts/npm (regel.py)
@@ -100,6 +105,8 @@ jobs:
           pnpm openapi
           pnpm exec prettier --write src/api/schema.d.ts
           git diff --exit-code src/api/schema.d.ts || (echo "::error::frontend/src/api/schema.d.ts is verouderd: draai 'make openapi'" && exit 1)
+      - name: Bekende lekken in afhankelijkheden (pnpm audit)
+        run: pnpm audit --prod
       - run: pnpm lint
       - run: pnpm exec prettier --check .
       - run: pnpm typecheck
