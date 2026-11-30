@@ -381,6 +381,7 @@
   "keyMoveLine": "Regel omhoog of omlaag",
   "keyNextMatch": "Volgende gelijke tekst mee selecteren",
   "keyNextProblem": "Naar het volgende probleem",
+  "previewStage": "Preview van de app",
   "previewSourceAgent": "{host} · van ClusterForge",
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "showPrevious": "◐ Vorige versie van de pagina",
