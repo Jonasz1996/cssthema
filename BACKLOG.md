@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 3 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 5 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,23 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 5
+
+Ronde 4 is af (#110 → #119). Volgende punten, elk een eigen PR, gestapeld op R4-10 (#119).
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R5-1 | CHANGELOG: ronde 4 in "Nog niet uitgebracht"; BACKLOG ronde 5. | docs | ✅ | #PRNR |
+| R5-2 | Editor: openen op een regel (`/editor/<id>?regel=12`); de resultaten van "Ook in de CSS" (R4-9) springen naar die regel. | UX | ⏳ | |
+| R5-3 | Thema's: filter "op geen enkele host" om ongebruikte thema's op te ruimen. | UX | ⏳ | |
+| R5-4 | Beheer › Mijn account: laatste aanmelding (tijd en IP) tonen. | security | ⏳ | |
+| R5-5 | Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (uit R4-10). | beheer | ⏳ | |
+| R5-6 | Tests: e2e voor Overal afmelden (login-project) en voor zoeken in de CSS. | tests | ⏳ | |
+| R5-7 | Tests: testdekking voor de frontend in CI, met een drempel (zoals R4-8 voor de backend). | tests | ⏳ | |
+| R5-8 | Docs: `docs/functies.md` en het runbook bijwerken met ronde 3 en 4 (Overal afmelden, Systeem, CSS zoeken, hosts exporteren). | docs | ⏳ | |
+| R5-9 | Editor: overzicht van de sneltoetsen (knop `?` en in het commandopalet). | UX | ⏳ | |
+| R5-10 | Zabbix: items voor databasegrootte en vrije ruimte van `storage`, uit `GET /api/v1/system`. | monitoring | ⏳ | |
 
 ## Ronde 4
 
