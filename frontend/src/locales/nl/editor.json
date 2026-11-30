@@ -429,5 +429,9 @@
   "unknownTokensHint": "var(--ct-…) die niet in palet {palette} staan en die het thema ook niet zelf declareert; vaak een tikfout.",
   "unknownTokensNoPalette": "Dit thema heeft geen palet: elke var(--ct-…) die het thema niet zelf declareert, is leeg.",
   "unknownTokensNone": "Alle paletvariabelen bestaan.",
-  "toggleComment": "Commentaar aan/uit"
+  "toggleComment": "Commentaar aan/uit",
+  "emptyRules": "Lege stijlregels opruimen",
+  "emptyRulesNone": "Geen lege stijlregels.",
+  "emptyRulesDone_one": "{count} lege stijlregel weg. Ctrl+Z maakt het ongedaan.",
+  "emptyRulesDone_other": "{count} lege stijlregels weg. Ctrl+Z maakt het ongedaan."
 }

@@ -47,6 +47,7 @@ import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
 import { UnknownTokensDialog } from "./components/UnknownTokensDialog";
 import { type UnknownToken, unknownTokens } from "./lib/unknown-tokens";
 import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-selectors";
+import { removeEmptyRules } from "./lib/empty-rules";
 import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
@@ -430,6 +431,21 @@ export function EditorPage() {
           // Pas na het sluiten van het palet: dat geeft de focus terug aan Monaco en zou het
           // "Ga naar regel"-venster meteen weer sluiten.
           run: () => window.setTimeout(() => editorHandle.current?.goToLine(), 50),
+        },
+        {
+          id: "remove-empty-rules",
+          label: t("editor.emptyRules"),
+          keywords: "leeg lege regels opruimen schoonmaken verwijderen",
+          run: () => {
+            if (!session || !editable) return;
+            const result = removeEmptyRules(session.getSnapshot().css);
+            if (result.removed === 0) {
+              toast(t("editor.emptyRulesNone"));
+              return;
+            }
+            editorHandle.current?.setContent(result.css, "replace");
+            toast.ok(i18n.tc("editor.emptyRulesDone", result.removed));
+          },
         },
         {
           id: "toggle-comment",
