@@ -302,14 +302,11 @@ export function EditorPage() {
   const selectIssue = (issue: LintIssue) =>
     editorHandle.current?.revealCodePoint(issue.line, issue.column);
 
-  const download = (format: "css" | "bundle") => {
+  const download = (format: "css" | "bundle" | "userstyle") => {
     if (!theme) return;
+    const extension = { css: ".css", bundle: ".cssthema.zip", userstyle: ".user.css" }[format];
     exportTheme.mutate(
-      {
-        themeId: theme.id,
-        format,
-        fallbackName: format === "css" ? `${theme.slug}.css` : `${theme.slug}.cssthema.zip`,
-      },
+      { themeId: theme.id, format, fallbackName: `${theme.slug}${extension}` },
       { onError: (error) => toast.err(errorText(error, i18n)) },
     );
   };
@@ -542,6 +539,17 @@ export function EditorPage() {
                 label: t("editor.downloadBundle"),
                 hint: t("editor.downloadBundleHint"),
                 onSelect: () => download("bundle"),
+              },
+              {
+                id: "userstyle",
+                label: t("editor.downloadUserstyle"),
+                hint: !theme.published_version
+                  ? t("editor.downloadLiveNone")
+                  : theme.service_id
+                    ? t("editor.downloadUserstyleHint")
+                    : t("editor.downloadUserstyleNoService"),
+                disabled: !theme.published_version || !theme.service_id,
+                onSelect: () => download("userstyle"),
               },
               {
                 id: "url",

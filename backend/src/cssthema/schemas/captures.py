@@ -72,6 +72,9 @@ class SnapshotSummary(BaseModel):
     agent: AgentSource | None = Field(
         default=None, description="Gezet als een agent (ClusterForge) de pagina aanlevert."
     )
+    refetchable: bool = Field(
+        default=False, description="Via URL geïmporteerd: opnieuw op te halen met één klik."
+    )
 
 
 class ServiceSummary(BaseModel):
