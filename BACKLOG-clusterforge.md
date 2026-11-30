@@ -4,6 +4,21 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 8 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 75 | Services: aantallen in de filterknoppen ("Van ClusterForge 12") | cssthema | UX | ☑ #218 |
+| 76 | Services: zoeken op node, cluster en app die ClusterForge meegaf | cssthema | feature | ☑ #220 |
+| 77 | `GET /api/v1/services?node=pve2` voor scripts | cssthema | feature | ☑ #222 |
+| 78 | E2E: sorteren van de diensten en de vorige versie in de editor | cssthema | tests | ☑ #224 |
+| 79 | CHANGELOG en API-docs bijwerken voor rondes 7-8 | cssthema | docs | ☑ #225 |
+| 80 | Zoekveld boven de paginatabel (host, pad, status) | ClusterForge | UX | ☑ CF #379 |
+| 81 | Melding als de laatste ronde langer dan 10 minuten duurde | ClusterForge | ops | ☑ CF #380 |
+| 82 | Geen doorverwijzing volgen bij het versturen naar cssthema; duidelijke fout met het nieuwe adres | ClusterForge | security | ☑ CF #381 |
+| 83 | Tests voor `cssHostDomain` (overslaan, alleen, wildcard) | ClusterForge | tests | ☑ CF #382 |
+| 84 | Docs: cssthema-paginas.md bijwerken voor ronde 8 | ClusterForge | docs | ☑ CF #383 |
+
 ## Ronde 7 (1/12 nacht)
 
 | # | Punt | Repo | Soort | Status |
