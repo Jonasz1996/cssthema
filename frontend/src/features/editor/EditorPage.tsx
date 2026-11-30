@@ -432,13 +432,13 @@ export function EditorPage() {
           id: "theme-colors",
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
-          run: () => setColors(themeColors(session.getSnapshot().css)),
+          run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "duplicate-selectors",
           label: t("editor.duplicatesTitle"),
           keywords: "dubbel duplicaat selector herhaald opruimen",
-          run: () => setDuplicates(duplicateSelectors(session.getSnapshot().css)),
+          run: () => setDuplicates(duplicateSelectors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "quick-open",
@@ -902,6 +902,7 @@ export function EditorPage() {
         }}
         readOnly={readOnly}
         onReplace={(color, to) => {
+          if (!session) return;
           const result = replaceColor(session.getSnapshot().css, color.value, to);
           if (result.count === 0) return;
           editorHandle.current?.setContent(result.css, "replace");
