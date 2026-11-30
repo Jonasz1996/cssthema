@@ -38,7 +38,7 @@ De eerste backlog is af. Volgende punten, op dezelfde manier: elk een eigen PR, 
 | R2-2 | Versie-check: de app-versie die een ClusterForge-agent meestuurt (die kent hij exact) gaat voor op de geraden versie. | integratie | ⏳ | |
 | R2-3 | Licht/donker: ook hs-clusterforge en de kleine details van de huisstijl (selectie, schaduwen) volgen de lichte variant. | bug / UX | ✅ | #86 |
 | R2-4 | E-mailvoorbeeld in het dashboard: de drie Authentik-mails bekijken met voorbeeldgegevens vóór je ze installeert. | UX | ✅ | #88 |
-| R2-5 | Zabbix: item per host met de app-versie en of het thema gebroken is (sjabloon + docs). | monitoring | ⏳ | |
+| R2-5 | Zabbix: item per host met de app-versie en of het thema gebroken is (sjabloon + docs). | monitoring | ✅ | #89 |
 | R2-6 | Security: `pip-audit` en `pnpm audit` in CI, zodat bekende lekken in afhankelijkheden de build rood maken. | security | ⏳ | |
 | R2-7 | Tests: e2e voor de verplichte login op het LAN (#60), met een tweede api met `AUTH_MODE=lokaal`. | tests | ⏳ | |
 | R2-8 | Docs: snelstart "je eerste thema in 5 minuten", van installatie tot een app met de huisstijl. | docs | ⏳ | |
