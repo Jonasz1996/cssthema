@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeServiceSummary, makeSnapshotSummary } from "@/api/testing/fixtures";
 import {
+  agentQuietSince,
   CAPTURE_MAX_BYTES,
   captureProblem,
   cleanupCandidates,
@@ -103,5 +104,31 @@ describe("services", () => {
     expect(cleanupCandidates([old, fresh, manual], now).map((s) => s.hostname)).toEqual([
       "oud.example",
     ]);
+  });
+
+  it("meldt een stille ClusterForge pas na een dag zonder enige controle", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const checked = (at: string) =>
+      makeServiceSummary({
+        snapshots: [
+          makeSnapshotSummary({
+            agent: {
+              system: "clusterforge",
+              app: null,
+              app_version: null,
+              node: null,
+              cluster: null,
+              path: "/",
+              checked_at: at,
+              changed_at: at,
+            },
+          }),
+        ],
+      });
+    const yesterday = checked("2026-11-30T08:00:00Z");
+    const today = checked("2026-12-01T09:00:00Z");
+    expect(agentQuietSince([yesterday], now)).toBe("2026-11-30T08:00:00Z");
+    expect(agentQuietSince([yesterday, today], now)).toBeNull();
+    expect(agentQuietSince([makeServiceSummary()], now)).toBeNull();
   });
 });
