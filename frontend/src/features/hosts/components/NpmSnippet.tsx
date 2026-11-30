@@ -4,6 +4,9 @@ import { copyText } from "@/features/themes/lib/clipboard";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
 
+/** Voor `regel.py --per-app --koppelingen` als cssthema een login vraagt. */
+const OVERVIEW_URL = "/api/v1/hosts/npm-config/overview";
+
 async function copyWithToast(text: string, done: string, failed: string) {
   if (await copyText(text)) toast.ok(done);
   else toast.err(failed);
@@ -66,6 +69,19 @@ export function NpmSnippet() {
             )}
             <p className="m-0 mt-2 mb-3 max-w-[80ch] text-[12px] leading-[1.55] text-dim">
               {t("hosts.snippetWhy")}
+            </p>
+            <p
+              className="m-0 mb-3 max-w-[80ch] text-[12px] leading-[1.55] text-muted"
+              data-per-app-hint=""
+            >
+              {t("hosts.perAppHint")}{" "}
+              <a
+                href={OVERVIEW_URL}
+                download="cssthema-koppelingen.json"
+                className="text-fg underline hover:text-white"
+              >
+                {t("hosts.perAppDownload")}
+              </a>
             </p>
             <Callout
               tone="mid"

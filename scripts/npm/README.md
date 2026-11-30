@@ -45,6 +45,32 @@ python3 regel.py --npm http://IP-VAN-NPM:81 --terugzetten npm-advanced-backup-20
 
 Met `--host <naam>` zet je er één terug. Dit overschrijft *Advanced* van die hosts met de versie uit de back-up.
 
+## Vaste links per app (`--per-app`)
+
+Met `--per-app` zet het script in elke host geen regel met `$host`, maar een vast blok met een link per thema en script van zijn koppeling op de pagina **Hosts** (eigen rij, anders `*`): hetzelfde blok als de knop **⧉ NPM-config**. Uitleg en voorbeeld in [docs/10-theme-injectie.md § 2.4](../../docs/10-theme-injectie.md#24-alternatief-een-vast-blok-per-app-losse-links).
+
+Het script leest de koppelingen bij het dashboard. Draai het op de LXC; het enige wat je moet aanpassen is het adres van NPM op de eerste regel.
+
+```bash
+# Het adres van je NPM-beheerpagina (poort 81). Vervang dit door wat in je adresbalk staat
+# als je NPM opent; https://nginx.jbogaert.be is jouw beheerhost in NPM.
+NPM_ADRES=https://nginx.jbogaert.be
+
+# Proefrun voor één host: verandert niets.
+python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
+  --basis https://cssthema.jbogaert.be --dashboard 192.168.114.154 \
+  --per-app --cssthema http://192.168.114.154 \
+  --host proxmox100.jbogaert.be
+```
+
+- **Eén host echt zetten:** hetzelfde commando met `--toepassen` erachter.
+- **Alle hosts, eerst als proefrun:** laat `--host proxmox100.jbogaert.be` weg, en zet de `--uitsluiten` van stap 1 hierboven erbij. Klopt de diff, dan nog eens met `--toepassen`.
+- **cssthema vraagt een login** (`AUTH_MODE=lokaal` of `oidc`): dan kan het script de koppelingen niet ophalen. Open de pagina **Hosts**, kaart *Regel voor NPM*, en klik **Koppelingen voor regel.py**. Kopieer het bestand naar de LXC en gebruik `--koppelingen cssthema-koppelingen.json` in plaats van `--cssthema http://192.168.114.154`.
+- **Terug naar de regel met `$host`:** draai het script zonder `--per-app`. Een vast blok staat tussen `# cssthema` en `# /cssthema` en wordt dus gewoon vervangen.
+- **Overgeslagen** met `koppeling … staat uit in cssthema`, `geen koppeling in cssthema (ook geen *)` of `niets te laden`: zet de koppeling op *Hosts* aan of geef ze thema's, en draai opnieuw.
+
+Na een wijziging van de thema's van een host op *Hosts* draai je het opnieuw: alleen de hosts waarvan het blok veranderde, worden *gewijzigd*. De controle op *Hosts* meldt een verouderd blok (*Vast blok verouderd*).
+
 ## Wat het verandert
 
 Weg, alleen op server-niveau (niet binnen een `location`):
@@ -77,6 +103,9 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 | `--dashboard HOSTS` | `DASHBOARD_HOST` van cssthema (komma's of spaties): het IP van de LXC als je het dashboard op het LAN opent, anders de hostnaam in NPM |
 | `--uitsluiten a,b` | hosts waarvan de naam dat bevat niet aanraken; zet daar dezelfde hosts in als in `EXCLUDED_HOSTS` |
 | `--oud-domein a,b` | extra domeinen waarvan links als oude thema-links tellen |
+| `--per-app` | vaste links per host in plaats van de regel met `$host` |
+| `--cssthema URL` | bij `--per-app`: adres van het dashboard, bv. `http://192.168.114.154` |
+| `--koppelingen BESTAND` | bij `--per-app` met login: het bestand van de knop *Koppelingen voor regel.py* |
 | `--host NAAM` | alleen deze host |
 | `--hosts-conf BESTAND` | de oude links per host, als naslag (altijd een nieuw bestand) |
 | `--met-script` | ook het script voor apps via het eigen domein |
