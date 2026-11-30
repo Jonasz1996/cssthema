@@ -885,6 +885,7 @@ export function EditorPage() {
         }}
         readOnly={readOnly}
         onReplace={(color, to) => {
+          if (!session) return;
           const result = replaceColor(session.getSnapshot().css, color.value, to);
           if (result.count === 0) return;
           editorHandle.current?.setContent(result.css, "replace");
