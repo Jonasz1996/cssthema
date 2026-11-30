@@ -247,6 +247,8 @@
   "huisstijlNoScripts": "no script",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service",
+  "npmConfigMissingTitle": "Not everything is on the server",
+  "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}",
   "npm": "From NPM",
   "npmTitle": "Proxy hosts from Nginx Proxy Manager",
   "npmDescription": "Sign in with your NPM account to see every proxy host and whether the cssthema rule is in it. Read only: nothing changes in NPM, and cssthema does not keep your password, code or token.",
@@ -270,5 +272,8 @@
   "huisstijlSwitchRemove": "Remove the house style again…",
   "huisstijlSwitchApply": "← Back to applying the house style",
   "huisstijlRemoved_one": "House style removed from 1 host.",
-  "huisstijlRemoved_other": "House style removed from {count} hosts."
+  "huisstijlRemoved_other": "House style removed from {count} hosts.",
+  "driftBrokenSummary_one": "{count} theme broken by an app update: {names}",
+  "driftBrokenSummary_other": "{count} themes broken by an app update: {names}",
+  "driftAcceptAll": "Accept all as new baseline"
 }
