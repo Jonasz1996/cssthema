@@ -1197,6 +1197,31 @@ export interface components {
          * @enum {string}
          */
         ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        /** AppDetection */
+        AppDetection: {
+            /**
+             * Key
+             * @description proxmox, pbs, opnsense, authentik, nextcloud, …
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Score
+             * @description Hoe zeker: punten van de herkenning (minstens 3).
+             */
+            score: number;
+            /**
+             * Pitfalls
+             * @description Bekende valkuilen bij een thema voor deze app.
+             */
+            pitfalls: string[];
+            /**
+             * Root Selectors
+             * @description Goede startpunten voor selectors.
+             */
+            root_selectors: string[];
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -2550,6 +2575,8 @@ export interface components {
             id: string;
             /** Hostname */
             hostname: string;
+            /** @description Herkende app (fase 2.8), of null. */
+            app: components["schemas"]["AppDetection"] | null;
             /** Frameworks */
             frameworks: string[];
             /** Class Count */
@@ -2640,6 +2667,11 @@ export interface components {
             has_document: boolean;
             /** Frameworks */
             frameworks: string[];
+            /**
+             * App
+             * @description Herkende app (sleutel), of null.
+             */
+            app?: string | null;
             /** Class Count */
             class_count: number;
             /** Has Shadow Dom */

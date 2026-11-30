@@ -304,5 +304,9 @@
   "analysisIds": "Id's",
   "analysisVariables": "CSS-variabelen",
   "analysisCounts": "{classes} classes, {ids} id's, {variables} variabelen",
-  "analysisNone": "Niets gevonden."
+  "analysisNone": "Niets gevonden.",
+
+  "analysisApp": "Herkend: {name}",
+  "analysisRoots": "Goede startpunten:",
+  "analysisNoApp": "Geen bekende app herkend."
 }
