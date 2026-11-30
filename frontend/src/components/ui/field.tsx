@@ -1,4 +1,12 @@
-import { type ComponentProps, createContext, type ReactNode, useContext, useId } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  useContext,
+  useId,
+  useState,
+} from "react";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -88,6 +96,30 @@ const controlBase = [
 export function Input({ className, type = "text", ...props }: ComponentProps<"input">) {
   const control = useFieldControl(props);
   return <input type={type} className={cn(controlBase, className)} {...control} />;
+}
+
+/**
+ * Wachtwoordveld met een knop om het wachtwoord te tonen of te verbergen (R8-5). De knop staat
+ * buiten de tabvolgorde niet: toetsenbordgebruikers bereiken hem gewoon na het veld.
+ */
+export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  return (
+    <span className="relative block">
+      <Input type={shown ? "text" : "password"} className={cn("pr-10", className)} {...props} />
+      <button
+        type="button"
+        onClick={() => setShown((value) => !value)}
+        aria-pressed={shown}
+        aria-label={shown ? t("common.passwordHide") : t("common.passwordShow")}
+        title={shown ? t("common.passwordHide") : t("common.passwordShow")}
+        className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-md text-muted hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+      >
+        <span aria-hidden>{shown ? "🙈" : "👁"}</span>
+      </button>
+    </span>
+  );
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

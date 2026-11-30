@@ -46,5 +46,7 @@
   "uploadDefaultsLoading": "Fetching existing themes: whether a file becomes a new version depends on whether its name exists.",
   "uploadDefaultsUnknown": "The existing themes could not be fetched, so the plain defaults are shown below (new theme, no publish). If it is an existing theme, choose 'New version of the existing theme' and 'Yes, publish' yourself.",
   "openDashboardTitle": "Dashboard without sign-in",
-  "openDashboardText": "Anyone on your network can change themes and scripts that run in all your apps here, without signing in. Turn sign-in on at the server (then Authentik via docs/ops/authentik-login.md):"
+  "openDashboardText": "Anyone on your network can change themes and scripts that run in all your apps here, without signing in. Turn sign-in on at the server (then Authentik via docs/ops/authentik-login.md):",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password"
 }

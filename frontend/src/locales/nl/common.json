@@ -46,5 +46,7 @@
   "uploadDefaultsLoading": "Bestaande thema's ophalen: of een bestand een nieuwe versie wordt, hangt ervan af of zijn naam al bestaat.",
   "uploadDefaultsUnknown": "De bestaande thema's konden niet opgehaald worden, dus staat hieronder de gewone standaard (nieuw thema, niet publiceren). Is het een bestaand thema, kies dan zelf 'Nieuwe versie van het bestaande thema' en 'Ja, publiceren'.",
   "openDashboardTitle": "Dashboard zonder login",
-  "openDashboardText": "Iedereen op je netwerk kan hier zonder aanmelden thema's en scripts wijzigen die in al je apps draaien. Zet de login aan op de server (daarna Authentik via docs/ops/authentik-login.md):"
+  "openDashboardText": "Iedereen op je netwerk kan hier zonder aanmelden thema's en scripts wijzigen die in al je apps draaien. Zet de login aan op de server (daarna Authentik via docs/ops/authentik-login.md):",
+  "passwordShow": "Wachtwoord tonen",
+  "passwordHide": "Wachtwoord verbergen"
 }
