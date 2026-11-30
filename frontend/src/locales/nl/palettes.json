@@ -55,5 +55,12 @@
   "saveFailed": "Opslaan mislukt",
   "contrast": "Contrast (WCAG)",
   "contrastOk": "alles haalt AA",
-  "contrastFailing": "{count} onder {min}:1, slecht leesbaar"
+  "contrastFailing": "{count} onder {min}:1, slecht leesbaar",
+  "exportJson": "JSON",
+  "exportJsonHint": "Dit palet als JSON-bestand downloaden, om in een andere cssthema te importeren.",
+  "importJson": "Palet importeren",
+  "imported": "Palet \"{name}\" geïmporteerd.",
+  "importError_json": "Dit bestand is geen geldige JSON.",
+  "importError_format": "Dit is geen palet van cssthema.",
+  "importError_tokens": "Het bestand bevat geen tokens (naam → waarde)."
 }
