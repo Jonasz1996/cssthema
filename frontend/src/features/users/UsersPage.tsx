@@ -1,7 +1,9 @@
+import { useSearchParams } from "react-router";
 import { useI18n } from "@/lib/i18n";
 import {
   Callout,
   Checkbox,
+  Input,
   Loading,
   PageHeader,
   Select,
@@ -11,6 +13,7 @@ import {
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
+import { filterUsers, type RoleFilter } from "./filter";
 import { type LoginEvent, type UserRow, useLoginEvents, useUpdateUser, useUsers } from "./queries";
 
 const ROLES = ["admin", "editor", "viewer"] as const;
@@ -28,6 +31,23 @@ export function UsersPage() {
   const i18n = useI18n();
   const { t, locale } = i18n;
   const users = useUsers();
+  // Zoeken en rol in de adresbalk (R8-8): `/users?q=jan&rol=viewer`.
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const roleParam = params.get("rol") ?? "";
+  const role: RoleFilter = (ROLES as readonly string[]).includes(roleParam)
+    ? (roleParam as RoleFilter)
+    : "";
+  const setParam = (key: string, value: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
   const logins = useLoginEvents();
   const update = useUpdateUser();
 
@@ -144,12 +164,37 @@ export function UsersPage() {
       ) : users.isError ? (
         <Callout tone="err">{errorText(users.error, i18n)}</Callout>
       ) : (
-        <Table
-          caption={t("users.title")}
-          columns={columns}
-          rows={users.data}
-          rowKey={(user) => user.id}
-        />
+        <>
+          <div role="search" className="mb-2 flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setParam("q", event.target.value)}
+              placeholder={t("users.searchPlaceholder")}
+              aria-label={t("users.search")}
+              className="max-w-[320px] min-w-[180px] flex-1"
+            />
+            <Select
+              value={role}
+              onChange={(event) => setParam("rol", event.target.value)}
+              aria-label={t("users.roleFilter")}
+            >
+              <option value="">{t("users.allRoles")}</option>
+              {ROLES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`users.role_${value}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <Table
+            caption={t("users.title")}
+            columns={columns}
+            rows={filterUsers(users.data, query, role)}
+            rowKey={(user) => user.id}
+            empty={t("users.noMatch")}
+          />
+        </>
       )}
       <h2 className="mt-8 mb-1 text-[14px] font-normal text-muted">{t("users.loginsTitle")}</h2>
       {logins.isPending ? (
