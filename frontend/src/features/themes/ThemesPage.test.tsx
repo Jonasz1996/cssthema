@@ -63,6 +63,19 @@ function server() {
 }
 
 describe("ThemesPage", () => {
+  it("waarschuwt op de kaart voor een thema vanaf 500 KB (R7-3)", async () => {
+    const items = themes().map((theme, index) =>
+      index === 0 ? { ...theme, draft_size_bytes: 600 * 1024 } : theme,
+    );
+    renderPage(<ThemesPage />, {
+      path: "/themes",
+      server: server().on("GET", "/api/v1/themes", () => page(items)),
+    });
+    await waitFor(() => expect(cards()).toContain("proxmox"));
+    expect(within(card("proxmox")).getByText(/groot thema/)).toBeInTheDocument();
+    expect(within(card("grafana")).queryByText(/groot thema/)).toBeNull();
+  });
+
   it("toont voor/na-screenshots van de gekoppelde dienst (D5)", async () => {
     const service = makeServiceSummary({
       id: testId(50),
