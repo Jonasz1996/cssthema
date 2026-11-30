@@ -18,6 +18,7 @@ from cssthema.main import create_app
 from cssthema.services import accounts, oidc_login
 
 ISSUER = "https://auth.example.be/application/o/cssthema/"
+END_SESSION = "https://auth.example.be/application/o/cssthema/end-session/"
 
 
 class FakeAuthentik:
@@ -25,6 +26,7 @@ class FakeAuthentik:
         self.claims: dict[str, Any] = {}
         self.token_requests: list[dict[str, list[str]]] = []
         self.verifier_ok = True
+        self.end_session = True
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
@@ -36,6 +38,7 @@ class FakeAuthentik:
                     "authorization_endpoint": "https://auth.example.be/application/o/authorize/",
                     "token_endpoint": "https://auth.example.be/application/o/token/",
                     "userinfo_endpoint": "https://auth.example.be/application/o/userinfo/",
+                    **({"end_session_endpoint": END_SESSION} if self.end_session else {}),
                 },
             )
         if path == "/application/o/token/":
@@ -180,3 +183,24 @@ async def test_admin_manages_users_and_sees_logins(
     assert back.json()["follows_groups"] is True
     logins = (await client.get("/api/v1/users/logins")).json()
     assert {"account.oidc_login", "user.update"} <= {event["action"] for event in logins}
+
+
+async def test_logout_also_at_authentik(client: AsyncClient, authentik: FakeAuthentik) -> None:
+    """R3-6: afmelden geeft het end-session-adres van Authentik mee."""
+    await _login(client, authentik, ["cssthema-viewers"])
+    response = await client.post("/api/v1/auth/logout")
+    assert response.status_code == 200
+    assert response.json() == {"redirect_to": END_SESSION}
+    assert (await client.get("/api/v1/themes")).status_code == 401
+    # Niet aangemeld: niets bij Authentik te doen.
+    again = await client.post("/api/v1/auth/logout")
+    assert again.json() == {"redirect_to": None}
+
+
+async def test_logout_stays_local_without_end_session(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    authentik.end_session = False
+    await _login(client, authentik, ["cssthema-viewers"])
+    response = await client.post("/api/v1/auth/logout")
+    assert response.json() == {"redirect_to": None}

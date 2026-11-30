@@ -126,7 +126,7 @@ Terug naar alleen lokale accounts: `AUTH_MODE=lokaal bash /opt/cssthema/deploy/d
 3. cssthema ruilt die code zelf, server naar server, in bij Authentik (met client secret en `code_verifier`) en haalt de gebruiker op bij het userinfo-endpoint: `sub`, e-mail, naam en groepen.
 4. De gebruiker krijgt dezelfde sessiecookie als bij een lokaal account (12 uur, `SESSION_HOURS`).
 
-Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oidc_login`, `account.oidc_denied`). Afmelden in cssthema meldt je niet af bij Authentik.
+Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oidc_login`, `account.oidc_denied`). **Afmelden** in cssthema meldt een Authentik-gebruiker ook af bij Authentik: de browser gaat naar het end-session-adres van de provider, dat de *invalidation flow* van Authentik toont. Zo vraagt de volgende aanmelding weer je wachtwoord. Liever alleen uit cssthema (Authentik blijft aangemeld voor je andere apps): `OIDC_LOGOUT_AT_PROVIDER=false bash /opt/cssthema/deploy/debian/install.sh`. Lokale accounts (noodweg) melden alleen af bij cssthema.
 
 ## Problemen
 

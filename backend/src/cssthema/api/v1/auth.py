@@ -130,11 +130,29 @@ async def login(
     return _state(settings.auth_mode, user)
 
 
-@router.post("/logout", status_code=204, operation_id="auth_logout")
-async def logout(response: Response) -> Response:
+class LogoutResult(BaseModel):
+    redirect_to: str | None = Field(
+        default=None,
+        description="Stuur de browser hierheen om ook bij Authentik af te melden (R3-6), of null.",
+    )
+
+
+@router.post("/logout", response_model=LogoutResult, operation_id="auth_logout")
+async def logout(
+    request: Request, response: Response, session: DbSession, settings: AppSettings
+) -> LogoutResult:
+    redirect_to = None
+    if settings.auth_mode == "oidc" and settings.oidc_logout_at_provider:
+        try:
+            user = await get_session_user(request, session, settings)
+        except ProblemError:
+            user = None
+        if user is not None and user.oidc_subject.startswith(oidc.SUBJECT_PREFIX):
+            transport = getattr(request.app.state, "oidc_transport", None)
+            async with oidc_login.client(transport) as http:
+                redirect_to = await oidc_login.logout_url(settings, http)
     response.delete_cookie(session_token.COOKIE_NAME, path="/")
-    response.status_code = 204
-    return response
+    return LogoutResult(redirect_to=redirect_to)
 
 
 @router.post("/password", response_model=AuthState, operation_id="auth_password")

@@ -94,7 +94,13 @@ export function LogoutButton() {
       variant="mini"
       title={t("auth.loggedInAs", { name: data.user.email ?? data.user.display_name })}
       onClick={async () => {
-        await api.POST("/api/v1/auth/logout").catch(() => undefined);
+        const result = await api.POST("/api/v1/auth/logout").catch(() => undefined);
+        // R3-6: een Authentik-gebruiker ook bij Authentik afmelden (end-session).
+        const redirect = result?.data?.redirect_to;
+        if (redirect) {
+          window.location.assign(redirect);
+          return;
+        }
         client.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
         client.setQueryData(AUTH_KEY, {
           mode,
