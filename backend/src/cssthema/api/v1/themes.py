@@ -24,6 +24,8 @@ from cssthema.domain.export.bundle import MAX_BUNDLE_BYTES
 from cssthema.repositories.themes import ThemeFilters
 from cssthema.schemas.common import MAX_INT4, LintFailedProblem, PreconditionFailedProblem
 from cssthema.schemas.themes import (
+    AiProposal,
+    AiProposalRequest,
     Draft,
     DraftReset,
     DraftUpdate,
@@ -47,7 +49,7 @@ from cssthema.schemas.themes import (
     VersionDiff,
     VersionPage,
 )
-from cssthema.services import import_export, publish_service, theme_service
+from cssthema.services import ai_proposal, import_export, publish_service, theme_service
 from cssthema.services.errors import PayloadTooLargeError
 from cssthema.services.locking import lock_etag
 
@@ -341,6 +343,18 @@ async def reset_draft(
     return draft
 
 
+@router.post(
+    "/{theme_id}/ai-voorstel",
+    response_model=AiProposal,
+    operation_id="themes_ai_proposal",
+    summary="CSS-voorstel van Claude voor de app op een snapshot (slaat niets op)",
+    responses={**_NOT_FOUND, 503: {"model": Problem}},
+)
+async def ai_proposal_create(theme_id: uuid.UUID, data: AiProposalRequest, ctx: Ctx) -> AiProposal:
+    result = await ai_proposal.propose(ctx, theme_id, data.snapshot_id, data.style, data.note)
+    return AiProposal(**result)
+
+
 async def client_gone(request: Request) -> bool:
     """Is de client weg (de editor brak de lint af)?
 
@@ -503,7 +517,11 @@ def _diff_ref(value: str) -> int | str:
             },
         },
         **_NOT_FOUND,
-        409: {"model": Problem, "description": "Nog niet gepubliceerd (format=css)"},
+        409: {
+            "model": Problem,
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
+        },
+        422: {"model": Problem, "description": "Ongeldig domein (format=userstyle)"},
     },
 )
 async def export_theme(
@@ -514,7 +532,17 @@ async def export_theme(
         int | None,
         Query(ge=1, le=MAX_INT4, description="Alleen bij `format=css`; standaard de live versie."),
     ] = None,
+    domain: Annotated[
+        str | None,
+        Query(
+            max_length=253,
+            description="Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+        ),
+    ] = None,
 ) -> Response:
+    if format_ == "userstyle":
+        filename, css = await import_export.export_userstyle(ctx, theme_id, domain)
+        return _download(css.encode("utf-8"), filename, "text/css; charset=utf-8")
     if format_ == "bundle":
         filename, data = await import_export.export_bundle(ctx, theme_id)
         return _download(data, filename, "application/zip")

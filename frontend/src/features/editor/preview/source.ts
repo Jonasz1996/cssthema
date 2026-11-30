@@ -26,6 +26,8 @@ export interface SnapshotOption {
   status: string | null;
   /** ClusterForge: wanneer de HTML of CSS van de app het laatst veranderde (`null` = onbekend). */
   changedAt: string | null;
+  /** Via URL geïmporteerd: met één klik opnieuw op te halen. */
+  refetchable: boolean;
 }
 
 /** Eén dienst met de snapshots waartegen je kunt previewen (nieuwste eerst). */
@@ -71,6 +73,7 @@ export function snapshotGroups(services: readonly ServiceSummary[]): SnapshotGro
           capturedAt: snapshot.document_captured_at ?? snapshot.captured_at,
           status: snapshot.status,
           changedAt: snapshot.agent?.changed_at ?? null,
+          refetchable: snapshot.refetchable,
         })),
     }))
     .filter((group) => group.snapshots.length > 0)

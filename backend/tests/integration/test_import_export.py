@@ -297,3 +297,76 @@ async def test_bundle_with_odd_metadata(api: Api) -> None:
     assert "\0" not in message
     assert message.startswith("Bericht yyy")
     assert len(message) <= 500
+
+
+async def test_export_userstyle_for_a_domain(api: Api) -> None:
+    theme = await api.published_theme(css="a { color: red }")
+    response = await api.client.get(
+        f"{THEMES}/{theme['id']}/export",
+        params={"format": "userstyle", "domain": "proxmox.jbogaert.be"},
+    )
+    assert response.status_code == 200, response.text
+    assert (
+        response.headers["Content-Disposition"]
+        == f'attachment; filename="{theme["slug"]}.user.css"'
+    )
+    assert response.text.startswith("/* ==UserStyle==")
+    assert '@-moz-document domain("proxmox.jbogaert.be") {' in response.text
+    assert "a{color:red}" in response.text
+
+
+async def test_export_userstyle_needs_a_domain_and_a_publication(api: Api) -> None:
+    theme = await api.published_theme(css="a { color: red }")
+    url = f"{THEMES}/{theme['id']}/export"
+    no_domain = await api.client.get(url, params={"format": "userstyle"})
+    assert no_domain.status_code == 409, no_domain.text
+    bad = await api.client.get(url, params={"format": "userstyle", "domain": 'x") {'})
+    assert bad.status_code == 422, bad.text
+    draft = await api.create_theme(css="a{}")
+    unpublished = await api.client.get(
+        f"{THEMES}/{draft['id']}/export", params={"format": "userstyle", "domain": "a.be"}
+    )
+    assert unpublished.status_code == 409
+
+
+async def _linked_theme(api: Api, css: str) -> tuple[dict[str, object], str]:
+    host = f"{unique_slug()}.example.be"
+    upload = await api.client.post(
+        "/api/v1/pages",
+        files={"file": ("p.html", b"<html><body class='a'>x</body></html>", "text/html")},
+        data={"hostname": host},
+    )
+    assert upload.status_code == 200, upload.text
+    theme = await api.published_theme(css=css, service_id=upload.json()["service_id"])
+    return theme, host
+
+
+async def test_userstyle_follows_the_linked_service_with_update_url(api: Api) -> None:
+    theme, host = await _linked_theme(api, "a { color: red }")
+    download = await api.client.get(
+        f"{THEMES}/{theme['id']}/export", params={"format": "userstyle"}
+    )
+    assert download.status_code == 200, download.text
+    assert f'@-moz-document domain("{host}")' in download.text
+    update_url = f"/themes/{theme['slug']}.user.css"
+    assert f"@updateURL      https://css.example.be{update_url}" in download.text
+
+    public = await api.client.get(update_url)
+    assert public.status_code == 200, public.text
+    assert public.headers["Content-Type"] == "text/css; charset=utf-8"
+    assert public.text.startswith("/* ==UserStyle==")
+    assert "@version        1.0.0" in public.text
+    assert f'@-moz-document domain("{host}")' in public.text
+    assert "a{color:red}" in public.text
+
+    # Met een eigen domein geen @updateURL: een update zou het domein terugzetten.
+    other = await api.client.get(
+        f"{THEMES}/{theme['id']}/export", params={"format": "userstyle", "domain": "x.be"}
+    )
+    assert "@updateURL" not in other.text
+
+
+async def test_public_userstyle_needs_a_link_and_a_publication(api: Api) -> None:
+    unlinked = await api.published_theme(css="a{}")
+    assert (await api.client.get(f"/themes/{unlinked['slug']}.user.css")).status_code == 404
+    assert (await api.client.get("/themes/bestaat-niet-xyz.user.css")).status_code == 404
