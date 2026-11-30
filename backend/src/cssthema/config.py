@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("change-me")
     encryption_key: SecretStr | None = None
 
+    # AI-voorstellen (stappenplan D6): zonder sleutel staat de knop in de editor uit.
+    anthropic_api_key: SecretStr | None = None
+    ai_model: str = "claude-opus-5-5"
+
     # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
     # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
     # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `oidc`: aanmelden via
@@ -101,6 +105,8 @@ class Settings(BaseSettings):
     # Controle van alle hosts (regel actief? breekt een app-update het thema?): elke zoveel
     # minuten via de worker; 0 = alleen met de knop op de Hosts-pagina.
     host_check_interval_minutes: int = Field(default=360, ge=0)
+    # Audit-log: rijen ouder dan zoveel dagen gaan elke nacht weg (0 = alles bewaren).
+    audit_retention_days: int = Field(default=730, ge=0)
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""

@@ -92,6 +92,24 @@ Het capture-script `vastleggen.py` (op je pc, zie zijn README) legt per app de p
 - De snapshots, CSS en screenshots staan in `/var/lib/cssthema/storage/` (en dus in de back-ups). Ze bevatten de tekst van de vastgelegde pagina's, geen wachtwoorden; leg je met `--anoniem` vast, dan ook geen paginatekst.
 - Afbeeldingen van de app zelf (logo's, iconen) laadt de preview niet: die komen van de app en de preview mag niets van buiten laden.
 
+### AI-voorstellen (optioneel)
+
+Met een API-sleutel van Anthropic krijgt de preview in de editor de knop **✨ AI-voorstel** (bij een snapshot). Claude krijgt dan de analyse van de pagina (herkende app met zijn valkuilen, componenten, classes, id's, CSS-variabelen), de schermafbeelding uit `vastleggen.py` als die er is, het palet en de huidige draft, en schrijft er CSS voor. Je kiest een stijl (huisstijl, Nord, Dracula, …) en eventueel een wens; het voorstel komt pas in de draft als jij op Vervangen of Onderaan toevoegen klikt. Er wordt nooit iets gepubliceerd.
+
+Een sleutel maak je op console.anthropic.com (API keys). Open het configuratiebestand:
+
+```bash
+nano /etc/cssthema/cssthema.env
+```
+
+Voeg onderaan een regel toe die begint met `ANTHROPIC_API_KEY=` en waar direct achter het `=` je sleutel staat (die begint met `sk-ant-`), sla op (Ctrl+O, Enter, Ctrl+X) en herstart:
+
+```bash
+systemctl restart cssthema-api
+```
+
+Zonder sleutel blijft de knop weg. De server moet `api.anthropic.com` kunnen bereiken (uitgaand HTTPS). Elk voorstel kost een paar cent aan API-gebruik; in het log (`journalctl -u cssthema-api | grep ai_proposal`) staat per voorstel hoeveel tokens het gebruikte. Het model zet je met `AI_MODEL=` in hetzelfde bestand; standaard is dat het nieuwste Opus-model.
+
 ## 4. Nginx Proxy Manager
 
 Eén proxy host wijst naar deze container, of twee als het dashboard via NPM gaat:
@@ -425,6 +443,10 @@ pct set <id> -mp0 /srv/backup/cssthema,mp=/mnt/backup/cssthema   # daarna de con
 Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 ## 7. Handige commando's en problemen
+
+Stappenplannen voor de vaakste noodgevallen (app kapot door een thema, update mislukt, niemand kan inloggen, LXC weg): [runbook.md](runbook.md).
+
+Problemen met de preview, de URL-import, de live editor, AI-voorstellen of paletten: zie [preview-en-editor.md](preview-en-editor.md).
 
 | Wat | Commando |
 |---|---|
