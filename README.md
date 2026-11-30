@@ -13,6 +13,8 @@ https://css.domain.be/host/pve.domain.be.css     → alles wat die host krijgt (
 
 ## Installeren
 
+Nieuw? Volg de [snelstart: je eerste thema in 5 minuten](docs/ops/snelstart.md).
+
 Op een lege Debian 13-container, zonder Docker (volledige uitleg en NPM-config in [`docs/ops/installatie-debian.md`](docs/ops/installatie-debian.md)):
 
 ```bash
