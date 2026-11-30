@@ -19,13 +19,48 @@ export interface ThemeCardProps {
   /** Er loopt een actie op dit thema: knoppen uit. */
   busy?: boolean;
   onAction: (action: ThemeAction, theme: Theme, card: HTMLElement | null) => void;
+  /** Voor/na-screenshots van de gekoppelde dienst (D5), als die er zijn. */
+  shots?: ThemeShots | null;
+}
+
+export interface ThemeShots {
+  hostname: string;
+  before?: string;
+  after?: string;
+}
+
+function Shot({ url, label, name }: { url: string | undefined; label: string; name: string }) {
+  const { t } = useI18n();
+  const [broken, setBroken] = useState(false);
+  return (
+    <figure className="m-0 min-w-0 flex-1">
+      {url && !broken ? (
+        <img
+          src={url}
+          alt={t("themes.shotAlt", { shot: label, name })}
+          loading="lazy"
+          decoding="async"
+          width={160}
+          height={100}
+          onError={() => setBroken(true)}
+          className="block aspect-[16/10] h-auto w-full rounded-md border border-white/12 bg-black/30 object-cover object-top"
+        />
+      ) : (
+        <span className="flex aspect-[16/10] w-full items-center justify-center rounded-md border border-dashed border-white/15 text-[11px] text-dim">
+          {t("themes.shotMissing")}
+        </span>
+      )}
+      <figcaption className="mt-0.5 text-center text-[11px] text-dim">{label}</figcaption>
+    </figure>
+  );
 }
 
 /**
- * Kaart in de themabrowser (docs/04 § 3.5, zonder screenshot): naam, URL, status-badges,
- * palet, laatste wijziging en grootte, met `Openen` en een actiemenu (`⋯`).
+ * Kaart in de themabrowser (docs/04 § 3.5): naam, URL, status-badges, palet, laatste wijziging
+ * en grootte, met `Openen` en een actiemenu (`⋯`). Is het thema aan een dienst met screenshots
+ * gekoppeld, dan staan die erbij als voor/na (D5).
  */
-export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardProps) {
+export function ThemeCard({ theme, palette, busy = false, onAction, shots }: ThemeCardProps) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   // Het element zelf (voor de effecten bij verwijderen/herstellen), als state zodat de
@@ -123,6 +158,13 @@ export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardP
         <p className="m-0 mt-2 line-clamp-2 text-[12.5px] leading-[1.5] text-body">
           {theme.description}
         </p>
+      )}
+
+      {shots && (shots.before || shots.after) && (
+        <div className="mt-2 flex gap-2" data-theme-shots={shots.hostname}>
+          <Shot url={shots.before} label={t("themes.shotBefore")} name={shots.hostname} />
+          <Shot url={shots.after} label={t("themes.shotAfter")} name={shots.hostname} />
+        </div>
       )}
 
       <p className="m-0 mt-2 flex min-w-0 items-center gap-2 text-[12px] text-muted">

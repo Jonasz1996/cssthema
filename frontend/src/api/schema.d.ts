@@ -377,6 +377,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/themes/{theme_id}/ai-voorstel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CSS-voorstel van Claude voor de app op een snapshot (slaat niets op) */
+        post: operations["themes_ai_proposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/themes/{theme_id}/lint": {
         parameters: {
             query?: never;
@@ -512,7 +529,8 @@ export interface paths {
          */
         get: operations["palettes_list"];
         put?: never;
-        post?: never;
+        /** Palet maken of dupliceren (`from_palette_id`) */
+        post: operations["palettes_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -530,10 +548,12 @@ export interface paths {
         get: operations["palettes_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Eigen palet verwijderen (niet als een thema het gebruikt) */
+        delete: operations["palettes_delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Naam of tokens van een eigen palet wijzigen */
+        patch: operations["palettes_update"];
         trace?: never;
     };
     "/api/v1/scripts": {
@@ -886,6 +906,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshot_id}/refetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina) */
+        post: operations["snapshots_refetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services": {
         parameters: {
             query?: never;
@@ -1132,6 +1169,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AiProposal */
+        AiProposal: {
+            /** Css */
+            css: string;
+            /** Uitleg */
+            uitleg: string;
+            /** Model */
+            model: string;
+        };
+        /** AiProposalRequest */
+        AiProposalRequest: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             */
+            snapshot_id: string;
+            /**
+             * Style
+             * @default huisstijl
+             * @enum {string}
+             */
+            style: "huisstijl" | "nord" | "dracula" | "catppuccin" | "gruvbox" | "solarized" | "glassmorphism";
+            /** Note */
+            note?: string | null;
+        };
         /** AnalysisComponent */
         AnalysisComponent: {
             /**
@@ -1234,6 +1296,31 @@ export interface components {
          * @enum {string}
          */
         ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        /** AppDetection */
+        AppDetection: {
+            /**
+             * Key
+             * @description proxmox, pbs, opnsense, authentik, nextcloud, …
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Score
+             * @description Hoe zeker: punten van de herkenning (minstens 3).
+             */
+            score: number;
+            /**
+             * Pitfalls
+             * @description Bekende valkuilen bij een thema voor deze app.
+             */
+            pitfalls: string[];
+            /**
+             * Root Selectors
+             * @description Goede startpunten voor selectors.
+             */
+            root_selectors: string[];
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -2324,6 +2411,11 @@ export interface components {
             public_base_url: string;
             /** Css Max Bytes */
             css_max_bytes: number;
+            /**
+             * Ai Enabled
+             * @default false
+             */
+            ai_enabled: boolean;
         };
         /** MfaConfirm */
         MfaConfirm: {
@@ -2491,6 +2583,37 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PaletteCreate */
+        PaletteCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Slug
+             * @description Leeg: uit de naam.
+             */
+            slug?: string | null;
+            /**
+             * Tokens
+             * @description Leeg met `from_palette_id`: de tokens van dat palet.
+             */
+            tokens?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * From Palette Id
+             * @description Dupliceren.
+             */
+            from_palette_id?: string | null;
+        };
+        /** PaletteUpdate */
+        PaletteUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Tokens */
+            tokens?: {
+                [key: string]: string;
+            } | null;
         };
         /** PasswordChange */
         PasswordChange: {
@@ -2669,6 +2792,8 @@ export interface components {
             id: string;
             /** Hostname */
             hostname: string;
+            /** @description Herkende app (fase 2.8), of null. */
+            app: components["schemas"]["AppDetection"] | null;
             /** Frameworks */
             frameworks: string[];
             /** Class Count */
@@ -2759,6 +2884,11 @@ export interface components {
             has_document: boolean;
             /** Frameworks */
             frameworks: string[];
+            /**
+             * App
+             * @description Herkende app (sleutel), of null.
+             */
+            app?: string | null;
             /** Class Count */
             class_count: number;
             /** Has Shadow Dom */
@@ -2792,6 +2922,12 @@ export interface components {
              * Format: date-time
              */
             imported_at: string;
+            /**
+             * Refetchable
+             * @description Via URL geïmporteerd: opnieuw op te halen met één klik.
+             * @default false
+             */
+            refetchable: boolean;
         };
         /** StackPart */
         StackPart: {
@@ -4452,6 +4588,68 @@ export interface operations {
             };
         };
     };
+    themes_ai_proposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProposal"];
+                };
+            };
+            /** @description Thema niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     themes_lint: {
         parameters: {
             query?: never;
@@ -4818,9 +5016,11 @@ export interface operations {
     themes_export: {
         parameters: {
             query?: {
-                format?: "css" | "bundle";
+                format?: "css" | "bundle" | "userstyle";
                 /** @description Alleen bij `format=css`; standaard de live versie. */
                 version?: number | null;
+                /** @description Alleen bij `format=userstyle`; standaard de gekoppelde dienst. */
+                domain?: string | null;
             };
             header?: never;
             path: {
@@ -4849,7 +5049,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Nog niet gepubliceerd (format=css) */
+            /** @description Nog niet gepubliceerd, of (userstyle) geen domein */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4858,13 +5058,13 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Ongeldig domein (format=userstyle) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
@@ -4894,6 +5094,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Palette"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaletteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Palette"];
+                };
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
@@ -4943,6 +5203,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                palette_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                palette_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaletteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Palette"];
+                };
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
@@ -5966,6 +6344,55 @@ export interface operations {
                 };
             };
             /** @description URL niet op te halen of geweigerd */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_refetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlImportResult"];
+                };
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Geen URL-import, of niet op te halen */
             422: {
                 headers: {
                     [name: string]: unknown;
