@@ -35,6 +35,13 @@ describe("healthSummary", () => {
 });
 
 describe("healthLabelKey", () => {
+  it("het vaste blok: actief of verouderd", () => {
+    const active = makeHostCheck({ code: "per_app_rule", level: "ok" });
+    const outdated = makeHostCheck({ code: "per_app_rule", level: "warn" });
+    expect(healthLabelKey(makeHostHealth({ check: active }))).toBe("hosts.checkPerAppRule");
+    expect(healthLabelKey(makeHostHealth({ check: outdated }))).toBe("hosts.checkPerAppOutdated");
+  });
+
   it("een app-update die het thema breekt gaat voor de code van de controle", () => {
     const drift = {
       status: "broken" as const,

@@ -1,6 +1,6 @@
 # 10 — Theme-injectie per applicatie
 
-> Status: **goedgekeurd** · Versie 0.3 · 2026-10-17 (§ 2: één regel met `$host` voor alle hosts)
+> Status: **goedgekeurd** · Versie 0.4 · 2026-11-30 (§ 2: één regel met `$host` voor alle hosts; § 2.5: vast blok per app als alternatief)
 > ✓ Het NPM-mechanisme is gevalideerd in [spike S1](spikes/s1-npm-injectie.md) (NPM 2.16.0, lokaal). Per app volgt nog een test in de eigen omgeving. App-specifieke opties zijn gebaseerd op de huidige kennis van die apps en worden per app gemarkeerd met "laatst geverifieerd op versie X" in `docs/apps/` zodra dat getest is.
 
 ## 1. Methodes in één oogopslag
@@ -101,7 +101,29 @@ Nooit voor een wachtwoordkluis (Vaultwarden), Authentik of NPM zelf. De volledig
 
 Nog per app te controleren: apps die `</head>` anders schrijven (dan `sub_filter '<head>' '<head><link …>'`), plus *Force SSL*.
 
-### 2.4 Afwijkingen per app
+### 2.4 Alternatief: een vast blok per app (losse links)
+
+Wil je in NPM zien welke thema's een app laadt, of wil je een app los van `/host/…` houden, dan krijgt die proxy host een **vast blok** met een link per thema en script, zoals vroeger met de hand. cssthema maakt het blok uit de koppeling van die host op de pagina **Hosts** (eigen rij, anders `*`), in dezelfde laadvolgorde:
+
+```nginx
+# cssthema: proxmox100.jbogaert.be (vaste links)
+# Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.
+sub_filter '</head>' '<link rel="stylesheet" href="https://cssthema.jbogaert.be/alg-kern.css" data-cssthema="vast-14840c2d"><link rel="stylesheet" href="https://cssthema.jbogaert.be/huisstijl.css"><link rel="stylesheet" href="https://cssthema.jbogaert.be/hs-proxmox.css"><script src="https://cssthema.jbogaert.be/algemeen.js" defer></script></head>';
+sub_filter_once on;
+set $ct_ae $http_accept_encoding;
+if ($http_accept ~* "text/html") { set $ct_ae ""; }
+more_set_input_headers "Accept-Encoding: $ct_ae";
+# /cssthema
+```
+
+- **Waar:** op *Hosts* de knop **⧉ NPM-config** in de rij van de host (`GET /api/v1/hosts/npm-config?hostname=…&variant=…`), of voor veel hosts tegelijk `scripts/npm/regel.py --per-app` (proefrun eerst, zie scripts/npm/README.md).
+- **Varianten:** gewoon (CSS-domein), eigen domein alleen CSS, of eigen domein met script, zoals in § 2.3. Via het eigen domein gaan de links naar `/alg-thema/<naam>.css` en komt de `location ^~ /alg-thema/` mee. Scripts gaan daar alleen mee in de variant met script.
+- **Basis en app-thema:** de huisstijlbasis (`alg-kern`, `huisstijl`) en het app-thema (`hs-proxmox`, `alg-proxmox`) zijn gewoon de namen in de koppeling. Elk bestand komt van `<PUBLIC_BASE_URL>/<naam>.css`: eerst een bestand in css-files, anders het gepubliceerde thema met die slug (met ETag).
+- **Ontbrekende namen:** staat een naam in de koppeling die niet op de server bestaat, dan zou zijn link 404 geven. De knop en `regel.py --per-app` noemen die namen (`missing` in de API), zodat je ze eerst publiceert of weghaalt.
+- **Verouderd blok:** `data-cssthema="vast-<8 tekens>"` op de eerste tag is een vingerafdruk van de thema's en scripts. De hostcontrole herkent het blok (*Vast blok actief*) en meldt *Vast blok verouderd* als de koppeling op *Hosts* sindsdien veranderde. Kopieer het blok dan opnieuw of draai `regel.py --per-app` nog eens.
+- **Verschil met de regel met `$host`:** die volgt elke wijziging op *Hosts* meteen, zonder NPM aan te raken. Het vaste blok moet je na een wijziging opnieuw zetten, en vult *laatst geladen* niet (de browser haalt nooit `/host/…` op). Kies per host één van de twee; beide samen geeft dubbele `sub_filter_once` en dan zet NPM de host offline. `regel.py` zonder `--per-app` zet een vast blok weer om naar de regel met `$host`.
+
+### 2.5 Afwijkingen per app
 
 | App | Bijzonderheid |
 |---|---|
@@ -198,6 +220,8 @@ cssthema serveert per thema `https://css.domain.be/themes/{slug}.user.css`:
   /* … gecompileerde CSS van de live versie … */
 }
 ```
+
+**Gebouwd (eerste stap):** in de editor onder ⤓ **Userstyle voor Stylus (.user.css)**, of `GET /api/v1/themes/{id}/export?format=userstyle` (met `&domain=` voor een ander domein dan dat van de gekoppelde dienst). Installeren: open het bestand in Stylus (*Beheren* → *Importeren*, of sleep het naar het Stylus-venster). Is het thema aan een dienst gekoppeld, dan staat `@updateURL` op `PUBLIC_BASE_URL/themes/{slug}.user.css` (publiek, gecachet zoals de CSS, ververst bij elke publicatie): Stylus haalt nieuwe versies dan zelf op. Met `&domain=` (ander domein) laat de download `@updateURL` weg. Een thema zonder koppeling of publicatie geeft op die URL een 404.
 
 Installeren: URL openen met Stylus geïnstalleerd → *Installeren*. Stylus controleert periodiek `@updateURL`; `@version` volgt het versienummer van het thema, dus elke publicatie wordt automatisch opgepikt. Het domein komt uit de `base_url` van de gekoppelde service.
 
