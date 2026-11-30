@@ -197,6 +197,7 @@ async def authenticate(
     ):
         if user is not None and not ok:
             _register_failure(user, now)
+            _audit(session, "account.login_denied", user, None, ip, {"reden": "wachtwoord"})
             await session.commit()
         raise failed
     if user.must_change_password and user.password_expires_at and user.password_expires_at < now:
@@ -210,6 +211,7 @@ async def authenticate(
         step = totp.verify(user.totp_secret, code, last_step=user.totp_last_step)
         if step is None:
             _register_failure(user, now)
+            _audit(session, "account.login_denied", user, None, ip, {"reden": "mfa-code"})
             await session.commit()
             raise failed
         user.totp_last_step = step
