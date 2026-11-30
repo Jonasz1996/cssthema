@@ -7268,6 +7268,13 @@ export interface operations {
                     "application/json": components["schemas"]["SnapshotChanges"];
                 };
             };
+            /** @description Niet gewijzigd (If-None-Match) */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Niet gevonden */
             404: {
                 headers: {
