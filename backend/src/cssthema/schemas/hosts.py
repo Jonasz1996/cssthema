@@ -208,6 +208,16 @@ class HostDriftEntry(HostDrift):
     checked_at: datetime
 
 
+class HostDriftEvent(BaseModel):
+    hostname: str
+    status: Literal["broken", "updated", "accepted"] = Field(
+        description="`broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis."
+    )
+    missing: list[str] = Field(default_factory=list)
+    generator: str | None = None
+    at: datetime
+
+
 class HostDriftOverview(BaseModel):
     """Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt."""
 
@@ -215,6 +225,9 @@ class HostDriftOverview(BaseModel):
     updated: list[HostDriftEntry]
     checked: int = Field(description="Hosts waarvan de pagina gelezen kon worden.")
     check_finished_at: datetime | None
+    history: list[HostDriftEvent] = Field(
+        default_factory=list, description="De laatste 50 meldingen, nieuwste eerst."
+    )
 
 
 class HostDriftAccept(BaseModel):
@@ -318,6 +331,10 @@ class HostNpmConfig(BaseModel):
         "`# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
     )
     reason: str = ""
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
 
 
 class HostResolved(BaseModel):
@@ -326,6 +343,10 @@ class HostResolved(BaseModel):
     styles: list[str]
     scripts: list[str]
     fingerprint: str
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
 
 
 class HostNpmOverview(BaseModel):
