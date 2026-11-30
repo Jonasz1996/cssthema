@@ -16,6 +16,7 @@ from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import NotFoundError
+from cssthema.services.page_upload import AGENT_FIELDS
 
 # Te groot voor de preview wordt het nooit (vastleggen.py kapt af), maar begrens toch.
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
@@ -57,6 +58,24 @@ def _summary(snapshot: DomSnapshot) -> schemas.SnapshotSummary:
         document_captured_at=_moment(kept.get("vastgelegd")) if isinstance(kept, dict) else None,
         imported_at=snapshot.created_at,
         refetchable=snapshot.origin == SnapshotOrigin.URL_IMPORT and bool(info.get("url")),
+        agent=_agent(info),
+    )
+
+
+def _agent(info: dict[str, Any]) -> schemas.AgentSource | None:
+    agent = info.get("agent")
+    if not isinstance(agent, dict) or info.get("bron") != "clusterforge":
+        return None
+    text = {k: str(agent[k]) if agent.get(k) else None for k in AGENT_FIELDS}
+    return schemas.AgentSource(
+        system="clusterforge",
+        app=text["app"],
+        app_version=text["app_versie"],
+        node=text["node"],
+        cluster=text["cluster"],
+        path=text["pad"],
+        checked_at=_moment(agent.get("gecontroleerd")),
+        changed_at=_moment(agent.get("gewijzigd")),
     )
 
 

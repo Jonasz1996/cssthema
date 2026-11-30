@@ -889,6 +889,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent-snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Een agent (ClusterForge) levert de pagina van zijn eigen app aan
+         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).
+         */
+        post: operations["agent_snapshots_push"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pages/url": {
         parameters: {
             query?: never;
@@ -1243,6 +1263,103 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentSnapshotResult */
+        AgentSnapshotResult: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             * @description De snapshot om in de editor tegen te previewen.
+             */
+            snapshot_id: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Page
+             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             */
+            page: string;
+            /**
+             * Service Created
+             * @description Er is een nieuwe dienst voor de host gemaakt.
+             */
+            service_created: boolean;
+            /**
+             * Stylesheets
+             * @description Gelinkte stylesheets uit de upload.
+             */
+            stylesheets: number;
+            /**
+             * Inlined Files
+             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             */
+            inlined_files: number;
+            /**
+             * Missing Stylesheets
+             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             */
+            missing_stylesheets: string[];
+            /**
+             * Detected Url
+             * @description Adres van de pagina, als het erin staat.
+             */
+            detected_url: string | null;
+            /**
+             * Unchanged
+             * @description HTML en CSS waren dezelfde als de vorige keer: alleen `checked_at` is bijgewerkt, de snapshot (en de editor-preview) bleef staan.
+             */
+            unchanged: boolean;
+        };
+        /**
+         * AgentSource
+         * @description Waar een snapshot van een agent (ClusterForge) vandaan kwam.
+         */
+        AgentSource: {
+            /**
+             * System
+             * @description Het systeem van de agent, nu altijd `clusterforge`.
+             */
+            system: string;
+            /**
+             * App
+             * @description App van de node (template), bv. `npm`.
+             */
+            app?: string | null;
+            /**
+             * App Version
+             * @description Versie van die app.
+             */
+            app_version?: string | null;
+            /**
+             * Node
+             * @description Node die de pagina ophaalde.
+             */
+            node?: string | null;
+            /**
+             * Cluster
+             * @description Cluster van die node.
+             */
+            cluster?: string | null;
+            /**
+             * Path
+             * @description Pad dat de agent opvroeg, bv. `/login`.
+             */
+            path?: string | null;
+            /**
+             * Checked At
+             * @description Laatste keer dat de agent de pagina aanleverde.
+             */
+            checked_at?: string | null;
+            /**
+             * Changed At
+             * @description Laatste keer dat de HTML of CSS echt anders was.
+             */
+            changed_at?: string | null;
+        };
         /** AiProposal */
         AiProposal: {
             /** Css */
@@ -1462,6 +1579,38 @@ export interface components {
             display_name: string;
             /** Role */
             role: string;
+        };
+        /** Body_agent_snapshots_push */
+        Body_agent_snapshots_push: {
+            /**
+             * File
+             * @description Zip met index.html en index_files/
+             */
+            file: string;
+            /**
+             * Hostname
+             * @description Publieke host van de app
+             */
+            hostname: string;
+            /**
+             * Page
+             * @description Naam van de pagina
+             * @default start
+             */
+            page: string;
+            /** App */
+            app?: string | null;
+            /** App Version */
+            app_version?: string | null;
+            /** Node */
+            node?: string | null;
+            /** Cluster */
+            cluster?: string | null;
+            /**
+             * Path
+             * @description Opgevraagd pad
+             */
+            path?: string | null;
         };
         /** Body_captures_import */
         Body_captures_import: {
@@ -3059,6 +3208,8 @@ export interface components {
              * @default false
              */
             refetchable: boolean;
+            /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
+            agent?: components["schemas"]["AgentSource"] | null;
         };
         /** StackPart */
         StackPart: {
@@ -6477,6 +6628,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageUploadResult"];
+                };
+            };
+            /** @description Geen bruikbare webpagina */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    agent_snapshots_push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_agent_snapshots_push"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentSnapshotResult"];
                 };
             };
             /** @description Geen bruikbare webpagina */
