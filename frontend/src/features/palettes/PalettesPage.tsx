@@ -11,6 +11,7 @@ import {
   Code,
   ConfirmDialog,
   Empty,
+  Input,
   Loading,
   PageHeader,
   Pre,
@@ -29,6 +30,7 @@ import { ContrastReport } from "./components/ContrastReport";
 import { PalettePreview } from "./components/PalettePreview";
 import { PaletteSwatches } from "./components/PaletteSwatches";
 import { type PaletteFileError, paletteToFile, parsePaletteFile } from "./lib/palette-file";
+import { filterPalettes } from "./lib/filter";
 import { orderedTokens, paletteCss, tokenKind, tokenVar } from "./lib/tokens";
 
 type TokenRow = [name: string, value: string];
@@ -336,6 +338,9 @@ export function PalettesPage() {
   const list = listOf(palettes.data);
   const selected = list.find((palette) => palette.slug === params.get("palette")) ?? list[0];
   const detailRef = useRef<HTMLDivElement>(null);
+  // Zoeken op naam of slug (R9-5); het gekozen palet blijft rechts staan.
+  const [query, setQuery] = useState("");
+  const shown = filterPalettes(list, query);
 
   useShellCommand(selected ? `cssthema palettes ${selected.slug}` : null);
 
@@ -376,8 +381,23 @@ export function PalettesPage() {
       ) : (
         <div className="grid gap-5 md:grid-cols-[minmax(220px,280px)_minmax(0,1fr)]">
           <nav aria-label={t("palettes.listLabel")} className="min-w-0">
+            {list.length > 1 && (
+              <Input
+                type="search"
+                data-slash-search
+                aria-keyshortcuts="/"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t("palettes.searchPlaceholder")}
+                aria-label={t("palettes.search")}
+                className="mb-2 w-full"
+              />
+            )}
+            {shown.length === 0 && (
+              <p className="m-0 text-[12.5px] text-muted">{t("palettes.noMatch")}</p>
+            )}
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-              {list.map((palette) => (
+              {shown.map((palette) => (
                 <li key={palette.id}>
                   <ButtonLink
                     to={`?palette=${encodeURIComponent(palette.slug)}`}

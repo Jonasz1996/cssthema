@@ -62,5 +62,8 @@
   "imported": "Palet \"{name}\" geïmporteerd.",
   "importError_json": "Dit bestand is geen geldige JSON.",
   "importError_format": "Dit is geen palet van cssthema.",
-  "importError_tokens": "Het bestand bevat geen tokens (naam → waarde)."
+  "importError_tokens": "Het bestand bevat geen tokens (naam → waarde).",
+  "search": "Paletten zoeken",
+  "searchPlaceholder": "Zoek op naam…",
+  "noMatch": "Geen paletten gevonden."
 }

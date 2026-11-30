@@ -62,5 +62,8 @@
   "imported": "Palette \"{name}\" imported.",
   "importError_json": "This file is not valid JSON.",
   "importError_format": "This is not a cssthema palette.",
-  "importError_tokens": "The file contains no tokens (name → value)."
+  "importError_tokens": "The file contains no tokens (name → value).",
+  "search": "Search palettes",
+  "searchPlaceholder": "Search by name…",
+  "noMatch": "No palettes found."
 }
