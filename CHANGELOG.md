@@ -59,6 +59,13 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Editor: aantal `!important` in de statusbalk (#145).
 - Paletten: een palet exporteren als JSON en weer importeren (#147).
 - Beheer: het auditlog filteren op actie, met de filter in de adresbalk (#149).
+- Thema's: klik op een tag om erop te filteren (`/themes?tag=media`) (#154); tags zet je in de
+  thema-instellingen (#158).
+- Editor: regelterugloop aan/uit met Alt+Z, onthouden per browser (#155).
+- Thema's en editor: een kant-en-klare `<link>`-tag kopiëren (#156).
+- Login: wachtwoord tonen/verbergen met 👁 (#157).
+- Hosts: zoeken ook op thema- en scriptnaam (#159).
+- Gebruikers: zoeken op naam of e-mail en filteren op rol, in de adresbalk (#160).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
@@ -82,6 +89,7 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   toetsenbord bereikbaar (#137). E2E voor de prullenbak in bulk en het contrast (#138).
 - Toegankelijkheidstest ook met een open dialoog (#148); e2e voor CSV, palet-import en de
   wachtwoordmeter (#150).
+- E2E voor tags zetten en erop filteren, en hosts zoeken op thema (#162).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
