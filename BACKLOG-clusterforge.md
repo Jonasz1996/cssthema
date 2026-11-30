@@ -10,10 +10,10 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | --- | --- | --- | --- | --- |
 | 13 | Grens per key op `/agent-snapshots` (600 per 5 min, 429 met Retry-After); ClusterForge wacht dan | beide | security | ☑ #81 + CF #229 |
 | 14 | Een pagina met `fout` na 30 minuten opnieuw proberen in plaats van na zes uur | ClusterForge | bug | ☑ CF #229 |
-| 15 | Services: zoekterm en filter in de URL (`?q=…&filter=clusterforge`) zodat je ernaar kunt linken | cssthema | UX | ☑ deze PR |
-| 16 | Link "Open in cssthema" per rij in het ClusterForge-venster (gebruikt punt 15) | ClusterForge | UX | ☐ |
-| 17 | Services: dienst die ClusterForge drie dagen niet meer controleerde krijgt "niet meer gezien" | cssthema | UX | ☐ |
-| 18 | Toon welke key bewaard is (begin `ct_xxxx…`) zodat je weet welke je moet intrekken | ClusterForge | security | ☐ |
+| 15 | Services: zoekterm en filter in de URL (`?q=…&filter=clusterforge`) zodat je ernaar kunt linken | cssthema | UX | ☑ #83 |
+| 16 | Link "Open in cssthema" per rij in het ClusterForge-venster (gebruikt punt 15) | ClusterForge | UX | ☑ CF #230 |
+| 17 | Services: dienst die ClusterForge drie dagen niet meer controleerde krijgt "niet meer gezien" | cssthema | UX | ☑ deze PR |
+| 18 | Toon welke key bewaard is (begin `ct_xxxx…`) zodat je weet welke je moet intrekken | ClusterForge | security | ☑ CF #231 |
 | 19 | Services: "Wat veranderde" — CSS-verschil tussen `<pagina>` en `<pagina>-vorige` | cssthema | feature | ☐ |
 | 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☐ |
 | 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☐ |

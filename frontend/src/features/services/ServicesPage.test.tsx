@@ -194,6 +194,7 @@ describe("ServicesPage", () => {
     expect(npmCard.getByText(/ClusterForge controleerde 10 min/)).toBeInTheDocument();
     expect(npmCard.getByTestId("agent-changed")).toHaveTextContent(/pagina veranderd 10 uur/);
     expect(card("Proxmox").queryByText(/ClusterForge/)).not.toBeInTheDocument();
+    expect(npmCard.queryByTestId("agent-stale")).toBeNull();
 
     const filters = within(screen.getByRole("group", { name: "Filter op snapshot" }));
     fireEvent.click(filters.getByRole("button", { name: "Van ClusterForge" }));
@@ -240,6 +241,34 @@ describe("ServicesPage", () => {
 
     fireEvent.change(search, { target: { value: "vault" } });
     expect(screen.getByText("Geen service gevonden voor “vault”.")).toBeInTheDocument();
+  });
+
+  it("zegt het als ClusterForge een dienst drie dagen niet meer controleerde", async () => {
+    const old = makeServiceSummary({
+      id: testId(5),
+      name: "Oud",
+      slug: "oud",
+      hostname: "oud.example",
+      snapshots: [
+        makeSnapshotSummary({
+          id: testId(51),
+          screenshots: {},
+          agent: {
+            system: "clusterforge",
+            app: "oud",
+            app_version: null,
+            node: "n1",
+            cluster: null,
+            path: "/",
+            checked_at: minutesAgo(5 * 24 * 60),
+            changed_at: minutesAgo(9 * 24 * 60),
+          },
+        }),
+      ],
+    });
+    renderPage(<ServicesPage />, { path: "/services", server: server([old]) });
+    await screen.findByRole("article", { name: "Oud" });
+    expect(card("Oud").getByTestId("agent-stale")).toHaveTextContent("niet meer gezien");
   });
 
   it("neemt zoekterm en filter uit de URL (link vanuit ClusterForge)", async () => {
