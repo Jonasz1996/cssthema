@@ -104,6 +104,11 @@ AUTH_MODE=oidc bash /opt/cssthema/deploy/debian/install.sh
 2. Beheer → Logboek: zoek rijen met *via API-key* om te zien wat er met de key gebeurde.
 3. Maak een nieuwe key en zet die waar de oude stond (Uptime Kuma, `/etc/zabbix/cssthema-api.header`).
 
+Denk je dat iemand anders met **je account** is aangemeld (een vergeten sessie, een onbekend IP
+bij 🔐 Beheer → Mijn account → *Laatste aanmeldingen*)? Klik daar **Overal afmelden**: elke
+sessie van je account wordt ongeldig. Wijzig daarna je wachtwoord (lokaal account) of in
+Authentik.
+
 ## 6. De LXC is weg: opnieuw opbouwen uit een back-up
 
 Nodig: een back-upmap van `cssthema-backup` (in `BACKUP_DIR`, of uit een vzdump van Proxmox).
@@ -128,6 +133,9 @@ Geen back-upmap meer, maar wel een download van **Thema's › Alles exporteren**
 zitten er niet in; die staan alleen in de back-up van `cssthema-backup`).
 
 ## 7. De schijf loopt vol
+
+Het dashboard waarschuwt (rode melding *Schijf bijna vol*) zodra `storage` of `css-files` minder
+dan 10 % vrij heeft; 🔐 Beheer → Systeem toont de vrije ruimte en de grootte van de database.
 
 ```bash
 df -h / /var/backups/cssthema
