@@ -21,6 +21,7 @@ from cssthema.config import Settings
 from cssthema.domain import hosts as domain
 from cssthema.domain.css.compiler import etag_for
 from cssthema.domain.css.slugs import SLUG_PATTERN
+from cssthema.domain.export import userstyle
 from cssthema.domain.hosts import DEFAULT_HOST, HOSTNAME_RE
 from cssthema.services import host_health, host_service
 from cssthema.services.css_delivery import CachedCss, CssDelivery
@@ -82,6 +83,35 @@ async def host_css(hostname: str, request: Request) -> Response:
 @router.head("/host/{hostname}.js", include_in_schema=False)
 async def host_js(hostname: str, request: Request) -> Response:
     return await _serve_host(request, hostname, kind="js")
+
+
+@router.get(
+    "/themes/{slug}.user.css",
+    operation_id="public_theme_userstyle",
+    summary="Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+    response_class=Response,
+    responses={200: _RESPONSES[200], 304: _RESPONSES[304], 404: _RESPONSES[404]},
+)
+@router.head("/themes/{slug}.user.css", include_in_schema=False)
+async def theme_userstyle(slug: str, request: Request) -> Response:
+    if not _SLUG_RE.fullmatch(slug):
+        return _not_found(request, None)
+    delivery = _delivery(request)
+    item = await delivery.latest(slug)
+    info = await delivery.userstyle_info(slug) if item is not None else None
+    if item is None or info is None or info[1] is None or not userstyle.valid_domain(info[1]):
+        # Niet gepubliceerd, of niet aan een dienst gekoppeld: geen domein om op te zetten.
+        return _not_found(request, slug)
+    settings: Settings = request.app.state.settings
+    text = userstyle.build_userstyle(
+        name=info[0],
+        slug=slug,
+        version=item.version_number,
+        domain=info[1],
+        css=item.css,
+        update_url=f"{settings.public_base}/themes/{slug}.user.css",
+    )
+    return _host_response(request, text, CSS_MEDIA_TYPE)
 
 
 @router.get(
