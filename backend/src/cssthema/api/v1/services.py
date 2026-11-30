@@ -9,6 +9,7 @@ from fastapi import APIRouter, File, Form, Request, Response, UploadFile, status
 from cssthema.api.deps import Ctx
 from cssthema.api.errors import Problem
 from cssthema.schemas.captures import (
+    AgentSnapshotResult,
     CaptureImportResult,
     PageUploadResult,
     ServiceSummary,
@@ -59,6 +60,41 @@ async def upload_page(
     data = await file.read(ctx.settings.capture_max_bytes + 1)
     return await page_upload.import_page(
         ctx, file.filename or "pagina.html", data, hostname or None, page or None
+    )
+
+
+@router.post(
+    "/agent-snapshots",
+    response_model=AgentSnapshotResult,
+    operation_id="agent_snapshots_push",
+    summary="Een agent (ClusterForge) levert de pagina van zijn eigen app aan",
+    description="Zoals `/pages`, maar voor een agent op de node van de app: een zip met de "
+    "HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. "
+    "Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een "
+    "API-key met scope `services:write` (Beheer → API-keys).",
+    responses={422: {"model": Problem, "description": "Geen bruikbare webpagina"}},
+)
+async def push_agent_snapshot(
+    ctx: Ctx,
+    file: Annotated[UploadFile, File(description="Zip met index.html en index_files/")],
+    hostname: Annotated[str, Form(max_length=300, description="Publieke host van de app")],
+    page: Annotated[str, Form(max_length=100, description="Naam van de pagina")] = "start",
+    app: Annotated[str | None, Form(max_length=120)] = None,
+    app_version: Annotated[str | None, Form(max_length=120)] = None,
+    node: Annotated[str | None, Form(max_length=120)] = None,
+    cluster: Annotated[str | None, Form(max_length=120)] = None,
+    path: Annotated[str | None, Form(max_length=500, description="Opgevraagd pad")] = None,
+) -> AgentSnapshotResult:
+    data = await file.read(ctx.settings.capture_max_bytes + 1)
+    agent = {
+        "app": app or "",
+        "app_versie": app_version or "",
+        "node": node or "",
+        "cluster": cluster or "",
+        "pad": path or "",
+    }
+    return await page_upload.import_page(
+        ctx, file.filename or "index.zip", data, hostname, page or "start", agent=agent
     )
 
 

@@ -124,7 +124,6 @@
   "deleted": "{name} verwijderd.",
   "errorInvalidZip": "Geen geldige zip van vastleggen.py.",
   "errorNotFound": "Die service bestaat niet (meer).",
-
   "pageTitle": "Webpagina uploaden (HTML)",
   "pageIntro": "Wil je het thema zien op een echte pagina, met dezelfde layout en elementen? Open de app in je browser, kies Pagina opslaan als… > Webpagina, volledig, en zip het .html-bestand samen met de map <naam>_files. Upload die zip (of een losse .html, bv. van de extensie SingleFile). De pagina wordt een snapshot van die host; de CSS en afbeeldingen uit de zip komen mee, scripts niet.",
   "pageChoose": ".html of .zip kiezen",
@@ -137,5 +136,7 @@
   "pageUpload": "Pagina uploaden",
   "pageDone": "Pagina {page} van {host} staat klaar als snapshot.",
   "pageResult": "Snapshot {page} van {host}: {sheets} stylesheet(s) en {files} afbeelding(en)/font(s) meegenomen.",
-  "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):"
+  "pageMissing": "Niet in de upload (de preview laadt niets van het netwerk, upload dan de zip met de map _files):",
+  "agentHint": "Automatisch aangeleverd door de ClusterForge-agent op node {node} (cluster {cluster}), pad {path}. Bij een update van de app volgt een nieuwe snapshot.",
+  "agentChecked": "ClusterForge controleerde {time}"
 }
