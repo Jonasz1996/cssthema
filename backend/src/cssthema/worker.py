@@ -13,7 +13,7 @@ from cssthema import __version__
 from cssthema.config import get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import host_health
+from cssthema.services import audit, host_health
 
 log = get_logger(__name__)
 
@@ -29,6 +29,15 @@ async def check_hosts(ctx: dict[str, Any]) -> int:
     return await host_health.run_check_if_due(
         ctx["sessionmaker"], ctx["app_redis"], ctx["settings"]
     )
+
+
+async def prune_audit(ctx: dict[str, Any]) -> int:
+    """Elke nacht: audit-rijen ouder dan AUDIT_RETENTION_DAYS weg (docs/08 § 6)."""
+    async with ctx["sessionmaker"]() as session:
+        removed = await audit.prune(session, ctx["settings"].audit_retention_days)
+    if removed:
+        log.info("audit_pruned", removed=removed, days=ctx["settings"].audit_retention_days)
+    return removed
 
 
 async def startup(ctx: dict[str, Any]) -> None:
@@ -48,9 +57,10 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping, check_hosts]
+    functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit]
     cron_jobs: ClassVar[list[Any]] = [
-        cron(check_hosts, minute={5, 20, 35, 50}, run_at_startup=False)
+        cron(check_hosts, minute={5, 20, 35, 50}, run_at_startup=False),
+        cron(prune_audit, hour={4}, minute={10}, run_at_startup=False),
     ]
     on_startup = startup
     on_shutdown = shutdown
