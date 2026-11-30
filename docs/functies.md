@@ -1,0 +1,84 @@
+# Wat kan cssthema
+
+Alle functies op één pagina: wat het doet, waar je het vindt en wat het nodig heeft. Uitleg per
+onderdeel staat in de gelinkte docs. Stand: 30 november 2026 (met alle open PR's tot en met de
+backlog in [BACKLOG.md](../BACKLOG.md)).
+
+## Thema's maken en bewerken
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| Thema's maken, dupliceren, verwijderen (prullenbak) en terugzetten | 🎨 Thema's | — | [04-ui-wireframes](04-ui-wireframes.md) |
+| Editor met Monaco: autocomplete, lint, autosave, undo/redo, Ctrl+K commando's, Ctrl+P snel openen | Thema › Bewerken | — | [preview-en-editor](ops/preview-en-editor.md) |
+| Live preview op de demo-pagina of een snapshot van je app, desktop/tablet/mobiel | Editor, rechts | snapshot: zie Services | [preview-en-editor](ops/preview-en-editor.md) |
+| Element kiezen in de preview, regel onder de cursor licht op | Editor › preview | — | [preview-en-editor](ops/preview-en-editor.md) |
+| Draft en live naast elkaar vergelijken, ook vanuit het publiceervenster | Preview › Vergelijken, of Publiceren › Eerst naast elkaar bekijken | een live versie | [preview-en-editor](ops/preview-en-editor.md) |
+| Publiceren met versies, diff, terugzetten (rollback) | Editor › Publiceren, Versies | — | — |
+| Drafts in bulk publiceren of opruimen (met droge run) | Thema's › Drafts in bulk | — | — |
+| Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken | 🎨 Paletten | — | — |
+| CSS-template maken uit een geüploade pagina | Preview › CSS-template | snapshot | [preview-en-editor](ops/preview-en-editor.md) |
+| AI-voorstellen (Claude schrijft CSS voor de app in de preview) | Preview › AI-voorstel, 🤖 AI-studio | `ANTHROPIC_API_KEY` | [preview-en-editor](ops/preview-en-editor.md) |
+
+## Importeren en exporteren
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| `.css`, `.cssthema.zip` of een zip met losse bestanden importeren | 📥 Import › Uploaden | — | — |
+| Handgemaakte CSS uit `CSS_FILES_DIR` overnemen | 📥 Import | — | — |
+| Eén thema exporteren als `.css`, bundel of Stylus-userstyle | Thema › Exporteren | — | [huisstijl](ops/huisstijl.md) |
+| Alle thema's in één zip exporteren en terugzetten | Thema's › Alles exporteren; terug via Import › Uploaden | — | [runbook § 6](ops/runbook.md) |
+
+## Apps en pagina's van apps
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| Pagina van een app vastleggen (HTML + screenshots) op je pc | `scripts/capture/vastleggen.py` | Python + Playwright op je pc | [scripts/capture](../scripts/capture/README.md) |
+| Pagina importeren via URL of upload, opnieuw ophalen | 🧩 Services | — | [preview-en-editor](ops/preview-en-editor.md) |
+| App herkennen, lijst URL's ontdekken | 🔎 Ontdekken, `cssthema-ontdek` | — | — |
+| ClusterForge-agents leveren de pagina van hun app aan | 🧩 Services (filter Van ClusterForge) | API-key met scope `snapshots:push` | [clusterforge-snapshots](ops/clusterforge-snapshots.md) |
+
+## Thema's bij je apps krijgen
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| Eén NPM-regel met `$host` voor alle proxy hosts; per host kiezen welke thema's en scripts | 🌐 Hosts | de regel in NPM | [uitrol](ops/uitrol.md), [10-theme-injectie](10-theme-injectie.md) |
+| De regel in alle proxy hosts zetten (droge run, back-up, terugdraaien) | `scripts/npm/regel.py` | NPM-login met MFA-code | [scripts/npm](../scripts/npm/README.md) |
+| Vast NPM-blok per app (alternatief voor de regel) | Hosts › NPM-config | — | [huisstijl](ops/huisstijl.md) |
+| Proxy hosts uit NPM lezen | Hosts › Uit NPM | NPM-login met MFA-code | [huisstijl](ops/huisstijl.md) |
+| Huisstijl (stijl van de homepage) op alle hosts, per app een eigen thema | Hosts › Huisstijl op alle hosts | — | [huisstijl](ops/huisstijl.md) |
+| Licht/donker volgens de systeeminstelling (of altijd licht) | Hosts › Huisstijl › Licht of donker | — | [huisstijl](ops/huisstijl.md) |
+| Kleurvarianten Nord, Dracula, Catppuccin, Gruvbox, Oceaan | `alg-var-*` bij een host | — | [themes/README](../themes/README.md) |
+| Themapakket voor Authentik-login, e-mails van Authentik en NPM (Stylus) | Hosts › Huisstijl › Pakket | — | [huisstijl](ops/huisstijl.md) |
+| Publieke CSS met ETag, cache en versies (`/<slug>.css`, `/<slug>@<n>.css`) | CSS-domein | `PUBLIC_BASE_URL` | [05-api-specificatie](05-api-specificatie.md) |
+
+## Controleren en melden
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| Gezondheidscontrole per host: laadt de regel, staat de CSS er | Hosts › Controleren | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
+| Breekt een app-update het thema? Elke 6 uur, met app-versie en geschiedenis | Hosts, `/api/v1/hosts/drift` | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
+| Webhook bij een gebroken thema | `HOST_CHECK_WEBHOOK_URL` | — | [monitoring](ops/monitoring.md) |
+| Zabbix-items (werking, versie, back-ups, gebroken thema's) | Zabbix-agent | API-key | [monitoring](ops/monitoring.md) |
+
+## Aanmelden en beheer
+
+| Functie | Waar | Nodig | Meer |
+|---|---|---|---|
+| Lokale accounts met MFA (ook als noodweg) | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
+| Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
+| Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
+| Gebruikers: rol, uitschakelen, aanmeldlog | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
+| API-keys met scopes, auditlog (2 jaar), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| Rate limit op login en API | nginx | — | — |
+| Content-Security-Policy op het dashboard | nginx | — | — |
+
+## Installeren, bijwerken, back-up
+
+| Functie | Waar | Meer |
+|---|---|---|
+| Installatie op Debian 13 zonder Docker, bijwerken met dezelfde installer | `deploy/debian/install.sh` | [installatie-debian](ops/installatie-debian.md) |
+| Back-up elke nacht, controleren en terugzetten | `cssthema-backup` | [runbook](ops/runbook.md) |
+| Installatie via ClusterForge (recept of HA-template) | `deploy/clusterforge/` | [release](ops/release.md) |
+| Docker Compose | `make up` | [README](../README.md) |
+| Release met tag en changelog bij een merge in `main` | GitHub Actions | [release](ops/release.md) |
+| Wat te doen als iets misgaat | — | [runbook](ops/runbook.md) |
