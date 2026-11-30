@@ -151,5 +151,7 @@
   "urlImport": "Fetch and import",
   "urlBusy": "Fetching…",
   "urlLogin": "Note: the server was redirected to {url}, which looks like a login page. Use the app's LAN address.",
-  "urlFailed": "Could not fetch:"
+  "urlFailed": "Could not fetch:",
+
+  "appDetected": "Detected app (from the page)"
 }
