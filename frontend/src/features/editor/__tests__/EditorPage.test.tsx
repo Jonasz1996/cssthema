@@ -579,6 +579,19 @@ describe("EditorPage", () => {
     expect(server.callsTo("POST", "/api/v1/themes/:id/publish")).toHaveLength(0);
   });
 
+  it("the publish dialog can switch the preview to side by side first", async () => {
+    setup();
+    await editorTextarea();
+    const before = useEditorStore.getState().compareRequest;
+    fireEvent.click(screen.getByRole("button", { name: "Publiceren" }));
+    const dialog = await screen.findByRole("dialog", { name: "grafana-nord publiceren" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Eerst naast elkaar bekijken" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(useEditorStore.getState().compareRequest).toBe(before + 1);
+    expect(useEditorStore.getState().layout.previewOpen).toBe(true);
+    expect(await screen.findByText("Draft (live)")).toBeInTheDocument();
+  });
+
   it("Ctrl+S in an open dialog does nothing but still blocks the browser's save dialog", async () => {
     setup();
     await editorTextarea();

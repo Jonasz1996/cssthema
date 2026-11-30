@@ -347,5 +347,7 @@
   "cmdShowPreview": "Preview tonen",
   "cmdHidePreview": "Preview verbergen",
   "cmdShowProblems": "Problemen tonen",
-  "cmdHideProblems": "Problemen verbergen"
+  "cmdHideProblems": "Problemen verbergen",
+  "publishCompare": "Eerst naast elkaar bekijken",
+  "publishCompareHint": "Sluit dit venster en toont de draft en de live versie naast elkaar in de preview, op dezelfde pagina."
 }

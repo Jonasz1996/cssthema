@@ -136,6 +136,15 @@ export function PreviewPane({
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
   const [bare, setBare] = useState(false);
+  // Het publiceervenster vraagt "naast elkaar bekijken" via de store.
+  const compareRequest = useEditorStore((state) => state.compareRequest);
+  const seenCompareRequest = useRef(compareRequest);
+  useEffect(() => {
+    if (compareRequest === seenCompareRequest.current) return;
+    seenCompareRequest.current = compareRequest;
+    setBare(false);
+    setCompare(true);
+  }, [compareRequest]);
   const publishedNumber = theme?.published_version?.version_number ?? null;
   const published = useVersion(compare ? theme?.id : null, publishedNumber);
   const updateTheme = useUpdateTheme();
