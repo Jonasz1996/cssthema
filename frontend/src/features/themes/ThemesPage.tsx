@@ -20,6 +20,7 @@ import {
   toast,
 } from "@/components/ui";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { BulkDraftsDialog, type BulkScope } from "./components/BulkDraftsDialog";
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
 import { NewThemeDialog } from "./components/NewThemeDialog";
 import { ThemeCard, type ThemeShots } from "./components/ThemeCard";
@@ -137,6 +138,10 @@ export function ThemesPage() {
 
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [duplicating, setDuplicating] = useState<Theme | null>(null);
+  // Bulk-actie op drafts: selectiemodus, de selectie (id → lock_version) en de dialoog.
+  const [selecting, setSelecting] = useState(false);
+  const [selection, setSelection] = useState<Map<string, number>>(() => new Map());
+  const [bulkScope, setBulkScope] = useState<BulkScope | undefined>(undefined);
   const resultsRef = useRef<HTMLElement>(null);
   const resultsTitleId = useId();
   const newOpen = params.get("new") === "1";
@@ -198,6 +203,28 @@ export function ThemesPage() {
     });
   };
 
+  const toggleSelected = (theme: Theme, on: boolean) =>
+    setSelection((previous) => {
+      const next = new Map(previous);
+      if (on) next.set(theme.id, theme.lock_version);
+      else next.delete(theme.id);
+      return next;
+    });
+  const selectVisibleDirty = () =>
+    setSelection((previous) => {
+      const next = new Map(previous);
+      for (const theme of visible) {
+        if (theme.draft_dirty && !theme.deleted_at) next.set(theme.id, theme.lock_version);
+      }
+      return next;
+    });
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelection(new Map());
+  };
+  const openBulkForSelection = () =>
+    setBulkScope([...selection].map(([id, lockVersion]) => ({ id, lock_version: lockVersion })));
+
   const filtered = hasActiveFilters(filters);
   const countText = themes.isPending
     ? ""
@@ -215,6 +242,10 @@ export function ThemesPage() {
               <span aria-hidden>📥</span>
               {t("themes.importLink")}
             </ButtonLink>
+            <Button variant="alt" onClick={() => setBulkScope(null)}>
+              <span aria-hidden>🧹</span>
+              {t("themes.bulkOpen")}
+            </Button>
           </>
         }
       />
@@ -279,10 +310,44 @@ export function ThemesPage() {
           <h2 id={resultsTitleId} className="m-0 text-[13px] font-bold text-heading">
             {t("themes.results")}
           </h2>
-          <p role="status" className="m-0 text-[12px] text-muted">
-            {countText}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="status" className="m-0 text-[12px] text-muted">
+              {countText}
+            </p>
+            <Button
+              variant="mini"
+              aria-pressed={selecting}
+              onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+            >
+              {selecting ? t("themes.selectModeOff") : `☑ ${t("themes.selectMode")}`}
+            </Button>
+          </div>
         </div>
+
+        {selecting && (
+          <div
+            role="toolbar"
+            aria-label={t("themes.bulkSelected")}
+            className="mb-2.5 flex flex-wrap items-center gap-2 rounded-[10px] border border-line-strong bg-white/4 px-3 py-2"
+          >
+            <span className="text-[12.5px] font-bold text-heading" aria-live="polite">
+              {tc("themes.selectedCount", selection.size)}
+            </span>
+            <Button variant="mini" onClick={selectVisibleDirty}>
+              {t("themes.selectVisibleDirty")}
+            </Button>
+            <Button
+              variant="mini"
+              onClick={() => setSelection(new Map())}
+              disabled={selection.size === 0}
+            >
+              {t("themes.selectClear")}
+            </Button>
+            <Button size="sm" onClick={openBulkForSelection} disabled={selection.size === 0}>
+              🧹 {t("themes.bulkSelected")}
+            </Button>
+          </div>
+        )}
 
         {themes.isPending ? (
           <Loading label={t("themes.loading")} />
@@ -335,6 +400,9 @@ export function ThemesPage() {
                   pageChangedAt={pageChangedOf(theme)}
                   onAction={onAction}
                   shots={theme.service_id ? shotsByService.get(theme.service_id) : null}
+                  selectable={selecting}
+                  selected={selection.has(theme.id)}
+                  onSelectedChange={toggleSelected}
                 />
               </li>
             ))}
@@ -379,6 +447,15 @@ export function ThemesPage() {
               </Link>
             </span>,
           );
+        }}
+      />
+
+      <BulkDraftsDialog
+        open={bulkScope !== undefined}
+        scope={bulkScope ?? null}
+        onClose={() => setBulkScope(undefined)}
+        onDone={() => {
+          if (bulkScope) stopSelecting();
         }}
       />
 
