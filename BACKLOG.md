@@ -44,7 +44,7 @@ elk een eigen PR, gestapeld op R10-10b (#213). Elke PR is lokaal getest; de CI m
 | R11-7 | Editor: aantal regels en selectors in de statusbalk. | editor | ✅ | #223 |
 | R11-8 | 404-pagina: knoppen naar de hoofdpagina's in plaats van alleen "terug". | UX | ✅ | #226 |
 | R11-9 | Tests: e2e voor ronde 11. | tests | ✅ | #227 |
-| R11-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 11. | docs | ⏳ | |
+| R11-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 11. | docs | ✅ | #PRNR |
 
 ## Ronde 10
 

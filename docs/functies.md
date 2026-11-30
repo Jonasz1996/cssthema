@@ -21,6 +21,10 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
 | Ga naar regel | Editor › Ctrl+G of Ctrl+K › Ga naar regel | — | — |
 | Zoekveld van een lijst (Thema's, Hosts, Gebruikers, Services, Paletten) met `/` | overal | — | — |
+| Naar een pagina met `g` + letter (`g d`, `g t`, `g p`, `g h`, `g s`, `g i`, `g b`, `g u`); `?` toont alle sneltoetsen | overal | — | — |
+| Kleuren in dit thema (aantal, klik springt naar de eerste plek) | Editor › Ctrl+K › Kleuren in dit thema | — | — |
+| Stijlregels en selectors tellen | Editor › statusbalk | — | — |
+| Hostnaam kopiëren | 🌐 Hosts › ⧉ naast de naam | — | — |
 | Lijst als CSV: thema's, hosts, services, gebruikers | 🎨 Thema's, 🌐 Hosts, 📸 Services, 👥 Gebruikers › ⬇ CSV | — | — |
 | Thema's sorteren (gewijzigd, naam, aangemaakt, grootte) | 🎨 Thema's › Sorteren | — | — |
 | Regelterugloop, minimap en lettergrootte, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |

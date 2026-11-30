@@ -105,6 +105,13 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Services als CSV downloaden (#206); Gebruikers sorteren op naam, rol of laatste aanmelding (#207).
 - Beheer: een API-key hernoemen (#208); het auditlog filteren op periode, met één filterbalk
   voor de lijst en de CSV (#209).
+- Overal: `g` + letter springt naar een pagina (`g t` Thema's, `g h` Hosts, …) (#215) en `?`
+  toont alle sneltoetsen (#216).
+- Editor: "Kleuren in dit thema" via Ctrl+K, met aantal en sprong naar de eerste plek (#217);
+  stijlregels en selectors in de statusbalk (#223).
+- Thema's: de kaart toont wie de draft het laatst wijzigde (#219).
+- Hosts: een hostnaam met één klik kopiëren (#221).
+- 404-pagina: knoppen naar de hoofdpagina's (#226).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
@@ -139,6 +146,8 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   voor snel typen in de zoekvelden (#187).
 - E2E voor ronde 10: sorteren op grootte, services als CSV, gebruikers sorteren, key hernoemen,
   logboek op periode, minimap en lettergrootte (#211).
+- E2E voor ronde 11: g-sneltoetsen en `?`, kleuren en statusbalk, hostnaam kopiëren,
+  404-knoppen (#227).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
