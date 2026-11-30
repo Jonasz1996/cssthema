@@ -449,6 +449,21 @@ async def test_services_filter_on_source_and_changed_since(api: Api) -> None:
     assert bad.status_code == 422
 
 
+async def test_services_filter_on_node(api: Api) -> None:
+    on_pve = host()
+    await push(api, on_pve, agent_zip(), node="PVE-Node-7")
+    elsewhere = host()
+    await push(api, elsewhere, agent_zip(), node="npm1")
+    response = await api.client.get("/api/v1/services", params={"node": "pve-node-7"})
+    assert response.status_code == 200
+    names = [s["hostname"] for s in response.json()]
+    assert on_pve in names and elsewhere not in names
+    nobody = await api.client.get("/api/v1/services", params={"node": "bestaat-niet"})
+    assert nobody.json() == []
+    too_long = await api.client.get("/api/v1/services", params={"node": "x" * 121})
+    assert too_long.status_code == 422
+
+
 async def test_service_list_uses_a_fixed_number_of_queries(api: Api) -> None:
     """Meer diensten en snapshots mogen geen extra queries kosten (geen N+1)."""
     from sqlalchemy import event

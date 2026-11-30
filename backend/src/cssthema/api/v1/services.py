@@ -213,7 +213,8 @@ async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
     summary="Diensten met hun snapshots (nieuwste eerst)",
     description="Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina "
     "aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde "
-    "(volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
+    "(volgens ClusterForge, anders de opname of import); met `node` alleen diensten met een "
+    "pagina van de agent op die node. Handig voor scripts en Zabbix.",
 )
 async def list_services(
     ctx: Ctx,
@@ -223,9 +224,14 @@ async def list_services(
     changed_since: Annotated[
         datetime | None, Query(description="ISO-tijd, bv. 2026-12-01T00:00:00Z")
     ] = None,
+    node: Annotated[
+        str | None, Query(max_length=120, description="Alleen pagina's van de agent op deze node")
+    ] = None,
 ) -> list[ServiceSummary]:
     services = await service_catalog.list_services(ctx)
-    return service_catalog.filter_services(services, source=source, changed_since=changed_since)
+    return service_catalog.filter_services(
+        services, source=source, changed_since=changed_since, node=node
+    )
 
 
 @router.post(
