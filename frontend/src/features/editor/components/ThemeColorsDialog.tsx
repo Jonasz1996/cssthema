@@ -12,13 +12,13 @@ export function ThemeColorsDialog({
   onClose: () => void;
   onPick: (color: ThemeColor) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   return (
     <Dialog
       open={colors !== null}
       onClose={onClose}
       title={t("editor.colorsTitle")}
-      description={t("editor.colorsHint", { count: colors?.length ?? 0 })}
+      description={tc("editor.colorsHint", colors?.length ?? 0)}
     >
       {colors && colors.length === 0 ? (
         <p className="m-0 text-[13px] text-white/70">{t("editor.colorsEmpty")}</p>
@@ -38,9 +38,7 @@ export function ThemeColorsDialog({
                   style={{ background: color.value }}
                 />
                 <code className="flex-1 truncate font-mono text-[12px]">{color.value}</code>
-                <span className="text-white/60">
-                  {t("editor.colorsCount", { count: color.count })}
-                </span>
+                <span className="text-white/60">{tc("editor.colorsCount", color.count)}</span>
               </button>
             </li>
           ))}
