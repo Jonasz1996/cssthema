@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { makeServiceSummary, makeSnapshotSummary, makeTheme } from "@/api/testing/fixtures";
 import {
+  changedSincePublish,
   DEMO_SOURCE,
   defaultPreviewSource,
   findSnapshot,
@@ -192,5 +193,16 @@ describe("remembered choices", () => {
     );
     await usePreviewSourceStore.persist.rehydrate();
     expect(usePreviewSourceStore.getState().choices).toEqual({ a: "demo" });
+  });
+});
+
+describe("changedSincePublish", () => {
+  it("is alleen waar als de pagina na de publicatie veranderde", () => {
+    const published = "2026-11-29T08:00:00Z";
+    expect(changedSincePublish({ changedAt: "2026-11-30T12:00:00Z" }, published)).toBe(true);
+    expect(changedSincePublish({ changedAt: "2026-11-28T12:00:00Z" }, published)).toBe(false);
+    expect(changedSincePublish({ changedAt: null }, published)).toBe(false);
+    expect(changedSincePublish({ changedAt: "2026-11-30T12:00:00Z" }, null)).toBe(false);
+    expect(changedSincePublish(null, published)).toBe(false);
   });
 });
