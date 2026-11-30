@@ -39,7 +39,7 @@ Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R
 | R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ✅ | #132 |
 | R6-4 | Beheer: API-keys die 90 dagen niet gebruikt zijn, markeren (kandidaat om in te trekken). | security | ✅ | #133 |
 | R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ✅ | #134 |
-| R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ⏳ | |
+| R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ✅ | #PRNR |
 | R6-7 | Hosts: kolommen sorteren (naam, status, aan/uit). | UX | ⏳ | |
 | R6-8 | Tests: toegankelijkheidstest (axe) ook op de editor en de versiepagina. | tests | ⏳ | |
 | R6-9 | Tests: e2e voor de prullenbak in bulk en de contrastcontrole. | tests | ⏳ | |

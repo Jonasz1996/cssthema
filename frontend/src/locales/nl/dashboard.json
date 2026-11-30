@@ -39,5 +39,9 @@
   "diskLowTitle": "Schijf bijna vol",
   "diskLowLine": "{name} ({path}): nog {percent} vrij",
   "diskLowHelp": "Volle schijf = geen nieuwe versies of snapshots meer. Ruim op zoals in het runbook § 7 (back-ups, logs, CSS-cache).",
-  "diskLowAction": "Naar Systeem"
+  "diskLowAction": "Naar Systeem",
+  "backupOldTitle": "Geen back-up in de laatste {hours} uur",
+  "backupOldLast": "De laatste geslaagde back-up was op {time}.",
+  "backupNever": "Er is nog geen geslaagde back-up.",
+  "backupOldHelp": "Kijk op de server: systemctl status cssthema-backup.timer en cssthema-backup lijst."
 }

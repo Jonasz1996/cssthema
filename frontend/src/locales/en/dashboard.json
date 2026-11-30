@@ -39,5 +39,9 @@
   "diskLowTitle": "Disk almost full",
   "diskLowLine": "{name} ({path}): {percent} free",
   "diskLowHelp": "A full disk means no new versions or snapshots. Clean up as in the runbook § 7 (backups, logs, CSS cache).",
-  "diskLowAction": "Go to System"
+  "diskLowAction": "Go to System",
+  "backupOldTitle": "No backup in the last {hours} hours",
+  "backupOldLast": "The last successful backup was at {time}.",
+  "backupNever": "There is no successful backup yet.",
+  "backupOldHelp": "Check the server: systemctl status cssthema-backup.timer and cssthema-backup lijst."
 }

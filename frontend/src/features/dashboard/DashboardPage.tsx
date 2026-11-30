@@ -26,7 +26,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { countOf, listOf } from "@/features/themes/lib/list";
 import { themeSeverity } from "@/features/themes/lib/status";
-import { lowDisks } from "./disks";
+import { BACKUP_WARN_HOURS, backupTooOld, lowDisks } from "./disks";
 import { type I18n, intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 
 /** Getal voor een KPI-tegel; "—" zolang het (nog) niet bekend is. */
@@ -82,6 +82,31 @@ function HealthRow({
     >
       {state === "error" ? healthErrorText(error, i18n) : t(hint)}
     </ItemRow>
+  );
+}
+
+/** Waarschuwing "geen recente back-up" (R6-6); alleen voor een Admin, alleen zonder Docker. */
+function BackupWarning() {
+  const { t, locale } = useI18n();
+  const info = useSystemInfo();
+  if (!backupTooOld(info.data)) return null;
+  const at = info.data?.backup_at;
+  return (
+    <Callout
+      tone="err"
+      data-backup-warning=""
+      title={`🗄 ${t("dashboard.backupOldTitle", { hours: BACKUP_WARN_HOURS })}`}
+      actions={
+        <ButtonLink variant="alt" size="sm" to="/settings">
+          {t("dashboard.diskLowAction")}
+        </ButtonLink>
+      }
+    >
+      {at
+        ? t("dashboard.backupOldLast", { time: formatDateTime(at, locale) })
+        : t("dashboard.backupNever")}{" "}
+      {t("dashboard.backupOldHelp")}
+    </Callout>
   );
 }
 
@@ -220,6 +245,7 @@ export function DashboardPage() {
       />
 
       <DiskWarning />
+      <BackupWarning />
 
       {importable > 0 && (
         <Callout

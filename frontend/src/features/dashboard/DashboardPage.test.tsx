@@ -100,6 +100,30 @@ describe("DashboardPage", () => {
     });
     expect(warning).toHaveTextContent("storage (/var/lib/cssthema/storage): nog 4%");
     expect(warning).not.toHaveTextContent("css-files");
+    // Docker (geen cssthema-backup): geen back-upmelding.
+    expect(document.querySelector("[data-backup-warning]")).toBeNull();
+  });
+
+  it("waarschuwt als er nog geen back-up is (R6-6)", async () => {
+    const server = createServer().on("GET", "/api/v1/system", () =>
+      json({
+        version: "1",
+        environment: "production",
+        python: "3.13",
+        auth_mode: "lokaal",
+        disks: [],
+        backup_expected: true,
+        backup_at: null,
+      }),
+    );
+    renderPage(<DashboardPage />, { server });
+    const warning = await waitFor(() => {
+      const found = document.querySelector("[data-backup-warning]");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    expect(warning).toHaveTextContent("Geen back-up in de laatste 36 uur");
+    expect(warning).toHaveTextContent("Er is nog geen geslaagde back-up.");
   });
 
   it("toont '—' zolang de cijfers er niet zijn", () => {

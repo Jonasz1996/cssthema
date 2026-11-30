@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lowDisks } from "./disks";
+import { backupTooOld, lowDisks } from "./disks";
 
 const disk = (name: string, free: number | null, total: number | null, exists = true) => ({
   name,
@@ -21,5 +21,24 @@ describe("lowDisks (R5-5)", () => {
     } as Parameters<typeof lowDisks>[0];
     expect(lowDisks(info).map((item) => item.name)).toEqual(["storage"]);
     expect(lowDisks(undefined)).toEqual([]);
+  });
+});
+
+describe("backupTooOld (R6-6)", () => {
+  const now = new Date("2026-12-01T12:00:00Z");
+  const info = (extra: Record<string, unknown>) =>
+    ({ disks: [], backup_expected: true, ...extra }) as unknown as Parameters<
+      typeof backupTooOld
+    >[0];
+
+  it("waarschuwt na 36 uur of als er nog nooit een back-up was", () => {
+    expect(backupTooOld(info({ backup_at: "2026-12-01T03:00:00Z" }), now)).toBe(false);
+    expect(backupTooOld(info({ backup_at: "2026-11-29T23:00:00Z" }), now)).toBe(true);
+    expect(backupTooOld(info({ backup_at: null }), now)).toBe(true);
+  });
+
+  it("niet zonder cssthema-backup (Docker)", () => {
+    expect(backupTooOld(info({ backup_expected: false, backup_at: null }), now)).toBe(false);
+    expect(backupTooOld(undefined, now)).toBe(false);
   });
 });
