@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 9 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 10 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,25 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 10
+
+Ronde 9 is af (#164 → #199, inclusief drie keer de nieuwe ClusterForge-PR's via #67). Volgende
+punten, elk een eigen PR, gestapeld op R9-10b (#199). GitHub Actions heeft een lange wachtrij;
+elke PR is lokaal getest, de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R10-1 | BACKLOG ronde 10. | docs | ✅ | #PRNR |
+| R10-2 | Editor: minimap aan/uit (Ctrl+K), onthouden per browser. | editor | ⏳ | |
+| R10-3 | Thema's: sorteren op grootte (grootste eerst). | UX | ⏳ | |
+| R10-4 | Services: de (gefilterde) lijst als CSV downloaden. | feature | ⏳ | |
+| R10-5 | Gebruikers: sorteren op naam, rol of laatste aanmelding. | UX | ⏳ | |
+| R10-6 | Beheer: een API-key hernoemen. | feature | ⏳ | |
+| R10-7 | Auditlog: ook in de lijst filteren op periode (vanaf/tot), niet alleen in de CSV. | feature | ⏳ | |
+| R10-8 | Editor: lettergrootte groter/kleiner (Ctrl+K), onthouden per browser. | editor | ⏳ | |
+| R10-9 | Tests: e2e voor ronde 10. | tests | ⏳ | |
+| R10-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 10. | docs | ⏳ | |
 
 ## Ronde 9
 
