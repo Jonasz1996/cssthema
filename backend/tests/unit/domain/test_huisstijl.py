@@ -130,3 +130,16 @@ def test_every_baseline_host_gets_a_plan_with_known_names() -> None:
         if plan.after is not None:
             unknown = set(plan.after.styles) - known
             assert not unknown, (host.hostname, unknown)
+
+
+def test_removal_takes_out_only_huisstijl() -> None:
+    current = h.Stack(
+        ["alg-kern", "huisstijl", "alg-fw-extjs", "alg-proxmox", "hs-proxmox"], ["algemeen"]
+    )
+    plan = h.plan_removal("proxmox100.jbogaert.be", current=current)
+    assert plan.action == "update"
+    assert plan.after is not None
+    assert plan.after.styles == ["alg-kern", "alg-fw-extjs", "alg-proxmox"]
+    assert plan.after.scripts == ["algemeen"]
+    again = h.plan_removal("proxmox100.jbogaert.be", current=plan.after)
+    assert again.action == "unchanged"

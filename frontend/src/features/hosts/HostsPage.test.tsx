@@ -609,6 +609,7 @@ describe("HostsPage", () => {
     expect(dialog.queryByText("authentik.example")).not.toBeInTheDocument();
     expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[0]?.body).toEqual({
       apply: false,
+      remove: false,
       extra_hostnames: null,
     });
 
@@ -616,6 +617,7 @@ describe("HostsPage", () => {
     await waitFor(() => expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")).toHaveLength(2));
     expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[1]?.body).toEqual({
       apply: true,
+      remove: false,
       hostnames: ["proxmox.example"],
       extra_hostnames: null,
     });

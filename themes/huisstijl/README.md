@@ -20,6 +20,8 @@ koppen in HOOFDLETTERS, lichtgrijze knoppen met gloed, Courier New.
 
 ## Op alle hosts zetten
 
+Stap voor stap, met controle en terugdraaien: [docs/ops/huisstijl.md](../../docs/ops/huisstijl.md).
+
 Dashboard, pagina *Hosts*, knop **Huisstijl op alle hosts**. Die doet eerst een droge run: per host
 wat er verandert (`+naam` nieuw, `−naam` weg, scripts), welke thema's nog gepubliceerd worden uit
 deze map en wat ontbreekt. Pas na **Toepassen** verandert er iets. Opnieuw klikken verandert niets

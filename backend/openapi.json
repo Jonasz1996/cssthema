@@ -6430,6 +6430,12 @@
             "description": "False: alleen tonen wat er zou veranderen (droge run). True: toepassen.",
             "default": false
           },
+          "remove": {
+            "type": "boolean",
+            "title": "Remove",
+            "description": "True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).",
+            "default": false
+          },
           "hostnames": {
             "anyOf": [
               {
