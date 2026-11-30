@@ -42,7 +42,7 @@ Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R
 | R6-6 | Systeem: leeftijd van de laatste back-up en proefterugzetting; het dashboard waarschuwt na 36 uur. | beheer | ✅ | #135 |
 | R6-7 | Hosts: kolommen sorteren (naam, status, aan/uit). | UX | ✅ | #136 |
 | R6-8 | Tests: toegankelijkheidstest (axe) ook op de editor en de versiepagina. | tests | ✅ | #137 |
-| R6-9 | Tests: e2e voor de prullenbak in bulk en de contrastcontrole. | tests | ⏳ | |
+| R6-9 | Tests: e2e voor de prullenbak in bulk en de contrastcontrole. | tests | ✅ | #PRNR |
 | R6-10 | Docs: `docs/functies.md` en het runbook bij met ronde 6. | docs | ⏳ | |
 
 ## Ronde 5
