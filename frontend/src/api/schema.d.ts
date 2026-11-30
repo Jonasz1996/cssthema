@@ -2687,6 +2687,16 @@ export interface components {
              * @description Het verschil was te groot en is afgekapt.
              */
             truncated: boolean;
+            /**
+             * Classes Added
+             * @description Klassen die in de HTML bijkwamen (hoogstens 200, alfabetisch).
+             */
+            classes_added?: string[];
+            /**
+             * Classes Removed
+             * @description Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch).
+             */
+            classes_removed?: string[];
         };
         /** SnapshotDocument */
         SnapshotDocument: {

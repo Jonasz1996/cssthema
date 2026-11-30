@@ -11,16 +11,16 @@ in de beschrijving dat de CI nog moet lopen.
 
 | # | Punt | Repo | Soort | Status |
 | --- | --- | --- | --- | --- |
-| 24 | Agent-snapshot zonder `on*`-attributen en `javascript:`-links bewaren (ook buiten de preview schoon) | cssthema | security | ◐ deze PR |
-| 25 | "Nu ophalen" toont het resultaat: zoveel verstuurd, ongewijzigd, overgeslagen, fout | ClusterForge | UX | ☐ |
-| 26 | Statusfilter boven de tabel (alle, fout, overgeslagen, uit) met tellers | ClusterForge | UX | ☐ |
-| 27 | Prometheus-metriek per stand van de pagina's en duur van het leveren | ClusterForge | monitoring | ☐ |
-| 28 | "Opnieuw" per rij haalt alleen die pagina op, niet alle pagina's van de host | ClusterForge | performance | ☐ |
-| 29 | "Wat veranderde" toont ook klassen die in de HTML bijkwamen of verdwenen | cssthema | feature | ☐ |
+| 24 | Agent-snapshot zonder `on*`-attributen en `javascript:`-links bewaren (ook buiten de preview schoon) | cssthema | security | ☑ #142 |
+| 25 | "Nu ophalen" toont het resultaat: zoveel verstuurd, ongewijzigd, overgeslagen, fout | ClusterForge | UX | ☑ CF #315 |
+| 26 | Statusfilter boven de tabel (alle, fout, overgeslagen, uit) met tellers | ClusterForge | UX | ☑ CF #318 |
+| 27 | Event in de activiteit als een pagina begint te falen of weer lukt (ClusterForge heeft geen eigen /metrics) | ClusterForge | monitoring | ☑ CF #319 |
+| 28 | "Opnieuw" per rij haalt alleen die pagina op, niet alle pagina's van de host | ClusterForge | performance | ☑ CF #322 |
+| 29 | "Wat veranderde" toont ook klassen die in de HTML bijkwamen of verdwenen | cssthema | feature | ◐ deze PR |
 | 30 | Agent-snapshots die 30 dagen niet meer gezien zijn in één keer opruimen | cssthema | feature | ☐ |
 | 31 | Editor: snapshotkeuze met een eigen groep "Van ClusterForge" | cssthema | UX | ☐ |
 | 32 | Monitoring: melding als geen enkele `snapshots:push`-key een dag iets leverde | cssthema | monitoring | ☐ |
-| 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☐ |
+| 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☑ CF #323 |
 | 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ☐ |
 
 ## Ronde 2 (30/11 avond)

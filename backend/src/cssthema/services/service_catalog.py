@@ -234,6 +234,20 @@ def _css_lines(sheets: list[str]) -> str:
     return "\n".join(out)
 
 
+_HTML_CLASS_RE = re.compile(r"""\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+MAX_CLASS_CHANGES = 200
+
+
+def _html_classes(html: str) -> set[str]:
+    """Alle klassenamen in de HTML (zoals de app ze gebruikt)."""
+    return {
+        name
+        for match in _HTML_CLASS_RE.finditer(html)
+        for name in (match.group(1) or match.group(2) or "").split()
+        if len(name) <= 100
+    }
+
+
 async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.SnapshotChanges:
     """Het CSS-verschil tussen `<pagina>-vorige` en `<pagina>` (zie page_upload._keep_previous)."""
     snapshot = await ctx.session.get(DomSnapshot, snapshot_id)
@@ -268,6 +282,8 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
     if truncated:
         unified = unified[:MAX_CHANGES_CHARS].rsplit("\n", 1)[0] + "\n"
 
+    old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
+
     def version(item: DomSnapshot) -> str | None:
         agent = (item.capture_info or {}).get("agent")
         return str(agent.get("app_versie") or "") or None if isinstance(agent, dict) else None
@@ -281,4 +297,6 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         added=result.added,
         removed=result.removed,
         truncated=truncated,
+        classes_added=sorted(new_classes - old_classes)[:MAX_CLASS_CHANGES],
+        classes_removed=sorted(old_classes - new_classes)[:MAX_CLASS_CHANGES],
     )

@@ -15,12 +15,12 @@ def host() -> str:
     return f"cf-{uuid.uuid4().hex[:8]}.example.be"
 
 
-def agent_zip(css: str = ".kaart{color:red}") -> bytes:
+def agent_zip(css: str = ".kaart{color:red}", body: str = '<div class="kaart">x</div>') -> bytes:
     """Zoals cf-agent hem maakt: index.html + index_files/ met de gelinkte CSS."""
     html = (
         '<!DOCTYPE html><html><head><title>NPM</title><link rel="stylesheet" '
         'href="index_files/a.css"><script src="index_files/app.js"></script></head>'
-        '<body><div class="kaart">x</div></body></html>'
+        f"<body>{body}</body></html>"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -263,6 +263,22 @@ async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> 
     assert "-color:red;" in changes["unified"] and "+color:blue;" in changes["unified"]
     assert " margin:0" in changes["unified"]
     assert changes["truncated"] is False
+    assert changes["classes_added"] == [] and changes["classes_removed"] == []
+
+
+async def test_changes_list_classes_that_came_and_went_in_the_html(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip(body='<div class="kaart oud">x</div>'))
+    await push(
+        api,
+        name,
+        agent_zip(body="<div class='kaart nieuw  ook-nieuw'>x</div>"),
+        app_version="2.13.0",
+    )
+    changes = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")).json()
+    assert changes["classes_added"] == ["nieuw", "ook-nieuw"]
+    assert changes["classes_removed"] == ["oud"]
+    assert changes["unified"] == ""
 
 
 async def test_changed_page_starts_the_drift_check(

@@ -160,5 +160,7 @@
   "changesSummary": "Versie {from} → {to}: {added} regels erbij, {removed} weg",
   "changesLabel": "CSS-verschil met de vorige versie",
   "changesNone": "De CSS is niet veranderd; alleen de HTML.",
-  "changesTruncated": "Het verschil is groot en hier afgekapt."
+  "changesTruncated": "Het verschil is groot en hier afgekapt.",
+  "changesClasses": "Klassen in de HTML",
+  "changesNoneCss": "De CSS is niet veranderd, wel de klassen in de HTML."
 }
