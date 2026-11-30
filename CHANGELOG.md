@@ -54,12 +54,19 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Beheer: API-keys die 90 dagen niet gebruikt zijn, gemarkeerd (#133); Systeem en dashboard
   tonen de laatste back-up en waarschuwen na 36 uur (#135).
 - Hosts: sorteren op naam, status en aan/uit (#136).
+- Hosts: de (gefilterde) lijst als CSV downloaden (#141).
+- Thema's: waarschuwing op de kaart vanaf 500 KB (#143).
+- Editor: aantal `!important` in de statusbalk (#145).
+- Paletten: een palet exporteren als JSON en weer importeren (#147).
+- Beheer: het auditlog filteren op actie, met de filter in de adresbalk (#149).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
 
 ### Security
 - Lokale accounts: bekende wachtwoorden (`wachtwoord`, `azertyuiop`, …) worden geweigerd (#134).
+- Lokale accounts: een sterktemeter bij een nieuw wachtwoord; Opslaan blijft uit tot de server
+  het zal aanvaarden (#144).
 - CI wordt rood bij bekende lekken in afhankelijkheden (`pip-audit`, `pnpm audit`);
   `certifi`, `opentelemetry-api` en `dompurify` bijgewerkt (#92).
 
@@ -73,6 +80,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - E2E voor Overal afmelden en zoeken in de CSS (#125); docs bij met ronde 4 en 5 (#127).
 - Toegankelijkheidstest ook op de editor en de versiepagina; het preview-vlak is nu met het
   toetsenbord bereikbaar (#137). E2E voor de prullenbak in bulk en het contrast (#138).
+- Toegankelijkheidstest ook met een open dialoog (#148); e2e voor CSV, palet-import en de
+  wachtwoordmeter (#150).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
