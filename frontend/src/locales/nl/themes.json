@@ -178,5 +178,14 @@
   "cssSearchLines_one": "{count} regel",
   "cssSearchLines_other": "{count} regels",
   "cssSearchOpenLine": "{name}, regel {line} openen in de editor",
-  "statusUnused": "Op geen enkele host"
+  "statusUnused": "Op geen enkele host",
+  "selectVisible": "Alle zichtbare",
+  "trashSelected": "Naar de prullenbak",
+  "trashTitle_one": "{count} thema naar de prullenbak?",
+  "trashTitle_other": "{count} thema's naar de prullenbak?",
+  "trashText": "Hosts die deze thema's laden, krijgen ze niet meer. Terugzetten kan via het filter Verwijderd.",
+  "trashDone_one": "{count} thema in de prullenbak",
+  "trashDone_other": "{count} thema's in de prullenbak",
+  "trashFailed_one": "{count} thema niet verwijderd",
+  "trashFailed_other": "{count} thema's niet verwijderd"
 }

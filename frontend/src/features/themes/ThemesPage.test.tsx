@@ -645,6 +645,25 @@ describe("ThemesPage: drafts in bulk", () => {
     );
   });
 
+  it("zet een selectie in één keer in de prullenbak (R6-2)", async () => {
+    const api = server();
+    renderPage(<ThemesPage />, { path: "/themes", server: api });
+    await screen.findByRole("heading", { name: "Proxmox" });
+
+    fireEvent.click(screen.getByRole("button", { name: "☑ Selecteren" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Proxmox selecteren" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Grafana selecteren" }));
+    fireEvent.click(screen.getByRole("button", { name: "Naar de prullenbak" }));
+    const dialog = await screen.findByRole("dialog", { name: "2 thema's naar de prullenbak?" });
+    expect(api.callsTo("DELETE", "/api/v1/themes/:id")).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Naar de prullenbak" }));
+    await waitFor(() => expect(api.callsTo("DELETE", "/api/v1/themes/:id")).toHaveLength(2));
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({ tone: "ok", text: "2 thema's in de prullenbak" }),
+    );
+    expect(screen.queryByRole("toolbar", { name: "Bulk-actie op selectie" })).toBeNull();
+  });
+
   it("opruimen van een selectie stuurt de geselecteerde thema's mee", async () => {
     const api = bulkServer();
     renderPage(<ThemesPage />, { path: "/themes", server: api });

@@ -4,7 +4,7 @@ import { flattenPages } from "@/api/queries/options";
 import { usePalettes } from "@/api/queries/palettes";
 import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
-import { exportAllThemes, useThemesInfinite } from "@/api/queries/themes";
+import { exportAllThemes, useDeleteTheme, useThemesInfinite } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import {
@@ -230,6 +230,38 @@ export function ThemesPage() {
     setSelecting(false);
     setSelection(new Map());
   };
+  const selectVisible = () =>
+    setSelection((previous) => {
+      const next = new Map(previous);
+      for (const theme of visible) {
+        if (!theme.deleted_at) next.set(theme.id, theme.lock_version);
+      }
+      return next;
+    });
+
+  // R6-2: de selectie in één keer naar de prullenbak (soft delete, terug via "Verwijderd").
+  const [trashOpen, setTrashOpen] = useState(false);
+  const [trashing, setTrashing] = useState(false);
+  const { mutateAsync: deleteAsync } = useDeleteTheme();
+  const trashSelection = async () => {
+    setTrashing(true);
+    let done = 0;
+    const failed: string[] = [];
+    for (const id of selection.keys()) {
+      try {
+        await deleteAsync({ themeId: id, hard: false });
+        done += 1;
+      } catch (failure: unknown) {
+        failed.push(errorText(failure, i18n));
+      }
+    }
+    setTrashing(false);
+    setTrashOpen(false);
+    stopSelecting();
+    if (done > 0) toast.ok(tc("themes.trashDone", done));
+    if (failed.length > 0) toast.err(`${tc("themes.trashFailed", failed.length)}: ${failed[0]}`);
+  };
+
   const openBulkForSelection = () =>
     setBulkScope([...selection].map(([id, lockVersion]) => ({ id, lock_version: lockVersion })));
 
@@ -356,6 +388,9 @@ export function ThemesPage() {
             <span className="text-[12.5px] font-bold text-heading" aria-live="polite">
               {tc("themes.selectedCount", selection.size)}
             </span>
+            <Button variant="mini" onClick={selectVisible}>
+              {t("themes.selectVisible")}
+            </Button>
             <Button variant="mini" onClick={selectVisibleDirty}>
               {t("themes.selectVisibleDirty")}
             </Button>
@@ -368,6 +403,15 @@ export function ThemesPage() {
             </Button>
             <Button size="sm" onClick={openBulkForSelection} disabled={selection.size === 0}>
               🧹 {t("themes.bulkSelected")}
+            </Button>
+            <Button
+              size="sm"
+              variant="alt"
+              onClick={() => setTrashOpen(true)}
+              disabled={selection.size === 0}
+            >
+              <span aria-hidden>🗑 </span>
+              {t("themes.trashSelected")}
             </Button>
           </div>
         )}
@@ -483,6 +527,19 @@ export function ThemesPage() {
           if (bulkScope) stopSelecting();
         }}
       />
+
+      <ConfirmDialog
+        open={trashOpen}
+        tone="danger"
+        command={`cssthema rm ${selection.size} thema's`}
+        title={tc("themes.trashTitle", selection.size)}
+        confirmLabel={t("themes.trashSelected")}
+        busy={trashing}
+        onConfirm={() => void trashSelection()}
+        onCancel={() => setTrashOpen(false)}
+      >
+        {t("themes.trashText")}
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={pendingDelete !== null}

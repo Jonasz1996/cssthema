@@ -35,7 +35,7 @@ Ronde 5 is af (#120 → #129). Volgende punten, elk een eigen PR, gestapeld op R
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R6-1 | CHANGELOG: ronde 5 in "Nog niet uitgebracht"; BACKLOG ronde 6. | docs | ✅ | #130 |
-| R6-2 | Thema's: een selectie in één keer naar de prullenbak (met bevestiging; terug via "Verwijderd"). Handig samen met het filter "Op geen enkele host". | feature | ⏳ | |
+| R6-2 | Thema's: een selectie in één keer naar de prullenbak (met bevestiging; terug via "Verwijderd"). Handig samen met het filter "Op geen enkele host". | feature | ✅ | #PRNR |
 | R6-3 | Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren in de paletbewerker. | toegankelijkheid | ⏳ | |
 | R6-4 | Beheer: API-keys die 90 dagen niet gebruikt zijn, markeren (kandidaat om in te trekken). | security | ⏳ | |
 | R6-5 | Security: veelgebruikte wachtwoorden weigeren bij lokale accounts. | security | ⏳ | |
