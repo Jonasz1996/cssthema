@@ -1,6 +1,6 @@
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { usePalettes } from "@/api/queries/palettes";
+import { useCreatePalette, useDeletePalette, usePalettes } from "@/api/queries/palettes";
 import type { Palette } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import {
@@ -8,6 +8,7 @@ import {
   ButtonLink,
   Callout,
   Code,
+  ConfirmDialog,
   Empty,
   Loading,
   PageHeader,
@@ -22,6 +23,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
 import { useI18n } from "@/lib/i18n";
 import { prefersReducedMotion } from "@/lib/motion";
+import { PaletteEditor } from "./components/PaletteEditor";
 import { PalettePreview } from "./components/PalettePreview";
 import { PaletteSwatches } from "./components/PaletteSwatches";
 import { orderedTokens, paletteCss, tokenKind, tokenVar } from "./lib/tokens";
@@ -62,12 +64,8 @@ function TokenSample({ name, value }: { name: string; value: string }) {
   }
 }
 
-function PaletteDetail({ palette }: { palette: Palette }) {
-  const { t, tc } = useI18n();
-  const titleId = useId();
-  const css = paletteCss(palette.tokens);
-
-  const columns: TableColumn<TokenRow>[] = [
+function tokenColumns(t: ReturnType<typeof useI18n>["t"]): TableColumn<TokenRow>[] {
+  return [
     {
       key: "token",
       header: t("palettes.colToken"),
@@ -108,6 +106,36 @@ function PaletteDetail({ palette }: { palette: Palette }) {
       className: "align-middle",
     },
   ];
+}
+
+interface PaletteDetailProps {
+  palette: Palette;
+  /** Na dupliceren of verwijderen: een ander palet tonen (slug, of `null` = het eerste). */
+  onSelect: (slug: string | null, edit?: boolean) => void;
+  editing: boolean;
+  onEditing: (editing: boolean) => void;
+}
+
+function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailProps) {
+  const i18n = useI18n();
+  const { t, tc } = i18n;
+  const titleId = useId();
+  const css = paletteCss(palette.tokens);
+  const create = useCreatePalette();
+  const remove = useDeletePalette();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const duplicate = () =>
+    create.mutate(
+      { name: t("palettes.copyName", { name: palette.name }), from_palette_id: palette.id },
+      {
+        onSuccess: (copy) => {
+          toast.ok(t("palettes.duplicated", { name: copy.name }));
+          onSelect(copy.slug, true);
+        },
+        onError: (error) => toast.err(errorText(error, i18n)),
+      },
+    );
 
   return (
     <article aria-labelledby={titleId} className="min-w-0" data-palette-detail={palette.slug}>
@@ -117,7 +145,56 @@ function PaletteDetail({ palette }: { palette: Palette }) {
         </h2>
         {palette.is_builtin && <Tag>{t("palettes.builtin")}</Tag>}
         <Tag>{palette.slug}</Tag>
+        <span className="ml-auto flex flex-wrap gap-1.5">
+          <Button
+            variant="mini"
+            onClick={duplicate}
+            disabled={create.isPending}
+            data-testid="palette-duplicate"
+          >
+            ⧉ {t("palettes.duplicate")}
+          </Button>
+          {!palette.is_builtin && !editing && (
+            <Button variant="mini" onClick={() => onEditing(true)} data-testid="palette-edit">
+              ✎ {t("palettes.edit")}
+            </Button>
+          )}
+          {!palette.is_builtin && (
+            <Button
+              variant="mini"
+              onClick={() => setConfirmDelete(true)}
+              disabled={palette.theme_count > 0}
+              title={palette.theme_count > 0 ? t("palettes.deleteInUse") : undefined}
+              data-testid="palette-delete"
+            >
+              🗑 {t("palettes.delete")}
+            </Button>
+          )}
+        </span>
       </header>
+      <ConfirmDialog
+        open={confirmDelete}
+        title={t("palettes.deleteTitle", { name: palette.name })}
+        confirmLabel={t("palettes.delete")}
+        tone="danger"
+        busy={remove.isPending}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() =>
+          remove.mutate(palette.id, {
+            onSuccess: () => {
+              setConfirmDelete(false);
+              toast.ok(t("palettes.deleted", { name: palette.name }));
+              onSelect(null);
+            },
+            onError: (error) => {
+              setConfirmDelete(false);
+              toast.err(errorText(error, i18n));
+            },
+          })
+        }
+      >
+        {t("palettes.deleteBody")}
+      </ConfirmDialog>
       <p className="mt-1.5 mb-3.5 text-[12.5px] leading-[1.6] text-muted">
         {palette.is_builtin ? t("palettes.builtinHint") : t("palettes.customHint")}{" "}
         {palette.theme_count > 0 ? (
@@ -129,6 +206,20 @@ function PaletteDetail({ palette }: { palette: Palette }) {
         )}
       </p>
 
+      {editing ? (
+        <PaletteEditor key={palette.id} palette={palette} onDone={() => onEditing(false)} />
+      ) : (
+        <PaletteView palette={palette} css={css} />
+      )}
+    </article>
+  );
+}
+
+function PaletteView({ palette, css }: { palette: Palette; css: string }) {
+  const { t } = useI18n();
+  const columns = tokenColumns(t);
+  return (
+    <>
       <PalettePreview palette={palette} />
 
       <h3 className="mt-5 mb-0 text-[13px] font-bold text-heading">{t("palettes.tokens")}</h3>
@@ -150,18 +241,20 @@ function PaletteDetail({ palette }: { palette: Palette }) {
       </div>
       <p className="mt-0 mb-2 text-[12px] text-dim">{t("palettes.cssHint")}</p>
       <Pre data-palette-css="">{css}</Pre>
-    </article>
+    </>
   );
 }
 
 /**
  * Paletten (`/palettes`, docs/04 § 3.10): de ingebouwde paletten met kleurstalen, een
- * voorbeeld en hun tokens als `--ct-*`-variabelen. In fase 1 alleen lezen.
+ * voorbeeld en hun tokens als `--ct-*`-variabelen. Eigen paletten maak je door er een te dupliceren; die kun je bewerken en verwijderen (D8).
  */
 export function PalettesPage() {
   const i18n = useI18n();
   const { t, tc } = i18n;
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  // Bewerken hoort bij één palet: een ander palet kiezen sluit het formulier.
+  const [editingId, setEditingId] = useState<string | null>(null);
   const palettes = usePalettes();
   const list = listOf(palettes.data);
   const selected = list.find((palette) => palette.slug === params.get("palette")) ?? list[0];
@@ -234,7 +327,15 @@ export function PalettesPage() {
             </ul>
           </nav>
           <div ref={detailRef} className="min-w-0 scroll-mt-4">
-            <PaletteDetail palette={selected} />
+            <PaletteDetail
+              palette={selected}
+              editing={editingId === selected.id || editingId === `slug:${selected.slug}`}
+              onEditing={(editing) => setEditingId(editing ? selected.id : null)}
+              onSelect={(slug, edit) => {
+                setParams(slug ? { palette: slug } : {}, { replace: true });
+                setEditingId(edit ? `slug:${slug}` : null);
+              }}
+            />
           </div>
         </div>
       )}
