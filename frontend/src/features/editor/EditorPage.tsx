@@ -373,6 +373,13 @@ export function EditorPage() {
           run: () => editorHandle.current?.format(),
         },
         {
+          id: "word-wrap",
+          label: current.wordWrap ? t("editor.wordWrapOff") : t("editor.wordWrapOn"),
+          hint: "Alt+Z",
+          keywords: "wrap terugloop regels lang",
+          run: () => setLayout({ wordWrap: !current.wordWrap }),
+        },
+        {
           id: "quick-open",
           label: t("editor.quickOpenTitle"),
           hint: "Ctrl+P",

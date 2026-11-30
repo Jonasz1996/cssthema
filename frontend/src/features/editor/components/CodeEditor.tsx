@@ -5,6 +5,7 @@ import { Loading } from "@/components/ui";
 import { useReducedMotion } from "@/lib/motion";
 import type { DraftSession } from "../autosave/draft-session";
 import { useSessionValue } from "../autosave/sessions";
+import { useEditorStore } from "../store";
 import { codePointColumnToUtf16, LINT_MARKER_OWNER, lintMarkers } from "../lint-markers";
 import { monacoModule, themeModelPath } from "../monaco/load";
 import {
@@ -67,6 +68,7 @@ export function CodeEditor(props: CodeEditorProps) {
   const snapshot = props.snapshot ?? null;
   // Monaco animeert scrollen en sprongen (125 ms); bij "minder beweging" niet.
   const reducedMotion = useReducedMotion();
+  const wordWrap = useEditorStore((state) => state.layout.wordWrap);
   const editorRef = useRef<MonacoEditor | null>(null);
   const [mounted, setMounted] = useState(false);
   const latest = useRef(props);
@@ -77,8 +79,13 @@ export function CodeEditor(props: CodeEditorProps) {
     latest.current = props;
   });
 
-  const onMount: OnMount = (editor) => {
+  const onMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
+    // Alt+Z: regelterugloop aan/uit (R8-3), zoals in VS Code; de keuze blijft bewaard.
+    editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyZ, () => {
+      const { layout, setLayout } = useEditorStore.getState();
+      setLayout({ wordWrap: !layout.wordWrap });
+    });
     editor.onDidChangeModelContent(() => {
       const model = editor.getModel();
       if (!model || model.uri.toString() !== themeModelPath(latest.current.themeId)) return;
@@ -217,6 +224,7 @@ export function CodeEditor(props: CodeEditorProps) {
         insertSpaces: true,
         detectIndentation: true,
         minimap: { enabled: !compact, renderCharacters: false, scale: 1 },
+        wordWrap: wordWrap ? "on" : "off",
         scrollBeyondLastLine: false,
         smoothScrolling: !reducedMotion,
         cursorBlinking: "phase",
