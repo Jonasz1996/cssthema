@@ -645,4 +645,100 @@ describe("HostsPage", () => {
     const dialog = within(screen.getByRole("dialog", { name: "NPM-config voor vault.example" }));
     expect(dialog.getByRole("button", { name: "Blok kopiëren" })).toBeDisabled();
   });
+
+  it("huisstijl: droge run, dan toepassen op de getoonde hosts", async () => {
+    const plan = {
+      applied: false,
+      hosts: [
+        {
+          hostname: "proxmox.example",
+          action: "update",
+          app: "Proxmox VE",
+          before: { styles: ["algemeen", "alg-proxmox"], scripts: [] },
+          after: { styles: ["algemeen", "huisstijl", "alg-proxmox", "hs-proxmox"], scripts: [] },
+          reason: null,
+        },
+        {
+          hostname: "authentik.example",
+          action: "skip",
+          app: "Authentik",
+          before: null,
+          after: null,
+          reason: "Brand CSS",
+        },
+      ],
+      publish: ["huisstijl", "hs-proxmox"],
+      missing: [],
+    };
+    const api = server().on("POST", "/api/v1/hosts/huisstijl", ({ body }) =>
+      json({ ...plan, applied: (body as { apply: boolean }).apply }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+
+    fireEvent.click(screen.getByRole("button", { name: /Huisstijl op alle hosts/ }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Huisstijl op alle hosts" }));
+    expect(await dialog.findByText("+hs-proxmox")).toBeInTheDocument();
+    expect(dialog.queryByText("authentik.example")).not.toBeInTheDocument();
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[0]?.body).toEqual({
+      apply: false,
+      remove: false,
+      extra_hostnames: null,
+    });
+
+    fireEvent.click(dialog.getByRole("button", { name: "Toepassen op 1 host" }));
+    await waitFor(() => expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")).toHaveLength(2));
+    expect(api.callsTo("POST", "/api/v1/hosts/huisstijl")[1]?.body).toEqual({
+      apply: true,
+      remove: false,
+      hostnames: ["proxmox.example"],
+      extra_hostnames: null,
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("uit NPM: vraagt de 2FA-code en toont de staat van de regel", async () => {
+    const api = server().on("POST", "/api/v1/hosts/npm", ({ body }) =>
+      (body as { code: string | null }).code
+        ? json({
+            requires_2fa: false,
+            challenge_token: null,
+            hosts: [
+              {
+                id: 1,
+                hostnames: ["jellyfin.example"],
+                enabled: true,
+                forward: "http://10.0.0.5:8096",
+                rule: "none",
+                excluded: false,
+              },
+            ],
+          })
+        : json({ requires_2fa: true, challenge_token: "ch", hosts: [] }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+
+    fireEvent.click(screen.getByRole("button", { name: /Uit NPM/ }));
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Proxy hosts uit Nginx Proxy Manager" }),
+    );
+    fireEvent.change(dialog.getByLabelText("Adres van de NPM-beheerpagina"), {
+      target: { value: "http://npm.lan:81" },
+    });
+    fireEvent.change(dialog.getByLabelText("E-mailadres"), { target: { value: "a@b.be" } });
+    fireEvent.change(dialog.getByLabelText("Wachtwoord"), { target: { value: "geheim" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Ophalen" }));
+
+    const codeField = await dialog.findByLabelText("Code uit je authenticator-app");
+    fireEvent.change(codeField, { target: { value: "123 456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Code bevestigen" }));
+
+    expect(await dialog.findByText("jellyfin.example")).toBeInTheDocument();
+    expect(dialog.getByText("geen regel")).toBeInTheDocument();
+    expect(api.callsTo("POST", "/api/v1/hosts/npm")[1]?.body).toMatchObject({
+      challenge_token: "ch",
+      code: "123456",
+    });
+  });
 });

@@ -29,9 +29,11 @@ from cssthema.schemas.hosts import (
     HostOptions,
     HuisstijlPlan,
     HuisstijlRequest,
+    NpmFetchRequest,
+    NpmFetchResult,
     NpmVariant,
 )
-from cssthema.services import host_health, host_service, huisstijl_service
+from cssthema.services import host_health, host_service, huisstijl_service, npm_service
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 
@@ -175,6 +177,20 @@ async def forget_all_seen(ctx: Ctx) -> Response:
 )
 async def bulk_hosts(data: HostBulkRequest, ctx: Ctx) -> HostBulkResult:
     return await host_service.bulk_update(ctx, data)
+
+
+@router.post(
+    "/npm",
+    response_model=NpmFetchResult,
+    operation_id="hosts_npm_fetch",
+    summary="Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard)",
+    responses={
+        422: {"model": Problem, "description": "`npm_login_failed` of `validation_error`"},
+        502: {"model": Problem, "description": "`npm_unavailable`"},
+    },
+)
+async def npm_fetch(data: NpmFetchRequest, ctx: Ctx) -> NpmFetchResult:
+    return await npm_service.fetch(ctx, data)
 
 
 @router.post(
