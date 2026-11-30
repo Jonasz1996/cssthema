@@ -141,16 +141,53 @@ class LogoutResult(BaseModel):
 async def logout(
     request: Request, response: Response, session: DbSession, settings: AppSettings
 ) -> LogoutResult:
-    redirect_to = None
+    return await _logout(request, response, session, settings)
+
+
+@router.post(
+    "/logout-everywhere", response_model=LogoutResult, operation_id="auth_logout_everywhere"
+)
+async def logout_everywhere(
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+    user: SessionUser,
+) -> LogoutResult:
+    """Meldt dit account overal af: elke cookie (andere browsers, toestellen) wordt ongeldig."""
+    if not settings.login_required:
+        raise ProblemError(
+            409, "login_not_required", "Aanmelden staat uit (AUTH_MODE=geen): er zijn geen sessies."
+        )
+    redirect_to = await _provider_logout(request, settings, user)
+    await accounts.logout_everywhere(session, user, ip=client_ip(request))
+    response.delete_cookie(session_token.COOKIE_NAME, path="/")
+    return LogoutResult(redirect_to=redirect_to)
+
+
+async def _provider_logout(
+    request: Request, settings: AppSettings, user: User | None
+) -> str | None:
+    """De afmeld-URL van Authentik (R3-6) voor een OIDC-gebruiker, anders None."""
+    if not (settings.auth_mode == "oidc" and settings.oidc_logout_at_provider):
+        return None
+    if user is None or not user.oidc_subject.startswith(oidc.SUBJECT_PREFIX):
+        return None
+    transport = getattr(request.app.state, "oidc_transport", None)
+    async with oidc_login.client(transport) as http:
+        return await oidc_login.logout_url(settings, http)
+
+
+async def _logout(
+    request: Request, response: Response, session: DbSession, settings: AppSettings
+) -> LogoutResult:
+    user: User | None = None
     if settings.auth_mode == "oidc" and settings.oidc_logout_at_provider:
         try:
             user = await get_session_user(request, session, settings)
         except ProblemError:
             user = None
-        if user is not None and user.oidc_subject.startswith(oidc.SUBJECT_PREFIX):
-            transport = getattr(request.app.state, "oidc_transport", None)
-            async with oidc_login.client(transport) as http:
-                redirect_to = await oidc_login.logout_url(settings, http)
+    redirect_to = await _provider_logout(request, settings, user)
     response.delete_cookie(session_token.COOKIE_NAME, path="/")
     return LogoutResult(redirect_to=redirect_to)
 

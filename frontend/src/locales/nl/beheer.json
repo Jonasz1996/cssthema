@@ -35,5 +35,9 @@
   "exportActionHint": "Bv. theme. of account.login; leeg = alles.",
   "exportSince": "Vanaf",
   "exportUntil": "Tot en met",
-  "exportCsv": "CSV downloaden"
+  "exportCsv": "CSV downloaden",
+  "account": "Mijn account",
+  "accountLine": "Aangemeld als {name}.",
+  "logoutEverywhere": "Overal afmelden",
+  "logoutEverywhereConfirm": "Elke sessie van dit account wordt ongeldig: in deze browser, op je andere toestellen en in andere browsers. Je meldt daarna opnieuw aan. Gebruik dit als je denkt dat iemand anders je sessie heeft."
 }

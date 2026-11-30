@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api, send, subscribeAuthChanged } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -41,4 +41,30 @@ export function resetCommand(email: string): string | null {
   if (!/^[^@\s]+@[^@\s]+$/.test(value)) return null;
   const safe = /^[a-z0-9@._+-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
   return `cssthema-account reset ${safe}`;
+}
+
+/**
+ * Afmelden (`everywhere`: alle sessies van dit account, R4-7). Een Authentik-gebruiker gaat
+ * daarna naar het afmeldscherm van Authentik (R3-6); anders wist de cache en toont de app de login.
+ */
+export async function logout(
+  client: QueryClient,
+  mode: AuthState["mode"],
+  { everywhere = false }: { everywhere?: boolean } = {},
+): Promise<void> {
+  const result = everywhere
+    ? (await send(api.POST("/api/v1/auth/logout-everywhere"))).data
+    : (await api.POST("/api/v1/auth/logout").catch(() => undefined))?.data;
+  const redirect = result?.redirect_to;
+  if (redirect) {
+    window.location.assign(redirect);
+    return;
+  }
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
+  client.setQueryData<AuthState>(AUTH_KEY, {
+    mode,
+    user: null,
+    must_change_password: false,
+    mfa_setup_required: false,
+  });
 }

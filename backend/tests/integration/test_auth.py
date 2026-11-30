@@ -119,3 +119,24 @@ async def test_session_cookie_from_before_reset_stops_working(
         await accounts.reset_local(session, email, hours=24)
         await session.commit()
     assert (await client.get("/api/v1/auth/me")).json()["user"] is None
+
+
+async def test_logout_everywhere_invalidates_every_cookie(
+    client: AsyncClient, engine: AsyncEngine
+) -> None:
+    """R4-7: "Overal afmelden" maakt ook een cookie in een andere browser ongeldig."""
+    email, temp = await _new_account(engine)
+    response = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    assert response.status_code == 200, response.text
+    # Dezelfde cookie als in een tweede browser.
+    stolen = dict(client.cookies)
+    assert (await client.get("/api/v1/auth/me")).json()["user"]["email"] == email
+
+    done = await client.post("/api/v1/auth/logout-everywhere")
+    assert done.status_code == 200, done.text
+    assert done.json() == {"redirect_to": None}
+    assert (await client.get("/api/v1/auth/me")).json()["user"] is None
+
+    client.cookies.update(stolen)
+    assert (await client.get("/api/v1/auth/me")).json()["user"] is None
+    assert (await client.post("/api/v1/auth/logout-everywhere")).status_code == 401

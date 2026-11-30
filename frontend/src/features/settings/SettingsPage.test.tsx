@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
 import { createServer, renderPage } from "@/features/themes/testing";
@@ -73,6 +73,36 @@ describe("SettingsPage (Beheer)", () => {
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
     URL.createObjectURL = urls.create;
     URL.revokeObjectURL = urls.revoke;
+  });
+
+  it("meldt overal af na bevestigen (R4-7)", async () => {
+    const me = {
+      mode: "lokaal",
+      user: {
+        id: "00000000-0000-0000-0000-000000000001",
+        email: "jonas@example.be",
+        display_name: "Jonas",
+        role: "admin",
+      },
+      must_change_password: false,
+      mfa_setup_required: false,
+    };
+    const server = createServer()
+      .on("GET", "/api/v1/auth/me", () => json(me))
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("POST", "/api/v1/auth/logout-everywhere", () => json({ redirect_to: null }));
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+
+    expect(await screen.findByText("Aangemeld als jonas@example.be.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Overal afmelden" }));
+    const dialog = await screen.findByRole("dialog", { name: "Overal afmelden" });
+    expect(dialog).toHaveTextContent("op je andere toestellen");
+    expect(server.callsTo("POST", "/api/v1/auth/logout-everywhere")).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Overal afmelden" }));
+    await waitFor(() =>
+      expect(server.callsTo("POST", "/api/v1/auth/logout-everywhere")).toHaveLength(1),
+    );
   });
 
   it("zegt dat het logboek alleen voor een Admin is", async () => {

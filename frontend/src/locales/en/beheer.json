@@ -35,5 +35,9 @@
   "exportActionHint": "E.g. theme. or account.login; empty = everything.",
   "exportSince": "From",
   "exportUntil": "Up to and including",
-  "exportCsv": "Download CSV"
+  "exportCsv": "Download CSV",
+  "account": "My account",
+  "accountLine": "Signed in as {name}.",
+  "logoutEverywhere": "Sign out everywhere",
+  "logoutEverywhereConfirm": "Every session of this account becomes invalid: in this browser, on your other devices and in other browsers. You sign in again afterwards. Use this if you think someone else has your session."
 }

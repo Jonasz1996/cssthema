@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { isApiError } from "@/api/client";
 import {
@@ -30,6 +31,7 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
+import { logout, useAuthState } from "@/features/auth/queries";
 import { useI18n } from "@/lib/i18n";
 
 function when(value: string | null | undefined): string {
@@ -62,6 +64,7 @@ export function SettingsPage() {
           )}
         </div>
       </Category>
+      <AccountSection />
       <ApiKeysSection />
       <AuditSection />
     </section>
@@ -202,6 +205,49 @@ function ApiKeysSection() {
 }
 
 /** De audit-log als CSV downloaden, gefilterd op actie en periode (R3-10). */
+/** Mijn account: "Overal afmelden" maakt elke sessie van dit account ongeldig (R4-7). */
+function AccountSection() {
+  const { t } = useI18n();
+  const client = useQueryClient();
+  const { data } = useAuthState();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!data?.user || data.mode === "geen") return null;
+  const mode = data.mode;
+  return (
+    <Category title={t("beheer.account")}>
+      <div className="flex flex-wrap items-center gap-2.5 px-3.5 pb-3">
+        <span className="min-w-0 flex-1 text-[13px]">
+          {t("beheer.accountLine", { name: data.user.email ?? data.user.display_name })}
+        </span>
+        <Button variant="alt" size="sm" onClick={() => setConfirming(true)}>
+          <span aria-hidden>⏏</span> {t("beheer.logoutEverywhere")}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={confirming}
+        title={t("beheer.logoutEverywhere")}
+        tone="danger"
+        confirmLabel={t("beheer.logoutEverywhere")}
+        busy={busy}
+        onCancel={() => setConfirming(false)}
+        onConfirm={async () => {
+          setBusy(true);
+          try {
+            await logout(client, mode, { everywhere: true });
+          } catch (error) {
+            toast.err(errorText(error));
+            setBusy(false);
+            setConfirming(false);
+          }
+        }}
+      >
+        {t("beheer.logoutEverywhereConfirm")}
+      </ConfirmDialog>
+    </Category>
+  );
+}
+
 function AuditExport() {
   const { t } = useI18n();
   const [action, setAction] = useState("");
