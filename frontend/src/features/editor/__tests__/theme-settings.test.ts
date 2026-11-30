@@ -37,4 +37,18 @@ describe("themeSettingsPatch", () => {
       {},
     );
   });
+
+  it("leest tags met komma's en stuurt ze alleen als ze veranderden (R8-6)", () => {
+    const tagged = { ...theme, tags: ["media"] };
+    expect(themeSettingsPatch(tagged, themeSettingsForm(tagged))).toEqual({});
+    expect(
+      themeSettingsPatch(tagged, {
+        ...themeSettingsForm(tagged),
+        tags: "#Media,  licht  thema , media",
+      }),
+    ).toEqual({ tags: ["media", "licht thema"] });
+    expect(themeSettingsPatch(tagged, { ...themeSettingsForm(tagged), tags: "" })).toEqual({
+      tags: [],
+    });
+  });
 });

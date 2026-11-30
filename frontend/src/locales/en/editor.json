@@ -385,5 +385,7 @@
   "keyWordWrap": "Toggle word wrap",
   "copyLinkTag": "Copy <link> tag",
   "copyLinkTagHint": "For apps where you edit the HTML or a custom head field yourself.",
-  "linkTagCopied": "<link> tag copied."
+  "linkTagCopied": "<link> tag copied.",
+  "settingsTags": "Tags",
+  "settingsTagsHint": "Separated by commas, e.g. media, light. Click a tag on the theme card to filter by it."
 }

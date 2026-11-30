@@ -385,5 +385,7 @@
   "keyWordWrap": "Regelterugloop aan/uit",
   "copyLinkTag": "<link>-tag kopiëren",
   "copyLinkTagHint": "Voor apps waar je zelf de HTML of een custom-head-veld aanpast.",
-  "linkTagCopied": "<link>-tag gekopieerd."
+  "linkTagCopied": "<link>-tag gekopieerd.",
+  "settingsTags": "Tags",
+  "settingsTagsHint": "Gescheiden door komma's, bv. media, licht. Klik later op een tag op de themakaart om erop te filteren."
 }
