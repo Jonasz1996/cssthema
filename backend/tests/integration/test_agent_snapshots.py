@@ -3,6 +3,7 @@
 import io
 import uuid
 import zipfile
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -177,6 +178,101 @@ async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
         data={"hostname": host()},
     )
     assert big.status_code == 413
+
+
+async def test_changed_page_keeps_the_previous_version(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip())
+    await push(api, name, agent_zip(".kaart{color:blue}"), app_version="2.13.0")
+
+    services = (await api.client.get("/api/v1/services")).json()
+    service = next(s for s in services if s["hostname"] == name)
+    pages = {s["page"]: s for s in service["snapshots"]}
+    assert set(pages) == {"start", "start-vorige"}
+    assert pages["start"]["id"] == first["snapshot_id"]
+    assert service["snapshots"][0]["page"] == "start"
+    previous = pages["start-vorige"]
+    assert previous["agent"]["app_version"] == "2.12.3"
+    old = (await api.client.get(f"/api/v1/snapshots/{previous['id']}/document")).json()
+    new = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/document")).json()
+    assert old["stylesheets"] == [".kaart{color:red}"]
+    assert new["stylesheets"] == [".kaart{color:blue}"]
+
+    # Nog een update: er blijft één vorige versie, nu die van 2.13.0.
+    await push(api, name, agent_zip(".kaart{color:green}"), app_version="2.14.0")
+    services = (await api.client.get("/api/v1/services")).json()
+    service = next(s for s in services if s["hostname"] == name)
+    pages = {s["page"]: s for s in service["snapshots"]}
+    assert len(service["snapshots"]) == 2
+    assert pages["start-vorige"]["agent"]["app_version"] == "2.13.0"
+    old = (await api.client.get(f"/api/v1/snapshots/{previous['id']}/document")).json()
+    assert old["stylesheets"] == [".kaart{color:blue}"]
+
+
+CONTRACT_ZIP = Path(__file__).parents[1] / "fixtures" / "clusterforge" / "contract.zip"
+
+
+async def test_clusterforge_contract_zip_imports_completely(api: Api) -> None:
+    """De zip die de ClusterForge-agent van een vaste testsite maakt.
+
+    Dezelfde zip staat in ClusterForge (internal/agent/testdata/cssthema-contract.zip) en wordt
+    daar door de agent zelf gecontroleerd. Verandert de vorm, dan breekt één van beide tests.
+    """
+    name = host()
+    result = await push(api, name, CONTRACT_ZIP.read_bytes(), path="/login/")
+    assert result["stylesheets"] == 2
+    assert result["missing_stylesheets"] == []
+    document = (await api.client.get(f"/api/v1/snapshots/{result['snapshot_id']}/document")).json()
+    assert "<script" not in document["html"]
+    assert 'class="kaart"' in document["html"]
+    app, thema = document["stylesheets"]
+    # @import van deel.css zit erin, logo en font als data-URL, niets meer van het netwerk.
+    assert ".login-pagina{margin:0}" in app
+    assert "--merk:#3366ff" in app
+    assert "data:image/png;base64," in app
+    assert "data:font/woff2;base64," in app or "data:application/font-woff2;base64," in app
+    assert "url(../img" not in app and "/fonts/contract.woff2" not in app
+    assert thema == "#inhoud{padding:1rem}"
+
+
+async def test_push_key_is_rate_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cssthema.api.v1 import services as services_api
+
+    monkeypatch.setattr(services_api, "AGENT_PUSH_LIMIT", 2)
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "cf-lus", "scopes": ["snapshots:push"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    name = host()
+    codes = []
+    for _ in range(3):
+        response = await api.client.post(
+            "/api/v1/agent-snapshots",
+            files={"file": ("index.zip", agent_zip(), "application/zip")},
+            data={"hostname": name},
+            headers=headers,
+        )
+        codes.append(response.status_code)
+    assert codes == [200, 200, 429]
+    assert response.json()["code"] == "rate_limited"
+    assert 0 < int(response.headers["Retry-After"]) <= services_api.AGENT_PUSH_WINDOW
+
+
+async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip(".kaart{color:red;margin:0}"))
+    none = await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")
+    assert none.status_code == 404
+
+    await push(api, name, agent_zip(".kaart{color:blue;margin:0}"), app_version="2.13.0")
+    response = await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")
+    assert response.status_code == 200, response.text
+    changes = response.json()
+    assert changes["previous_version"] == "2.12.3" and changes["version"] == "2.13.0"
+    assert changes["added"] == 1 and changes["removed"] == 1
+    assert "-color:red;" in changes["unified"] and "+color:blue;" in changes["unified"]
+    assert " margin:0" in changes["unified"]
+    assert changes["truncated"] is False
 
 
 async def test_a_changed_page_starts_the_theme_check(
