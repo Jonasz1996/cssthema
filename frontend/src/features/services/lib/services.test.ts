@@ -5,6 +5,7 @@ import {
   CAPTURE_MAX_BYTES,
   captureProblem,
   cleanupCandidates,
+  filterCounts,
   filterServices,
   lastPublishByService,
   safeHttpUrl,
@@ -54,6 +55,37 @@ describe("services", () => {
     expect(filterServices(all, "", "with")).toEqual([proxmox]);
     expect(filterServices(all, "", "without")).toEqual([vault, empty]);
     expect(filterServices(all, "vault", "with")).toEqual([]);
+  });
+
+  it("zoekt ook op node, cluster en app van ClusterForge", () => {
+    const agent = {
+      system: "clusterforge",
+      app: "Jellyfin",
+      app_version: "10.10",
+      node: "pve2",
+      cluster: "thuis",
+      path: "/",
+      checked_at: null,
+      changed_at: null,
+    };
+    const media = makeServiceSummary({
+      name: "Media",
+      hostname: "media.example",
+      snapshots: [makeSnapshotSummary({ agent })],
+    });
+    const other = makeServiceSummary({ name: "Ander", hostname: "ander.example" });
+    expect(filterServices([media, other], "PVE2", "all")).toEqual([media]);
+    expect(filterServices([media, other], "thuis", "all")).toEqual([media]);
+    expect(filterServices([media, other], "jellyfin", "all")).toEqual([media]);
+  });
+
+  it("telt per filter, en 'changed' alleen met geladen thema's", () => {
+    const proxmox = makeServiceSummary({ name: "Proxmox", hostname: "pve.example" });
+    const empty = makeServiceSummary({ name: "Leeg", hostname: "leeg.example", snapshots: [] });
+    const counts = filterCounts([proxmox, empty]);
+    expect(counts).toMatchObject({ all: 2, with: 1, without: 1, clusterforge: 0 });
+    expect(counts.changed).toBeNull();
+    expect(filterCounts([proxmox, empty], new Map(), true).changed).toBe(0);
   });
 
   it("screenshots in vaste volgorde, alleen die er zijn", () => {
