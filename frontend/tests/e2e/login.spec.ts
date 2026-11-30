@@ -44,7 +44,12 @@ function totp(secret: string, at = Date.now()): string {
   return code.toString().padStart(6, "0");
 }
 
-test("zonder aanmelding niets, met wachtwoord en MFA binnen", async ({ page, request }) => {
+test("zonder aanmelding niets, met wachtwoord en MFA binnen", async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
   test.setTimeout(120_000);
   const email = `e2e-${Date.now().toString(36)}@cssthema.test`;
   const temp = newAccount(email);
@@ -96,4 +101,23 @@ test("zonder aanmelding niets, met wachtwoord en MFA binnen", async ({ page, req
   await code.fill(totp(secret));
   await page.getByRole("button", { name: "Aanmelden" }).click();
   await expect(page.getByRole("button", { name: "Afmelden" })).toBeVisible();
+
+  // R5-4/R5-6: Mijn account toont de aanmeldingen; "Overal afmelden" maakt ook de cookie in
+  // een tweede browser (zelfde cookie, ander context) ongeldig.
+  const other = await browser.newContext({
+    baseURL,
+    storageState: await page.context().storageState(),
+  });
+  try {
+    expect((await other.request.get("/api/v1/themes")).status()).toBe(200);
+    await page.goto("/settings");
+    await expect(page.getByTestId("recent-logins")).toContainText("aangemeld met wachtwoord");
+    await page.getByRole("button", { name: "Overal afmelden" }).click();
+    const dialog = page.getByRole("dialog", { name: "Overal afmelden" });
+    await dialog.getByRole("button", { name: "Overal afmelden" }).click();
+    await expect(page.getByRole("heading", { name: "Aanmelden" })).toBeVisible();
+    expect((await other.request.get("/api/v1/themes")).status()).toBe(401);
+  } finally {
+    await other.close();
+  }
 });
