@@ -4,6 +4,88 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 7 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 65 | `<meta http-equiv="refresh">`, `<base>`, `<iframe>`, `<object>` en `<embed>` uit aangeleverde en geüploade pagina's | cssthema | security | ☑ #197 |
+| 66 | `GET /api/v1/services?source=clusterforge&changed_since=…` voor scripts en Zabbix | cssthema | feature | ☑ #198 |
+| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ☑ #201 |
+| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ☑ #203 |
+| 69 | Docs: "Thema nakijken na een app-update" stap voor stap | cssthema | docs | ☑ #204 |
+| 70 | Een pagina die blijft falen trager opnieuw proberen (30 min, 1 u, 2 u … tot 6 u) | ClusterForge | performance | ☑ CF #362 |
+| 71 | Tonen welke hosts wachten op een nieuwere agent (onder protocol 58) | ClusterForge | ops | ☑ CF #364 |
+| 72 | Waarschuwen als de key over gewoon http naar een publiek adres zou gaan | ClusterForge | security | ☑ CF #365 |
+| 73 | Test: een volledige ronde (`runCssJobs`) met nep-agent en nep-cssthema | ClusterForge | tests | ☑ CF #368 |
+| 74 | Docs: cssthema-paginas.md bijwerken voor rondes 6-7 | ClusterForge | docs | ☑ CF #370 |
+
+## Ronde 6 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ☑ #190 |
+| 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☑ #191 |
+| 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☑ #192 |
+| 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☑ #193 |
+| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☑ #194 |
+| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☑ CF #357 |
+| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☑ CF #351 |
+| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☑ CF #354 |
+| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☑ CF #358 |
+| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☑ CF #349 |
+
+## Ronde 5 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 45 | Dashboard: tegel "Van ClusterForge" met hoeveel er veranderden na publicatie | cssthema | UX | ☑ #183 |
+| 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ☑ #184 |
+| 47 | Tests: een key met alleen `snapshots:push` mag niet opruimen of "Wat veranderde" lezen | cssthema | security | ☑ #185 |
+| 48 | "Wat veranderde" downloaden als `.diff` | cssthema | UX | ☑ #186 |
+| 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ☑ #188 |
+| 50 | Bij een 429 van cssthema de rest van de ronde stoppen in plaats van elke pagina te laten falen | ClusterForge | performance | ☑ CF #339 |
+| 51 | Aandacht nodig (oranje) als de bewaarde key meer mag dan aanleveren | ClusterForge | security | ☑ CF #340 |
+| 52 | Extra pagina's per host (`domein=/pad`) naast de algemene | ClusterForge | feature | ☑ CF #342 |
+| 53 | Kolom Verstuurd en Gecontroleerd relatief ("3 u geleden"), exacte tijd in de tooltip | ClusterForge | UX | ☑ CF #344 |
+| 54 | Docs: cssthema-paginas.md bijwerken voor rondes 4-5 | ClusterForge | docs | ☑ CF #345 |
+
+## Ronde 4 (1/12 nacht)
+
+CI op GitHub draait traag (Free-plan, 20 jobs voor zes projecten): lokaal getest, de CI moet
+per PR nog lopen.
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 35 | Editor: knop "Wat veranderde" in de melding "pagina veranderd" | cssthema | UX | ☑ #173 |
+| 36 | Services: filter "veranderd na publicatie" (pagina nieuwer dan het gekoppelde thema) | cssthema | UX | ☑ #175 |
+| 37 | Thema's: tag "pagina veranderd" op de themakaart | cssthema | UX | ☑ #174 |
+| 38 | `/snapshots/{id}/changes` met ETag en 304, zoals het document | cssthema | performance | ☑ #176 |
+| 39 | E2E: klassen in "Wat veranderde", knop in de editor, filter en tag "veranderd na publicatie" (Opruimen zit in de backendtests: e2e kan geen oude pagina maken) | cssthema | tests | ☑ #178 |
+| 40 | Docs: API-specificatie (docs/05) met agent-snapshots, changes en agent-cleanup | cssthema | docs | ☑ #179 |
+| 41 | "Verbinding testen" waarschuwt als de key meer mag dan pagina's aanleveren | ClusterForge | security | ☑ CF #330 |
+| 42 | Duidelijke uitleg bij 413 (pagina te groot) en 422 (zip ongeldig) van cssthema | ClusterForge | UX | ☑ CF #331 |
+| 43 | Keuze van de pagina's per ronde als pure functie met unittests (startpad, page, uit) | ClusterForge | tests | ☑ CF #332 |
+| 44 | Eventcatalogus aanvullen: actions via `s.event(...)` ontbraken, de test zag ze niet | ClusterForge | bug | ☑ CF #333 |
+
+## Ronde 3 (30/11 nacht)
+
+CI op GitHub draaide op dat moment niet (wachtrij vol): elke PR is lokaal getest en meldt
+in de beschrijving dat de CI nog moet lopen.
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 24 | Agent-snapshot zonder `on*`-attributen en `javascript:`-links bewaren (ook buiten de preview schoon) | cssthema | security | ☑ #142 |
+| 25 | "Nu ophalen" toont het resultaat: zoveel verstuurd, ongewijzigd, overgeslagen, fout | ClusterForge | UX | ☑ CF #315 |
+| 26 | Statusfilter boven de tabel (alle, fout, overgeslagen, uit) met tellers | ClusterForge | UX | ☑ CF #318 |
+| 27 | Event in de activiteit als een pagina begint te falen of weer lukt (ClusterForge heeft geen eigen /metrics) | ClusterForge | monitoring | ☑ CF #319 |
+| 28 | "Opnieuw" per rij haalt alleen die pagina op, niet alle pagina's van de host | ClusterForge | performance | ☑ CF #322 |
+| 29 | "Wat veranderde" toont ook klassen die in de HTML bijkwamen of verdwenen | cssthema | feature | ☑ #161 |
+| 30 | Agent-snapshots die 30 dagen niet meer gezien zijn in één keer opruimen | cssthema | feature | ☑ #165 |
+| 31 | Editor: snapshotkeuze met een eigen groep "Van ClusterForge" | cssthema | UX | ☑ #167 |
+| 32 | Melding op Dashboard en Services als ClusterForge een dag niets meer controleerde | cssthema | monitoring | ☑ #168 |
+| 33 | Startpad per host (bv. Plex op `/web`) in plaats van altijd `/` | ClusterForge | feature | ☑ CF #323 |
+| 34 | Docs: CHANGELOG-regels voor de ClusterForge-koppeling in beide repo's | beide | docs | ☑ #171 + CF #326 |
+
 ## Ronde 2 (30/11 avond)
 
 | # | Punt | Repo | Soort | Status |
@@ -18,7 +100,7 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☑ #91 |
 | 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☑ CF #233 |
 | 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☑ #94 |
-| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☑ deze PR + CF |
+| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☑ #95 + CF #235 |
 
 ## Ronde 1
 

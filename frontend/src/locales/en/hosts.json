@@ -282,5 +282,7 @@
   "huisstijlLight_uit": "Always dark",
   "driftVersionNow": "App version: {version}",
   "huisstijlPackage": "Pack for Authentik login, emails and NPM ⬇",
-  "huisstijlPackageHint": "Zip with the CSS for Authentik (Brands › Custom CSS), email templates for Authentik and the Stylus style for NPM: the places the NPM rule does not reach. Instructions are in LEESMIJ.txt."
+  "huisstijlPackageHint": "Zip with the CSS for Authentik (Brands › Custom CSS), email templates for Authentik and the Stylus style for NPM: the places the NPM rule does not reach. Instructions are in LEESMIJ.txt.",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }
