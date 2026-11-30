@@ -244,5 +244,7 @@
   "huisstijlSkip": "overgeslagen",
   "huisstijlStyles": "thema's",
   "huisstijlScripts": "scripts",
-  "huisstijlNoScripts": "geen script"
+  "huisstijlNoScripts": "geen script",
+  "npmConfigMissingTitle": "Niet alles staat op de server",
+  "npmConfigMissing": "Deze links geven 404 tot je ze publiceert of uit de koppeling haalt: {list}"
 }

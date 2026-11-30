@@ -1697,6 +1697,11 @@ export interface components {
              * @default
              */
             reason: string;
+            /**
+             * Missing
+             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             */
+            missing?: string[];
         };
         /**
          * HostNpmOverview
@@ -1760,6 +1765,11 @@ export interface components {
             scripts: string[];
             /** Fingerprint */
             fingerprint: string;
+            /**
+             * Missing
+             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             */
+            missing?: string[];
         };
         /** HuisstijlHost */
         HuisstijlHost: {

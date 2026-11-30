@@ -597,7 +597,9 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
 
 async def test_npm_config_per_host_and_default(api: Api) -> None:
     await api.client.delete(f"{HOSTS}/seen")
-    own = await create(api, styles=["huisstijl", "hs-proxmox"], scripts=["algemeen"])
+    (api.css_dir / "huisstijl.css").write_text("a{}\n")
+    gone = f"weg-{uuid.uuid4().hex[:8]}"
+    own = await create(api, styles=["huisstijl", "hs-proxmox", gone], scripts=["weg-script"])
     response = await api.client.get(
         f"{HOSTS}/npm-config", params={"hostname": f"https://{own['hostname'].upper()}/"}
     )
@@ -607,7 +609,8 @@ async def test_npm_config_per_host_and_default(api: Api) -> None:
     assert data["matched"] == own["hostname"]
     assert 'href="https://css.example.be/huisstijl.css"' in data["block"]
     assert f'data-cssthema="vast-{data["fingerprint"]}"' in data["block"]
-    assert '<script src="https://css.example.be/algemeen.js" defer></script>' in data["block"]
+    assert '<script src="https://css.example.be/weg-script.js" defer></script>' in data["block"]
+    assert data["missing"] == [gone, "weg-script.js"]
 
     own_domain = await api.client.get(
         f"{HOSTS}/npm-config", params={"hostname": own["hostname"], "variant": "own_domain"}
@@ -630,6 +633,7 @@ async def test_npm_config_per_host_and_default(api: Api) -> None:
     assert overview["public_base_url"] == "https://css.example.be"
     mine = next(h for h in overview["hosts"] if h["hostname"] == own["hostname"])
     assert mine["fingerprint"] == data["fingerprint"]
+    assert mine["missing"] == [gone, "weg-script.js"]
     assert all(h["hostname"] != "*" for h in overview["hosts"])
 
 

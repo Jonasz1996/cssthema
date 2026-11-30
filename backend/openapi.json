@@ -5595,6 +5595,14 @@
             "type": "string",
             "title": "Reason",
             "default": ""
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404)."
           }
         },
         "type": "object",
@@ -5733,6 +5741,14 @@
           "fingerprint": {
             "type": "string",
             "title": "Fingerprint"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404)."
           }
         },
         "type": "object",

@@ -244,5 +244,7 @@
   "huisstijlSkip": "skipped",
   "huisstijlStyles": "themes",
   "huisstijlScripts": "scripts",
-  "huisstijlNoScripts": "no script"
+  "huisstijlNoScripts": "no script",
+  "npmConfigMissingTitle": "Not everything is on the server",
+  "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}"
 }

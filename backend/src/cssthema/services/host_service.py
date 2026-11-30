@@ -286,7 +286,33 @@ def _resolve(
     return own, default
 
 
-def _resolved(binding: HostBinding) -> schemas.HostResolved:
+async def _missing(
+    ctx: ServiceContext,
+    styles: list[str],
+    scripts: list[str],
+    cache: dict[str, bool] | None = None,
+) -> list[str]:
+    """Namen die het vaste blok zou linken maar die niet bestaan (scripts als `naam.js`)."""
+    known = cache if cache is not None else {}
+    directory = ctx.settings.css_files_dir
+    missing: list[str] = []
+    for name in styles:
+        if name not in known:
+            known[name] = await _style_exists(ctx.delivery, directory, name)
+        if not known[name]:
+            missing.append(name)
+    for name in scripts:
+        key = f"{name}.js"
+        if key not in known:
+            known[key] = await run_in_threadpool(_is_file, directory / key)
+        if not known[key]:
+            missing.append(key)
+    return missing
+
+
+async def _resolved(
+    ctx: ServiceContext, binding: HostBinding, cache: dict[str, bool]
+) -> schemas.HostResolved:
     styles = [str(n) for n in binding.styles]
     scripts = [str(n) for n in binding.scripts]
     return schemas.HostResolved(
@@ -295,6 +321,7 @@ def _resolved(binding: HostBinding) -> schemas.HostResolved:
         styles=styles,
         scripts=scripts,
         fingerprint=domain.per_app_fingerprint(styles, scripts),
+        missing=await _missing(ctx, styles, scripts, cache),
     )
 
 
@@ -344,16 +371,20 @@ async def npm_config(
         fingerprint=domain.per_app_fingerprint(styles, scripts),
         block=block,
         reason=reason,
+        missing=await _missing(ctx, styles, scripts) if block else [],
     )
 
 
 async def npm_overview(ctx: ServiceContext) -> schemas.HostNpmOverview:
     bindings = list(await host_repo.list_bindings(ctx.session))
     default = next((b for b in bindings if b.hostname == domain.DEFAULT_HOST), None)
+    cache: dict[str, bool] = {}
     return schemas.HostNpmOverview(
         public_base_url=ctx.settings.public_base_url.rstrip("/"),
-        default=_resolved(default) if default else None,
-        hosts=[_resolved(b) for b in bindings if b.hostname != domain.DEFAULT_HOST],
+        default=await _resolved(ctx, default, cache) if default else None,
+        hosts=[
+            await _resolved(ctx, b, cache) for b in bindings if b.hostname != domain.DEFAULT_HOST
+        ],
         excluded_hosts=sorted(ctx.settings.never_inject_hosts),
     )
 
