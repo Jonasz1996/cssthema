@@ -168,5 +168,7 @@
   "bulkSelected": "Bulk action on selection",
   "exportAll": "Export all",
   "exportAllBusy": "Working…",
-  "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip."
+  "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip.",
+  "pageChanged": "page changed",
+  "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }
