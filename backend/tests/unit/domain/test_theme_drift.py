@@ -1,0 +1,73 @@
+"""Breekt een app-update het thema? (domain/theme_drift.py)"""
+
+from cssthema.domain.theme_drift import (
+    DriftStatus,
+    Page,
+    compare,
+    first,
+    next_baseline,
+    parse_page,
+    theme_tokens,
+)
+
+V1 = """<html><head>
+<meta name="generator" content="App 1.0">
+<script src="/static/main.aaa.js"></script>
+<link rel="stylesheet" href="/static/app.aaa.css">
+<link rel="stylesheet" href="https://css.jbogaert.be/host/app.jbogaert.be.css">
+</head><body><div id="login" class="login-box card"><button class="btn primary">x</button>
+</div></body></html>"""
+
+V2_SAME_CLASSES = V1.replace("aaa", "bbb").replace("App 1.0", "App 1.1")
+V2_RENAMED = V2_SAME_CLASSES.replace("login-box", "auth-panel")
+
+THEME = """
+.login-box { background: #111; }
+@media (max-width: 600px) { #login .btn { padding: 0; } }
+a[href="x.nietklasse"] { color: red; }
+.alleen-in-spa { color: blue; }
+"""
+
+
+def test_parse_page_ignores_cssthema_and_reads_tokens() -> None:
+    page = parse_page(V1, "css.jbogaert.be")
+    assert page.assets == ("/static/app.aaa.css", "/static/main.aaa.js")
+    assert page.generator == "App 1.0"
+    assert {".login-box", ".card", "#login", ".btn", ".primary"} <= page.tokens
+
+
+def test_theme_tokens_reads_nested_rules_and_skips_strings() -> None:
+    tokens = theme_tokens(THEME)
+    assert {".login-box", "#login", ".btn", ".alleen-in-spa"} <= tokens
+    assert ".nietklasse" not in tokens
+
+
+def test_same_page_is_same_and_update_is_noticed() -> None:
+    theme = theme_tokens(THEME)
+    base = parse_page(V1)
+    assert first(base, theme).status is DriftStatus.NEW
+    assert compare(base, parse_page(V1), theme).status is DriftStatus.SAME
+    updated = compare(base, parse_page(V2_SAME_CLASSES), theme)
+    assert updated.status is DriftStatus.UPDATED
+    assert updated.missing == []
+    assert updated.generator == "App 1.1"
+
+
+def test_renamed_class_breaks_the_theme_and_baseline_stays() -> None:
+    theme = theme_tokens(THEME)
+    base = parse_page(V1)
+    current = parse_page(V2_RENAMED)
+    drift = compare(base, current, theme)
+    assert drift.status is DriftStatus.BROKEN
+    assert drift.missing == [".login-box"]
+    # Klassen die de pagina nooit had (SPA) tellen niet mee.
+    assert ".alleen-in-spa" not in drift.missing
+    assert next_baseline(base, current, drift) is base
+    updated = compare(base, parse_page(V2_SAME_CLASSES), theme)
+    assert next_baseline(base, current, updated) is current
+
+
+def test_page_round_trips_through_json() -> None:
+    page = parse_page(V1)
+    assert Page.from_json(page.to_json()) == page
+    assert Page.from_json(page.to_json()).fingerprint == page.fingerprint

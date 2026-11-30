@@ -94,6 +94,12 @@ class Settings(BaseSettings):
     # Hosts die nooit iets krijgen via /host/, ook niet met een koppeling of via `*`
     # (bv. Authentik en de NPM-beheerpagina). Zelfde notatie als DASHBOARD_HOST.
     excluded_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Controle van alle hosts (regel actief? breekt een app-update het thema?): elke zoveel
+    # minuten via de worker; 0 = alleen met de knop op de Hosts-pagina.
+    host_check_interval_minutes: int = Field(default=360, ge=0)
+    # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
+    # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
+    host_check_webhook_url: str = ""
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod

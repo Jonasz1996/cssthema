@@ -35,6 +35,24 @@ describe("healthSummary", () => {
 });
 
 describe("healthLabelKey", () => {
+  it("een app-update die het thema breekt gaat voor de code van de controle", () => {
+    const drift = {
+      status: "broken" as const,
+      missing: [".login-box"],
+      checked_tokens: 3,
+      fingerprint: "b",
+      baseline_fingerprint: "a",
+    };
+    expect(healthLabelKey(makeHostHealth({ check: makeHostCheck({ drift }) }))).toBe(
+      "hosts.driftBroken",
+    );
+    expect(
+      healthLabelKey(
+        makeHostHealth({ check: makeHostCheck({ drift: { ...drift, status: "updated" } }) }),
+      ),
+    ).toBe("hosts.driftUpdated");
+  });
+
   it("uitgesloten gaat voor alles, nooit (recent) geladen voor login of geen controle", () => {
     expect(healthLabelKey(makeHostHealth({ excluded: true, check: makeHostCheck() }))).toBe(
       "hosts.statusExcluded",
