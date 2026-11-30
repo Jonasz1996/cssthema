@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
 import { useUrlText } from "@/lib/use-url-text";
+import { useThemes } from "@/api/queries/themes";
 import type { ServiceSummary } from "@/api/types";
 import {
   Button,
@@ -12,6 +13,7 @@ import {
   Input,
   Loading,
   PageHeader,
+  Select,
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
@@ -29,7 +31,12 @@ import {
   AGENT_CLEANUP_DAYS,
   cleanupCandidates,
   filterServices,
+  lastPublishByService,
+  parseServiceSort,
   parseSnapshotFilter,
+  SERVICE_SORTS,
+  type ServiceSort,
+  sortServices,
   SERVICE_ERROR_KEYS,
   SNAPSHOT_FILTERS,
   type SnapshotFilter,
@@ -40,6 +47,13 @@ const FILTER_LABELS: Record<SnapshotFilter, MessageKey> = {
   with: "services.filterWith",
   without: "services.filterWithout",
   clusterforge: "services.filterClusterforge",
+  changed: "services.filterChanged",
+};
+
+const SORT_LABELS: Record<ServiceSort, MessageKey> = {
+  address: "services.sortAddress",
+  name: "services.sortName",
+  changed: "services.sortChanged",
 };
 
 /**
@@ -72,6 +86,8 @@ export function ServicesPage() {
     );
   const [queryText, setQuery] = useUrlText(query, (value) => setParam("q", value, ""));
   const setFilter = (value: SnapshotFilter) => setParam("filter", value, "all");
+  const sort = parseServiceSort(params.get("sort"));
+  const setSort = (value: ServiceSort) => setParam("sort", value, "address");
   const [zoom, setZoom] = useState<ScreenshotTarget | null>(null);
   const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ServiceSummary | null>(null);
@@ -79,7 +95,10 @@ export function ServicesPage() {
   const [askCleanup, setAskCleanup] = useState(false);
 
   const list = listOf(services.data);
-  const visible = filterServices(list, query, filter);
+  // Alleen voor de filter "veranderd na publicatie": de thema's met hun dienst.
+  const themes = useThemes({ limit: 200 }, { enabled: filter === "changed" });
+  const published = lastPublishByService(themes.data?.items ?? [], list);
+  const visible = sortServices(filterServices(list, query, filter, published), sort);
   const filtered = query.trim() !== "" || filter !== "all";
   const oldAgents = filter === "clusterforge" ? cleanupCandidates(list) : [];
 
@@ -169,6 +188,19 @@ export function ServicesPage() {
               </Button>
             ))}
           </div>
+          <Select
+            aria-label={t("services.sortLabel")}
+            value={sort}
+            onChange={(event) => setSort(parseServiceSort(event.target.value))}
+            className="w-auto py-1 pr-7 pl-2 text-[12px]"
+            data-testid="services-sort"
+          >
+            {SERVICE_SORTS.map((value) => (
+              <option key={value} value={value}>
+                {t(SORT_LABELS[value])}
+              </option>
+            ))}
+          </Select>
           <Button
             variant="mini"
             onClick={() => void services.refetch()}
