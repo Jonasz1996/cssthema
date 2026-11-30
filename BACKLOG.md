@@ -40,7 +40,7 @@ integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #6
 | R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ✅ | #112 |
 | R4-4 | Thema's: op de kaart en in de editor tonen welke hosts het thema gebruiken. | UX | ✅ | #113 |
 | R4-5 | Hosts: zoekterm en "alleen problemen" in de URL; de dashboard-tegel met hostfouten opent die lijst. | UX | ✅ | #114 |
-| R4-6 | Editor: CSS opmaken (knop en Shift+Alt+F). | feature | ✅ | #PRNR |
+| R4-6 | Editor: CSS opmaken (knop en Shift+Alt+F). | feature | ✅ | #115 |
 | R4-7 | Security: "Overal afmelden" voor je eigen account (alle sessies ongeldig). | security | ⏳ | |
 | R4-8 | Tests: minimale testdekking (coverage) voor de backend in CI. | tests | ⏳ | |
 | R4-9 | Thema's: zoeken in de CSS van alle thema's (bv. welk thema `.x-panel` gebruikt). | feature | ⏳ | |
