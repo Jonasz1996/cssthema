@@ -168,5 +168,6 @@
   "cleanupTitle": "Clean up old ClusterForge pages",
   "cleanupText": "Pages ClusterForge has not checked for {days} days are removed, with their previous version. A service left empty is removed too. This concerns: {names}.",
   "cleanupConfirm": "Clean up",
-  "cleanedUp": "Cleaned up {snapshots} pages and {services} services."
+  "cleanedUp": "Cleaned up {snapshots} pages and {services} services.",
+  "appDetected": "Detected app (from the page)"
 }
