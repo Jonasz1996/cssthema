@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/logins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Logins
+         * @description De laatste 10 aanmeldingen (en geweigerde pogingen) van je eigen account (R5-4).
+         */
+        get: operations["auth_logins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -3178,6 +3198,21 @@ export interface components {
              */
             excluded: boolean;
         };
+        /** OwnLogin */
+        OwnLogin: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Action
+             * @description `account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied` of `account.logout_everywhere`.
+             */
+            action: string;
+            /** Ip */
+            ip: string | null;
+        };
         /** PageUploadResult */
         PageUploadResult: {
             /**
@@ -4267,6 +4302,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthState"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    auth_logins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLogin"][];
                 };
             };
             /** @description Interne fout */

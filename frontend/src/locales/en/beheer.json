@@ -49,5 +49,10 @@
   "systemThemes": "Themes",
   "systemThemesLine": "{themes} themes, {versions} versions",
   "systemDiskFree": "{free} free of {total}",
-  "systemDiskMissing": "folder does not exist"
+  "systemDiskMissing": "folder does not exist",
+  "recentLogins": "Recent sign-ins",
+  "loginOk": "signed in with password",
+  "loginOidc": "signed in via Authentik",
+  "loginDenied": "denied",
+  "loginLogoutEverywhere": "signed out everywhere"
 }

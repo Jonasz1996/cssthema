@@ -126,7 +126,7 @@ describe("SettingsPage (Beheer)", () => {
     await waitFor(() => expect(screen.queryByText("Systeem")).toBeNull());
   });
 
-  it("meldt overal af na bevestigen (R4-7)", async () => {
+  it("toont je laatste aanmeldingen (R5-4) en meldt overal af na bevestigen (R4-7)", async () => {
     const me = {
       mode: "lokaal",
       user: {
@@ -142,8 +142,17 @@ describe("SettingsPage (Beheer)", () => {
       .on("GET", "/api/v1/auth/me", () => json(me))
       .on("GET", "/api/v1/api-keys", () => json([]))
       .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("GET", "/api/v1/auth/logins", () =>
+        json([
+          { at: "2026-11-30T10:00:00Z", action: "account.login", ip: "192.168.114.20" },
+          { at: "2026-11-30T09:59:00Z", action: "account.login_denied", ip: "203.0.113.9" },
+        ]),
+      )
       .on("POST", "/api/v1/auth/logout-everywhere", () => json({ redirect_to: null }));
     renderPage(<SettingsPage />, { server, path: "/settings" });
+    const logins = await screen.findByTestId("recent-logins");
+    expect(logins).toHaveTextContent("aangemeld met wachtwoord");
+    expect(within(logins).getByText("geweigerd").closest("li")).toHaveTextContent("203.0.113.9");
 
     expect(await screen.findByText("Aangemeld als jonas@example.be.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Overal afmelden" }));

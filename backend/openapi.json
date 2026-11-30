@@ -110,6 +110,42 @@
         }
       }
     },
+    "/api/v1/auth/logins": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Recent Logins",
+        "description": "De laatste 10 aanmeldingen (en geweigerde pogingen) van je eigen account (R5-4).",
+        "operationId": "auth_logins",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnLogin"
+                  },
+                  "type": "array",
+                  "title": "Response Auth Logins"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
@@ -9704,6 +9740,38 @@
           "excluded"
         ],
         "title": "NpmProxyHost"
+      },
+      "OwnLogin": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "`account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied` of `account.logout_everywhere`."
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "action",
+          "ip"
+        ],
+        "title": "OwnLogin"
       },
       "PageUploadResult": {
         "properties": {

@@ -32,9 +32,10 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
-import { logout, useAuthState } from "@/features/auth/queries";
+import { type OwnLogin, logout, useAuthState, useRecentLogins } from "@/features/auth/queries";
 import { formatBytes } from "@/features/themes/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { type MessageKey, useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 function when(value: string | null | undefined): string {
   return value ? new Date(value).toLocaleString() : "";
@@ -208,6 +209,40 @@ function ApiKeysSection() {
 }
 
 /** De audit-log als CSV downloaden, gefilterd op actie en periode (R3-10). */
+const LOGIN_LABELS: Record<string, MessageKey> = {
+  "account.login": "beheer.loginOk",
+  "account.oidc_login": "beheer.loginOidc",
+  "account.login_denied": "beheer.loginDenied",
+  "account.oidc_denied": "beheer.loginDenied",
+  "account.logout_everywhere": "beheer.loginLogoutEverywhere",
+};
+
+/** De laatste aanmeldingen van je account (R5-4): onbekend IP of geweigerd = opletten. */
+function RecentLogins({ events }: { events: OwnLogin[] }) {
+  const { t } = useI18n();
+  return (
+    <div className="px-3.5 pb-3">
+      <h3 className="m-0 mb-1 text-[12.5px] font-bold text-muted">{t("beheer.recentLogins")}</h3>
+      <ul className="m-0 list-none p-0 text-[12.5px]" data-testid="recent-logins">
+        {events.map((event) => (
+          <li
+            key={`${event.at}-${event.action}`}
+            className={cn("flex gap-3", event.action.endsWith("denied") && "text-err")}
+          >
+            <time dateTime={event.at} className="w-44 flex-none text-dim">
+              {when(event.at)}
+            </time>
+            <span className="min-w-0 flex-1">
+              {LOGIN_LABELS[event.action] ? t(LOGIN_LABELS[event.action]!) : event.action}
+            </span>
+            <Code>{event.ip ?? "—"}</Code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Mijn account: "Overal afmelden" maakt elke sessie van dit account ongeldig (R4-7). */
 function AccountSection() {
   const { t } = useI18n();
@@ -215,6 +250,8 @@ function AccountSection() {
   const { data } = useAuthState();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const signedIn = Boolean(data?.user) && data?.mode !== "geen";
+  const logins = useRecentLogins(signedIn);
   if (!data?.user || data.mode === "geen") return null;
   const mode = data.mode;
   return (
@@ -227,6 +264,7 @@ function AccountSection() {
           <span aria-hidden>⏏</span> {t("beheer.logoutEverywhere")}
         </Button>
       </div>
+      {logins.data && logins.data.length > 0 && <RecentLogins events={logins.data} />}
       <ConfirmDialog
         open={confirming}
         title={t("beheer.logoutEverywhere")}

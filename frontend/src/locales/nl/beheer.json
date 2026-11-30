@@ -49,5 +49,10 @@
   "systemThemes": "Thema's",
   "systemThemesLine": "{themes} thema's, {versions} versies",
   "systemDiskFree": "{free} vrij van {total}",
-  "systemDiskMissing": "map bestaat niet"
+  "systemDiskMissing": "map bestaat niet",
+  "recentLogins": "Laatste aanmeldingen",
+  "loginOk": "aangemeld met wachtwoord",
+  "loginOidc": "aangemeld via Authentik",
+  "loginDenied": "geweigerd",
+  "loginLogoutEverywhere": "overal afgemeld"
 }
