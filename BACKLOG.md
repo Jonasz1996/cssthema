@@ -40,7 +40,7 @@ elke PR is lokaal getest, de CI moet nog lopen.
 | R10-2 | Editor: minimap aan/uit (Ctrl+K), onthouden per browser. | editor | ✅ | #202 |
 | R10-3 | Thema's: sorteren op grootte (grootste eerst). | UX | ✅ | #205 |
 | R10-4 | Services: de (gefilterde) lijst als CSV downloaden. | feature | ✅ | #206 |
-| R10-5 | Gebruikers: sorteren op naam, rol of laatste aanmelding. | UX | ✅ | #PRNR |
+| R10-5 | Gebruikers: sorteren op naam, rol of laatste aanmelding. | UX | ✅ | #207 |
 | R10-6 | Beheer: een API-key hernoemen. | feature | ⏳ | |
 | R10-7 | Auditlog: ook in de lijst filteren op periode (vanaf/tot), niet alleen in de CSV. | feature | ⏳ | |
 | R10-8 | Editor: lettergrootte groter/kleiner (Ctrl+K), onthouden per browser. | editor | ⏳ | |
