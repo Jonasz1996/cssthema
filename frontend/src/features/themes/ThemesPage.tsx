@@ -20,6 +20,7 @@ import {
   Select,
   toast,
 } from "@/components/ui";
+import { downloadCsv } from "@/lib/csv";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { BulkDraftsDialog, type BulkScope } from "./components/BulkDraftsDialog";
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
@@ -45,6 +46,7 @@ import {
   writeFilters,
 } from "./lib/filters";
 import { listOf } from "./lib/list";
+import { themesToCsv } from "./lib/themes-csv";
 
 const STATUS_LABELS: Record<StatusFilter, MessageKey> = {
   all: "themes.statusAll",
@@ -395,6 +397,20 @@ export function ThemesPage() {
             <p role="status" className="m-0 text-[12px] text-muted">
               {countText}
             </p>
+            {matching.length > 0 && (
+              <Button
+                variant="mini"
+                title={t("themes.csvHint")}
+                onClick={() =>
+                  downloadCsv(
+                    "cssthema-themas",
+                    themesToCsv(matching, (slug) => hostsBySlug.get(slug)?.length ?? 0),
+                  )
+                }
+              >
+                ⬇ {t("themes.csv", { count: matching.length })}
+              </Button>
+            )}
             <Button
               variant="mini"
               aria-pressed={selecting}
