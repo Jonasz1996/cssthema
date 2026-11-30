@@ -8,6 +8,7 @@ from cssthema.domain.theme_drift import (
     next_baseline,
     parse_page,
     theme_tokens,
+    tokens_in_text,
 )
 
 V1 = """<html><head>
@@ -71,3 +72,24 @@ def test_page_round_trips_through_json() -> None:
     page = parse_page(V1)
     assert Page.from_json(page.to_json()) == page
     assert Page.from_json(page.to_json()).fingerprint == page.fingerprint
+
+
+def test_tokens_in_text_finds_whole_names_only() -> None:
+    theme = frozenset({".btn", ".login-box", "#app", ".nergens"})
+    js = 'h("div",{className:"login-box btn-primary"});document.getElementById("app")'
+    assert tokens_in_text(theme, [js]) == {".login-box", "#app"}
+
+
+def test_spa_class_gone_from_bundles_breaks_the_theme() -> None:
+    theme = frozenset({".sidebar", ".login-box"})
+    shell_v1 = parse_page('<script src="/app.1.js"></script><div id="root"></div>')
+    shell_v2 = parse_page('<script src="/app.2.js"></script><div id="root"></div>')
+    base = shell_v1.with_asset_tokens(tokens_in_text(theme, ['cls("sidebar")']))
+    same = shell_v2.with_asset_tokens(tokens_in_text(theme, ['cls("sidebar")']))
+    gone = shell_v2.with_asset_tokens(tokens_in_text(theme, ['cls("nav-rail")']))
+    assert compare(base, same, theme).status is DriftStatus.UPDATED
+    drift = compare(base, gone, theme)
+    assert drift.status is DriftStatus.BROKEN
+    assert drift.missing == [".sidebar"]
+    # Zonder bundels in een van beide: alleen de HTML telt (zoals voorheen).
+    assert compare(shell_v1, gone, theme).status is DriftStatus.UPDATED

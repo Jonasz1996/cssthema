@@ -1,9 +1,9 @@
-import { useHostHealth, useStartHostCheck } from "@/api/queries/hosts";
+import { useAcceptDrift, useHostHealth, useStartHostCheck } from "@/api/queries/hosts";
 import { Button, toast } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { healthSummary } from "../lib/hosts";
+import { brokenByUpdate, healthSummary } from "../lib/hosts";
 
 /**
  * "Alles controleren" met de tijd van de laatste controle. De controle loopt op de server op de
@@ -14,6 +14,8 @@ export function HostCheckBar() {
   const { t, tc, locale } = i18n;
   const health = useHostHealth();
   const start = useStartHostCheck();
+  const accept = useAcceptDrift();
+  const broken = brokenByUpdate(health.data?.hosts);
   const running = health.data?.check_running === true || start.isPending;
   const finished = health.data?.check_finished_at ?? null;
   const summary = healthSummary(health.data?.hosts);
@@ -74,6 +76,26 @@ export function HostCheckBar() {
           <span className="sr-only">{t("hosts.healthSummaryLabel")}: </span>
           {summaryParts.join(" · ")}
         </p>
+      )}
+      {broken.length > 0 && (
+        <div
+          data-drift-broken=""
+          className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-err"
+        >
+          <span>{tc("hosts.driftBrokenSummary", broken.length, { names: broken.join(", ") })}</span>
+          <Button
+            variant="mini"
+            disabled={accept.isPending}
+            onClick={() =>
+              accept.mutate(null, {
+                onSuccess: () => toast.ok(t("hosts.driftAccepted")),
+                onError: (error) => toast.err(errorText(error, i18n)),
+              })
+            }
+          >
+            {t("hosts.driftAcceptAll")}
+          </Button>
+        </div>
       )}
     </section>
   );
