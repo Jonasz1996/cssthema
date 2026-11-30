@@ -94,6 +94,12 @@ export async function importUrl(body: UrlImportRequest): Promise<UrlImportResult
   return data;
 }
 
+/** Agent-snapshots die ClusterForge `days` dagen niet meer zag, weg (met lege diensten). */
+export async function cleanupAgentSnapshots(days: number): Promise<AgentCleanupResult> {
+  const { data } = await send(api.POST("/api/v1/services/agent-cleanup", { body: { days } }));
+  return data;
+}
+
 /** Een via URL geïmporteerde pagina opnieuw laten ophalen (zelfde URL, hostnaam en pagina). */
 export async function refetchSnapshot(snapshotId: string): Promise<UrlImportResult> {
   const { data } = await send(
@@ -101,12 +107,6 @@ export async function refetchSnapshot(snapshotId: string): Promise<UrlImportResu
       params: { path: { snapshot_id: snapshotId } },
     }),
   );
-  return data;
-}
-
-/** Agent-snapshots die ClusterForge `days` dagen niet meer zag, weg (met lege diensten). */
-export async function cleanupAgentSnapshots(days: number): Promise<AgentCleanupResult> {
-  const { data } = await send(api.POST("/api/v1/services/agent-cleanup", { body: { days } }));
   return data;
 }
 
