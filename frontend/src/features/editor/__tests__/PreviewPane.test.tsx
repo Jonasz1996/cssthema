@@ -7,6 +7,7 @@ import {
   makeSnapshotDocument,
   makeSnapshotSummary,
   makeTheme,
+  makeVersionSummary,
 } from "@/api/testing/fixtures";
 import { createQueryWrapper } from "@/api/testing/query";
 import { STORAGE_PREFIX } from "@/lib/storage";
@@ -183,6 +184,44 @@ describe("PreviewPane: bron van de preview", () => {
     expect(groups).toEqual(["grafana.lan", "proxmox.lan"]);
     const options = Array.from(picker().querySelectorAll("option"), (option) => option.text);
     expect(options).toEqual(["Demopagina", "dashboard · Grafana", "start · Proxmox VE", "oud"]);
+  });
+
+  it("warns when ClusterForge saw the app page change after the last publish", async () => {
+    const agent = (changed_at: string) => ({
+      system: "clusterforge",
+      app: "npm",
+      app_version: "2.12.3",
+      node: "npm1",
+      cluster: "npm",
+      path: "/",
+      checked_at: changed_at,
+      changed_at,
+    });
+    const fresh = makeSnapshotSummary({ page: "start", agent: agent("2026-11-30T12:00:00Z") });
+    const npm = makeServiceSummary({ hostname: "npm.lan", slug: "npm-lan", snapshots: [fresh] });
+    serve([npm]);
+    const published = makeVersionSummary({ version_number: 4, created_at: "2026-11-29T08:00:00Z" });
+    const theme = makeTheme({ slug: "npm", service_id: npm.id, published_version: published });
+    const { container, unmount } = renderPane(
+      <PreviewPane session={undefined} paletteTokens={null} theme={theme} />,
+    );
+    await frameDoc(container);
+    const note = await screen.findByTestId("page-changed");
+    expect(note).toHaveTextContent("De app-pagina veranderde na de publicatie");
+    expect(note).toHaveTextContent("na versie 4");
+    unmount();
+
+    // Gepubliceerd na de laatste wijziging: geen melding.
+    const later = makeTheme({
+      slug: "npm",
+      service_id: npm.id,
+      published_version: makeVersionSummary({ created_at: "2026-11-30T13:00:00Z" }),
+    });
+    const second = renderPane(
+      <PreviewPane session={undefined} paletteTokens={null} theme={later} />,
+    );
+    await frameDoc(second.container);
+    expect(screen.queryByTestId("page-changed")).toBeNull();
   });
 
   it("guesses the service from the theme slug (alg-<x> or <x>)", async () => {
