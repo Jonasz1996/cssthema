@@ -435,6 +435,8 @@ Een back-up van de hele container in Proxmox (vzdump) neemt ook alles mee.
 
 ## 7. Handige commando's en problemen
 
+Stappenplannen voor de vaakste noodgevallen (app kapot door een thema, update mislukt, niemand kan inloggen, LXC weg): [runbook.md](runbook.md).
+
 | Wat | Commando |
 |---|---|
 | Status | `systemctl status cssthema-api cssthema-worker nginx` |
