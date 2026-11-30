@@ -102,6 +102,8 @@
   "previewMoveRight": "Move preview to the right",
   "previewHide": "Hide preview",
   "previewUnavailable": "The preview could not be loaded",
+  "pageChangedTitle": "The app page changed after publishing",
+  "pageChangedBody": "ClusterForge saw the page change {changed}, after version {n} (live since {published}). Check that the theme still fits and publish again if you change anything.",
   "previewTooLarge": "The CSS is too large for the live preview",
   "previewTooLargeBody": "The preview accepts CSS up to {max}. Make the theme smaller to update the preview again.",
   "previewError_unexpected": "{path} returned unexpected content (probably the SPA page instead of the script).",
