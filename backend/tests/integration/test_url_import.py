@@ -26,7 +26,7 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     (root / "static").mkdir(parents=True)
     (root / "app").mkdir()
     (root / "app" / "index.html").write_text(
-        "<!doctype html><html><head><title>Proxmox VE</title>"
+        "<!doctype html><html><head><title>pve01 - Proxmox Virtual Environment</title>"
         '<link rel="stylesheet" href="/static/main.css">'
         '<link rel="stylesheet" href="ontbreekt.css">'
         '<script src="/static/app.js"></script></head>'
@@ -82,10 +82,12 @@ async def test_url_becomes_a_snapshot_with_css_images_and_analysis(api: Api, sit
     assert any(v["name"] == "--pve-bg" for v in data["variables"])
     assert any(c["name"] == "knop" for c in data["components"])
     assert data["structure"][0] == "div#app.x-viewport"
+    assert data["app"]["key"] == "proxmox" and data["app"]["pitfalls"]
 
     services = (await api.client.get("/api/v1/services")).json()
     service = next(s for s in services if s["hostname"] == name)
     assert service["snapshots"][0]["id"] == result["snapshot_id"]
+    assert service["snapshots"][0]["app"] == "proxmox"
 
 
 async def test_same_url_again_updates_the_same_snapshot(api: Api, site: str) -> None:
