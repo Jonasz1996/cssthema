@@ -78,7 +78,8 @@ Me:          User + { permissions: [string], auth_method: oidc|break_glass|api_k
 ApiKey:      { id, name, prefix, scopes: [Scope], expires_at?, last_used_at?, revoked_at?, created_at }
 ApiKeyCreated: ApiKey + { secret: "ct_8f2a91bd_…" }        # alleen in create-response
 Scope:       themes:read | themes:write | themes:publish | services:read | services:write |
-             discovery:run | ai:generate | audit:read
+             discovery:run | ai:generate | audit:read | snapshots:push
+             # snapshots:push alleen: de key mag enkel POST /agent-snapshots (ClusterForge, § 4.6d)
 
 Service:     { id, slug, name, type: ServiceType, base_url, login_url?, favicon_url?, source,
                tags: [string], last_crawled_at?, theme_count, latest_snapshot?: SnapshotSummary,
@@ -284,7 +285,7 @@ HostHealth:       { hostname, bound, enabled, level: ok|warn|error|unknown, last
 | Methode | Pad | Rol | Beschrijving | Responses |
 |---|---|---|---|---|
 | POST | `/captures` | E | multipart `file`: een zip (of een deel) van `vastleggen.py`, ≤ 25 MB. Elke app wordt een dienst met zijn snapshots, CSS en screenshots in storage | 200 `{ services_created: [hostname], services_updated: [hostname], snapshots, without_snapshot, skipped: [{path, reason}] }`, 413 (nginx), 422 `validation_error` (geen geldige capture-zip, of groter dan 25 MB) |
-| GET | `/services` | V | Diensten met hun snapshots, nieuwste eerst | 200 `[ServiceSummary]` |
+| GET | `/services` | V | Diensten met hun snapshots, nieuwste eerst. Query `source=clusterforge` (alleen pagina's van ClusterForge) en `changed_since=<ISO-tijd>` (een pagina veranderde sindsdien) | 200 `[ServiceSummary]` |
 | DELETE | `/services/{id}` | E | Dienst verwijderen (met zijn snapshots uit de lijst) | 204, 404 |
 | GET | `/snapshots/{id}/document` | V | HTML en stylesheets van een snapshot voor de preview in de editor (JSON) | 200 `{ id, service_id, hostname, title?, url, html, stylesheets: [string] }`, 404 |
 | GET | `/assets/{id}` | V | Een screenshot uit een capture (`Cache-Control: private, max-age=86400, immutable`, `Content-Security-Policy: default-src 'none'; sandbox`) | 200 `image/*`, 404 |
@@ -293,7 +294,24 @@ HostHealth:       { hostname, bound, enabled, level: ok|warn|error|unknown, last
 ServiceSummary:  { id, slug, name, hostname, base_url, snapshots: [SnapshotSummary] }
 SnapshotSummary: { id, page, page_kind, title?, url, status?, has_document, frameworks,
                    class_count, has_shadow_dom, theme_links, csp_errors,
-                   screenshots: {soort: url}, captured_at?, imported_at }
+                   screenshots: {soort: url}, captured_at?, imported_at, agent?: AgentSource }
+AgentSource:     { system: "clusterforge", app?, app_version?, node?, cluster?, path?,
+                   checked_at?, changed_at? }   # alleen bij pagina's van ClusterForge
+```
+
+### 4.6d Pagina's van ClusterForge
+
+De agent van ClusterForge haalt de pagina van zijn app op en levert ze aan (docs/ops/clusterforge-snapshots.md).
+
+| Methode | Pad | Rol | Beschrijving | Responses |
+|---|---|---|---|---|
+| POST | `/agent-snapshots` | key `snapshots:push` (of E) | multipart `file` (zip: `index.html` + gelinkte CSS, ≤ 4 MB), `hostname`, `page` (`start`, `login`…), `app`, `app_version`, `node`, `cluster`, `path`. Maakt of werkt de snapshot `<page>` van die dienst bij; een andere inhoud bewaart de oude als `<page>-vorige` en start de drift-check van de hosts van de dienst. Scripts, `on*`-handlers en `javascript:`-links gaan eruit | 200 `{ snapshot_id, service_id, hostname, page, service_created, stylesheets, inlined_files, missing_stylesheets, detected_url?, unchanged }`, 401, 403 `forbidden_scope`, 409 `state_conflict` (al 20 agent-pagina's voor die dienst; bijwerken mag), 413, 422, 429 `rate_limited` (600 per 5 min per key, `Retry-After`) |
+| GET | `/snapshots/{id}/changes` | V | Wat veranderde tegenover `<page>-vorige`: CSS-verschil (unified, één regel per CSS-regel, ≤ 200 000 tekens) en klassen die in de HTML bijkwamen of verdwenen. `ETag` uit de inhoud; `If-None-Match` geeft 304 zonder opnieuw te diffen | 200 `SnapshotChanges`, 304, 404 (geen vorige versie) |
+| POST | `/services/agent-cleanup` | E | `{ days: 30 }` (7–3650): pagina's die ClusterForge zo lang niet meer controleerde weg, met hun `-vorige`; een lege dienst verdwijnt ook. Auditregel `service.agent_cleanup` | 200 `{ snapshots, services }`, 422 |
+
+```yaml
+SnapshotChanges: { snapshot_id, previous_id, previous_version?, version?, unified, added, removed,
+                   truncated, classes_added: [string], classes_removed: [string] }
 ```
 
 ### 4.7 Paletten
