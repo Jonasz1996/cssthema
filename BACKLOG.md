@@ -40,7 +40,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R12-3 | Editor: "Dubbele selectors" via Ctrl+K: selectors die in meer dan één regel staan, klik springt erheen. | editor | ✅ | #231 |
 | R12-4 | Hosts: filter "zonder thema" (hosts met een lege lijst stijlen). | UX | ✅ | #232 |
 | R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ✅ | #233 |
-| R12-6 | Editor: "Onbekende paletvariabelen" via Ctrl+K: `var(--ct-…)` die niet in het palet staan en die het thema niet zelf declareert (dupliceren bestond al). | editor | ✅ | #PRNR |
+| R12-6 | Editor: "Onbekende paletvariabelen" via Ctrl+K: `var(--ct-…)` die niet in het palet staan en die het thema niet zelf declareert (dupliceren bestond al). | editor | ✅ | #234 |
 | R12-7 | Dashboard: "Laatst geopend" met de vijf thema's die je het laatst in de editor had. | UX | ⏳ | |
 | R12-8 | Editor: commentaar aan/uit voor de selectie ook in het commandopalet. | editor | ⏳ | |
 | R12-9 | Tests: e2e voor ronde 12. | tests | ⏳ | |
