@@ -209,3 +209,23 @@ async def test_api_keys_act_as_owner_and_respect_read_only(
         assert wrong.status_code == 401 and wrong.json()["code"] == "invalid_api_key"
         await client.delete(f"/api/v1/api-keys/{read['id']}")
         assert (await script.get("/api/v1/themes", headers=bearer)).status_code == 401
+
+
+async def test_login_attempts_are_rate_limited(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Vaste klok: anders kan een nieuw venster van 60 s midden in de test beginnen.
+    from cssthema.api import rate_limit
+
+    monkeypatch.setattr(rate_limit, "_now", lambda: 1_800_000_010.0)
+    app = create_app(settings.model_copy(update={"auth_mode": "lokaal", "auth_rate_per_minute": 3}))
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        await app.state.redis.delete(*(await app.state.redis.keys("ratelimit:login:*")) or ["x"])
+        body = {"email": "niemand@example.be", "password": "x" * 12}
+        codes = [(await client.post("/api/v1/auth/login", json=body)).status_code for _ in range(4)]
+        assert codes == [401, 401, 401, 429]
+        last = await client.post("/api/v1/auth/login", json=body)
+        assert last.json()["code"] == "rate_limited" and "retry-after" in last.headers

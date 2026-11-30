@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     oidc_viewer_groups: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["cssthema-viewers"]
     )
+    # Aanmeldpogingen per IP per minuut (login, terugkeer van Authentik, foute API-key); 0 = uit.
+    auth_rate_per_minute: int = Field(default=20, ge=0, le=10_000)
     # Hoe lang een aanmelding geldig blijft.
     session_hours: int = Field(default=12, gt=0, le=24 * 30)
     # Hoe lang een tijdelijk wachtwoord van `cssthema-account reset` geldig is.

@@ -56,3 +56,5 @@ Daarna meldt de gebruiker zich aan met het tijdelijke wachtwoord, kiest een nieu
 - De sessiecookie is ondertekend met `SECRET_KEY`. Een nieuwe `SECRET_KEY` meldt iedereen af.
 - Open je het dashboard over gewoon http op het LAN, dan gaan wachtwoord en code onversleuteld over je netwerk. Achter NPM met https niet.
 - Elke aanmelding, reset en wijziging komt in het auditlog (`audit_logs`, acties `account.*`).
+
+Kan niemand meer aanmelden? Zie [runbook-aanmelden.md](runbook-aanmelden.md).

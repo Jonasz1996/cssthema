@@ -64,6 +64,7 @@ const OIDC_ERRORS = [
   "provider_onbereikbaar",
   "uitgeschakeld",
   "uit",
+  "te_veel",
 ] as const;
 
 export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {

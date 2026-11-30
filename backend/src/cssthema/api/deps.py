@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from cssthema.api import rate_limit
 from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import User
@@ -50,6 +51,7 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
         if bearer is not None:
             found = await api_keys.authenticate(session, bearer)
             if found is None:
+                await rate_limit.hit(request, "api_key")
                 raise ProblemError(
                     401,
                     "invalid_api_key",

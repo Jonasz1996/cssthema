@@ -14,6 +14,7 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
+from cssthema.api import rate_limit
 from cssthema.api.deps import AppSettings, DbSession, SessionUser, client_ip, get_session_user
 from cssthema.api.errors import ProblemError
 from cssthema.db.models import User
@@ -123,6 +124,7 @@ async def login(
 ) -> AuthState:
     """Wachtwoord en, als MFA ingesteld is, de code. Zonder code: 401 `mfa_required`."""
     _require_local(settings)
+    await rate_limit.hit(request, "login")
     user = await accounts.authenticate(
         session, body.email, body.password, body.code, ip=client_ip(request)
     )
@@ -248,6 +250,10 @@ async def oidc_callback(
 ) -> RedirectResponse:
     if settings.auth_mode != "oidc":
         return _back_to_login("uit")
+    try:
+        await rate_limit.hit(request, "oidc")
+    except ProblemError:
+        return _back_to_login("te_veel")
     if error:
         # bv. access_denied: de gebruiker mag de applicatie niet openen in Authentik.
         log.info("oidc_provider_error", error=error[:100])

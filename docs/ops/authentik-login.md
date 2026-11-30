@@ -93,6 +93,8 @@ Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oid
 
 ## Problemen
 
+Kan niemand meer aanmelden? Zie [runbook-aanmelden.md](runbook-aanmelden.md).
+
 | Melding op de loginpagina | Oorzaak |
 |---|---|
 | Je zit in geen enkele cssthema-groep | Zet de gebruiker in `cssthema-admins`, `-editors` of `-viewers` in Authentik. |
