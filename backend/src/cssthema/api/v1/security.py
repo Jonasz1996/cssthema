@@ -5,10 +5,10 @@ import io
 import json
 import uuid
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Request, Response, status
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import ColumnElement, Select, or_, select
 
 from cssthema.api.deps import Ctx, CurrentUser, api_key_scopes
 from cssthema.api.errors import Problem, ProblemError
@@ -135,11 +135,7 @@ async def export_audit(
     query = select(AuditLog).order_by(AuditLog.id.desc()).limit(AUDIT_EXPORT_MAX)
     if action:
         query = query.where(AuditLog.action.startswith(action))
-    if since:
-        query = query.where(AuditLog.at >= datetime.combine(since, time.min, tzinfo=UTC))
-    if until:
-        end = datetime.combine(until + timedelta(days=1), time.min, tzinfo=UTC)
-        query = query.where(AuditLog.at < end)
+    query = _in_period(query, since, until)
     if actor is not None:
         query = query.where(_by_actor(actor))
     rows = list(reversed((await ctx.session.scalars(query)).all()))
@@ -170,6 +166,16 @@ async def export_audit(
     )
 
 
+def _in_period(query: Select[Any], since: date | None, until: date | None) -> Select[Any]:
+    """Alleen regels van `since` tot en met `until` (dagen in UTC), elk optioneel."""
+    if since:
+        query = query.where(AuditLog.at >= datetime.combine(since, time.min, tzinfo=UTC))
+    if until:
+        end = datetime.combine(until + timedelta(days=1), time.min, tzinfo=UTC)
+        query = query.where(AuditLog.at < end)
+    return query
+
+
 def _by_actor(actor: uuid.UUID) -> ColumnElement[bool]:
     """Een gebruiker of een API-key: het id is uniek over beide (UUIDv7)."""
     return or_(AuditLog.actor_user_id == actor, AuditLog.actor_api_key_id == actor)
@@ -198,6 +204,8 @@ async def list_audit(
     before_id: Annotated[int | None, Query(ge=1)] = None,
     action: Annotated[str | None, Query(max_length=80)] = None,
     entity_type: Annotated[str | None, Query(max_length=40)] = None,
+    since: Annotated[date | None, Query(description="Vanaf deze dag (UTC), inclusief")] = None,
+    until: Annotated[date | None, Query(description="Tot en met deze dag (UTC)")] = None,
     actor: Annotated[
         uuid.UUID | None, Query(description="Alleen wat deze gebruiker of API-key deed (R9-7)")
     ] = None,
@@ -213,6 +221,7 @@ async def list_audit(
         query = query.where(AuditLog.entity_type == entity_type)
     if actor is not None:
         query = query.where(_by_actor(actor))
+    query = _in_period(query, since, until)
     rows = list((await ctx.session.scalars(query)).all())
     more = len(rows) > limit
     rows = rows[:limit]
