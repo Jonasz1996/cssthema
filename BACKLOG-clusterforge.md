@@ -12,9 +12,9 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 14 | Een pagina met `fout` na 30 minuten opnieuw proberen in plaats van na zes uur | ClusterForge | bug | ☑ CF #229 |
 | 15 | Services: zoekterm en filter in de URL (`?q=…&filter=clusterforge`) zodat je ernaar kunt linken | cssthema | UX | ☑ #83 |
 | 16 | Link "Open in cssthema" per rij in het ClusterForge-venster (gebruikt punt 15) | ClusterForge | UX | ☑ CF #230 |
-| 17 | Services: dienst die ClusterForge drie dagen niet meer controleerde krijgt "niet meer gezien" | cssthema | UX | ☑ deze PR |
+| 17 | Services: dienst die ClusterForge drie dagen niet meer controleerde krijgt "niet meer gezien" | cssthema | UX | ☑ #87 |
 | 18 | Toon welke key bewaard is (begin `ct_xxxx…`) zodat je weet welke je moet intrekken | ClusterForge | security | ☑ CF #231 |
-| 19 | Services: "Wat veranderde" — CSS-verschil tussen `<pagina>` en `<pagina>-vorige` | cssthema | feature | ☐ |
+| 19 | Services: "Wat veranderde" — CSS-verschil tussen `<pagina>` en `<pagina>-vorige` | cssthema | feature | ☑ deze PR |
 | 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☐ |
 | 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☐ |
 | 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☐ |

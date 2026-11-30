@@ -1,5 +1,6 @@
 """Diensten en hun snapshots lezen (D1/D2): lijst, document voor de preview, afbeeldingen."""
 
+import re
 import uuid
 from collections.abc import Sequence
 from datetime import datetime
@@ -11,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service
 from cssthema.domain import dom_analysis
+from cssthema.domain.css.diff import unified_diff
 from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
 from cssthema.services.context import ServiceContext, utcnow
@@ -216,4 +218,67 @@ async def snapshot_analysis(
         variables=[schemas.AnalysisItem(name=n, count=1) for n in list(analysis.variables)[:60]],
         components=[schemas.AnalysisComponent(**c) for c in analysis.components],
         structure=analysis.structure,
+    )
+
+
+MAX_CHANGES_CHARS = 200_000
+_RULE_END_RE = re.compile(r"([{};])\s*")
+
+
+def _css_lines(sheets: list[str]) -> str:
+    """De CSS met één declaratie of regel per lijn, zodat het verschil leesbaar is."""
+    out = []
+    for index, css in enumerate(sheets, start=1):
+        out.append(f"/* stylesheet {index} */")
+        out.append(_RULE_END_RE.sub(lambda m: m.group(1) + "\n", css).strip())
+    return "\n".join(out)
+
+
+async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.SnapshotChanges:
+    """Het CSS-verschil tussen `<pagina>-vorige` en `<pagina>` (zie page_upload._keep_previous)."""
+    snapshot = await ctx.session.get(DomSnapshot, snapshot_id)
+    page = str((snapshot.capture_info or {}).get("pagina") or "") if snapshot else ""
+    previous = (
+        await ctx.session.scalar(
+            select(DomSnapshot)
+            .where(
+                DomSnapshot.service_id == snapshot.service_id,
+                DomSnapshot.capture_info["vorige_van"].astext == page,
+            )
+            .order_by(DomSnapshot.created_at.desc())
+            .limit(1)
+        )
+        if snapshot is not None and page
+        else None
+    )
+    if snapshot is None or previous is None:
+        raise NotFoundError(
+            "Geen vorige versie",
+            detail="Er is (nog) geen vorige versie van deze pagina om mee te vergelijken.",
+        )
+    old = await snapshot_document(ctx, previous.id)
+    new = await snapshot_document(ctx, snapshot.id)
+    result = unified_diff(
+        _css_lines(old.stylesheets),
+        _css_lines(new.stylesheets),
+        from_label=f"{page}-vorige",
+        to_label=page,
+    )
+    unified, truncated = result.unified, len(result.unified) > MAX_CHANGES_CHARS
+    if truncated:
+        unified = unified[:MAX_CHANGES_CHARS].rsplit("\n", 1)[0] + "\n"
+
+    def version(item: DomSnapshot) -> str | None:
+        agent = (item.capture_info or {}).get("agent")
+        return str(agent.get("app_versie") or "") or None if isinstance(agent, dict) else None
+
+    return schemas.SnapshotChanges(
+        snapshot_id=snapshot.id,
+        previous_id=previous.id,
+        previous_version=version(previous),
+        version=version(snapshot),
+        unified=unified,
+        added=result.added,
+        removed=result.removed,
+        truncated=truncated,
     )

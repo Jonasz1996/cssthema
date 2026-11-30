@@ -20,6 +20,7 @@ import { CaptureHelp } from "./components/CaptureHelp";
 import { CaptureUpload } from "./components/CaptureUpload";
 import { PageUpload } from "./components/PageUpload";
 import { UrlImport } from "./components/UrlImport";
+import { ChangesDialog, type ChangesTarget } from "./components/ChangesDialog";
 import { ScreenshotDialog, type ScreenshotTarget } from "./components/ScreenshotDialog";
 import { ServiceCard } from "./components/ServiceCard";
 import {
@@ -68,6 +69,7 @@ export function ServicesPage() {
   const setQuery = (value: string) => setParam("q", value, "");
   const setFilter = (value: SnapshotFilter) => setParam("filter", value, "all");
   const [zoom, setZoom] = useState<ScreenshotTarget | null>(null);
+  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ServiceSummary | null>(null);
 
   const list = listOf(services.data);
@@ -186,7 +188,12 @@ export function ServicesPage() {
           >
             {visible.map((service) => (
               <li key={service.id}>
-                <ServiceCard service={service} onZoom={setZoom} onDelete={setPendingDelete} />
+                <ServiceCard
+                  service={service}
+                  onZoom={setZoom}
+                  onDelete={setPendingDelete}
+                  onChanges={setChanges}
+                />
               </li>
             ))}
           </ul>
@@ -194,6 +201,7 @@ export function ServicesPage() {
       </section>
 
       <ScreenshotDialog target={zoom} onClose={() => setZoom(null)} />
+      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
 
       <ConfirmDialog
         open={pendingDelete !== null}

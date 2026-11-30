@@ -17,6 +17,7 @@ from cssthema.schemas.captures import (
     PageUploadResult,
     ServiceSummary,
     SnapshotAnalysis,
+    SnapshotChanges,
     SnapshotDocument,
     UrlImportRequest,
     UrlImportResult,
@@ -225,6 +226,17 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     ):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return Response(body, media_type="application/json", headers=headers)
+
+
+@router.get(
+    "/snapshots/{snapshot_id}/changes",
+    response_model=SnapshotChanges,
+    operation_id="snapshots_changes",
+    summary="CSS-verschil met de vorige versie van deze pagina (na een app-update)",
+    responses=_NOT_FOUND,
+)
+async def snapshot_changes(snapshot_id: uuid.UUID, ctx: Ctx) -> SnapshotChanges:
+    return await service_catalog.snapshot_changes(ctx, snapshot_id)
 
 
 @router.get(

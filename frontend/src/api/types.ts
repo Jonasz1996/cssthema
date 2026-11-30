@@ -45,6 +45,7 @@ export type HostHealthLevel = HostHealth["level"];
 export type ServiceSummary = Schemas["ServiceSummary"];
 export type SnapshotSummary = Schemas["SnapshotSummary"];
 export type SnapshotDocument = Schemas["SnapshotDocument"];
+export type SnapshotChanges = Schemas["SnapshotChanges"];
 export type CaptureImportResult = Schemas["CaptureImportResult"];
 export type PageUploadResult = Schemas["PageUploadResult"];
 export type UrlImportRequest = Schemas["UrlImportRequest"];

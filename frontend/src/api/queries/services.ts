@@ -5,6 +5,7 @@ import type {
   PageUploadResult,
   ServiceSummary,
   SnapshotAnalysis,
+  SnapshotChanges,
   SnapshotDocument,
   UrlImportRequest,
   UrlImportResult,
@@ -31,6 +32,19 @@ export async function fetchSnapshotDocument(
 ): Promise<SnapshotDocument> {
   const { data } = await send(
     api.GET("/api/v1/snapshots/{snapshot_id}/document", {
+      params: { path: { snapshot_id: snapshotId } },
+      signal,
+    }),
+  );
+  return data;
+}
+
+export async function fetchSnapshotChanges(
+  snapshotId: string,
+  signal?: AbortSignal,
+): Promise<SnapshotChanges> {
+  const { data } = await send(
+    api.GET("/api/v1/snapshots/{snapshot_id}/changes", {
       params: { path: { snapshot_id: snapshotId } },
       signal,
     }),
@@ -115,6 +129,17 @@ export const snapshotDocumentQuery = (snapshotId: string) =>
     // nieuwe editor-load kost alleen een 304.
     staleTime: Infinity,
   });
+
+/** Het CSS-verschil met `<pagina>-vorige`; verandert alleen bij een nieuwe import. */
+export function useSnapshotChanges(snapshotId: string | null) {
+  return useQuery({
+    queryKey: serviceKeys.changes(snapshotId ?? ""),
+    queryFn: ({ signal }) => fetchSnapshotChanges(snapshotId ?? "", signal),
+    enabled: snapshotId !== null,
+    retry: shouldRetry,
+    staleTime: 60_000,
+  });
+}
 
 export function useServices(options: QueryHookOptions = {}) {
   return useQuery({ ...servicesQuery(), ...options });

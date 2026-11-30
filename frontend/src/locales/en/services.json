@@ -153,5 +153,12 @@
   "urlImport": "Fetch and import",
   "urlBusy": "Fetching…",
   "urlLogin": "Note: the server was redirected to {url}, which looks like a login page. Use the app's LAN address.",
-  "urlFailed": "Could not fetch:"
+  "urlFailed": "Could not fetch:",
+  "changes": "What changed",
+  "changesHint": "This page's CSS next to the previous version (after an app update)",
+  "changesTitle": "What changed: {name} · {page}",
+  "changesSummary": "Version {from} → {to}: {added} lines added, {removed} removed",
+  "changesLabel": "CSS difference with the previous version",
+  "changesNone": "The CSS did not change; only the HTML.",
+  "changesTruncated": "The difference is large and cut off here."
 }
