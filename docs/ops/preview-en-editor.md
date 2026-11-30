@@ -33,6 +33,8 @@ Een import of AI-voorstel dat mislukt staat in dat log met de URL of de reden.
 | *… is groter dan … MB* of *Ophalen duurde langer dan … s* | De pagina is te zwaar voor een import. Sla hem op in je browser en gebruik *Pagina uploaden*. |
 | De snapshot is (bijna) leeg, alleen een spinner of `<div id="app">` | Een JavaScript-app: de server draait geen browser. Gebruik *Pagina uploaden* (opslaan nadat de pagina geladen is) of `vastleggen.py`. |
 
+Is de app bijgewerkt en ziet de pagina er nu anders uit? Kies die snapshot in de preview en klik **↻ Opnieuw ophalen**: de server haalt dezelfde URL opnieuw op, met dezelfde hostnaam, pagina en certificaatkeuze, en de snapshot (en dus de preview, de analyse en de waarschuwingen) is bijgewerkt. De knop staat er alleen bij pagina's uit een URL-import.
+
 Veel apps tegelijk: `cssthema-ontdek --lijst /root/apps.txt` op de server, met per regel `URL [hostnaam] [pagina]` (voeg `--onveilig` toe voor zelfondertekende certificaten).
 
 ## Preview en live editor
