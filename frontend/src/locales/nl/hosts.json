@@ -299,5 +299,7 @@
   "recheck": "Opnieuw controleren",
   "recheckNamed": "{host} opnieuw controleren",
   "recheckStarted": "{host} wordt opnieuw gecontroleerd.",
-  "recheckBusy": "Er loopt al een controle; probeer zo meteen opnieuw."
+  "recheckBusy": "Er loopt al een controle; probeer zo meteen opnieuw.",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }
