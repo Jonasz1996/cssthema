@@ -221,5 +221,7 @@
   "npmConfigFromDefault": "This host has no row of its own: these are the themes and scripts of Default (*).",
   "npmConfigWhy": "Paste it in Advanced (Custom Nginx Configuration), at server level and never inside a location /, replacing any earlier cssthema rule. If you change this host's themes here, copy the block again: the host check reports an outdated block. For many hosts at once: scripts/npm/regel.py --per-app.",
   "checkPerAppRule": "Fixed block active",
-  "checkPerAppOutdated": "Fixed block outdated"
+  "checkPerAppOutdated": "Fixed block outdated",
+  "perAppHint": "Prefer a fixed block per host with one link per theme (visible in NPM)? Use the NPM config button in the host's row, or scripts/npm/regel.py --per-app for all hosts.",
+  "perAppDownload": "Bindings for regel.py"
 }

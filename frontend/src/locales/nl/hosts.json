@@ -221,5 +221,7 @@
   "npmConfigFromDefault": "Deze host heeft geen eigen rij: dit zijn de thema's en scripts van Standaard (*).",
   "npmConfigWhy": "Plak het bij Advanced (Custom Nginx Configuration), op server-niveau en nooit binnen een location /, in de plaats van een vorige cssthema-regel. Verander je de thema's van deze host hier, kopieer het blok dan opnieuw: de hostcontrole meldt een verouderd blok. Voor veel hosts tegelijk: scripts/npm/regel.py --per-app.",
   "checkPerAppRule": "Vast blok actief",
-  "checkPerAppOutdated": "Vast blok verouderd"
+  "checkPerAppOutdated": "Vast blok verouderd",
+  "perAppHint": "Liever per host een vast blok met een link per thema (zichtbaar in NPM)? Gebruik de knop NPM-config in de rij van de host, of scripts/npm/regel.py --per-app voor alle hosts.",
+  "perAppDownload": "Koppelingen voor regel.py"
 }

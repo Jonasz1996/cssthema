@@ -81,6 +81,10 @@ describe("HostsPage", () => {
       screen.getByText(/los op server-niveau: nooit binnen een location \//),
     ).toBeInTheDocument();
     expect(screen.getByText(/Nooit voor een wachtwoordkluis/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Koppelingen voor regel.py" })).toHaveAttribute(
+      "href",
+      "/api/v1/hosts/npm-config/overview",
+    );
     const never = within(screen.getByRole("list", { name: "Hosts die nooit iets krijgen" }));
     expect(never.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "auth.example",
