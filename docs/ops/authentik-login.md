@@ -2,7 +2,7 @@
 
 Met `AUTH_MODE=oidc` meld je je op het dashboard aan via Authentik (OpenID Connect, authorization code met PKCE). De rol in cssthema (Admin, Editor of Viewer) komt uit je Authentik-groepen. De lokale accounts uit [accounts.md](accounts.md) blijven werken als **noodweg**: onder de knop "Aanmelden met Authentik" staat "Lokaal inloggen", voor als Authentik plat ligt.
 
-Zonder `AUTH_MODE=oidc` verandert er niets: standaard blijft `AUTH_MODE=geen` (geen login, iedereen in `TRUSTED_PROXIES` mag alles). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
+Zonder `AUTH_MODE=oidc` geldt de standaard `AUTH_MODE=lokaal`: aanmelden met een lokaal account (zie [accounts.md](accounts.md)). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
 
 ## Rollen
 
@@ -67,7 +67,7 @@ Controleer dat de server Authentik kan bereiken (moet `200` geven):
 curl -s -o /dev/null -w '%{http_code}\n' "${OIDC_ISSUER%/}/.well-known/openid-configuration"
 ```
 
-Weer uitzetten: `AUTH_MODE=geen bash /opt/cssthema/deploy/debian/install.sh`. De instellingen blijven in `/etc/cssthema/cssthema.env` staan.
+Terug naar alleen lokale accounts: `AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh`. De instellingen blijven in `/etc/cssthema/cssthema.env` staan.
 
 ## Hoe het werkt
 
