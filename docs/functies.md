@@ -55,7 +55,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Gezondheidscontrole per host: laadt de regel, staat de CSS er | Hosts › Controleren | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
+| Gezondheidscontrole per host: laadt de regel, staat de CSS er; ook één host opnieuw | Hosts › Controleren, of status › Opnieuw controleren | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
 | Breekt een app-update het thema? Elke 6 uur, met app-versie en geschiedenis | Hosts, `/api/v1/hosts/drift` | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
 | Webhook bij een gebroken thema | `HOST_CHECK_WEBHOOK_URL` | — | [monitoring](ops/monitoring.md) |
 | Zabbix-items (werking, versie, back-ups, gebroken thema's) | Zabbix-agent | API-key | [monitoring](ops/monitoring.md) |

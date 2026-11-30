@@ -256,8 +256,12 @@ async def run_check(
     webhook_client: httpx.AsyncClient | None = None,
     bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
     lock_held: bool = False,
+    only: Collection[str] | None = None,
 ) -> int:
     """Controleert de hosts van `check_hostnames`; geeft het aantal terug.
+
+    `only` (R3-2): alleen deze hosts (voor zover ze gecontroleerd worden); de resultaten van de
+    andere hosts blijven dan staan.
 
     `fetch` (hostnaam → resultaat) en `theme_css` (hostnaam → CSS) zijn voor tests; standaard
     een echte HTTP-controle en de bundel die `/host/<host>.css` ook geeft.
@@ -273,6 +277,9 @@ async def run_check(
         hostnames = check_hostnames(
             [(b.hostname, b.enabled) for b in bindings], services, settings.never_inject_hosts
         )
+        if only is not None:
+            wanted = set(only)
+            hostnames = [name for name in hostnames if name in wanted]
         await redis.set(
             CHECK_META_KEY, json.dumps({"started_at": started.isoformat(), "finished_at": None})
         )
@@ -300,7 +307,8 @@ async def run_check(
             await notify(settings, previous, results, http=webhook_client)
             await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
-        pipe.delete(CHECK_KEY)
+        if only is None:
+            pipe.delete(CHECK_KEY)
         if results:
             pipe.hset(CHECK_KEY, mapping={name: json.dumps(r) for name, r in results})
         pipe.set(
@@ -321,11 +329,13 @@ async def start_check(
     redis: Redis,
     settings: Settings,
     tasks: set[asyncio.Task[Any]],
+    only: Collection[str] | None = None,
 ) -> bool:
-    """Start de controle op de achtergrond; False als er al een loopt."""
+    """Start de controle op de achtergrond (alle hosts, of alleen `only`); False als er al een
+    loopt."""
     if not await redis.set(CHECK_LOCK_KEY, "1", nx=True, ex=CHECK_LOCK_TTL_S):
         return False
-    task = asyncio.create_task(run_check(sessionmaker, redis, settings, lock_held=True))
+    task = asyncio.create_task(run_check(sessionmaker, redis, settings, lock_held=True, only=only))
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return True

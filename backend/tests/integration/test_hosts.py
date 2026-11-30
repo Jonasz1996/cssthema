@@ -238,6 +238,40 @@ async def test_check_stores_results_per_bound_host(api: Api) -> None:
     assert entry(overview, off["hostname"])["check"] is None
 
 
+async def test_check_only_some_hosts_keeps_the_others(api: Api) -> None:
+    """R3-2: één host opnieuw controleren laat de resultaten van de andere staan."""
+    first = await create(api, styles=["a"])
+    second = await create(api, styles=["a"])
+    seen: list[str] = []
+
+    async def fetch(name: str) -> dict[str, Any]:
+        seen.append(name)
+        verdict = host_health_domain.classify(
+            name, "https://css.example.be", status=200, content_type="text/html", csp=None, html=""
+        )
+        return host_health._result(verdict, 200)
+
+    state = api.app.state
+    await host_health.run_check(state.sessionmaker, state.redis, state.settings, fetch=fetch)
+    assert {first["hostname"], second["hostname"]} <= set(seen)
+    seen.clear()
+    checked = await host_health.run_check(
+        state.sessionmaker, state.redis, state.settings, fetch=fetch, only={first["hostname"]}
+    )
+    assert (checked, seen) == (1, [first["hostname"]])
+    overview = await health(api)
+    assert entry(overview, second["hostname"])["check"] is not None
+
+
+async def test_check_endpoint_takes_hostnames(api: Api) -> None:
+    await api.app.state.redis.set(host_health.CHECK_LOCK_KEY, "1")
+    response = await api.client.post(f"{HOSTS}/check", json={"hostnames": ["Een.Example.be"]})
+    assert response.status_code == 202
+    assert response.json() == {"started": False}
+    response = await api.client.post(f"{HOSTS}/check", json={"hostnames": ["x"] * 101})
+    assert response.status_code == 422
+
+
 async def test_check_endpoint_refuses_a_second_run(api: Api) -> None:
     await api.app.state.redis.set(host_health.CHECK_LOCK_KEY, "1")
     response = await api.client.post(f"{HOSTS}/check")

@@ -3385,7 +3385,25 @@
           "hosts"
         ],
         "summary": "Elke host met een eigen koppeling controleren (op de achtergrond)",
+        "description": "Met `hostnames` alleen die hosts; de resultaten van de andere blijven staan.",
         "operationId": "hosts_check",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/HostCheckRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "Successful Response",
@@ -3403,6 +3421,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -7299,6 +7327,28 @@
           "checked_at"
         ],
         "title": "HostCheck"
+      },
+      "HostCheckRequest": {
+        "properties": {
+          "hostnames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostnames",
+            "description": "Alleen deze hosts opnieuw controleren (R3-2); null of geen body = alle."
+          }
+        },
+        "type": "object",
+        "title": "HostCheckRequest"
       },
       "HostCheckStarted": {
         "properties": {

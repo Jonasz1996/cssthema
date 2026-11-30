@@ -18,6 +18,7 @@ from cssthema.schemas.hosts import (
     HostBindingInput,
     HostBulkRequest,
     HostBulkResult,
+    HostCheckRequest,
     HostCheckStarted,
     HostDriftAccept,
     HostDriftAccepted,
@@ -107,13 +108,20 @@ async def host_health_overview(ctx: Ctx) -> HostHealthOverview:
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="hosts_check",
     summary="Elke host met een eigen koppeling controleren (op de achtergrond)",
+    description="Met `hostnames` alleen die hosts; de resultaten van de andere blijven staan.",
 )
-async def check_hosts(request: Request, ctx: Ctx) -> HostCheckStarted:
+async def check_hosts(
+    request: Request, ctx: Ctx, data: HostCheckRequest | None = None
+) -> HostCheckStarted:
+    only = None
+    if data is not None and data.hostnames is not None:
+        only = {name.strip().lower().rstrip(".") for name in data.hostnames}
     started = await host_health.start_check(
         request.app.state.sessionmaker,
         ctx.delivery.redis,
         ctx.settings,
         request.app.state.background_tasks,
+        only=only,
     )
     return HostCheckStarted(started=started)
 

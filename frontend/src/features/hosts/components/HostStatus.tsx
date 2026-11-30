@@ -1,4 +1,4 @@
-import { useAcceptDrift } from "@/api/queries/hosts";
+import { DEFAULT_HOST, useAcceptDrift, useStartHostCheck } from "@/api/queries/hosts";
 import type { HostHealth } from "@/api/types";
 import { Button, Details, toast } from "@/components/ui";
 import { formatRelativeTime } from "@/features/themes/lib/format";
@@ -21,6 +21,7 @@ export interface HostStatusProps {
 export function HostStatus({ health, enabled, name }: HostStatusProps) {
   const { t, locale } = useI18n();
   const accept = useAcceptDrift();
+  const recheck = useStartHostCheck();
   if (!health) return <span className="text-[12px] text-dim">–</span>;
 
   const lines: string[] = [];
@@ -96,6 +97,24 @@ export function HostStatus({ health, enabled, name }: HostStatusProps) {
           }
         >
           {t("hosts.driftAccept")}
+        </Button>
+      )}
+      {health.check && health.hostname !== DEFAULT_HOST && (
+        <Button
+          variant="mini"
+          className="mt-1.5 ml-1"
+          disabled={recheck.isPending}
+          aria-label={t("hosts.recheckNamed", { host: name })}
+          onClick={() =>
+            recheck.mutate([health.hostname], {
+              onSuccess: (result) =>
+                result.started
+                  ? toast.ok(t("hosts.recheckStarted", { host: name }))
+                  : toast.err(t("hosts.recheckBusy")),
+            })
+          }
+        >
+          ↻ {t("hosts.recheck")}
         </Button>
       )}
     </Details>
