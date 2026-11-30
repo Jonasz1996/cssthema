@@ -28,6 +28,7 @@ export function createServer(): FetchMock {
         environment: "test",
         public_base_url: PUBLIC_BASE,
         css_max_bytes: 1024 * 1024,
+        ai_enabled: false,
       }),
     )
     .on("GET", "/api/v1/themes", () => json({ items: [], next_cursor: null }))

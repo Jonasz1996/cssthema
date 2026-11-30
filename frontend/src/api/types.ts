@@ -95,3 +95,6 @@ export type ThemeUsage = Schemas["ThemeUsage"];
 /** Antwoord van `POST /themes/import`: het thema en wat er gebeurde (`outcome`). */
 export type UploadedTheme = Schemas["UploadedTheme"];
 export type ImportOutcome = UploadedTheme["outcome"];
+export type AiProposal = Schemas["AiProposal"];
+export type AiProposalRequest = Schemas["AiProposalRequest"];
+export type AiStyle = NonNullable<AiProposalRequest["style"]>;

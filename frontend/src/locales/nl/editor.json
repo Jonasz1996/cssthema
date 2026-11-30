@@ -278,7 +278,6 @@
   "templateAppend": "Onderaan toevoegen",
   "templateCancel": "Annuleren",
   "templateFailed": "Het template kon niet gemaakt worden",
-
   "selectorUnmatched": "{selector} matcht niets op de snapshot {snapshot}",
   "previewCompare": "Gepubliceerd ernaast",
   "previewCompareHint": "De gepubliceerde versie naast de draft tonen, op dezelfde pagina",
@@ -305,8 +304,26 @@
   "analysisVariables": "CSS-variabelen",
   "analysisCounts": "{classes} classes, {ids} id's, {variables} variabelen",
   "analysisNone": "Niets gevonden.",
-
   "analysisApp": "Herkend: {name}",
   "analysisRoots": "Goede startpunten:",
-  "analysisNoApp": "Geen bekende app herkend."
+  "analysisNoApp": "Geen bekende app herkend.",
+  "aiButton": "AI-voorstel",
+  "aiHint": "Laat Claude CSS voorstellen voor de app in de preview, op basis van de analyse van de pagina en je palet",
+  "aiTitle": "AI-voorstel voor deze pagina",
+  "aiIntro": "Claude krijgt de analyse van de pagina (herkende app, componenten, classes, id's, CSS-variabelen), de schermafbeelding als die er is, je palet en de huidige draft, en schrijft er CSS voor. Er wordt niets opgeslagen tot je het voorstel in de editor zet.",
+  "aiStyle": "Stijl",
+  "aiNote": "Wens (optioneel)",
+  "aiNoteHint": "Bv. \"alleen de zijbalk en de knoppen\" of \"meer contrast\"",
+  "aiRun": "Voorstel maken",
+  "aiBusy": "Claude schrijft CSS… (tot een minuut)",
+  "aiAgain": "Opnieuw",
+  "aiReview": "Kijk het voorstel na in de preview: selectors die niets raken staan bij de problemen.",
+  "aiFailed": "Geen voorstel",
+  "aiStyle_huisstijl": "Huisstijl (donkergrijs)",
+  "aiStyle_nord": "Nord",
+  "aiStyle_dracula": "Dracula",
+  "aiStyle_catppuccin": "Catppuccin",
+  "aiStyle_gruvbox": "Gruvbox",
+  "aiStyle_solarized": "Solarized",
+  "aiStyle_glassmorphism": "Glassmorphism"
 }
