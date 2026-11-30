@@ -4051,6 +4051,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Te veel pagina's van deze key; zie Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -4302,6 +4312,69 @@
           },
           "304": {
             "description": "Niet gewijzigd (If-None-Match)"
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshot_id}/changes": {
+      "get": {
+        "tags": [
+          "services"
+        ],
+        "summary": "CSS-verschil met de vorige versie van deze pagina (na een app-update)",
+        "operationId": "snapshots_changes",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotChanges"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           },
           "404": {
             "description": "Niet gevonden",
@@ -9688,6 +9761,75 @@
           "structure"
         ],
         "title": "SnapshotAnalysis"
+      },
+      "SnapshotChanges": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "previous_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Previous Id"
+          },
+          "previous_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Version",
+            "description": "App-versie van de vorige (ClusterForge)."
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "App-versie van deze snapshot (ClusterForge)."
+          },
+          "unified": {
+            "type": "string",
+            "title": "Unified",
+            "description": "Unified diff van de stylesheets, één regel per CSS-regel."
+          },
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "removed": {
+            "type": "integer",
+            "title": "Removed"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "Het verschil was te groot en is afgekapt."
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "previous_id",
+          "previous_version",
+          "version",
+          "unified",
+          "added",
+          "removed",
+          "truncated"
+        ],
+        "title": "SnapshotChanges",
+        "description": "Wat veranderde aan de CSS tussen de vorige versie van een pagina en deze."
       },
       "SnapshotDocument": {
         "properties": {

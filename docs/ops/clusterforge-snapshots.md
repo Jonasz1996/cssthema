@@ -7,6 +7,34 @@ de app dan met het label **ClusterForge · &lt;app&gt; &lt;versie&gt;** en "Clus
 controleerde … geleden". Na een update van de app komt er vanzelf een nieuwe snapshot, en
 het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
 
+## Stroom
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as App op de node
+    participant Agent as ClusterForge-agent
+    participant CF as ClusterForge-server
+    participant CT as cssthema
+    loop elke 5 minuten (20 hosts, 4 tegelijk)
+        CF->>CF: hosts aan de beurt? (nieuw, nieuwe versie of node, fout > 30 min, anders 6 u)
+        CF->>Agent: WebOpPage (poort, publieke Host, pad)
+        Agent->>App: GET 127.0.0.1:poort, zonder Authentik
+        App-->>Agent: HTML + gelinkte CSS, afbeeldingen, fonts
+        Agent-->>CF: zip (≤ 640 kB) + sha256 van HTML en CSS
+        alt zelfde sha en < 24 u geleden verstuurd
+            CF->>CF: stand "ongewijzigd", niets versturen
+        else veranderd
+            CF->>CT: POST /api/v1/agent-snapshots (key snapshots:push)
+            CT->>CT: vorige versie bewaren als <pagina>-vorige, snapshot bijwerken
+            CT->>CT: drift-check van de hosts starten
+            CT-->>CF: snapshot_id, unchanged
+        end
+    end
+    Note over CF: 24 u fout → Aandacht nodig
+    Note over CT: Services: label ClusterForge, "Wat veranderde"<br/>Editor: melding als de pagina na de publicatie veranderde
+```
+
 ## Wat cssthema ontvangt
 
 `POST /api/v1/agent-snapshots` (multipart):
@@ -27,6 +55,13 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
   `snapshots:push` krijgt op elk ander endpoint 403 `forbidden_scope`.
 - Elke aanlevering staat in de audit-log als `page.agent`.
 
+## Vorige versie
+
+Verandert de pagina (bv. na een app-update), dan bewaart cssthema de vorige
+versie als pagina `<pagina>-vorige` (zoals `start-vorige`) bij dezelfde dienst.
+Kies die in de editor als bron van de preview om voor en na te vergelijken. Er
+is hoogstens één vorige versie per pagina; de volgende wijziging vervangt hem.
+
 ## Instellen (eenmalig)
 
 1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope
@@ -45,6 +80,21 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta
 ```
 
 `200` = in orde.
+
+## Problemen oplossen
+
+| Wat ClusterForge toont | Oorzaak | Oplossing |
+| --- | --- | --- |
+| `fout` · http 401, "API-key is ongeldig" | Key ingetrokken, verlopen of verkeerd geplakt | Nieuwe key met scope `snapshots:push` maken en in ClusterForge plakken |
+| `fout` · http 403, "geweigerd" | Key zonder `snapshots:push` of `services:write`, of ClusterForge staat niet in `TRUSTED_PROXIES` | Scope nakijken; `TRUSTED_PROXIES=192.168.0.0/16` meegeven aan `install.sh` |
+| `fout` · http 429 | Meer dan 600 pagina's per 5 minuten van dezelfde key (een lus?) | ClusterForge probeert later vanzelf opnieuw; blijft het, kijk de extra pagina's en het aantal hosts na |
+| `fout` · http 413 | Zip groter dan 4 MB | Komt niet voor met de agent (grens 640 kB); anders een bug melden |
+| `fout` · http 404/405 bij **Verbinding testen** | cssthema is te oud | `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` |
+| `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.154/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |
+| `overgeslagen` · "stuurt door naar … (een login op een andere host)" | De app zelf stuurt naar Authentik of een andere host | Die pagina met `vastleggen.py` vastleggen |
+| `verstuurd` · "alleen een lege shell" | De app bouwt alles met JavaScript (React, Vue, Angular) | Snapshot is bruikbaar voor de CSS, maar toont weinig; leg de pagina vast met `vastleggen.py` |
+| Host ontbreekt in de tabel | Agent ouder dan protocol 58, host uit, of het woord staat bij "Niet ophalen" | Agent bijwerken (Nodes → Agents bijwerken, bij prod met "Ook productie"); host aanzetten; woord weghalen |
+| Melding in **Aandacht nodig** | Een pagina geeft al een dag `fout` | Volg de regel hierboven die bij de fout past |
 
 ## Uitschakelen
 
