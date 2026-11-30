@@ -434,5 +434,9 @@
   "emptyRulesNone": "Geen lege stijlregels.",
   "emptyRulesDone_one": "{count} lege stijlregel weg. Ctrl+Z maakt het ongedaan.",
   "emptyRulesDone_other": "{count} lege stijlregels weg. Ctrl+Z maakt het ongedaan.",
-  "unknownTokensFallback": "Valt terug op {value}"
+  "unknownTokensFallback": "Valt terug op {value}",
+  "copyCss": "CSS kopiëren",
+  "copyCssDone_one": "CSS gekopieerd ({count} regel).",
+  "copyCssDone_other": "CSS gekopieerd ({count} regels).",
+  "copyCssFailed": "Kopiëren lukte niet; gebruik Ctrl+A en Ctrl+C in de editor."
 }

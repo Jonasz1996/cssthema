@@ -433,6 +433,19 @@ export function EditorPage() {
           run: () => window.setTimeout(() => editorHandle.current?.goToLine(), 50),
         },
         {
+          id: "copy-css",
+          label: t("editor.copyCss"),
+          keywords: "kopieer kopiëren klembord css alles draft",
+          run: () => {
+            const css = session?.getSnapshot().css ?? "";
+            void copyText(css).then((ok) =>
+              ok
+                ? toast.ok(i18n.tc("editor.copyCssDone", css.split("\n").length))
+                : toast.err(t("editor.copyCssFailed")),
+            );
+          },
+        },
+        {
           id: "remove-empty-rules",
           label: t("editor.emptyRules"),
           keywords: "leeg lege regels opruimen schoonmaken verwijderen",
