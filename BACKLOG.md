@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026.
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 3 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,24 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 3
+
+Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R3-1 | CHANGELOG: ronde 2 in "Nog niet uitgebracht" (agent-versie, licht/donker per host, snelstart, Authentik-brand, audits in CI, e2e login). | docs | ✅ | #100 |
+| R3-2 | Hosts: per host **opnieuw controleren** (alleen die host) in plaats van altijd alle hosts. | UX | ⏳ | |
+| R3-3 | Hosts: filter "alleen problemen" (gebroken thema, regel laadt niet, host onbereikbaar). | UX | ⏳ | |
+| R3-4 | Hosts: **kleurvariant** (Nord, Dracula, Catppuccin, Gruvbox, Oceaan) per host in één klik kiezen, zoals licht/donker. | feature | ⏳ | |
+| R3-5 | Performance: de editor (Monaco) pas laden als je hem opent, zodat het dashboard sneller start (bundel nu > 500 kB). | performance | ⏳ | |
+| R3-6 | Authentik: **Afmelden** meldt ook af bij Authentik (OIDC end-session), met een instelling om dat uit te zetten. | SSO | ⏳ | |
+| R3-7 | Security: aanmelden blokkeert een account na te veel foute pogingen (bovenop de rate limit van nginx), met melding in de audit-log. | security | ⏳ | |
+| R3-8 | Tests: toegankelijkheidscontrole (axe) in de e2e op de hoofdpagina's. | tests | ⏳ | |
+| R3-9 | Tests: e2e voor licht/donker per host (R2-9) en het e-mailvoorbeeld (R2-4). | tests | ⏳ | |
+| R3-10 | Beheer: de audit-log als CSV downloaden (filter op actie en periode). | feature | ⏳ | |
+| R3-11 | ClusterForge: op Services per app zien wanneer de agent laatst aanleverde en een waarschuwing als dat > 1 dag geleden is. | integratie | ⏳ | |
 
 ## Ronde 2
 

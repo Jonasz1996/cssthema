@@ -69,10 +69,24 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   Stylus-stijl voor NPM in één zip (#72).
 - Authentik-blueprint die groepen, OIDC-provider en applicatie in één keer aanmaakt (#73).
 - Alle thema's in één zip exporteren en via Import terugzetten (#76).
+- Licht/donker volgt ook de details van de huisstijl (selectie, kop van ClusterForge,
+  Proxmox) (#86).
+- E-mails van het themapakket bekijken met voorbeeldgegevens vóór je ze installeert (#88).
+- Zabbix: per host een item met de app-versie en of het thema gebroken is (#89).
+- De app-versie die een ClusterForge-agent meestuurt, gaat voor op de geraden versie (#93).
+- Hosts: licht/donker per host in één klik (🌙 donker → 🌓 toestel → ☀ licht) (#96).
+- Authentik-blueprint die de huisstijl in de Custom CSS van de brand zet, zodat het
+  loginscherm meteen de huisstijl heeft; zit ook in het themapakket (#98).
+
+### Security
+- CI wordt rood bij bekende lekken in afhankelijkheden (`pip-audit`, `pnpm audit`);
+  `certifi`, `opentelemetry-api` en `dompurify` bijgewerkt (#92).
 
 ### Docs en tests
 - `docs/functies.md`: alle functies op één pagina (#78).
-- E2E-tests voor drafts in bulk en alles exporteren (#84).
+- `docs/ops/snelstart.md`: je eerste thema in 5 minuten (#97).
+- E2E-tests voor drafts in bulk en alles exporteren (#84) en voor de verplichte login, met een
+  tweede api met `AUTH_MODE=lokaal` (#99).
 
 ## [1.0.0] - 2026-12-01
 
