@@ -14,6 +14,7 @@ from cssthema.api.v1 import (
     security,
     services,
     themes,
+    users,
 )
 
 # Elke muterende call (POST/PUT/PATCH/DELETE) alleen vanaf het dashboard zelf (CSRF).
@@ -31,4 +32,5 @@ _protected.include_router(hosts.router)
 _protected.include_router(services.router)
 _protected.include_router(preview.router)
 _protected.include_router(security.router)
+_protected.include_router(users.router)
 router.include_router(_protected)
