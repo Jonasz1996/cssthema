@@ -506,6 +506,49 @@ async def test_import_refreshes_in_the_background_and_keeps_trying(
     assert api.refresh_statuses == []
 
 
+async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    host = await create(api, hostname=name, styles=["alg-kern", "alg-proxmox"], scripts=[])
+
+    dry = await api.client.post(f"{HOSTS}/huisstijl", json={})
+    assert dry.status_code == 200, dry.text
+    plan = dry.json()
+    assert plan["applied"] is False
+    mine = next(h for h in plan["hosts"] if h["hostname"] == name)
+    assert mine["action"] == "update"
+    assert mine["after"]["styles"] == [
+        "alg-kern",
+        "huisstijl",
+        "alg-fw-extjs",
+        "alg-proxmox",
+        "hs-proxmox",
+    ]
+    assert any(
+        h["hostname"] == "authentik.jbogaert.be" or h["action"] != "skip" for h in plan["hosts"]
+    )
+    # droge run verandert niets
+    unchanged = (await api.client.get(HOSTS)).json()
+    assert next(h for h in unchanged if h["id"] == host["id"])["styles"] == [
+        "alg-kern",
+        "alg-proxmox",
+    ]
+
+    done = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert done.status_code == 200, done.text
+    result = done.json()
+    assert result["applied"] is True
+    assert [h["hostname"] for h in result["hosts"]] == [name]
+    assert "hs-proxmox" in result["publish"] or "hs-proxmox" not in result["missing"]
+
+    after = (await api.client.get(HOSTS)).json()
+    assert next(h for h in after if h["id"] == host["id"])["styles"][-1] == "hs-proxmox"
+    bundle = await api.client.get(f"/host/{name}.css")
+    assert "--hs-geladen" in bundle.text
+
+    again = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert again.json()["hosts"][0]["action"] == "unchanged"
+
+
 async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> None:
     (api.css_dir / "it-drift.css").write_text(".login-box { color: red; }\n")
     host = await create(api, styles=["it-drift"])
@@ -550,3 +593,86 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
     response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
     assert response.json() == {"accepted": [name]}
     assert (await run())["check"]["drift"]["status"] == "same"
+
+
+async def test_npm_fetch_with_2fa_and_huisstijl_extra(api: Api) -> None:
+    import httpx
+
+    from cssthema.services import npm_service
+
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        if request.url.path == "/api/tokens":
+            return httpx.Response(200, json={"requires_2fa": True, "challenge_token": "ch"})
+        if request.url.path == "/api/tokens/2fa":
+            if b'"code":"123456"' not in request.content.replace(b" ", b""):
+                return httpx.Response(400, json={"error": "code"})
+            return httpx.Response(200, json={"token": "tok"})
+        assert request.headers["Authorization"] == "Bearer tok"
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "id": 1,
+                    "domain_names": ["jellyfin.example.be"],
+                    "enabled": True,
+                    "advanced_config": "sub_filter x '/host/$host.css';",
+                },
+                {
+                    "id": 2,
+                    "domain_names": ["oud.example.be"],
+                    "enabled": True,
+                    "advanced_config": "sub_filter '</head>' '<link href=\"x/oud.css\">';",
+                },
+            ],
+        )
+
+    npm_service.transport = httpx.MockTransport(handler)
+    try:
+        body = {"base_url": "http://npm.lan:81", "identity": "a@b.be", "secret": "geheim"}
+        first = await api.client.post(f"{HOSTS}/npm", json=body)
+        assert first.status_code == 200, first.text
+        assert first.json()["requires_2fa"] is True
+        wrong = await api.client.post(
+            f"{HOSTS}/npm", json={**body, "challenge_token": "ch", "code": "000000"}
+        )
+        assert wrong.status_code == 422
+        assert wrong.json()["code"] == "npm_login_failed"
+        ok = await api.client.post(
+            f"{HOSTS}/npm", json={**body, "challenge_token": "ch", "code": "123 456"}
+        )
+        assert ok.status_code == 200, ok.text
+        hosts = ok.json()["hosts"]
+        assert [(h["hostnames"][0], h["rule"]) for h in hosts] == [
+            ("jellyfin.example.be", "active"),
+            ("oud.example.be", "old"),
+        ]
+        bad = await api.client.post(f"{HOSTS}/npm", json={**body, "base_url": "file:///etc"})
+        assert bad.status_code == 502
+    finally:
+        npm_service.transport = None
+
+    plan = await api.client.post(
+        f"{HOSTS}/huisstijl", json={"extra_hostnames": ["jellyfin.example.be", "oud.example.be"]}
+    )
+    names = {h["hostname"]: h for h in plan.json()["hosts"]}
+    assert names["jellyfin.example.be"]["action"] == "create"
+    assert names["jellyfin.example.be"]["after"]["styles"][-1] == "hs-media"
+    assert "oud.example.be" not in names
+
+
+async def test_huisstijl_remove(api: Api) -> None:
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    await create(api, hostname=name, styles=["alg-kern", "huisstijl", "alg-proxmox", "hs-proxmox"])
+    dry = (await api.client.post(f"{HOSTS}/huisstijl", json={"remove": True})).json()
+    mine = next(h for h in dry["hosts"] if h["hostname"] == name)
+    assert mine["action"] == "update"
+    assert dry["publish"] == []
+    done = await api.client.post(
+        f"{HOSTS}/huisstijl", json={"remove": True, "apply": True, "hostnames": [name]}
+    )
+    assert done.status_code == 200, done.text
+    hosts = (await api.client.get(HOSTS)).json()
+    assert next(h for h in hosts if h["hostname"] == name)["styles"] == ["alg-kern", "alg-proxmox"]

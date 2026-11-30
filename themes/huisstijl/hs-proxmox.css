@@ -1,0 +1,130 @@
+/* ==========================================================================
+   hs-proxmox.css - huisstijl voor Proxmox VE (ook Pxvirt)
+   Hosts: proxmox100, proxmox150, proxmox200 (en elke proxmox<nr>/pve*)
+   Stapel: alg-kern, huisstijl, alg-fw-extjs, alg-proxmox, hs-proxmox.
+
+   alg-fw-extjs en alg-proxmox maken Proxmox al donker; dit bestand geeft het
+   de vorm van de homepage:
+   - de vier hoofdvlakken (boom, inhoud, takenlog, kop) als kaarten met
+     ronde hoeken, schaduw en een smalle rand;
+   - paneelkoppen ("Datacenter", "Tasks", vensters) als HOOFDLETTERKOP van
+     de homepage, met een dunne lijn eronder;
+   - het inlogvenster als statuskaart van de homepage;
+   - knoppen lichtgrijs met witte gloed, de geselecteerde rij in boom en
+     raster als lichtere tegel.
+
+   Getest op de vastgelegde loginpagina (proxmox100); het ingelogde scherm
+   gebruikt dezelfde ExtJS-klassen maar is niet in beeld getest.
+   ========================================================================== */
+
+/* ---------- Hoofdvlakken als kaarten ------------------------------------ */
+/* De border-layout van Proxmox zet de vlakken absoluut; afronden en een
+   schaduw verandert niets aan de maten. */
+.x-viewport > .x-body > .x-border-item.x-panel,
+.x-border-layout-ct > .x-border-item.x-panel:not(.x-plain),
+.x-border-item.x-tree-panel,
+.x-border-item > .x-tree-panel {
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+  overflow: hidden;
+}
+
+/* een leeg vlak (achter het inlogvenster) blijft doorzichtig, zoals in
+   alg-fw-extjs: geen kaart zonder inhoud */
+.x-border-layout-ct > .x-border-item.x-panel:has(> .x-panel-bodyWrap > .x-panel-body-default > .x-autocontainer-outerCt > .x-autocontainer-innerCt:empty),
+.x-border-layout-ct > .x-border-item.x-panel:has(> .x-panel-body-default > .x-autocontainer-outerCt > .x-autocontainer-innerCt:empty) {
+  box-shadow: none !important;
+}
+
+/* de kopbalk met logo en zoekveld blijft doorzichtig, zoals de kop van de
+   homepage; het netwerk loopt erdoor */
+.x-viewport > .x-body > .x-plain.x-border-item,
+.x-border-layout-ct > .x-plain.x-border-item {
+  background: transparent !important;
+}
+
+/* ---------- Koppen in homepagestijl ------------------------------------- */
+.x-panel-header-default,
+.x-window-header-default {
+  background-color: var(--hs-kaart-kop) !important;
+  border-bottom: 1px solid var(--hs-lijn) !important;
+}
+
+.x-panel-header-title-default .x-title-text,
+.x-panel-header-default .x-title-text,
+.x-window-header-default .x-title-text {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+/* tabbladen (Tasks / Cluster log, Summary ...) als kleine tegels */
+.x-tab-default {
+  border-radius: var(--alg-radius-midden) var(--alg-radius-midden) 0 0 !important;
+}
+
+.x-tab-default.x-tab-active {
+  box-shadow: inset 0 -2px 0 var(--hs-kop);
+}
+
+/* ---------- Inlogvenster en andere vensters ----------------------------- */
+.x-window-default {
+  background-color: var(--hs-kaart) !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+.x-window-default .x-css-shadow,
+.x-css-shadow {
+  border-radius: var(--hs-radius-kaart) !important;
+}
+
+/* velden in vensters: het zoekveld van de homepage (#2a2a2a, geen kader) */
+.x-window .x-form-trigger-wrap-default,
+.x-window .x-form-text-wrap-default {
+  border-radius: var(--alg-radius-midden) !important;
+}
+
+/* ---------- Knoppen ----------------------------------------------------- */
+.x-btn[class*="x-btn-default-"] {
+  border-radius: var(--alg-radius-midden) !important;
+  background-color: var(--hs-knop) !important;
+  border-color: transparent !important;
+}
+
+.x-btn[class*="x-btn-default-"].x-btn-over,
+.x-keyboard-mode .x-btn[class*="x-btn-default-"].x-btn-focus {
+  background-color: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* knoppen rechtsboven (Documentation, Create VM ...) */
+.x-toolbar .x-btn[class*="x-btn-default-toolbar"] .x-btn-inner {
+  font-weight: var(--hs-kop-gewicht);
+}
+
+/* ---------- Boom en rasters: selectie als tegel ------------------------- */
+.x-grid-item-selected > .x-grid-cell,
+.x-grid-item-selected .x-grid-cell,
+.x-treelist-item-selected > .x-treelist-row {
+  background-color: rgba(255, 255, 255, .12) !important;
+}
+
+.x-grid-item-over > .x-grid-cell,
+.x-treelist-item-over > .x-treelist-row {
+  background-color: var(--hs-tegel-hover) !important;
+}
+
+/* het menu links in een node/VM (Summary, Console ...) */
+.x-treelist-pve-nav .x-treelist-item-selected > .x-treelist-row {
+  border-radius: var(--alg-radius-midden);
+  box-shadow: inset 0 0 0 1px var(--hs-tegel-rand);
+}
+
+/* ---------- Statuspanelen (Summary) als tegels -------------------------- */
+.pmx-hint,
+.pve-summary-panel .x-panel-body-default,
+.x-panel.x-dashboard-column > .x-panel-body-default {
+  border-radius: var(--hs-radius-tegel) !important;
+}

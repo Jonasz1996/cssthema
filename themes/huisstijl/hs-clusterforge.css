@@ -1,0 +1,106 @@
+/* ==========================================================================
+   hs-clusterforge.css - huisstijl voor ClusterForge
+   Host: clusterforge.<domein> (elke host waarvan het eerste deel
+   clusterforge is)
+   Stapel: de stapel van * (alg-kern, huisstijl, frameworks), dan dit.
+
+   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de repo
+   Jonasz1996/ClusterForge). Tailwind 4 tekent elke kleur via een
+   CSS-variabele (--color-slate-900, --color-brand-600 ...), dus dit bestand
+   zet vooral die variabelen om naar de grijzen van de homepage:
+   - slate (blauwgrijs) wordt neutraal grijs, brand (blauw) wordt de grijze
+     knop van de homepage;
+   - de achtergrond van <body> wordt doorzichtig, zodat het verloop en het
+     netwerk van de huisstijl doorkomen;
+   - kaarten (<section> van Card), de zijbalk en de kopbalk krijgen de
+     kaartstijl, koppen in kaarten de HOOFDLETTERKOP van de homepage.
+
+   Werkt het best met het donkere thema van ClusterForge (knop rechtsboven
+   of Instellingen: "donker"); in het lichte thema blijven de kaarten wit.
+   Gebouwd op de broncode van ClusterForge, niet in beeld getest.
+   ========================================================================== */
+
+/* ---------- Tailwind-kleuren naar de homepage ---------------------------- */
+:root {
+  --color-slate-50: #f4f4f4;
+  --color-slate-100: #e5e5e5;
+  --color-slate-200: #cfcfcf;
+  --color-slate-300: #b5b5b5;
+  --color-slate-400: #9a9a9a;
+  --color-slate-500: #7d7d7d;
+  --color-slate-600: #5f5f5f;
+  --color-slate-700: #444;
+  --color-slate-800: #2f2f2f;
+  --color-slate-900: #242424;
+  --color-slate-950: #141414;
+
+  --color-brand-50: rgba(255, 255, 255, .06);
+  --color-brand-100: rgba(255, 255, 255, .1);
+  --color-brand-500: #9a9ea1;
+  --color-brand-600: #6e7275;
+  --color-brand-700: #7e8285;
+
+  --font-sans: var(--hs-font);
+}
+
+/* ---------- Achtergrond: het verloop van de huisstijl -------------------- */
+body.min-h-screen {
+  background: transparent !important;
+}
+
+/* ---------- Zijbalk en kopbalk ------------------------------------------- */
+aside.w-60 {
+  background: var(--hs-kaart) !important;
+  border-color: var(--hs-lijn) !important;
+}
+
+header.sticky {
+  background: rgba(20, 20, 20, .7) !important;
+  border-color: var(--hs-lijn) !important;
+}
+
+/* het actieve menu-item als lichtere tegel */
+nav[aria-label="Hoofdmenu"] a[aria-current="page"] {
+  background: var(--hs-tegel-hover) !important;
+  border-radius: var(--alg-radius-midden);
+  box-shadow: inset 0 0 0 1px var(--hs-tegel-rand);
+}
+
+/* ---------- Kaarten ------------------------------------------------------ */
+section.rounded-lg.border {
+  background: var(--hs-kaart) !important;
+  border-color: transparent !important;
+  border-radius: var(--hs-radius-kaart) !important;
+  box-shadow: var(--hs-schaduw-kaart) !important;
+}
+
+section.rounded-lg.border > h2,
+section > h2.mb-3 {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+  font-size: .85rem;
+}
+
+/* paginatitel zoals de titel van de homepage */
+main h1.text-2xl {
+  color: var(--hs-titel) !important;
+  text-shadow: var(--hs-titel-gloed);
+}
+
+/* ---------- Knoppen ------------------------------------------------------ */
+button.bg-brand-600,
+a.bg-brand-600 {
+  color: #fff !important;
+}
+
+button.bg-brand-600:hover,
+a.bg-brand-600:hover {
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+/* ---------- Tabellen ----------------------------------------------------- */
+table tbody tr:hover > * {
+  background: var(--hs-tegel-hover) !important;
+}

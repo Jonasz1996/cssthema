@@ -352,6 +352,9 @@ jobs:
             printf ":root{}\n" > /var/lib/cssthema/css-files/Home_Assistant.css
             curl -fsS -o /dev/null -w "%{content_type}" http://127.0.0.1/proxmox.css | grep -q "^text/css"
             curl -fsS -o /dev/null http://127.0.0.1/Home_Assistant.css
+            # CSP alleen op het dashboard, niet op de publieke CSS (apps laden die cross-origin).
+            curl -fsSI http://127.0.0.1/ | grep -qi "^content-security-policy: .*frame-ancestors 'none'"
+            test -z "$(curl -fsSI http://127.0.0.1/proxmox.css | grep -i '^content-security-policy')"
             test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/onbekend.css)" = 404
             test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/Bad_Slug.css)" = 404
             # Thema-scripts uit css-files; het eigen preview-script van het dashboard blijft werken.
@@ -423,6 +426,11 @@ jobs:
             dir=$(cssthema-backup maak ci)
             test "$(cat "$dir/commit")" = "$(git -C /opt/cssthema rev-parse HEAD)"
             test -s /var/lib/cssthema/laatste-backup
+            # Proefterugzetting in een aparte database (ook elke nacht na de back-up).
+            cssthema-backup controleren "$dir" | tee /root/controle.log
+            grep -q "Back-up is bruikbaar" /root/controle.log
+            test -s /var/lib/cssthema/laatste-controle
+            ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'cssthema_controle'" | grep -q 1
             rm /var/lib/cssthema/css-files/proxmox.css
             cssthema-backup terugzetten "$dir" -y
             test -f /var/lib/cssthema/css-files/proxmox.css
@@ -433,3 +441,25 @@ jobs:
       - name: Logs bij falen
         if: failure()
         run: docker exec deb journalctl -u cssthema-api -u cssthema-worker -u nginx --no-pager -n 200 || true
+
+  clusterforge:
+    name: ClusterForge (template-contract en recept)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wat de HA-template van ClusterForge van deze repo verwacht
+        run: sh scripts/ci/clusterforge-contract.sh
+      - uses: actions/checkout@v7
+        with:
+          repository: Jonasz1996/ClusterForge
+          path: clusterforge
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: clusterforge/go.mod
+          cache: false
+      - name: deploy/clusterforge/cssthema.cfr met de parser van ClusterForge
+        env:
+          CSSTHEMA_RECEPT: ${{ github.workspace }}/deploy/clusterforge/cssthema.cfr
+        run: |
+          cp scripts/ci/clusterforge_recept_test.go clusterforge/internal/recipes/zz_cssthema_recept_test.go
+          cd clusterforge && go test ./internal/recipes -run TestCssthemaRecept -v
