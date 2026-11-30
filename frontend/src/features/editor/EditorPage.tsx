@@ -33,6 +33,14 @@ import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
 import { type EditorShortcut, editorShortcut, LINT_DEBOUNCE_MS } from "./lib/shortcuts";
+import {
+  findRule,
+  lineOf,
+  type PickedElement,
+  previewSelector,
+  ruleAtCursor,
+  ruleForPick,
+} from "./lib/rule-at-cursor";
 import { selectorDocument, unmatchedSelectors, withSelectorWarnings } from "./lib/selector-match";
 import { collectSnapshotSymbols } from "./lib/snapshot-symbols";
 import { themeStatusTags } from "./lib/theme-status";
@@ -138,6 +146,29 @@ export function EditorPage() {
   const [attachFill, fillHeight] = useFillHeight({ bottom: 64, min: narrow ? 1000 : 480 });
   const editorHandle = useRef<CodeEditorHandle | null>(null);
   const [cursor, setCursor] = useState<CursorPosition | null>(null);
+  // Live editor: de regel onder de cursor licht op in de preview.
+  const highlightSelector = useMemo(() => {
+    if (!session || !cursor) return null;
+    const rule = ruleAtCursor(session.getSnapshot().css, cursor.line, cursor.column);
+    return rule ? previewSelector(rule.selector) : null;
+  }, [session, cursor]);
+  // Element aangeklikt in de preview: naar zijn regel, of een nieuwe regel onderaan.
+  const pickElement = (pick: PickedElement) => {
+    const handle = editorHandle.current;
+    if (!handle || !session) return;
+    const existing = findRule(session.getSnapshot().css, pick.selector);
+    if (existing) {
+      const css = session.getSnapshot().css;
+      handle.reveal(lineOf(css, existing.open) + 1, 3);
+      toast(t("editor.pickFound", { selector: pick.selector }));
+      return;
+    }
+    handle.setContent(ruleForPick(pick), "append");
+    const css = session.getSnapshot().css;
+    const added = findRule(css, pick.selector);
+    if (added) handle.reveal(lineOf(css, added.end - 1) - 1, 3);
+    toast.ok(t("editor.pickAdded", { selector: pick.selector }));
+  };
   const [dragging, setDragging] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -602,6 +633,8 @@ export function EditorPage() {
                       ? undefined
                       : (css, mode) => editorHandle.current?.setContent(css, mode)
                   }
+                  onPick={readOnly ? undefined : pickElement}
+                  highlightSelector={highlightSelector}
                 />
               </div>
             </>

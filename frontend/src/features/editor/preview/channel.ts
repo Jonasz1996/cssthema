@@ -11,6 +11,7 @@
  * (review PERF-5).
  */
 
+import type { PickedElement } from "../lib/rule-at-cursor";
 import type { EditorShortcut } from "../lib/shortcuts";
 
 export const LARGE_CSS_LENGTH = 200 * 1024;
@@ -23,10 +24,39 @@ export type BridgeInbound =
   /** Sneltoets terwijl de preview de focus had (de bridge hield de browseractie tegen). */
   | { type: "cssthema:shortcut"; action: EditorShortcut }
   /** De bridge weigerde een stylesheet boven haar limiet (`max` tekens). */
-  | { type: "cssthema:too-large"; kind: "css" | "palette"; max: number | null };
+  | { type: "cssthema:too-large"; kind: "css" | "palette"; max: number | null }
+  /** Live editor: een element aangeklikt met de elementkiezer. */
+  | ({ type: "cssthema:picked" } & PickedElement)
+  /** De elementkiezer stopte (na een klik of Escape). */
+  | { type: "cssthema:inspect"; on: false }
+  /** Zoveel elementen kregen een kader (-1: ongeldige selector). */
+  | { type: "cssthema:highlighted"; selector: string; count: number };
 
 export type BridgeOutbound =
-  { type: "css"; css: string; seq: number } | { type: "palette"; css: string };
+  | { type: "css"; css: string; seq: number }
+  | { type: "palette"; css: string }
+  | { type: "inspect"; on: boolean }
+  | { type: "highlight"; selector: string | null };
+
+const MAX_PICK_TEXT = 2000;
+
+function shortText(value: unknown): string | null {
+  return typeof value === "string" && value.length <= MAX_PICK_TEXT ? value : null;
+}
+
+function parsePicked(message: Record<string, unknown>): BridgeInbound | null {
+  const selector = shortText(message.selector);
+  if (!selector || !Array.isArray(message.path)) return null;
+  const path = message.path.map(shortText).filter((part): part is string => part !== null);
+  const styles: Record<string, string> = {};
+  if (typeof message.styles === "object" && message.styles !== null) {
+    for (const [name, value] of Object.entries(message.styles as Record<string, unknown>)) {
+      const text = shortText(value);
+      if (/^[a-z-]{1,40}$/.test(name) && text !== null) styles[name] = text;
+    }
+  }
+  return { type: "cssthema:picked", selector, path: path.slice(0, 12), styles };
+}
 
 /** Herkent een bericht van de bridge (`public/preview-bridge.js`). */
 export function parseBridgeMessage(data: unknown): BridgeInbound | null {
@@ -52,6 +82,17 @@ export function parseBridgeMessage(data: unknown): BridgeInbound | null {
       max: typeof message.max === "number" ? message.max : null,
     };
   }
+  if (message.type === "cssthema:picked") return parsePicked(message);
+  if (message.type === "cssthema:inspect" && message.on === false) {
+    return { type: "cssthema:inspect", on: false };
+  }
+  if (
+    message.type === "cssthema:highlighted" &&
+    typeof message.selector === "string" &&
+    typeof message.count === "number"
+  ) {
+    return { type: "cssthema:highlighted", selector: message.selector, count: message.count };
+  }
   return null;
 }
 
@@ -71,6 +112,10 @@ export interface PreviewChannelOptions {
   onShortcut?: (action: EditorShortcut) => void;
   /** De bridge weigerde de stylesheet (te groot). */
   onTooLarge?: (kind: "css" | "palette", max: number | null) => void;
+  /** Live editor: element gekozen, kiezer gestopt, aantal opgelichte elementen. */
+  onPicked?: (pick: PickedElement) => void;
+  onInspectEnd?: () => void;
+  onHighlighted?: (selector: string, count: number) => void;
 }
 
 export class PreviewChannel {
@@ -139,10 +184,32 @@ export class PreviewChannel {
       this.options.onShortcut?.(message.action);
     } else if (message.type === "cssthema:too-large") {
       this.options.onTooLarge?.(message.kind, message.max);
+    } else if (message.type === "cssthema:picked") {
+      this.options.onPicked?.({
+        selector: message.selector,
+        path: message.path,
+        styles: message.styles,
+      });
+    } else if (message.type === "cssthema:inspect") {
+      this.options.onInspectEnd?.();
+    } else if (message.type === "cssthema:highlighted") {
+      this.options.onHighlighted?.(message.selector, message.count);
     } else {
       this.options.onApplied?.(message.seq);
     }
     return message;
+  }
+
+  /** Elementkiezer aan of uit (meteen, niet per frame). */
+  setInspect(on: boolean): void {
+    const target = this.options.getTarget();
+    if (this.ready && target) this.post(target, { type: "inspect", on });
+  }
+
+  /** Kaders rond alle elementen van de selector (`null`: weg). */
+  highlight(selector: string | null): void {
+    const target = this.options.getTarget();
+    if (this.ready && target) this.post(target, { type: "highlight", selector });
   }
 
   /** De iframe wordt opnieuw opgebouwd: wachten op een nieuw `ready`. */

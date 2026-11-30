@@ -325,5 +325,13 @@
   "aiStyle_catppuccin": "Catppuccin",
   "aiStyle_gruvbox": "Gruvbox",
   "aiStyle_solarized": "Solarized",
-  "aiStyle_glassmorphism": "Glassmorphism"
+  "aiStyle_glassmorphism": "Glassmorphism",
+  "pick": "Element kiezen",
+  "pickActive": "Klik op een element…",
+  "pickHint": "Klik in de preview op een element: de editor springt naar zijn regel, of maakt er een met de huidige kleuren als commentaar (Escape stopt)",
+  "matchInvalid": "ongeldige selector",
+  "matchCount_one": "{count} element in de preview",
+  "matchCount_other": "{count} elementen in de preview",
+  "pickAdded": "Regel voor {selector} toegevoegd",
+  "pickFound": "Naar de regel voor {selector}"
 }
