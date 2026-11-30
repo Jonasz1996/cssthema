@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { themeColors } from "./theme-colors";
+import { replaceColor, themeColors } from "./theme-colors";
 
 describe("themeColors (R11-4)", () => {
   it("vindt hex-, rgb- en hsl-kleuren met hun eerste positie", () => {
@@ -22,5 +22,16 @@ describe("themeColors (R11-4)", () => {
 
   it("geeft niets voor CSS zonder kleuren", () => {
     expect(themeColors(".a { margin: 0 } #id { padding: 1px }")).toEqual([]);
+  });
+
+  it("vervangt een kleur overal, ook met andere schrijfwijze, maar niet in commentaar (R12-2)", () => {
+    const css = "/* #FFF */ a { color: #fff; } b { background: #FFF; border: 1px solid #ffff00; }";
+    expect(replaceColor(css, "#fff", "var(--ct-fg)")).toEqual({
+      css: "/* #FFF */ a { color: var(--ct-fg); } b { background: var(--ct-fg); border: 1px solid #ffff00; }",
+      count: 2,
+    });
+    expect(replaceColor("a { color: rgb( 1 , 2 , 3 ) }", "rgb(1,2,3)", "red").css).toBe(
+      "a { color: red }",
+    );
   });
 });

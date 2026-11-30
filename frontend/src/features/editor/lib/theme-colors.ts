@@ -19,6 +19,37 @@ function blankComments(css: string): string {
  * Alle kleuren in de CSS (R11-4), meest gebruikt eerst (bij gelijkstand in volgorde van eerste
  * gebruik). `var(--…)` telt niet: dat is een verwijzing, geen kleur.
  */
+function normalize(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*([(),/])\s*/g, "$1");
+}
+
+/**
+ * Vervangt elk gebruik van een kleur (zelfde schrijfwijze als in `themeColors`, dus ook met
+ * andere hoofdletters of spaties) door `to` (R12-2). Commentaar blijft zoals het was.
+ */
+export function replaceColor(
+  css: string,
+  from: string,
+  to: string,
+): { css: string; count: number } {
+  const text = blankComments(css);
+  const key = normalize(from);
+  let out = "";
+  let last = 0;
+  let count = 0;
+  for (const match of text.matchAll(COLOR_RE)) {
+    if (normalize(match[0]) !== key) continue;
+    const index = match.index ?? 0;
+    out += css.slice(last, index) + to;
+    last = index + match[0].length;
+    count++;
+  }
+  return { css: out + css.slice(last), count };
+}
+
 export function themeColors(css: string): ThemeColor[] {
   const found = new Map<string, ThemeColor>();
   const text = blankComments(css);
@@ -28,10 +59,7 @@ export function themeColors(css: string): ThemeColor[] {
   let order = 0;
   const firstSeen = new Map<string, number>();
   for (const match of text.matchAll(COLOR_RE)) {
-    const value = match[0]
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .replace(/\s*([(),/])\s*/g, "$1");
+    const value = normalize(match[0]);
     const existing = found.get(value);
     if (existing) {
       existing.count += 1;
