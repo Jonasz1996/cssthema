@@ -279,5 +279,7 @@
   "huisstijlLight_keep": "Laten zoals het is",
   "huisstijlLight_auto": "Volgens de systeeminstelling",
   "huisstijlLight_licht": "Altijd licht",
-  "huisstijlLight_uit": "Altijd donker"
+  "huisstijlLight_uit": "Altijd donker",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }
