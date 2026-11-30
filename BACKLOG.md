@@ -46,6 +46,7 @@ elke PR is lokaal getest, de CI moet nog lopen.
 | R10-8 | Editor: lettergrootte groter/kleiner (Ctrl+K), onthouden per browser. | editor | ✅ | #210 |
 | R10-9 | Tests: e2e voor ronde 10. | tests | ✅ | #211 |
 | R10-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 10. | docs | ✅ | #212 |
+| R10-10b | Tussendoor: de ClusterForge-PR's tot #204 via #67 in de keten. | release | ✅ | #PRNR |
 
 ## Ronde 9
 

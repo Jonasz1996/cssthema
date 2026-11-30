@@ -4494,17 +4494,58 @@
           "services"
         ],
         "summary": "Diensten met hun snapshots (nieuwste eerst)",
+        "description": "Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.",
         "operationId": "services_list",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "clusterforge",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen pagina's van deze bron",
+              "title": "Source"
+            },
+            "description": "Alleen pagina's van deze bron"
+          },
+          {
+            "name": "changed_since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z",
+              "title": "Changed Since"
+            },
+            "description": "ISO-tijd, bv. 2026-12-01T00:00:00Z"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ServiceSummary"
                   },
-                  "type": "array",
                   "title": "Response Services List"
                 }
               }
@@ -4516,6 +4557,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
