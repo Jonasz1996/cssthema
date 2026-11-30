@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import urlsplit
 
+from cssthema.domain.hosts import per_app_marker
+
 
 class Level(StrEnum):
     OK = "ok"
@@ -19,6 +21,7 @@ class Level(StrEnum):
 
 class Code(StrEnum):
     RULE_ACTIVE = "rule_active"  # de regel met /host/<host>.css staat in de pagina
+    PER_APP_RULE = "per_app_rule"  # het vaste blok per host (NPM-config kopiëren), met vingerafdruk
     OLD_RULE = "old_rule"  # een eigen sub_filter met losse bestanden (werkt, maar niet via Hosts)
     NO_RULE = "no_rule"  # geen thema in de pagina: geen regel, of de app comprimeert de HTML
     CSP_BLOCKED = "csp_blocked"  # de CSP van de app laat het CSS-domein niet toe
@@ -73,6 +76,13 @@ def classify(
     own_domain = f"/alg-thema/host/{hostname}.css" in lowered
     if _has_host_rule(lowered, hostname):
         verdict = Verdict(Level.OK, Code.RULE_ACTIVE, "De regel voor alle hosts is actief.")
+    elif per_app_marker(html):
+        own_domain = 'href="/alg-thema/' in lowered
+        verdict = Verdict(
+            Level.OK,
+            Code.PER_APP_RULE,
+            "Het vaste blok voor deze host (NPM-config kopiëren) is actief.",
+        )
     elif _has_old_rule(lowered, public_base_url):
         verdict = Verdict(
             Level.WARN,
@@ -126,7 +136,22 @@ def is_compressed(content_encoding: str | None) -> bool:
 def has_theme(hostname: str, public_base_url: str, html: str) -> bool:
     """Staat er een thema in de pagina: de regel voor alle hosts of een oude sub_filter?"""
     lowered = html.lower()
-    return _has_host_rule(lowered, hostname) or _has_old_rule(lowered, public_base_url)
+    return (
+        _has_host_rule(lowered, hostname)
+        or per_app_marker(lowered) is not None
+        or _has_old_rule(lowered, public_base_url)
+    )
+
+
+def per_app_outdated(found: str, expected: str) -> Verdict:
+    """Het vaste blok in de pagina hoort bij andere thema's dan de koppeling nu heeft."""
+    return Verdict(
+        Level.WARN,
+        Code.PER_APP_RULE,
+        "Het vaste blok in NPM is verouderd: de thema's of scripts op de pagina Hosts zijn "
+        f"sindsdien veranderd ({found} ≠ {expected}). Kopieer het opnieuw (NPM-config) of "
+        "draai regel.py --per-app.",
+    )
 
 
 def _has_host_rule(lowered_html: str, hostname: str) -> bool:
