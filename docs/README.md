@@ -23,6 +23,7 @@
 
 - [Wat kan cssthema: alle functies op één pagina](functies.md)
 - [Snelstart: je eerste thema in 5 minuten](ops/snelstart.md)
+- [Na de grote merge: de server bijwerken](ops/na-de-merge.md)
 - [Installatie op Debian](ops/installatie-debian.md), [Uitrol](ops/uitrol.md), [Aanmelden en accountreset](ops/accounts.md), [Authentik-login](ops/authentik-login.md)
 - [Preview, import en editor: wat te doen als iets niet werkt](ops/preview-en-editor.md)
 

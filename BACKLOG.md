@@ -36,7 +36,7 @@ integratie laat ik aan de ClusterForge-werkstroom (stapel #74 → #95, zit in #6
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R4-1 | CHANGELOG: ronde 3 in "Nog niet uitgebracht"; BACKLOG ronde 4. | docs | ✅ | #110 |
-| R4-2 | Docs: "Bijwerken naar 1.1" voor na de merge: wat verandert er (login verplicht, nieuwe instellingen, Authentik-blueprints), in welke volgorde, en hoe terug. | docs / release | ⏳ | |
+| R4-2 | Docs: "Bijwerken naar 1.1" voor na de merge: wat verandert er (login verplicht, nieuwe instellingen, Authentik-blueprints), in welke volgorde, en hoe terug. Werd `docs/ops/na-de-merge.md` (de versie komt uit de release-workflow). | docs / release | ✅ | #111 |
 | R4-3 | Hosts: alle koppelingen als JSON exporteren (terugzetten via de bestaande import). | feature | ⏳ | |
 | R4-4 | Thema's: op de kaart en in de editor tonen welke hosts het thema gebruiken. | UX | ⏳ | |
 | R4-5 | Hosts: zoekterm en "alleen problemen" in de URL; de dashboard-tegel met hostfouten opent die lijst. | UX | ⏳ | |
@@ -97,7 +97,7 @@ Merge-volgorde per stapel staat in de PR-beschrijvingen; B0 bevat ze allemaal.
 
 ## Wat alleen Jonas kan doen
 
-- Mergen (B0 in één keer, of per stapel in de volgorde hierboven).
+- Mergen (B0 in één keer, of per stapel in de volgorde hierboven). Daarna de server bijwerken volgens [docs/ops/na-de-merge.md](docs/ops/na-de-merge.md).
 - Op de server: `git -C /opt/cssthema checkout main && git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh`.
 - In GitHub › Settings › General de standaardbranch op `main` zetten.
 - Authentik: de blueprint van B5 importeren (of de stappen in docs/ops/authentik-login.md).
