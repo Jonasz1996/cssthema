@@ -649,7 +649,7 @@ async def store_page(
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
         await snapshot_analysis.analyse_and_store(
-            ctx.session, snapshot, html, [css for _, css in sheets]
+            ctx.session, snapshot, html, [css for _, css in sheets], service=service
         )
         audit.record(
             ctx,

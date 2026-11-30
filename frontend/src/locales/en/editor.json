@@ -280,7 +280,6 @@
   "templateAppend": "Add at the bottom",
   "templateCancel": "Cancel",
   "templateFailed": "The template could not be made",
-
   "selectorUnmatched": "{selector} matches nothing on the snapshot {snapshot}",
   "previewCompare": "Published alongside",
   "previewCompareHint": "Show the published version next to the draft, on the same page",
@@ -311,5 +310,8 @@
   "previewSourceChanged": "{label} · changed after publish",
   "showPrevious": "◐ Previous version of the page",
   "showCurrent": "↺ Back to the current version",
-  "viewingPrevious": "You are viewing the previous version of the page (before the app update)."
+  "viewingPrevious": "You are viewing the previous version of the page (before the app update).",
+  "analysisApp": "Detected: {name}",
+  "analysisRoots": "Good starting points:",
+  "analysisNoApp": "No known app detected."
 }

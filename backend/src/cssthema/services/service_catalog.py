@@ -13,7 +13,7 @@ from sqlalchemy import delete, select
 from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service
-from cssthema.domain import dom_analysis
+from cssthema.domain import dom_analysis, fingerprints
 from cssthema.domain.css.diff import unified_diff
 from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
@@ -51,6 +51,7 @@ def _summary(snapshot: DomSnapshot) -> schemas.SnapshotSummary:
         status=info.get("status"),
         has_document=snapshot.document_asset_id is not None,
         frameworks=[str(f) for f in snapshot.framework_hints],
+        app=info.get("app") if isinstance(info.get("app"), str) else None,
         class_count=snapshot.class_count,
         has_shadow_dom=snapshot.has_shadow_dom,
         theme_links=[str(link) for link in info.get("thema_links") or []],
@@ -296,9 +297,11 @@ async def snapshot_analysis(
     """
     document = await snapshot_document(ctx, snapshot_id)
     analysis = await run_in_threadpool(dom_analysis.analyse, document.html, document.stylesheets)
+    found = fingerprints.detect(document.html, document.url, analysis)
     return schemas.SnapshotAnalysis(
         id=document.id,
         hostname=document.hostname,
+        app=schemas.AppDetection(**found.as_dict()) if found else None,
         frameworks=analysis.frameworks,
         class_count=len(analysis.classes),
         id_count=len(analysis.ids),
