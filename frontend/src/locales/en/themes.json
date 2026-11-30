@@ -181,6 +181,15 @@
   "cssSearchLines_other": "{count} lines",
   "cssSearchOpenLine": "Open {name} at line {line} in the editor",
   "statusUnused": "Not on any host",
+  "selectVisible": "All visible",
+  "trashSelected": "Move to trash",
+  "trashTitle_one": "Move {count} theme to the trash?",
+  "trashTitle_other": "Move {count} themes to the trash?",
+  "trashText": "Hosts that load these themes no longer get them. Restore them via the Deleted filter.",
+  "trashDone_one": "{count} theme moved to the trash",
+  "trashDone_other": "{count} themes moved to the trash",
+  "trashFailed_one": "{count} theme not deleted",
+  "trashFailed_other": "{count} themes not deleted",
   "pageChanged": "page changed",
   "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }
