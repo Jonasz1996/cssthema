@@ -18,6 +18,8 @@ export interface ThemeCardProps {
   palette?: Palette | null;
   /** Er loopt een actie op dit thema: knoppen uit. */
   busy?: boolean;
+  /** ClusterForge zag de app-pagina van de gekoppelde dienst toen veranderen. */
+  pageChangedAt?: string | null;
   onAction: (action: ThemeAction, theme: Theme, card: HTMLElement | null) => void;
   /** Voor/na-screenshots van de gekoppelde dienst (D5), als die er zijn. */
   shots?: ThemeShots | null;
@@ -73,6 +75,7 @@ export function ThemeCard({
   selectable = false,
   selected = false,
   onSelectedChange,
+  pageChangedAt = null,
 }: ThemeCardProps) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
@@ -166,6 +169,20 @@ export function ThemeCard({
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <ThemeStatusTags theme={theme} />
+        {!deleted &&
+          pageChangedAt &&
+          theme.published_version &&
+          Date.parse(pageChangedAt) > Date.parse(theme.published_version.created_at) && (
+            <Tag
+              tone="mid"
+              data-testid="theme-page-changed"
+              title={t("themes.pageChangedHint", {
+                time: formatRelativeTime(pageChangedAt, locale),
+              })}
+            >
+              {t("themes.pageChanged")}
+            </Tag>
+          )}
         {theme.tags.map((tag) => (
           <Tag key={tag}>#{tag}</Tag>
         ))}
