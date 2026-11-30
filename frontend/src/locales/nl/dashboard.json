@@ -43,5 +43,8 @@
   "backupOldTitle": "Geen back-up in de laatste {hours} uur",
   "backupOldLast": "De laatste geslaagde back-up was op {time}.",
   "backupNever": "Er is nog geen geslaagde back-up.",
-  "backupOldHelp": "Kijk op de server: systemctl status cssthema-backup.timer en cssthema-backup lijst."
+  "backupOldHelp": "Kijk op de server: systemctl status cssthema-backup.timer en cssthema-backup lijst.",
+  "kpiClusterforge": "Van ClusterForge",
+  "kpiClusterforgeSub": "pagina's bij Services",
+  "kpiClusterforgeChanged": "{n} veranderd na publicatie"
 }
