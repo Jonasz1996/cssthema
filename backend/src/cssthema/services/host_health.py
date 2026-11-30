@@ -13,6 +13,7 @@ Drie bronnen, samen op de Hosts-pagina:
 """
 
 import asyncio
+import hashlib
 import inspect
 import json
 import time
@@ -497,6 +498,15 @@ async def apply_drift(
     veranderde (of de basis ze nog niet had), anders nemen we over wat de basis vond.
     """
     baselines = await _load_pages(redis, DRIFT_BASELINE_KEY)
+    # Veel hosts delen dezelfde bundel (`*`): de CSS één keer ontleden, buiten de event loop.
+    token_cache: dict[str, frozenset[str]] = {}
+
+    async def tokens_for(css: str) -> frozenset[str]:
+        key = hashlib.sha256(css.encode()).hexdigest()
+        if key not in token_cache:
+            token_cache[key] = await asyncio.to_thread(theme_drift.theme_tokens, css)
+        return token_cache[key]
+
     new_baselines: dict[str, str] = {}
     last: dict[str, str] = {}
     out: list[tuple[str, dict[str, Any]]] = []
@@ -507,7 +517,7 @@ async def apply_drift(
             continue
         page = theme_drift.Page.from_json(raw_page)
         try:
-            tokens = theme_drift.theme_tokens(await theme_css(name))
+            tokens = await tokens_for(await theme_css(name))
         except Exception as exc:
             log.warning("theme_drift_css_failed", hostname=name, error=repr(exc))
             tokens = frozenset()
@@ -522,7 +532,8 @@ async def apply_drift(
             else:
                 try:
                     texts = await bundle_texts(name, page)
-                    page = page.with_asset_tokens(theme_drift.tokens_in_text(tokens, texts))
+                    found = await asyncio.to_thread(theme_drift.tokens_in_text, tokens, texts)
+                    page = page.with_asset_tokens(found)
                 except Exception as exc:
                     log.warning("theme_drift_bundles_failed", hostname=name, error=repr(exc))
         drift = (
