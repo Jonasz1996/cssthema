@@ -1,0 +1,48 @@
+# Backlog
+
+Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
+backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026.
+
+Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
+
+## Nieuwe backlog
+
+Volgorde = volgorde van uitvoeren. Elke PR stapelt op de vorige, zodat alles samen getest
+kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| B0 | Alle open stapels samen op één branch: conflicten opgelost, één migratieketen, CI groen. Daarmee kan alles in één keer gemerged worden. | tests / release | 🔨 | |
+| B1 | **Licht/donker volgens de systeeminstelling, op alle apps** (idee Jonas): een automatische variant die het algemene thema en de huisstijl licht maakt als het toestel op licht staat (`prefers-color-scheme`), aan te zetten per host of voor `*`. | feature | ⏳ | |
+| B2 | **Thema-preview naast elkaar vóór je publiceert** (idee Jonas): in de editor de live versie en de draft naast elkaar op dezelfde snapshot, met gelijk scrollen. Bouwt op de snapshot-preview en live editor (#32 → #61), dupliceert niets. | feature / UX | ⏳ | |
+| B3 | **Versie-check per app** (idee Jonas): 🟰 grotendeels al gebouwd in #30 (gemerged, controle elke 6 uur, Zabbix/Uptime Kuma) en #40 (single-page apps, geschiedenis). Wat ontbreekt: de herkende **app-versie** per host tonen en in de melding zetten ("Jellyfin 10.10 → 10.11 brak het thema"). | feature | ⏳ | |
+| B4 | **Themapakket voor e-mails en loginschermen** (idee Jonas): het Authentik-loginscherm krijgt al CSS via Brands › Custom CSS (huisstijl-stapel #41 → #58). Nieuw: e-mailtemplates voor Authentik (wachtwoord vergeten, uitnodiging, …) in de huisstijl, plus één downloadbaar pakket met CSS + templates + uitleg. | feature | ⏳ | |
+| B5 | SSO via Authentik zonder klikwerk: een Authentik-**blueprint** die de OIDC-provider, de applicatie en de groepen `cssthema-admins/-editors/-viewers` in één keer aanmaakt. | SSO / docs | ⏳ | |
+| B6 | Security: Content-Security-Policy voor het dashboard (de andere headers staan er al), getest met de preview-iframe en Monaco. | security | ⏳ | |
+| B7 | Export als **userstyle** (`.user.css` voor Stylus) per host, voor apps waar proxy-injectie niet kan (CSP, Shadow DOM). Vergelijkbare tools (Stylus, theme.park) bieden dat ook. | feature | ⏳ | |
+| B8 | Performance: de publieke CSS gecomprimeerd opslaan (gzip) zodat nginx hem niet bij elke aanvraag opnieuw comprimeert; meten met een test. | performance | ⏳ | |
+| B9 | ClusterForge: na een app-deploy via ClusterForge meteen de thema-controle voor die host starten (webhook vanuit de agent), zodat een kapot thema niet pas na 6 uur opvalt. | integratie | ⏳ | |
+| B10 | Docs: één pagina "Wat kan cssthema" met alle functies, waar je ze vindt en welke instelling ze nodig hebben; README verwijst ernaar. | docs | ⏳ | |
+| B11 | Tests: e2e-rooktest voor de verplichte login op het LAN (#60) en voor de bulk-drafts (#61) tegen de productiebuild. | tests | ⏳ | |
+
+## Stand van de PR's die al openstaan
+
+Merge-volgorde per stapel staat in de PR-beschrijvingen; B0 bevat ze allemaal.
+
+| Stapel | PR's (basis eerst) | Wat | Status |
+|---|---|---|---|
+| Hardening en release | #37 → #38 → #39 → #47 → #49 | API-keys, audit log, rate limit, back-upcontrole, Beheer-pagina, release 1.0.0, monitoring, runbook | ✅ open |
+| Login | #37 → #35 → #60 | Gebruikersbeheer; login verplicht, ook op het LAN | ✅ open |
+| ClusterForge-snapshots | #37 → #44 (+ ClusterForge #191) | Agents leveren de app-pagina aan | ✅ open |
+| Importer en editor | #34 → #36 → #53 → #54 → #55 → #56 → #57 → #61 | App-herkenning, AI-voorstellen, live editor, paletten, voor/na, runbook, bulk-drafts | ✅ open |
+| Huisstijl | #41 → #48 → #52 → #58 | Huisstijl per app, NPM-hosts lezen, weghalen, e2e | ✅ open |
+| NPM-config per app | #51 → #59 | Vast NPM-blok per host, ontbrekende thema's melden | ✅ open |
+| Thema-controle | #40 → #42 → #43 → #46 | Single-page apps, geschiedenis, webhook, sneller | ✅ open |
+
+## Wat alleen Jonas kan doen
+
+- Mergen (B0 in één keer, of per stapel in de volgorde hierboven).
+- Op de server: `git -C /opt/cssthema checkout main && git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh`.
+- In GitHub › Settings › General de standaardbranch op `main` zetten.
+- Authentik: de blueprint van B5 importeren (of de stappen in docs/ops/authentik-login.md).
