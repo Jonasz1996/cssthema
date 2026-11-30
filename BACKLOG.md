@@ -39,7 +39,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R12-2 | Kleuren in dit thema: een kleur overal in één keer vervangen door een andere. | editor | ✅ | #230 |
 | R12-3 | Editor: "Dubbele selectors" via Ctrl+K: selectors die in meer dan één regel staan, klik springt erheen. | editor | ✅ | #231 |
 | R12-4 | Hosts: filter "zonder thema" (hosts met een lege lijst stijlen). | UX | ✅ | #232 |
-| R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ✅ | #PRNR |
+| R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ✅ | #233 |
 | R12-6 | Paletten: een palet dupliceren. | UX | ⏳ | |
 | R12-7 | Dashboard: "Laatst geopend" met de vijf thema's die je het laatst in de editor had. | UX | ⏳ | |
 | R12-8 | Editor: commentaar aan/uit voor de selectie ook in het commandopalet. | editor | ⏳ | |
