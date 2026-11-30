@@ -43,6 +43,9 @@ class Page:
     assets: tuple[str, ...]
     generator: str | None
     tokens: frozenset[str]
+    # Klassen/id's van het thema die als tekst in de scripts/stylesheets van de app staan (voor
+    # single-page apps, die hun HTML pas met JavaScript opbouwen). None: niet bekeken.
+    asset_tokens: frozenset[str] | None = None
 
     @property
     def fingerprint(self) -> str:
@@ -54,6 +57,7 @@ class Page:
             "assets": list(self.assets),
             "generator": self.generator,
             "tokens": sorted(self.tokens),
+            "asset_tokens": None if self.asset_tokens is None else sorted(self.asset_tokens),
         }
 
     @classmethod
@@ -64,7 +68,13 @@ class Page:
             tokens=frozenset(str(t) for t in raw.get("tokens", []))
             if isinstance(raw.get("tokens"), list)
             else frozenset(),
+            asset_tokens=frozenset(str(t) for t in raw["asset_tokens"])
+            if isinstance(raw.get("asset_tokens"), list)
+            else None,
         )
+
+    def with_asset_tokens(self, found: frozenset[str] | None) -> "Page":
+        return Page(self.assets, self.generator, self.tokens, found)
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,7 +171,12 @@ def theme_tokens(css: str) -> frozenset[str]:
 def compare(baseline: Page, current: Page, theme: frozenset[str]) -> Drift:
     """Vergelijk de huidige pagina met de basis, voor de klassen/id's van het thema."""
     relevant = theme & baseline.tokens
-    missing = sorted(relevant - current.tokens)
+    gone = relevant - current.tokens
+    if baseline.asset_tokens is not None and current.asset_tokens is not None:
+        in_bundles = theme & baseline.asset_tokens
+        relevant |= in_bundles
+        gone |= in_bundles - current.asset_tokens - current.tokens
+    missing = sorted(gone)
     changed = baseline.fingerprint != current.fingerprint
     if missing:
         status = DriftStatus.BROKEN
@@ -185,7 +200,7 @@ def first(current: Page, theme: frozenset[str]) -> Drift:
         status=DriftStatus.NEW,
         fingerprint=current.fingerprint,
         baseline_fingerprint=current.fingerprint,
-        checked_tokens=len(theme & current.tokens),
+        checked_tokens=len(theme & (current.tokens | (current.asset_tokens or frozenset()))),
         generator=current.generator,
         baseline_generator=current.generator,
     )
@@ -201,6 +216,29 @@ def next_baseline(baseline: Page | None, current: Page, drift: Drift) -> Page:
     if drift.status is DriftStatus.BROKEN and baseline is not None:
         return baseline
     return current
+
+
+_WORD_RE = re.compile(r"[\w-]+")
+
+
+def tokens_in_text(theme: Iterable[str], texts: Iterable[str]) -> frozenset[str]:
+    """Welke `.klasse`/`#id` van het thema als naam in de bundels van de app staan.
+
+    Een naam telt als hij er los staat (niet als deel van een langere naam): `btn` niet in
+    `btn-primary`. Gehashte namen (CSS-modules) vinden we zo niet; die vindt de app zelf ook
+    pas na een build, en wijzigen dan bij elke update.
+    """
+    wanted = {token[1:]: token for token in theme}
+    if not wanted:
+        return frozenset()
+    # Eén keer alle namen uit elke tekst halen en dan doorsnijden: ook met duizenden klassen
+    # (algemeen.css) en bundels van megabytes blijft dat lineair, anders dan één grote regex.
+    found: set[str] = set()
+    for text in texts:
+        found.update(wanted.keys() & set(_WORD_RE.findall(text)))
+        if len(found) == len(wanted):
+            break
+    return frozenset(wanted[name] for name in found)
 
 
 def summary_text(hostname: str, drift: dict[str, Any]) -> str:
@@ -222,4 +260,5 @@ __all__ = [
     "parse_page",
     "summary_text",
     "theme_tokens",
+    "tokens_in_text",
 ]

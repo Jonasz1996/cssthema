@@ -2187,6 +2187,26 @@ export interface components {
              */
             checked_at: string;
         };
+        /** HostDriftEvent */
+        HostDriftEvent: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Status
+             * @description `broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis.
+             * @enum {string}
+             */
+            status: "broken" | "updated" | "accepted";
+            /** Missing */
+            missing?: string[];
+            /** Generator */
+            generator?: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
         /**
          * HostDriftOverview
          * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
@@ -2203,6 +2223,11 @@ export interface components {
             checked: number;
             /** Check Finished At */
             check_finished_at: string | null;
+            /**
+             * History
+             * @description De laatste 50 meldingen, nieuwste eerst.
+             */
+            history?: components["schemas"]["HostDriftEvent"][];
         };
         /** HostHealth */
         HostHealth: {

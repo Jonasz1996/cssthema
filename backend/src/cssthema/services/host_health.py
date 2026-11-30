@@ -13,6 +13,7 @@ Drie bronnen, samen op de Hosts-pagina:
 """
 
 import asyncio
+import hashlib
 import inspect
 import json
 import time
@@ -54,7 +55,13 @@ CHECK_LOCK_KEY = "hosts:check:lock"
 # Thema-drift (breekt een app-update het thema?): per host de basispagina en de laatst geziene.
 DRIFT_BASELINE_KEY = "hosts:drift:baseline"
 DRIFT_LAST_KEY = "hosts:drift:last"
+# Geschiedenis van meldingen (nieuwste eerst), begrensd.
+DRIFT_HISTORY_KEY = "hosts:drift:history"
+DRIFT_HISTORY_MAX = 500
 WEBHOOK_TIMEOUT_S = 5.0
+# Bundels van de app (voor single-page apps): alleen van de host zelf, begrensd.
+MAX_BUNDLES = 15
+MAX_BUNDLE_BYTES = 4 * 1024 * 1024
 CHECK_LOCK_TTL_S = 600
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
@@ -247,6 +254,7 @@ async def run_check(
     fetch: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
     theme_css: Callable[[str], Awaitable[str]] | None = None,
     webhook_client: httpx.AsyncClient | None = None,
+    bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
     lock_held: bool = False,
 ) -> int:
     """Controleert de hosts van `check_hostnames`; geeft het aantal terug.
@@ -283,11 +291,13 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
-        results = per_app_check(results, {b.hostname: (b.styles, b.scripts) for b in bindings})
-        previous, _ = await check_results(redis)
-        themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
-        results = await apply_drift(redis, results, themes)
-        await notify(settings, previous, results, http=webhook_client)
+            results = per_app_check(results, {b.hostname: (b.styles, b.scripts) for b in bindings})
+            previous, _ = await check_results(redis)
+            themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
+            bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
+            results = await apply_drift(redis, results, themes, bundles)
+            await notify(settings, previous, results, http=webhook_client)
+            await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
         pipe.delete(CHECK_KEY)
         if results:
@@ -423,31 +433,6 @@ def _result(
 
 
 PAGE_FIELD = "_page"
-PER_APP_FIELD = "per_app"
-
-
-def per_app_check(
-    results: Iterable[tuple[str, dict[str, Any]]],
-    bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
-) -> list[tuple[str, dict[str, Any]]]:
-    """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
-
-    `bindings`: hostnaam → (thema's, scripts). De vingerafdruk in de pagina komt van het blok
-    dat je kopieerde; is de koppeling sindsdien veranderd, dan wordt het oordeel een
-    waarschuwing.
-    """
-    out: list[tuple[str, dict[str, Any]]] = []
-    for name, result in results:
-        found = result.get(PER_APP_FIELD)
-        binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
-        if found and binding is not None:
-            styles, scripts = (list(map(str, part)) for part in binding)
-            expected = per_app_fingerprint(styles, scripts)
-            if found != expected:
-                verdict = domain.per_app_outdated(str(found), expected)
-                result = {**result, "level": str(verdict.level), "detail": verdict.detail}
-        out.append((name, result))
-    return out
 
 
 # --- thema-drift: breekt een app-update het thema? ---------------------------------------------
@@ -480,9 +465,23 @@ async def apply_drift(
     redis: Redis,
     results: list[tuple[str, dict[str, Any]]],
     theme_css: Callable[[str], Awaitable[str]],
+    bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
-    """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij."""
+    """Vult per resultaat `drift` in (vergelijking met de basis) en werkt de basis bij.
+
+    `bundle_texts` geeft de scripts/stylesheets van de app; die halen we alleen op als de app
+    veranderde (of de basis ze nog niet had), anders nemen we over wat de basis vond.
+    """
     baselines = await _load_pages(redis, DRIFT_BASELINE_KEY)
+    # Veel hosts delen dezelfde bundel (`*`): de CSS één keer ontleden, buiten de event loop.
+    token_cache: dict[str, frozenset[str]] = {}
+
+    async def tokens_for(css: str) -> frozenset[str]:
+        key = hashlib.sha256(css.encode()).hexdigest()
+        if key not in token_cache:
+            token_cache[key] = await asyncio.to_thread(theme_drift.theme_tokens, css)
+        return token_cache[key]
+
     new_baselines: dict[str, str] = {}
     last: dict[str, str] = {}
     out: list[tuple[str, dict[str, Any]]] = []
@@ -493,11 +492,25 @@ async def apply_drift(
             continue
         page = theme_drift.Page.from_json(raw_page)
         try:
-            tokens = theme_drift.theme_tokens(await theme_css(name))
+            tokens = await tokens_for(await theme_css(name))
         except Exception as exc:
             log.warning("theme_drift_css_failed", hostname=name, error=repr(exc))
             tokens = frozenset()
         baseline = baselines.get(name)
+        if bundle_texts is not None and tokens:
+            if (
+                baseline is not None
+                and baseline.asset_tokens is not None
+                and baseline.fingerprint == page.fingerprint
+            ):
+                page = page.with_asset_tokens(baseline.asset_tokens)
+            else:
+                try:
+                    texts = await bundle_texts(name, page)
+                    found = await asyncio.to_thread(theme_drift.tokens_in_text, tokens, texts)
+                    page = page.with_asset_tokens(found)
+                except Exception as exc:
+                    log.warning("theme_drift_bundles_failed", hostname=name, error=repr(exc))
         drift = (
             theme_drift.compare(baseline, page, tokens)
             if baseline is not None
@@ -513,6 +526,34 @@ async def apply_drift(
         pipe.hset(DRIFT_LAST_KEY, mapping=last)
         await pipe.execute()
     return out
+
+
+async def fetch_bundles(
+    http: httpx.AsyncClient, hostname: str, page: theme_drift.Page
+) -> list[str]:
+    """De scripts/stylesheets van de app op `hostname` (alleen die host, begrensd)."""
+    base = f"https://{hostname}/"
+    texts: list[str] = []
+    for asset in page.assets[:MAX_BUNDLES]:
+        url = urljoin(base, asset)
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or (parts.hostname or "").lower() != hostname:
+            continue
+        try:
+            async with http.stream("GET", url, headers={"Accept": "*/*"}) as response:
+                if response.status_code != 200:
+                    continue
+                chunks: list[bytes] = []
+                size = 0
+                async for chunk in response.aiter_bytes():
+                    chunks.append(chunk)
+                    size += len(chunk)
+                    if size >= MAX_BUNDLE_BYTES:
+                        break
+                texts.append(b"".join(chunks).decode("utf-8", errors="replace"))
+        except httpx.HTTPError:
+            continue
+    return texts
 
 
 async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> list[str]:
@@ -544,6 +585,7 @@ async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> 
         accepted.append(name)
     if accepted:
         await pipe.execute()
+        await record_history(redis, [(name, {"status": "accepted"}) for name in accepted])
     return accepted
 
 
@@ -628,3 +670,71 @@ async def run_check_if_due(
         if age is not None and age.total_seconds() < interval * 60 - 60:
             return 0
     return await run_check(sessionmaker, redis, settings)
+
+
+async def record_history(redis: Redis, events: list[tuple[str, dict[str, Any]]]) -> None:
+    """Zet meldingen (`broken`, `updated`, `accepted`) vooraan in de geschiedenis."""
+    if not events:
+        return
+    at = datetime.now(UTC).isoformat()
+    entries = [
+        json.dumps(
+            {
+                "hostname": name,
+                "status": drift.get("status"),
+                "missing": list(drift.get("missing", []))[: theme_drift.MAX_REPORTED],
+                "generator": drift.get("generator"),
+                "at": at,
+            }
+        )
+        for name, drift in events
+    ]
+    try:
+        pipe = redis.pipeline(transaction=True)
+        pipe.lpush(DRIFT_HISTORY_KEY, *reversed(entries))
+        pipe.ltrim(DRIFT_HISTORY_KEY, 0, DRIFT_HISTORY_MAX - 1)
+        await pipe.execute()
+    except Exception as exc:
+        log.warning("theme_drift_history_failed", error=repr(exc))
+
+
+async def history(redis: Redis, limit: int = 50) -> list[dict[str, Any]]:
+    try:
+        raw = await _r(redis.lrange(DRIFT_HISTORY_KEY, 0, max(limit, 1) - 1))
+    except Exception as exc:
+        log.warning("theme_drift_history_read_failed", error=repr(exc))
+        return []
+    out = []
+    for value in raw:
+        try:
+            out.append(json.loads(value))
+        except ValueError:
+            continue
+    return out
+
+
+PER_APP_FIELD = "per_app"
+
+
+def per_app_check(
+    results: Iterable[tuple[str, dict[str, Any]]],
+    bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
+
+    `bindings`: hostnaam → (thema's, scripts). De vingerafdruk in de pagina komt van het blok
+    dat je kopieerde; is de koppeling sindsdien veranderd, dan wordt het oordeel een
+    waarschuwing.
+    """
+    out: list[tuple[str, dict[str, Any]]] = []
+    for name, result in results:
+        found = result.get(PER_APP_FIELD)
+        binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
+        if found and binding is not None:
+            styles, scripts = (list(map(str, part)) for part in binding)
+            expected = per_app_fingerprint(styles, scripts)
+            if found != expected:
+                verdict = domain.per_app_outdated(str(found), expected)
+                result = {**result, "level": str(verdict.level), "detail": verdict.detail}
+        out.append((name, result))
+    return out

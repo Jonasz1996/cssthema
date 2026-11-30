@@ -270,5 +270,8 @@
   "huisstijlRemoved_one": "House style removed from 1 host.",
   "huisstijlRemoved_other": "House style removed from {count} hosts.",
   "npmConfigMissingTitle": "Not everything is on the server",
-  "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}"
+  "npmConfigMissing": "These links return 404 until you publish them or remove them from the binding: {list}",
+  "driftBrokenSummary_one": "{count} theme broken by an app update: {names}",
+  "driftBrokenSummary_other": "{count} themes broken by an app update: {names}",
+  "driftAcceptAll": "Accept all as new baseline"
 }

@@ -671,6 +671,8 @@ describe("HostsPage", () => {
       challenge_token: "ch",
       code: "123456",
     });
+  });
+
   it("toont het vaste NPM-blok per host en wisselt van variant", async () => {
     const seen: string[] = [];
     const api = server().on("GET", "/api/v1/hosts/npm-config", ({ url }) => {
