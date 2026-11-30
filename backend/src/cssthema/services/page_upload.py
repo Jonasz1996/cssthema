@@ -30,7 +30,7 @@ from cssthema.db.models.enums import PageKind, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
 from cssthema.schemas import captures as schemas
-from cssthema.services import audit, storage
+from cssthema.services import audit, snapshot_analysis, storage
 from cssthema.services.capture_import import (
     MAX_ENTRIES,
     MAX_FILE_BYTES,
@@ -207,6 +207,10 @@ class _Files:
     def css(self, path: str) -> str:
         return _decode(self.files[path])
 
+    def dirname(self, path: str) -> str:
+        """Map van een bestand: basis voor de relatieve URL's erin."""
+        return posixpath.dirname(path)
+
 
 def _css_urls(css: str, base_dir: str, files: _Files) -> str:
     def replace(match: re.Match[str]) -> str:
@@ -224,7 +228,7 @@ def _expand_css(css: str, base_dir: str, files: _Files, depth: int = 0) -> str:
         path = files.resolve(base_dir, match.group(1))
         if path is None or depth >= MAX_IMPORT_DEPTH:
             return match.group(0)
-        inner = _expand_css(files.css(path), posixpath.dirname(path), files, depth + 1)
+        inner = _expand_css(files.css(path), files.dirname(path), files, depth + 1)
         media = match.group(2).strip()
         return f"@media {media} {{\n{inner}\n}}" if media else inner
 
@@ -274,7 +278,7 @@ def _rewrite_html(
             if href and not href.startswith("data:"):
                 missing.append(href[:500])
             return ""
-        css = _expand_css(files.css(path), posixpath.dirname(path), files)
+        css = _expand_css(files.css(path), files.dirname(path), files)
         name = f"{hashlib.sha256(css.encode('utf-8')).hexdigest()[:16]}.css"
         sheets.setdefault(name, css)
         media = attrs.get("media")
@@ -383,9 +387,36 @@ async def import_page(
             "(bv. portainer.jbogaert.be)."
         )
     name = page_name(page) if page and page.strip() else page_name(html_path)
+    return await store_page(
+        ctx,
+        html=html,
+        base_dir=posixpath.dirname(html_path),
+        found=_Files(files),
+        host=host,
+        name=name,
+        filename=filename,
+        source_url=source_url,
+        origin=SnapshotOrigin.UPLOAD,
+        bron="html-upload",
+    )
 
-    found = _Files(files)
-    html, sheets, missing = _rewrite_html(html, posixpath.dirname(html_path), found)
+
+async def store_page(
+    ctx: ServiceContext,
+    *,
+    html: str,
+    base_dir: str,
+    found: _Files,
+    host: str,
+    name: str,
+    filename: str,
+    source_url: str | None,
+    origin: SnapshotOrigin,
+    bron: str,
+    extra_info: dict[str, object] | None = None,
+) -> schemas.PageUploadResult:
+    """Herschrijft de pagina (CSS en afbeeldingen erin, scripts eruit) en slaat de snapshot op."""
+    html, sheets, missing = _rewrite_html(html, base_dir, found)
     html = _text(html)
     encoded = html.encode("utf-8")
     title_match = _TITLE_RE.search(html)
@@ -433,7 +464,7 @@ async def import_page(
         snapshot.url = (url or f"https://{host}/")[:2048]
         snapshot.final_url = url[:2048] if url else None
         snapshot.http_status = None
-        snapshot.origin = SnapshotOrigin.UPLOAD
+        snapshot.origin = origin
         snapshot.document_asset_id = document.id
         snapshot.html_sha256 = document.sha256
         snapshot.title = title or None
@@ -454,14 +485,17 @@ async def import_page(
             "csp_fouten": 0,
             "ontbrekende_css": _clean(missing[:50]),
             "bestand": filename,
-            "bron": "html-upload",
+            "bron": bron,
+            **(extra_info or {}),
         }
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
-        await ctx.session.flush()
+        await snapshot_analysis.analyse_and_store(
+            ctx.session, snapshot, html, [css for _, css in sheets]
+        )
         audit.record(
             ctx,
-            "page.upload",
+            "page.upload" if origin == SnapshotOrigin.UPLOAD else "page.url_import",
             entity_type="service",
             entity_id=service.id,
             changes={"file": filename, "page": name, "stylesheets": len(stylesheets)},
