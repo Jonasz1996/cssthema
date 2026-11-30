@@ -387,3 +387,23 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     assert again.json() == {"snapshots": 0, "services": 0}
     too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
     assert too_short.status_code == 422
+
+
+async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cssthema.services import page_upload
+
+    monkeypatch.setattr(page_upload, "MAX_AGENT_PAGES", 3)
+    name = host()
+    for page in ("start", "login", "instellingen"):
+        await push(api, name, agent_zip(), page=page)
+    # Een bestaande pagina bijwerken (ook met een vorige versie) blijft mogen.
+    await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": name, "page": "vierde"},
+    )
+    assert response.status_code == 409, response.text
+    assert "3 pagina's" in response.json()["detail"]
+    # Een andere host heeft zijn eigen grens.
+    await push(api, host(), agent_zip(), page="vierde")
