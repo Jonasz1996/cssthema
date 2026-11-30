@@ -16,10 +16,13 @@ import {
 describe("parseFilters / writeFilters", () => {
   it("leest de URL en valt terug op standaardwaarden", () => {
     expect(parseFilters(new URLSearchParams(""))).toEqual(EMPTY_FILTERS);
-    expect(parseFilters(new URLSearchParams("q=nord&status=live&palette=p1&sort=name"))).toEqual({
+    expect(
+      parseFilters(new URLSearchParams("q=nord&status=live&palette=p1&tag=%23media&sort=name")),
+    ).toEqual({
       q: "nord",
       status: "live",
       palette: "p1",
+      tag: "media",
       sort: "name",
     });
     expect(parseFilters(new URLSearchParams("status=bogus&sort=hack"))).toEqual(EMPTY_FILTERS);
@@ -42,6 +45,7 @@ describe("parseFilters / writeFilters", () => {
       q: "dra cula",
       status: "deleted",
       palette: "p",
+      tag: "media",
       sort: "-created_at",
     } as const;
     expect(parseFilters(writeFilters(new URLSearchParams(), filters))).toEqual(filters);
@@ -54,9 +58,12 @@ describe("toApiFilters", () => {
   });
 
   it("vertaalt zoeken, palet en status naar de API", () => {
-    expect(toApiFilters({ q: "  nord ", status: "live", palette: "p1", sort: "name" })).toEqual({
+    expect(
+      toApiFilters({ q: "  nord ", status: "live", palette: "p1", tag: "media", sort: "name" }),
+    ).toEqual({
       q: "nord",
       palette_id: "p1",
+      tag: "media",
       status: "published",
       sort: "name",
       limit: PAGE_SIZE,
