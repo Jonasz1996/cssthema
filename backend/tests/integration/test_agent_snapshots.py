@@ -165,3 +165,32 @@ async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
         data={"hostname": host()},
     )
     assert big.status_code == 413
+
+
+async def test_changed_page_keeps_the_previous_version(api: Api) -> None:
+    name = host()
+    first = await push(api, name, agent_zip())
+    await push(api, name, agent_zip(".kaart{color:blue}"), app_version="2.13.0")
+
+    services = (await api.client.get("/api/v1/services")).json()
+    service = next(s for s in services if s["hostname"] == name)
+    pages = {s["page"]: s for s in service["snapshots"]}
+    assert set(pages) == {"start", "start-vorige"}
+    assert pages["start"]["id"] == first["snapshot_id"]
+    assert service["snapshots"][0]["page"] == "start"
+    previous = pages["start-vorige"]
+    assert previous["agent"]["app_version"] == "2.12.3"
+    old = (await api.client.get(f"/api/v1/snapshots/{previous['id']}/document")).json()
+    new = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/document")).json()
+    assert old["stylesheets"] == [".kaart{color:red}"]
+    assert new["stylesheets"] == [".kaart{color:blue}"]
+
+    # Nog een update: er blijft één vorige versie, nu die van 2.13.0.
+    await push(api, name, agent_zip(".kaart{color:green}"), app_version="2.14.0")
+    services = (await api.client.get("/api/v1/services")).json()
+    service = next(s for s in services if s["hostname"] == name)
+    pages = {s["page"]: s for s in service["snapshots"]}
+    assert len(service["snapshots"]) == 2
+    assert pages["start-vorige"]["agent"]["app_version"] == "2.13.0"
+    old = (await api.client.get(f"/api/v1/snapshots/{previous['id']}/document")).json()
+    assert old["stylesheets"] == [".kaart{color:blue}"]

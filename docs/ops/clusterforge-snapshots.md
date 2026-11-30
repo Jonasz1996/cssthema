@@ -27,6 +27,13 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
   `snapshots:push` krijgt op elk ander endpoint 403 `forbidden_scope`.
 - Elke aanlevering staat in de audit-log als `page.agent`.
 
+## Vorige versie
+
+Verandert de pagina (bv. na een app-update), dan bewaart cssthema de vorige
+versie als pagina `<pagina>-vorige` (zoals `start-vorige`) bij dezelfde dienst.
+Kies die in de editor als bron van de preview om voor en na te vergelijken. Er
+is hoogstens één vorige versie per pagina; de volgende wijziging vervangt hem.
+
 ## Instellen (eenmalig)
 
 1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope

@@ -25,7 +25,9 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
-from cssthema.db.models import Asset, DomSnapshot
+from sqlalchemy import delete, insert, literal, select
+
+from cssthema.db.models import Asset, DomSnapshot, Service, SnapshotSelector
 from cssthema.db.models.enums import PageKind, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
@@ -153,6 +155,49 @@ def normalise_hostname(value: str) -> str | None:
     if not value:
         return None
     return _hostname_from(value if "://" in value else f"https://{value}")
+
+
+PREVIOUS_SUFFIX = "-vorige"
+_SNAPSHOT_COPY = tuple(
+    column.key for column in DomSnapshot.__table__.columns if column.key not in {"id", "service_id"}
+)
+
+
+async def _keep_previous(
+    ctx: ServiceContext, service: Service, name: str, current: DomSnapshot
+) -> None:
+    """Bewaart de huidige agent-snapshot als `<pagina>-vorige` voor hij overschreven wordt.
+
+    Zo vergelijk je in de editor de pagina van voor en na een app-update. Er is hoogstens één
+    vorige versie per pagina; de snapshot zelf houdt zijn id (de editor en ClusterForge verwijzen
+    ernaar).
+    """
+    previous_name = f"{name[: 60 - len(PREVIOUS_SUFFIX)]}{PREVIOUS_SUFFIX}"
+    previous = await _previous_snapshot(ctx, service, previous_name)
+    if previous is None:
+        previous = DomSnapshot(service_id=service.id)
+        ctx.session.add(previous)
+    for key in _SNAPSHOT_COPY:
+        setattr(previous, key, getattr(current, key))
+    previous.page_kind = PageKind.CUSTOM
+    previous.capture_info = {
+        **(current.capture_info or {}),
+        "pagina": previous_name,
+        "vorige_van": name,
+    }
+    await ctx.session.flush()
+    await ctx.session.execute(
+        delete(SnapshotSelector).where(SnapshotSelector.snapshot_id == previous.id)
+    )
+    table = SnapshotSelector.__table__
+    columns = [c for c in table.columns if c.key != "snapshot_id"]
+    snapshot_id = literal(previous.id, table.c.snapshot_id.type)
+    await ctx.session.execute(
+        insert(SnapshotSelector).from_select(
+            ["snapshot_id", *(c.key for c in columns)],
+            select(snapshot_id, *columns).where(SnapshotSelector.snapshot_id == current.id),
+        )
+    )
 
 
 def page_name(value: str) -> str:
@@ -504,6 +549,13 @@ async def store_page(
                 detected_url=source_url,
                 unchanged=True,
             )
+        if (
+            agent is not None
+            and snapshot is not None
+            and snapshot.document_asset_id is not None
+            and (snapshot.capture_info or {}).get("bron") == AGENT_SOURCE
+        ):
+            await _keep_previous(ctx, service, name, snapshot)
         if snapshot is None:
             snapshot = DomSnapshot(service_id=service.id)
             ctx.session.add(snapshot)
