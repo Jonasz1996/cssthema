@@ -194,5 +194,7 @@
   "tagFilter": "Tag #{tag}",
   "tagFilterClear": "Remove tag filter #{tag}",
   "actionCopyLink": "Copy <link> tag",
-  "linkCopied": "<link> tag copied. Paste it in the app's <head>."
+  "linkCopied": "<link> tag copied. Paste it in the app's <head>.",
+  "csv": "CSV ({count})",
+  "csvHint": "The loaded list (with search and filters) as CSV, to open in a spreadsheet. Scroll down first to load more themes."
 }

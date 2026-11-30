@@ -8,7 +8,6 @@ import {
   useHosts,
   useUpdateHost,
 } from "@/api/queries/hosts";
-import { saveBlob } from "@/api/client";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
   Button,
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
+import { downloadCsv } from "@/lib/csv";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BulkHostsDialog } from "./components/BulkHostsDialog";
@@ -526,11 +526,9 @@ export function HostsPage() {
               variant="mini"
               title={t("hosts.csvHint")}
               onClick={() =>
-                saveBlob(
-                  new Blob(["\uFEFF" + hostsToCsv(visible, (name) => healthByHost.get(name))], {
-                    type: "text/csv;charset=utf-8",
-                  }),
-                  `cssthema-hosts-${new Date().toISOString().slice(0, 10)}.csv`,
+                downloadCsv(
+                  "cssthema-hosts",
+                  hostsToCsv(visible, (name) => healthByHost.get(name)),
                 )
               }
             >

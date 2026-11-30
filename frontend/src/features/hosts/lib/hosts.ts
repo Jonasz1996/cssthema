@@ -1,3 +1,4 @@
+import { toCsv } from "@/lib/csv";
 import { fieldErrorsOf, isApiError } from "@/api/client";
 import { DEFAULT_HOST } from "@/api/queries/hosts";
 import type {
@@ -284,13 +285,6 @@ export function withColorVariant(
   return [...rest.slice(0, at), `alg-var-${variant}`, ...rest.slice(at)];
 }
 
-/** Eén CSV-veld: tussen aanhalingstekens als het een scheidingsteken, aanhalingsteken of regeleinde bevat. */
-function csvField(value: string): string {
-  // Een veld dat met = + - @ begint, kan een spreadsheet als formule uitvoeren: zet er ' voor.
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
-  return /[";\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
 /**
  * De hostlijst als CSV (`;` als scheidingsteken, zoals Excel in België het verwacht), één regel per
  * host in de volgorde van `hosts`. Thema's en scripts staan met spaties gescheiden in één kolom.
@@ -312,5 +306,5 @@ export function hostsToCsv(
       health?.last_seen ?? "",
     ];
   });
-  return [header, ...rows].map((row) => row.map(csvField).join(";")).join("\r\n") + "\r\n";
+  return toCsv(header, rows);
 }

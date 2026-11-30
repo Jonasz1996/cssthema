@@ -194,5 +194,7 @@
   "tagFilter": "Tag #{tag}",
   "tagFilterClear": "Filter op tag #{tag} weghalen",
   "actionCopyLink": "<link>-tag kopiëren",
-  "linkCopied": "<link>-tag gekopieerd. Plak die in de <head> van de app."
+  "linkCopied": "<link>-tag gekopieerd. Plak die in de <head> van de app.",
+  "csv": "CSV ({count})",
+  "csvHint": "De geladen lijst (met zoekterm en filters) als CSV, om te openen in een spreadsheet. Scrol eerst naar onder om meer thema's te laden."
 }
