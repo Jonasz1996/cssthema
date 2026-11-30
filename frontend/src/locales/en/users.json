@@ -28,5 +28,7 @@
   "searchPlaceholder": "Search by name or e-mail…",
   "roleFilter": "Filter by role",
   "allRoles": "All roles",
-  "noMatch": "No users match the search or role."
+  "noMatch": "No users match the search or role.",
+  "csv": "CSV ({count})",
+  "csvHint": "The list as shown (with search and role) as CSV."
 }
