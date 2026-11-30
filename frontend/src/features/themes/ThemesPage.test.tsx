@@ -1,7 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
-import { makePalette, makeTheme, makeVersionSummary, testId } from "@/api/testing/fixtures";
+import {
+  makePalette,
+  makeServiceSummary,
+  makeSnapshotSummary,
+  makeTheme,
+  makeVersionSummary,
+  testId,
+} from "@/api/testing/fixtures";
 import { setLocale } from "@/lib/i18n";
 import { fx } from "@/lib/fx";
 import { ThemesPage } from "./ThemesPage";
@@ -55,6 +62,34 @@ function server() {
 }
 
 describe("ThemesPage", () => {
+  it("toont voor/na-screenshots van de gekoppelde dienst (D5)", async () => {
+    const service = makeServiceSummary({
+      id: testId(50),
+      hostname: "proxmox.example",
+      snapshots: [
+        makeSnapshotSummary({
+          screenshots: { origineel: "/shots/voor.png", met_thema: "/shots/na.png" },
+        }),
+      ],
+    });
+    const items = themes().map((theme, index) =>
+      index === 0 ? { ...theme, service_id: service.id } : theme,
+    );
+    renderPage(<ThemesPage />, {
+      path: "/themes",
+      server: server()
+        .on("GET", "/api/v1/themes", () => page(items))
+        .on("GET", "/api/v1/services", () => json([service])),
+    });
+    const before = await screen.findByAltText("Screenshot voor van proxmox.example");
+    expect(before).toHaveAttribute("src", "/shots/voor.png");
+    expect(screen.getByAltText("Screenshot na van proxmox.example")).toHaveAttribute(
+      "src",
+      "/shots/na.png",
+    );
+    expect(card("grafana").querySelector("[data-theme-shots]")).toBeNull();
+  });
+
   it("toont een kaart per thema met status, palet en acties", async () => {
     const { server: api } = renderPage(<ThemesPage />, { path: "/themes", server: server() });
     await screen.findByRole("heading", { name: "Proxmox" });
@@ -466,5 +501,94 @@ describe("Nieuw thema", () => {
       .callsTo("GET", "/api/v1/themes")
       .find((call) => call.url.searchParams.get("sort") === "name");
     expect(listCall?.url.searchParams.get("limit")).toBe("200");
+  });
+});
+
+describe("ThemesPage: drafts in bulk", () => {
+  function bulkItem(id: string, slug: string, name: string, outcome: string, reason?: string) {
+    return { theme_id: id, slug, name, outcome, reason: reason ?? null, lock_version: 4 };
+  }
+
+  function bulkServer() {
+    return server().on("POST", "/api/v1/themes/bulk-drafts", ({ body }) => {
+      const request = body as { action: string; dry_run: boolean };
+      if (request.dry_run) {
+        return json({
+          action: request.action,
+          dry_run: true,
+          total: 2,
+          ready: 1,
+          done: 0,
+          skipped: 1,
+          failed: 0,
+          items: [
+            bulkItem(testId(2), "grafana", "Grafana", "ready"),
+            bulkItem(testId(3), "jellyfin", "Jellyfin", "skipped", "Nog nooit gepubliceerd."),
+          ],
+        });
+      }
+      return json({
+        action: request.action,
+        dry_run: false,
+        total: 1,
+        ready: 0,
+        done: 1,
+        skipped: 0,
+        failed: 0,
+        items: [{ ...bulkItem(testId(2), "grafana", "Grafana", "published"), version_number: 4 }],
+      });
+    });
+  }
+
+  it("toont eerst een droge run en publiceert pas na bevestiging", async () => {
+    const api = bulkServer();
+    renderPage(<ThemesPage />, { path: "/themes", server: api });
+    await screen.findByRole("heading", { name: "Proxmox" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Drafts in bulk" }));
+    expect(await screen.findByTestId("bulk-summary")).toHaveTextContent(
+      "1 thema wordt gepubliceerd.",
+    );
+    expect(screen.getByText("1 thema wordt overgeslagen")).toBeInTheDocument();
+    const dry = api.callsTo("POST", "/api/v1/themes/bulk-drafts");
+    expect(dry).toHaveLength(1);
+    expect(dry[0]?.body).toEqual({ action: "publish", themes: null, dry_run: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "⬆ 1 thema publiceren" }));
+    await screen.findByTestId("bulk-result");
+    const real = api.callsTo("POST", "/api/v1/themes/bulk-drafts").at(-1);
+    expect(real?.body).toEqual({
+      action: "publish",
+      dry_run: false,
+      themes: [{ id: testId(2), lock_version: 4 }],
+    });
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({ tone: "ok", text: "1 thema gepubliceerd" }),
+    );
+  });
+
+  it("opruimen van een selectie stuurt de geselecteerde thema's mee", async () => {
+    const api = bulkServer();
+    renderPage(<ThemesPage />, { path: "/themes", server: api });
+    await screen.findByRole("heading", { name: "Proxmox" });
+
+    fireEvent.click(screen.getByRole("button", { name: "☑ Selecteren" }));
+    fireEvent.click(screen.getByRole("button", { name: "Alle zichtbare drafts" }));
+    expect(screen.getByText("1 geselecteerd")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Grafana selecteren" })).toBeChecked();
+
+    fireEvent.click(screen.getByRole("button", { name: "🧹 Bulk-actie op selectie" }));
+    await screen.findByTestId("bulk-summary");
+    fireEvent.click(screen.getByRole("radio", { name: "🧹 Opruimen" }));
+    await waitFor(() =>
+      expect(api.callsTo("POST", "/api/v1/themes/bulk-drafts").at(-1)?.body).toEqual({
+        action: "discard",
+        themes: [{ id: testId(2), lock_version: 1 }],
+        dry_run: true,
+      }),
+    );
+    expect(await screen.findByTestId("bulk-summary")).toHaveTextContent(
+      "Van 1 thema wordt de draft opgeruimd.",
+    );
   });
 });

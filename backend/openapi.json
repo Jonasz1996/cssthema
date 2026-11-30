@@ -920,6 +920,58 @@
         }
       }
     },
+    "/api/v1/themes/bulk-drafts": {
+      "post": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "Drafts in bulk publiceren of opruimen (standaard een droge run)",
+        "description": "Per thema: `publish` maakt van de draft een live versie (met lint), `discard` zet de\ndraft en het palet terug naar de live versie. Elk thema is een eigen transactie; wat niet\nkan (lint-fouten, nooit gepubliceerd, intussen gewijzigd) staat met een reden in `items`.\nZonder `dry_run: false` verandert er niets.",
+        "operationId": "themes_bulk_drafts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDraftResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}": {
       "get": {
         "tags": [
@@ -1665,6 +1717,89 @@
         }
       }
     },
+    "/api/v1/themes/{theme_id}/ai-voorstel": {
+      "post": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "CSS-voorstel van Claude voor de app op een snapshot (slaat niets op)",
+        "operationId": "themes_ai_proposal",
+        "parameters": [
+          {
+            "name": "theme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Theme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProposal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thema niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/{theme_id}/lint": {
       "post": {
         "tags": [
@@ -2361,6 +2496,75 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Palet maken of dupliceren (`from_palette_id`)",
+        "operationId": "palettes_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaletteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Palette"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/palettes/{palette_id}": {
@@ -2419,6 +2623,151 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Naam of tokens van een eigen palet wijzigen",
+        "operationId": "palettes_update",
+        "parameters": [
+          {
+            "name": "palette_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Palette Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaletteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Palette"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Eigen palet verwijderen (niet als een thema het gebruikt)",
+        "operationId": "palettes_delete",
+        "parameters": [
+          {
+            "name": "palette_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Palette Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4876,6 +5225,69 @@
         "title": "AgentSource",
         "description": "Waar een snapshot van een agent (ClusterForge) vandaan kwam."
       },
+      "AiProposal": {
+        "properties": {
+          "css": {
+            "type": "string",
+            "title": "Css"
+          },
+          "uitleg": {
+            "type": "string",
+            "title": "Uitleg"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "css",
+          "uitleg",
+          "model"
+        ],
+        "title": "AiProposal"
+      },
+      "AiProposalRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "huisstijl",
+              "nord",
+              "dracula",
+              "catppuccin",
+              "gruvbox",
+              "solarized",
+              "glassmorphism"
+            ],
+            "title": "Style",
+            "default": "huisstijl"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "AiProposalRequest"
+      },
       "AnalysisComponent": {
         "properties": {
           "name": {
@@ -5142,6 +5554,49 @@
         ],
         "title": "ApiKeyScope",
         "description": "Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes."
+      },
+      "AppDetection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "proxmox, pbs, opnsense, authentik, nextcloud, …"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Hoe zeker: punten van de herkenning (minstens 3)."
+          },
+          "pitfalls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pitfalls",
+            "description": "Bekende valkuilen bij een thema voor deze app."
+          },
+          "root_selectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Root Selectors",
+            "description": "Goede startpunten voor selectors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "score",
+          "pitfalls",
+          "root_selectors"
+        ],
+        "title": "AppDetection"
       },
       "AuditEntry": {
         "properties": {
@@ -5586,6 +6041,214 @@
           "file"
         ],
         "title": "Body_themes_import"
+      },
+      "BulkDraftItem": {
+        "properties": {
+          "theme_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Theme Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "published",
+              "discarded",
+              "skipped",
+              "failed"
+            ],
+            "title": "Outcome",
+            "description": "`ready` (droge run: zou gebeuren), `published`, `discarded`, `skipped` (niets te doen of intussen gewijzigd) of `failed` (bv. lint-fouten)."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "lock_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Version",
+            "description": "Huidige lock_version (na de actie), voor een volgende stap."
+          },
+          "version_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Number",
+            "description": "Nieuwe versie bij publiceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "theme_id",
+          "slug",
+          "name",
+          "outcome"
+        ],
+        "title": "BulkDraftItem"
+      },
+      "BulkDraftRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "discard"
+            ],
+            "title": "Action",
+            "description": "`publish`: de draft wordt een nieuwe live versie. `discard`: de draft gaat terug naar de live versie (inclusief palet); er wordt niets gepubliceerd."
+          },
+          "themes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkDraftTarget"
+                },
+                "type": "array",
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Themes",
+            "description": "Welke thema's. Leeg (null) = alle actieve thema's met een gewijzigde draft."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "Alleen tonen wat er zou gebeuren (voor de bevestiging); standaard aan.",
+            "default": true
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Versiebericht bij publiceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "BulkDraftRequest"
+      },
+      "BulkDraftResult": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "discard"
+            ],
+            "title": "Action"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "ready": {
+            "type": "integer",
+            "title": "Ready"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulkDraftItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "dry_run",
+          "total",
+          "ready",
+          "done",
+          "skipped",
+          "failed",
+          "items"
+        ],
+        "title": "BulkDraftResult"
+      },
+      "BulkDraftTarget": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "lock_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Version",
+            "description": "lock_version die je in de bevestiging zag; wijkt het thema intussen af, dan wordt het overgeslagen. Leeg = de huidige draft, wat die ook is."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "BulkDraftTarget"
       },
       "CaptureImportResult": {
         "properties": {
@@ -7645,6 +8308,11 @@
           "css_max_bytes": {
             "type": "integer",
             "title": "Css Max Bytes"
+          },
+          "ai_enabled": {
+            "type": "boolean",
+            "title": "Ai Enabled",
+            "default": false
           }
         },
         "type": "object",
@@ -7966,6 +8634,95 @@
           "created_at"
         ],
         "title": "Palette"
+      },
+      "PaletteCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Leeg: uit de naam."
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens",
+            "description": "Leeg met `from_palette_id`: de tokens van dat palet."
+          },
+          "from_palette_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Palette Id",
+            "description": "Dupliceren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "PaletteCreate"
+      },
+      "PaletteUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          }
+        },
+        "type": "object",
+        "title": "PaletteUpdate"
       },
       "PasswordChange": {
         "properties": {
@@ -8394,6 +9151,17 @@
             "type": "string",
             "title": "Hostname"
           },
+          "app": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppDetection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Herkende app (fase 2.8), of null."
+          },
           "frameworks": {
             "items": {
               "type": "string"
@@ -8457,6 +9225,7 @@
         "required": [
           "id",
           "hostname",
+          "app",
           "frameworks",
           "class_count",
           "id_count",
@@ -8580,6 +9349,18 @@
             },
             "type": "array",
             "title": "Frameworks"
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App",
+            "description": "Herkende app (sleutel), of null."
           },
           "class_count": {
             "type": "integer",

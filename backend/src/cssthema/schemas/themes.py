@@ -296,3 +296,98 @@ class LocalImportResult(BaseModel):
 ImportConflict = Literal["rename", "new_version", "fail"]
 ExportFormat = Literal["css", "bundle"]
 SortOrder = Literal["-updated_at", "name", "-created_at"]
+
+
+class AiProposalRequest(BaseModel):
+    snapshot_id: uuid.UUID
+    style: Literal[
+        "huisstijl", "nord", "dracula", "catppuccin", "gruvbox", "solarized", "glassmorphism"
+    ] = "huisstijl"
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class AiProposal(BaseModel):
+    css: str
+    uitleg: str
+    model: str
+
+
+# --- drafts in bulk publiceren of opruimen ------------------------------------------------
+
+MAX_BULK_THEMES = 1000
+
+BulkDraftAction = Literal["publish", "discard"]
+BulkDraftOutcome = Literal["ready", "published", "discarded", "skipped", "failed"]
+
+
+class BulkDraftTarget(BaseModel):
+    id: uuid.UUID
+    lock_version: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_INT4,
+        description=(
+            "lock_version die je in de bevestiging zag; wijkt het thema intussen af, dan wordt "
+            "het overgeslagen. Leeg = de huidige draft, wat die ook is."
+        ),
+    )
+
+
+class BulkDraftRequest(BaseModel):
+    action: BulkDraftAction = Field(
+        description=(
+            "`publish`: de draft wordt een nieuwe live versie. `discard`: de draft gaat terug "
+            "naar de live versie (inclusief palet); er wordt niets gepubliceerd."
+        )
+    )
+    themes: list[BulkDraftTarget] | None = Field(
+        default=None,
+        max_length=MAX_BULK_THEMES,
+        description="Welke thema's. Leeg (null) = alle actieve thema's met een gewijzigde draft.",
+    )
+    dry_run: bool = Field(
+        default=True,
+        description="Alleen tonen wat er zou gebeuren (voor de bevestiging); standaard aan.",
+    )
+    message: Message | None = Field(default=None, description="Versiebericht bij publiceren.")
+
+    @field_validator("themes")
+    @classmethod
+    def _unique(cls, value: list[BulkDraftTarget] | None) -> list[BulkDraftTarget] | None:
+        if value is None:
+            return None
+        seen: set[uuid.UUID] = set()
+        unique: list[BulkDraftTarget] = []
+        for target in value:
+            if target.id not in seen:
+                seen.add(target.id)
+                unique.append(target)
+        return unique
+
+
+class BulkDraftItem(BaseModel):
+    theme_id: uuid.UUID
+    slug: str
+    name: str
+    outcome: BulkDraftOutcome = Field(
+        description=(
+            "`ready` (droge run: zou gebeuren), `published`, `discarded`, `skipped` (niets te "
+            "doen of intussen gewijzigd) of `failed` (bv. lint-fouten)."
+        )
+    )
+    reason: str | None = None
+    lock_version: int | None = Field(
+        default=None, description="Huidige lock_version (na de actie), voor een volgende stap."
+    )
+    version_number: int | None = Field(default=None, description="Nieuwe versie bij publiceren.")
+
+
+class BulkDraftResult(BaseModel):
+    action: BulkDraftAction
+    dry_run: bool
+    total: int
+    ready: int
+    done: int
+    skipped: int
+    failed: int
+    items: list[BulkDraftItem]

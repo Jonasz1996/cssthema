@@ -19,13 +19,61 @@ export interface ThemeCardProps {
   /** Er loopt een actie op dit thema: knoppen uit. */
   busy?: boolean;
   onAction: (action: ThemeAction, theme: Theme, card: HTMLElement | null) => void;
+  /** Voor/na-screenshots van de gekoppelde dienst (D5), als die er zijn. */
+  shots?: ThemeShots | null;
+  /** Selectiemodus (bulk-actie op drafts): toont een vinkje op de kaart. */
+  selectable?: boolean;
+  selected?: boolean;
+  onSelectedChange?: (theme: Theme, selected: boolean) => void;
+}
+
+export interface ThemeShots {
+  hostname: string;
+  before?: string;
+  after?: string;
+}
+
+function Shot({ url, label, name }: { url: string | undefined; label: string; name: string }) {
+  const { t } = useI18n();
+  const [broken, setBroken] = useState(false);
+  return (
+    <figure className="m-0 min-w-0 flex-1">
+      {url && !broken ? (
+        <img
+          src={url}
+          alt={t("themes.shotAlt", { shot: label, name })}
+          loading="lazy"
+          decoding="async"
+          width={160}
+          height={100}
+          onError={() => setBroken(true)}
+          className="block aspect-[16/10] h-auto w-full rounded-md border border-white/12 bg-black/30 object-cover object-top"
+        />
+      ) : (
+        <span className="flex aspect-[16/10] w-full items-center justify-center rounded-md border border-dashed border-white/15 text-[11px] text-dim">
+          {t("themes.shotMissing")}
+        </span>
+      )}
+      <figcaption className="mt-0.5 text-center text-[11px] text-dim">{label}</figcaption>
+    </figure>
+  );
 }
 
 /**
- * Kaart in de themabrowser (docs/04 § 3.5, zonder screenshot): naam, URL, status-badges,
- * palet, laatste wijziging en grootte, met `Openen` en een actiemenu (`⋯`).
+ * Kaart in de themabrowser (docs/04 § 3.5): naam, URL, status-badges, palet, laatste wijziging
+ * en grootte, met `Openen` en een actiemenu (`⋯`). Is het thema aan een dienst met screenshots
+ * gekoppeld, dan staan die erbij als voor/na (D5).
  */
-export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardProps) {
+export function ThemeCard({
+  theme,
+  palette,
+  busy = false,
+  onAction,
+  shots,
+  selectable = false,
+  selected = false,
+  onSelectedChange,
+}: ThemeCardProps) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   // Het element zelf (voor de effecten bij verwijderen/herstellen), als state zodat de
@@ -85,9 +133,19 @@ export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardP
         itemRowVariants({ severity: themeSeverity(theme) }),
         "mb-0 flex h-full min-w-0 flex-col py-3",
         deleted && "opacity-80",
+        selected && "ring-1 ring-white/40",
       )}
     >
       <div className="flex items-start gap-2">
+        {selectable && !deleted && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={(event) => onSelectedChange?.(theme, event.target.checked)}
+            aria-label={t("themes.selectTheme", { name: theme.name })}
+            className="mt-1 size-4 shrink-0 accent-[#bbb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <h3
             id={titleId}
@@ -123,6 +181,13 @@ export function ThemeCard({ theme, palette, busy = false, onAction }: ThemeCardP
         <p className="m-0 mt-2 line-clamp-2 text-[12.5px] leading-[1.5] text-body">
           {theme.description}
         </p>
+      )}
+
+      {shots && (shots.before || shots.after) && (
+        <div className="mt-2 flex gap-2" data-theme-shots={shots.hostname}>
+          <Shot url={shots.before} label={t("themes.shotBefore")} name={shots.hostname} />
+          <Shot url={shots.after} label={t("themes.shotAfter")} name={shots.hostname} />
+        </div>
       )}
 
       <p className="m-0 mt-2 flex min-w-0 items-center gap-2 text-[12px] text-muted">
