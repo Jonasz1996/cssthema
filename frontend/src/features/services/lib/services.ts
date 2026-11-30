@@ -107,22 +107,44 @@ export function agentStale(
  * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
  */
+interface LinkedTheme {
+  slug: string;
+  service_id?: string | null;
+  published_version?: { created_at: string } | null;
+}
+
 /**
- * Per dienst de laatste publicatie van een gekoppeld thema (`service_id`), voor de filter
- * "veranderd na publicatie".
+ * De dienst van een thema: de gekoppelde (`service_id`), anders zoals de editor hem raadt uit de
+ * slug (`alg-npm` of `npm` → `npm.<domein>`).
+ */
+export function serviceOfTheme(
+  theme: LinkedTheme,
+  services: readonly ServiceSummary[],
+): ServiceSummary | undefined {
+  if (theme.service_id) return services.find((service) => service.id === theme.service_id);
+  const name = theme.slug.toLowerCase().replace(/^alg-/, "");
+  if (!name) return undefined;
+  return (
+    services.find((service) => service.hostname.toLowerCase().startsWith(`${name}.`)) ??
+    services.find((service) => service.slug.toLowerCase().startsWith(name))
+  );
+}
+
+/**
+ * Per dienst de laatste publicatie van een thema voor die dienst, voor de filter "veranderd na
+ * publicatie".
  */
 export function lastPublishByService(
-  themes: readonly {
-    service_id?: string | null;
-    published_version?: { created_at: string } | null;
-  }[],
+  themes: readonly LinkedTheme[],
+  services: readonly ServiceSummary[],
 ): Map<string, string> {
   const out = new Map<string, string>();
   for (const theme of themes) {
     const at = theme.published_version?.created_at;
-    if (!theme.service_id || !at) continue;
-    const known = out.get(theme.service_id);
-    if (!known || Date.parse(at) > Date.parse(known)) out.set(theme.service_id, at);
+    const service = at ? serviceOfTheme(theme, services) : undefined;
+    if (!service || !at) continue;
+    const known = out.get(service.id);
+    if (!known || Date.parse(at) > Date.parse(known)) out.set(service.id, at);
   }
   return out;
 }

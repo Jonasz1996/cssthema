@@ -83,7 +83,7 @@ export function ServicesPage() {
   const list = listOf(services.data);
   // Alleen voor de filter "veranderd na publicatie": de thema's met hun dienst.
   const themes = useThemes({ limit: 200 }, { enabled: filter === "changed" });
-  const published = lastPublishByService(themes.data?.items ?? []);
+  const published = lastPublishByService(themes.data?.items ?? [], list);
   const visible = filterServices(list, query, filter, published);
   const filtered = query.trim() !== "" || filter !== "all";
   const oldAgents = filter === "clusterforge" ? cleanupCandidates(list) : [];
