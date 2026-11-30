@@ -64,8 +64,8 @@ jobs:
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
           uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
-      - name: Tests
-        run: uv run pytest
+      - name: Tests (met testdekking, drempel in pyproject.toml)
+        run: uv run pytest --cov --cov-report=term
       - name: Tests van scripts/npm (regel.py)
         run: uv run pytest ../scripts/npm -q
       - name: OpenAPI is up-to-date
