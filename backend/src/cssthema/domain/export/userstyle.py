@@ -33,6 +33,7 @@ def build_userstyle(
     css: str,
     description: str | None = None,
     namespace: str = "cssthema",
+    update_url: str | None = None,
 ) -> str:
     if not valid_domain(domain):
         raise ValueError(f"ongeldig domein: {domain!r}")
@@ -46,6 +47,7 @@ def build_userstyle(
         f"@version        {version}.0.0",
         f"@description    {_header_value(summary)}",
         "@author         cssthema",
+        *([f"@updateURL      {update_url}"] if update_url else []),
         "==/UserStyle== */",
         "",
     ]
