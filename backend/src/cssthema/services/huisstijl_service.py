@@ -72,7 +72,9 @@ def _view(plan: domain.HostPlan) -> schemas.HuisstijlHost:
     )
 
 
-async def _plans(ctx: ServiceContext) -> tuple[list[domain.HostPlan], dict[str, HostBinding]]:
+async def _plans(
+    ctx: ServiceContext, extra: list[str] | None = None
+) -> tuple[list[domain.HostPlan], dict[str, HostBinding]]:
     themes_dir = ctx.settings.themes_dir
     bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
     baseline = await run_in_threadpool(_baseline, themes_dir)
@@ -85,7 +87,8 @@ async def _plans(ctx: ServiceContext) -> tuple[list[domain.HostPlan], dict[str, 
         if default_binding is not None
         else baseline.get(host_domain.DEFAULT_HOST)
     )
-    names = set(bindings) | set(baseline) | {s for s in services if domain.wants_binding(s)}
+    wanted = {s for s in [*services, *(extra or [])] if domain.wants_binding(s)}
+    names = set(bindings) | set(baseline) | wanted
     if host_domain.DEFAULT_HOST in names:
         names.discard(host_domain.DEFAULT_HOST)
         ordered = [host_domain.DEFAULT_HOST, *sorted(names)]
@@ -166,11 +169,22 @@ async def _publish(ctx: ServiceContext, sources: dict[str, Path]) -> None:
 
 
 async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.HuisstijlPlan:
-    plans, bindings = await _plans(ctx)
+    if data.remove:
+        bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
+        plans = [
+            domain.plan_removal(name, current=_stack(b), enabled=b.enabled)
+            for name, b in sorted(bindings.items(), key=lambda kv: (kv[0] != "*", kv[0]))
+        ]
+    else:
+        plans, bindings = await _plans(ctx, data.extra_hostnames)
     if data.apply and data.hostnames is not None:
         chosen = set(data.hostnames)
         plans = [p for p in plans if p.hostname in chosen]
-    publish, missing, sources = await _availability(ctx, plans)
+    publish: list[str] = []
+    missing: list[str] = []
+    sources: dict[str, Path] = {}
+    if not data.remove:
+        publish, missing, sources = await _availability(ctx, plans)
     if not data.apply:
         return schemas.HuisstijlPlan(
             applied=False, hosts=[_view(p) for p in plans], publish=publish, missing=missing
@@ -202,7 +216,7 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
             "host.huisstijl",
             entity_type="host",
             entity_id=None,
-            changes={"hosts": len(changed), "published": publish},
+            changes={"hosts": len(changed), "published": publish, "remove": data.remove},
         )
     await ctx.session.commit()
     ctx.delivery.refresh_hosts_later(changed)
