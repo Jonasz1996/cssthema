@@ -176,6 +176,25 @@ export function filterServices(
   });
 }
 
+/**
+ * Hoeveel diensten elke filter toont (zonder zoekterm), voor de aantallen in de knoppen.
+ * "changed" telt alleen mee als de thema's geladen zijn (`published` niet leeg); anders `null`.
+ */
+export function filterCounts(
+  services: readonly ServiceSummary[],
+  published: ReadonlyMap<string, string> = new Map(),
+  withChanged = published.size > 0,
+): Record<SnapshotFilter, number | null> {
+  const counts = {} as Record<SnapshotFilter, number | null>;
+  for (const filter of SNAPSHOT_FILTERS) {
+    counts[filter] =
+      filter === "changed" && !withChanged
+        ? null
+        : filterServices(services, "", filter, published).length;
+  }
+  return counts;
+}
+
 // --- sorteren ------------------------------------------------------------------------------
 
 export const SERVICE_SORTS = ["address", "name", "changed"] as const;
