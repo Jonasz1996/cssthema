@@ -44,7 +44,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R8-6 | Thema-instellingen: tags bewerken. 🟰 Een versie als `.css` downloaden kon al (Versies › ⤓); bij het nakijken bleek dat tags nergens in het dashboard te zetten waren, dus dat werd dit punt. | feature | ✅ | #158 |
 | R8-7 | Hosts: zoeken ook op thema- en scriptnaam ("welke hosts krijgen `alg-jellyfin`?"). | UX | ✅ | #159 |
 | R8-8 | Gebruikers: zoeken op naam of e-mail en filteren op rol. | UX | ✅ | #160 |
-| R8-9 | Tests: e2e voor tags zetten en erop filteren, en zoeken op thema bij Hosts. | tests | ✅ | #PRNR |
+| R8-9 | Tests: e2e voor tags zetten en erop filteren, en zoeken op thema bij Hosts. | tests | ✅ | #162 |
 | R8-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 8. | docs | ⏳ | |
 
 ## Ronde 7
