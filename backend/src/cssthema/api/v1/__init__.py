@@ -11,6 +11,7 @@ from cssthema.api.v1 import (
     palettes,
     preview,
     scripts,
+    security,
     services,
     themes,
 )
@@ -29,4 +30,5 @@ _protected.include_router(scripts.router)
 _protected.include_router(hosts.router)
 _protected.include_router(services.router)
 _protected.include_router(preview.router)
+_protected.include_router(security.router)
 router.include_router(_protected)
