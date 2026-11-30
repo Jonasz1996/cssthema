@@ -3,9 +3,9 @@
 from sqlalchemy import delete, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cssthema.db.models import DomSnapshot, SnapshotSelector
-from cssthema.db.models.enums import SelectorKind
-from cssthema.domain import dom_analysis
+from cssthema.db.models import DomSnapshot, Service, SnapshotSelector
+from cssthema.db.models.enums import SelectorKind, ServiceType
+from cssthema.domain import dom_analysis, fingerprints
 from cssthema.domain.dom_analysis import DomAnalysis
 
 
@@ -68,8 +68,19 @@ async def analyse_and_store(
     stylesheets: list[str],
     *,
     keep_frameworks: bool = False,
+    service: Service | None = None,
 ) -> DomAnalysis:
     analysis = dom_analysis.analyse(html, stylesheets)
     apply(snapshot, analysis, keep_frameworks=keep_frameworks)
+    # Welke app (2.8): op de snapshot, en als type van de dienst als die nog generiek is.
+    found = fingerprints.detect(html, snapshot.final_url or snapshot.url or "", analysis)
+    info = dict(snapshot.capture_info or {})
+    if found:
+        info["app"] = found.key
+    else:
+        info.pop("app", None)
+    snapshot.capture_info = info
+    if found and service is not None and service.type == ServiceType.GENERIC:
+        service.type = ServiceType(fingerprints.service_type(found.key))
     await store_selectors(session, snapshot, analysis)
     return analysis
