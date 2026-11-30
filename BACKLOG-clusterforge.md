@@ -11,7 +11,7 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 75 | Services: aantallen in de filterknoppen ("Van ClusterForge 12") | cssthema | UX | ☑ #218 |
 | 76 | Services: zoeken op node, cluster en app die ClusterForge meegaf | cssthema | feature | ☑ #220 |
 | 77 | `GET /api/v1/services?node=pve2` voor scripts | cssthema | feature | ☑ #222 |
-| 78 | E2E: sorteren van de diensten en de vorige versie in de editor | cssthema | tests | ☐ |
+| 78 | E2E: sorteren van de diensten en de vorige versie in de editor | cssthema | tests | ☑ #PRN |
 | 79 | CHANGELOG en API-docs bijwerken voor rondes 7-8 | cssthema | docs | ☐ |
 | 80 | Zoekveld boven de paginatabel (host, pad, status) | ClusterForge | UX | ☐ |
 | 81 | Melding als de laatste ronde langer dan 10 minuten duurde | ClusterForge | ops | ☐ |
