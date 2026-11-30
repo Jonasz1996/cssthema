@@ -426,3 +426,24 @@ async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.Mo
     assert "3 pagina's" in response.json()["detail"]
     # Een andere host heeft zijn eigen grens.
     await push(api, host(), agent_zip(), page="vierde")
+
+
+async def test_services_filter_on_source_and_changed_since(api: Api) -> None:
+    name = host()
+    await push(api, name, agent_zip())
+    response = await api.client.get("/api/v1/services", params={"source": "clusterforge"})
+    assert response.status_code == 200
+    listed = response.json()
+    assert name in [s["hostname"] for s in listed]
+    assert all(any(p["agent"] for p in s["snapshots"]) for s in listed)
+
+    later = "2999-01-01T00:00:00Z"
+    response = await api.client.get("/api/v1/services", params={"changed_since": later})
+    assert response.status_code == 200 and response.json() == []
+    response = await api.client.get(
+        "/api/v1/services",
+        params={"source": "clusterforge", "changed_since": "2000-01-01T00:00:00"},
+    )
+    assert name in [s["hostname"] for s in response.json()]
+    bad = await api.client.get("/api/v1/services", params={"source": "vastleggen"})
+    assert bad.status_code == 422

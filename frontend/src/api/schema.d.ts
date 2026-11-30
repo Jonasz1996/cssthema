@@ -973,7 +973,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Diensten met hun snapshots (nieuwste eerst) */
+        /**
+         * Diensten met hun snapshots (nieuwste eerst)
+         * @description Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import). Handig voor scripts en Zabbix.
+         */
         get: operations["services_list"];
         put?: never;
         post?: never;
@@ -7085,7 +7088,12 @@ export interface operations {
     };
     services_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Alleen pagina's van deze bron */
+                source?: "clusterforge" | null;
+                /** @description ISO-tijd, bv. 2026-12-01T00:00:00Z */
+                changed_since?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7099,6 +7107,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */
