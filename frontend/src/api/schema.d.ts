@@ -1068,6 +1068,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshot_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSS-verschil met de vorige versie van deze pagina (na een app-update) */
+        get: operations["snapshots_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshot_id}/analysis": {
         parameters: {
             query?: never;
@@ -3302,6 +3319,46 @@ export interface components {
              * @description Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau.
              */
             structure: string[];
+        };
+        /**
+         * SnapshotChanges
+         * @description Wat veranderde aan de CSS tussen de vorige versie van een pagina en deze.
+         */
+        SnapshotChanges: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             */
+            snapshot_id: string;
+            /**
+             * Previous Id
+             * Format: uuid
+             */
+            previous_id: string;
+            /**
+             * Previous Version
+             * @description App-versie van de vorige (ClusterForge).
+             */
+            previous_version: string | null;
+            /**
+             * Version
+             * @description App-versie van deze snapshot (ClusterForge).
+             */
+            version: string | null;
+            /**
+             * Unified
+             * @description Unified diff van de stylesheets, één regel per CSS-regel.
+             */
+            unified: string;
+            /** Added */
+            added: number;
+            /** Removed */
+            removed: number;
+            /**
+             * Truncated
+             * @description Het verschil was te groot en is afgekapt.
+             */
+            truncated: boolean;
         };
         /** SnapshotDocument */
         SnapshotDocument: {
@@ -7026,6 +7083,15 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Te veel pagina's van deze key; zie Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Interne fout */
             500: {
                 headers: {
@@ -7230,6 +7296,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_changes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotChanges"];
+                };
             };
             /** @description Niet gevonden */
             404: {
