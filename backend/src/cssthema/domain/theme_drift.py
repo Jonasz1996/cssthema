@@ -218,6 +218,9 @@ def next_baseline(baseline: Page | None, current: Page, drift: Drift) -> Page:
     return current
 
 
+_WORD_RE = re.compile(r"[\w-]+")
+
+
 def tokens_in_text(theme: Iterable[str], texts: Iterable[str]) -> frozenset[str]:
     """Welke `.klasse`/`#id` van het thema als naam in de bundels van de app staan.
 
@@ -225,24 +228,17 @@ def tokens_in_text(theme: Iterable[str], texts: Iterable[str]) -> frozenset[str]
     `btn-primary`. Gehashte namen (CSS-modules) vinden we zo niet; die vindt de app zelf ook
     pas na een build, en wijzigen dan bij elke update.
     """
-    names = {token: token[1:] for token in theme}
-    if not names:
+    wanted = {token[1:]: token for token in theme}
+    if not wanted:
         return frozenset()
+    # Eén keer alle namen uit elke tekst halen en dan doorsnijden: ook met duizenden klassen
+    # (algemeen.css) en bundels van megabytes blijft dat lineair, anders dan één grote regex.
     found: set[str] = set()
-    pattern = re.compile(
-        r"(?<![\w-])("
-        + "|".join(re.escape(n) for n in sorted(set(names.values()), key=len, reverse=True))
-        + r")(?![\w-])"
-    )
-    hits: set[str] = set()
     for text in texts:
-        hits.update(pattern.findall(text))
-        if len(hits) == len(set(names.values())):
+        found.update(wanted.keys() & set(_WORD_RE.findall(text)))
+        if len(found) == len(wanted):
             break
-    for token, name in names.items():
-        if name in hits:
-            found.add(token)
-    return frozenset(found)
+    return frozenset(wanted[name] for name in found)
 
 
 def summary_text(hostname: str, drift: dict[str, Any]) -> str:
