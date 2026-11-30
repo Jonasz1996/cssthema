@@ -25,7 +25,7 @@
   "downloadDraft": "Draft",
   "downloadDraftHint": "what is in the editor now",
   "downloadUserstyle": "Userstyle for Stylus (.user.css)",
-  "downloadUserstyleHint": "The live version, only on the linked service: for apps where NPM cannot inject",
+  "downloadUserstyleHint": "The live version, only on the linked service; Stylus keeps it up to date. For apps where NPM cannot inject",
   "downloadUserstyleNoService": "Link the theme to a service first (🔗 in the preview)",
   "downloadBundle": "Bundle (.zip)",
   "downloadBundleHint": "CSS, metadata and all versions",
@@ -359,5 +359,10 @@
   "cmdShowProblems": "Show problems",
   "cmdHideProblems": "Hide problems",
   "publishCompare": "Compare side by side first",
-  "publishCompareHint": "Closes this dialog and shows the draft and the live version side by side in the preview, on the same page."
+  "publishCompareHint": "Closes this dialog and shows the draft and the live version side by side in the preview, on the same page.",
+  "previewSourceAgent": "{host} · from ClusterForge",
+  "previewSourceChanged": "{label} · changed after publish",
+  "showPrevious": "◐ Previous version of the page",
+  "showCurrent": "↺ Back to the current version",
+  "viewingPrevious": "You are viewing the previous version of the page (before the app update)."
 }
