@@ -245,6 +245,8 @@
   "huisstijlStyles": "thema's",
   "huisstijlScripts": "scripts",
   "huisstijlNoScripts": "geen script",
+  "npmConfigMissingTitle": "Niet alles staat op de server",
+  "npmConfigMissing": "Deze links geven 404 tot je ze publiceert of uit de koppeling haalt: {list}",
   "npm": "Uit NPM",
   "npmTitle": "Proxy hosts uit Nginx Proxy Manager",
   "npmDescription": "Log in met je NPM-account om alle proxy hosts te zien, met of de cssthema-regel er al in staat. Alleen lezen: in NPM verandert niets, en cssthema bewaart je wachtwoord, code of token niet.",

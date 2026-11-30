@@ -331,6 +331,10 @@ class HostNpmConfig(BaseModel):
         "`# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
     )
     reason: str = ""
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
 
 
 class HostResolved(BaseModel):
@@ -339,6 +343,10 @@ class HostResolved(BaseModel):
     styles: list[str]
     scripts: list[str]
     fingerprint: str
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
+    )
 
 
 class HostNpmOverview(BaseModel):
