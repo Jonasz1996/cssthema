@@ -35,7 +35,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
-| R13-1 | BACKLOG ronde 13. | docs | ✅ | #PRNR |
+| R13-1 | BACKLOG ronde 13. | docs | ✅ | #239 |
 | R13-2 | Editor: "Lege stijlregels opruimen" via Ctrl+K (regels zonder declaraties weg). | editor | ⏳ | |
 | R13-3 | Thema's: aantal per tag zichtbaar in de tagfilter ("#media (4)"). | UX | ⏳ | |
 | R13-4 | Hosts: per host het aantal stijlen en scripts als kolom, sorteerbaar. | UX | ⏳ | |
