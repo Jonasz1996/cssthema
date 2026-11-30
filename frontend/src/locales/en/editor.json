@@ -359,5 +359,8 @@
   "cmdShowProblems": "Show problems",
   "cmdHideProblems": "Hide problems",
   "previewSourceAgent": "{host} · from ClusterForge",
-  "previewSourceChanged": "{label} · changed after publish"
+  "previewSourceChanged": "{label} · changed after publish",
+  "showPrevious": "◐ Previous version of the page",
+  "showCurrent": "↺ Back to the current version",
+  "viewingPrevious": "You are viewing the previous version of the page (before the app update)."
 }
