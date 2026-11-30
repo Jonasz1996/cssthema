@@ -12,12 +12,12 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☑ #191 |
 | 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☑ #192 |
 | 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☑ #193 |
-| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ◐ deze PR |
-| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☐ |
-| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☐ |
-| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☐ |
-| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☐ |
-| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☐ |
+| 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☑ #194 |
+| 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☑ CF #357 |
+| 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☑ CF #351 |
+| 62 | Duur en tellers van de laatste ronde bewaren en tonen | ClusterForge | ops | ☑ CF #354 |
+| 63 | Paginatabel downloaden als CSV | ClusterForge | UX | ☑ CF #358 |
+| 64 | Tests voor de randgevallen van `cleanStartPaths` en `cleanHostPaths` | ClusterForge | tests | ☑ CF #349 |
 
 ## Ronde 5 (1/12 nacht)
 
