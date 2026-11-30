@@ -429,7 +429,7 @@ export function EditorPage() {
           id: "theme-colors",
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
-          run: () => setColors(themeColors(session.getSnapshot().css)),
+          run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "quick-open",
