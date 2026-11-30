@@ -17,8 +17,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | 19 | Services: "Wat veranderde" — CSS-verschil tussen `<pagina>` en `<pagina>-vorige` | cssthema | feature | ☑ #90 |
 | 20 | Drift-check van de hosts van een dienst meteen starten als ClusterForge een veranderde pagina levert | cssthema | feature | ☑ #91 |
 | 21 | Per host "niet ophalen" aan- of uitzetten in de tabel, naast de skipwoorden | ClusterForge | UX | ☑ CF #233 |
-| 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☑ deze PR |
-| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☐ |
+| 22 | E2E (Playwright): filter Van ClusterForge en de editormelding "pagina veranderd" | cssthema | tests | ☑ #94 |
+| 23 | Docs: Mermaid-schema van de stroom agent → ClusterForge → cssthema in beide repo's | beide | docs | ☑ deze PR + CF |
 
 ## Ronde 1
 
