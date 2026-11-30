@@ -3,6 +3,7 @@ import { createIdbBuffer, createMemoryBuffer } from "../autosave/buffer";
 import {
   DEFAULT_LAYOUT,
   FONT_SIZE,
+  MAX_RECENT,
   MAX_TABS,
   nextFontSize,
   normalizeLayout,
@@ -12,7 +13,7 @@ import {
 } from "../store";
 
 afterEach(() => {
-  useEditorStore.setState({ tabs: [], layout: DEFAULT_LAYOUT });
+  useEditorStore.setState({ tabs: [], recent: [], layout: DEFAULT_LAYOUT });
 });
 
 const tab = (n: number) => ({ id: `t${n}`, name: `Thema ${n}`, slug: `thema-${n}` });
@@ -32,6 +33,17 @@ describe("editor store (tabs + layout, persisted)", () => {
       state: { tabs: unknown[] };
     };
     expect(stored.state.tabs).toHaveLength(2);
+  });
+
+  it("remembers the last opened themes, newest first, also after closing (R12-7)", () => {
+    const { openTab, closeTab } = useEditorStore.getState();
+    for (let n = 1; n <= MAX_RECENT + 1; n += 1) openTab(tab(n));
+    openTab(tab(2));
+    closeTab("t2");
+    const ids = useEditorStore.getState().recent.map((item) => item.id);
+    expect(ids).toHaveLength(MAX_RECENT);
+    expect(ids[0]).toBe("t2");
+    expect(ids).not.toContain("t1");
   });
 
   it("closing a tab returns the neighbour to activate", () => {
