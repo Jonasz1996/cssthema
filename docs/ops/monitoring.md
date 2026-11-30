@@ -32,6 +32,24 @@ zabbix_agent2 -t cssthema.backup.leeftijd
 
 (Met de oude agent: `zabbix_agentd -t ...`.)
 
+### Per host: status en app-versie (low-level discovery)
+
+Wil je per app een eigen melding ("Jellyfin: thema gebroken na 10.11.0"), maak dan op de host
+van de LXC een **discovery-regel** aan:
+
+| Wat | Waarde |
+| --- | --- |
+| Discovery-regel | sleutel `cssthema.thema.discovery`, type *Zabbix agent*, interval 1h |
+| Item-prototype | `cssthema.thema.status[{#HOST}]`, tekst, interval 15m (same, updated, broken, new of -) |
+| Item-prototype | `cssthema.thema.versie[{#HOST}]`, tekst, interval 15m (de herkende app-versie, of -) |
+| Trigger-prototype | `last(/jbogaertcssthema/cssthema.thema.status[{#HOST}])="broken"`, ernst Waarschuwing, naam `Thema van {#HOST} gebroken door een app-update` |
+
+Testen op de LXC:
+
+```bash
+zabbix_agent2 -t cssthema.thema.discovery
+```
+
 ## Uptime Kuma
 
 - **Monitor "cssthema"**: type HTTP(s) - Keyword, URL `http://192.168.114.154/readyz`,
