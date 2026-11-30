@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
-import { BULK_CHOICES, bulkRequest, healthLabelKey, healthSummary } from "./hosts";
+import { BULK_CHOICES, brokenByUpdate, bulkRequest, healthLabelKey, healthSummary } from "./hosts";
 
 describe("healthSummary", () => {
   it("telt eigen koppelingen en diensten, niet *, uitgesloten, uitgeschakelde of alleen geladen", () => {
@@ -112,5 +112,27 @@ describe("bulkRequest", () => {
       "enable",
       "disable",
     ]);
+  });
+});
+
+describe("brokenByUpdate", () => {
+  it("geeft alleen hosts met een gebroken thema", () => {
+    const drift = {
+      status: "broken" as const,
+      missing: [".a"],
+      checked_tokens: 1,
+      fingerprint: "b",
+      baseline_fingerprint: "a",
+    };
+    expect(
+      brokenByUpdate([
+        makeHostHealth({ hostname: "a.example", check: makeHostCheck({ drift }) }),
+        makeHostHealth({
+          hostname: "b.example",
+          check: makeHostCheck({ drift: { ...drift, status: "updated" } }),
+        }),
+        makeHostHealth({ hostname: "c.example" }),
+      ]),
+    ).toEqual(["a.example"]);
   });
 });

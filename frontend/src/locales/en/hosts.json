@@ -205,5 +205,8 @@
   "driftVersionLine": "Version: {from} → {to}",
   "driftChecked": "Theme check: following {count} theme classes/ids in the page",
   "driftAccept": "Accept as new baseline",
-  "driftAccepted": "New baseline saved."
+  "driftAccepted": "New baseline saved.",
+  "driftBrokenSummary_one": "{count} theme broken by an app update: {names}",
+  "driftBrokenSummary_other": "{count} themes broken by an app update: {names}",
+  "driftAcceptAll": "Accept all as new baseline"
 }

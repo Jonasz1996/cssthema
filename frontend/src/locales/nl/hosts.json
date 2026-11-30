@@ -205,5 +205,8 @@
   "driftVersionLine": "Versie: {from} → {to}",
   "driftChecked": "Thema-controle: {count} klassen/id's van het thema in de pagina gevolgd",
   "driftAccept": "Aanvaarden als nieuwe basis",
-  "driftAccepted": "Nieuwe basis opgeslagen."
+  "driftAccepted": "Nieuwe basis opgeslagen.",
+  "driftBrokenSummary_one": "{count} thema gebroken door een app-update: {names}",
+  "driftBrokenSummary_other": "{count} thema's gebroken door een app-update: {names}",
+  "driftAcceptAll": "Alle aanvaarden als nieuwe basis"
 }

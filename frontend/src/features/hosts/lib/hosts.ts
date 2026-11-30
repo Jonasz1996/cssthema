@@ -158,6 +158,13 @@ export function healthSummary(hosts: readonly HostHealth[] | undefined): HealthS
   return summary;
 }
 
+/** Hosts waar een app-update het thema brak (rood tot je de nieuwe pagina aanvaardt). */
+export function brokenByUpdate(hosts: readonly HostHealth[] | undefined): string[] {
+  return (hosts ?? [])
+    .filter((host) => host.check?.drift?.status === "broken")
+    .map((host) => host.hostname);
+}
+
 export type BulkChoice =
   | "add-styles"
   | "remove-styles"
