@@ -15,8 +15,8 @@ per PR nog lopen.
 | 36 | Services: filter "veranderd na publicatie" (pagina nieuwer dan het gekoppelde thema) | cssthema | UX | ☑ #175 |
 | 37 | Thema's: tag "pagina veranderd" op de themakaart | cssthema | UX | ☑ #174 |
 | 38 | `/snapshots/{id}/changes` met ETag en 304, zoals het document | cssthema | performance | ☑ #176 |
-| 39 | E2E: klassen in "Wat veranderde", knop in de editor, filter en tag "veranderd na publicatie" (Opruimen zit in de backendtests: e2e kan geen oude pagina maken) | cssthema | tests | ◐ deze PR |
-| 40 | Docs: API-specificatie (docs/05) met agent-snapshots, changes en agent-cleanup | cssthema | docs | ☐ |
+| 39 | E2E: klassen in "Wat veranderde", knop in de editor, filter en tag "veranderd na publicatie" (Opruimen zit in de backendtests: e2e kan geen oude pagina maken) | cssthema | tests | ☑ #178 |
+| 40 | Docs: API-specificatie (docs/05) met agent-snapshots, changes en agent-cleanup | cssthema | docs | ◐ deze PR |
 | 41 | "Verbinding testen" waarschuwt als de key meer mag dan pagina's aanleveren | ClusterForge | security | ☐ |
 | 42 | Duidelijke uitleg bij 413 (pagina te groot) en 422 (zip ongeldig) van cssthema | ClusterForge | UX | ☐ |
 | 43 | Keuze van de pagina's per ronde als pure functie met unittests (startpad, page, uit) | ClusterForge | tests | ☐ |
