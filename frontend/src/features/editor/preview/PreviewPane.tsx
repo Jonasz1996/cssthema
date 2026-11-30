@@ -139,9 +139,9 @@ export function PreviewPane({
   const [frameKey, setFrameKey] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const aiEnabled = useMeta().data?.ai_enabled === true;
-  const [changes, setChanges] = useState<ChangesTarget | null>(null);
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
@@ -966,6 +966,7 @@ export function PreviewPane({
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
       />
+      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
       {theme && onTemplate && source.snapshotId && (
         <AiProposalDialog
           themeId={theme.id}
@@ -975,7 +976,6 @@ export function PreviewPane({
           onUse={onTemplate}
         />
       )}
-      {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
     </section>
   );
 }

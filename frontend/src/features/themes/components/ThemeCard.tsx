@@ -97,13 +97,13 @@ export function ThemeCard({
   theme,
   palette,
   busy = false,
+  pageChangedAt = null,
   onAction,
   shots,
   selectable = false,
   selected = false,
   onSelectedChange,
   usedBy,
-  pageChangedAt = null,
 }: ThemeCardProps) {
   const { t, tc, locale } = useI18n();
   const navigate = useNavigate();
