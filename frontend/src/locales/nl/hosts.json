@@ -315,6 +315,8 @@
   "color_oceaan": "Oceaan",
   "export": "Exporteren",
   "importFile": "Of kies een bestand (NPM-config of de JSON van Exporteren):",
+  "csv": "CSV ({count})",
+  "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en filter) als CSV, om te openen in een spreadsheet.",
   "fromClusterforge": "ClusterForge",
   "fromClusterforgeHint": "ClusterForge levert de pagina van deze host aan; open de dienst"
 }

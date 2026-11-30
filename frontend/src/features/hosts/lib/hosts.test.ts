@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
+import { makeHost, makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
 import {
+  hostsToCsv,
   BULK_CHOICES,
   brokenByUpdate,
   bulkRequest,
@@ -211,5 +212,38 @@ describe("kleurvariant per host (R3-4)", () => {
     ]);
     expect(withColorVariant(["huisstijl"], "gruvbox")).toEqual(["huisstijl", "alg-var-gruvbox"]);
     expect(withColorVariant(["alg-var-oceaan", "x"], null)).toEqual(["x"]);
+  });
+});
+
+describe("hostsToCsv", () => {
+  it("geeft een kop en één regel per host, met ; en status", () => {
+    const csv = hostsToCsv(
+      [
+        makeHost({
+          hostname: "jellyfin.example",
+          styles: ["algemeen", "alg-jellyfin"],
+          note: "media",
+        }),
+        makeHost({ hostname: "uit.example", enabled: false, styles: [], scripts: [] }),
+      ],
+      (name) =>
+        name === "jellyfin.example"
+          ? makeHostHealth({ hostname: name, level: "ok", last_seen: "2026-11-30T20:00:00Z" })
+          : undefined,
+    );
+    const lines = csv.trimEnd().split("\r\n");
+    expect(lines[0]).toBe("host;aan;status;themas;scripts;notitie;laatst_gezien");
+    expect(lines[1]).toMatch(
+      /^jellyfin\.example;ja;ok;algemeen alg-jellyfin;.*;media;2026-11-30T20:00:00Z$/,
+    );
+    expect(lines[2]).toBe("uit.example;nee;unknown;;;;");
+  });
+
+  it("zet velden met ; of aanhalingstekens tussen quotes en neutraliseert formules", () => {
+    const csv = hostsToCsv(
+      [makeHost({ hostname: "a.example", note: '=1+1; "x"' })],
+      () => undefined,
+    );
+    expect(csv).toContain(`"'=1+1; ""x"""`);
   });
 });

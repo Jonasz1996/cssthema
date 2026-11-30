@@ -8,6 +8,7 @@ import {
   useHosts,
   useUpdateHost,
 } from "@/api/queries/hosts";
+import { saveBlob } from "@/api/client";
 import { useServices } from "@/api/queries/services";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
@@ -46,6 +47,7 @@ import {
   filterHosts,
   hasProblem,
   HOST_ERROR_KEYS,
+  hostsToCsv,
   isDefaultHost,
   type LightMode,
   lightModeOf,
@@ -534,6 +536,22 @@ export function HostsPage() {
           >
             ⟳ {t("hosts.refresh")}
           </Button>
+          {visible.length > 0 && (
+            <Button
+              variant="mini"
+              title={t("hosts.csvHint")}
+              onClick={() =>
+                saveBlob(
+                  new Blob(["\uFEFF" + hostsToCsv(visible, (name) => healthByHost.get(name))], {
+                    type: "text/csv;charset=utf-8",
+                  }),
+                  `cssthema-hosts-${new Date().toISOString().slice(0, 10)}.csv`,
+                )
+              }
+            >
+              ⬇ {t("hosts.csv", { count: visible.length })}
+            </Button>
+          )}
           {list.length > 0 && (
             <span className="flex flex-wrap items-center gap-2">
               <Button variant="mini" onClick={() => setBulkOpen(true)}>
