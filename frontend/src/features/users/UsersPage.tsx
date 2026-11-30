@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 import { downloadCsv } from "@/lib/csv";
+import { useUrlText } from "@/lib/use-url-text";
 import { useI18n } from "@/lib/i18n";
 import {
   Button,
@@ -51,6 +52,7 @@ export function UsersPage() {
       },
       { replace: true },
     );
+  const [queryText, setQueryText] = useUrlText(query, (value) => setParam("q", value));
   const logins = useLoginEvents();
   const update = useUpdateUser();
 
@@ -173,8 +175,8 @@ export function UsersPage() {
               type="search"
               data-slash-search
               aria-keyshortcuts="/"
-              value={query}
-              onChange={(event) => setParam("q", event.target.value)}
+              value={queryText}
+              onChange={(event) => setQueryText(event.target.value)}
               placeholder={t("users.searchPlaceholder")}
               aria-label={t("users.search")}
               className="max-w-[320px] min-w-[180px] flex-1"

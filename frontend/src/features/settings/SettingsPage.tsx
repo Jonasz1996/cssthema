@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, Fragment, useState } from "react";
 import { useSearchParams } from "react-router";
 import { isApiError } from "@/api/client";
+import { useUrlText } from "@/lib/use-url-text";
 import {
   API_KEY_SCOPES,
   type ApiKey,
@@ -436,7 +437,7 @@ function AuditSection() {
       },
       { replace: true },
     );
-  const setFilter = (value: string) => setParam("audit", value);
+  const [filterText, setFilter] = useUrlText(filter, (value) => setParam("audit", value));
   const audit = useAudit(50, filter, actor);
   const rows = audit.data?.pages.flatMap((page) => page.items) ?? [];
   const columns: TableColumn<AuditEntry>[] = [
@@ -481,7 +482,7 @@ function AuditSection() {
           <div role="search" className="mb-2.5">
             <Input
               type="search"
-              value={filter}
+              value={filterText}
               maxLength={80}
               onChange={(event) => setFilter(event.target.value)}
               placeholder={t("beheer.auditFilterPlaceholder")}

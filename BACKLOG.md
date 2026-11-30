@@ -45,6 +45,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R9-6 | Thema-instellingen: bestaande tags voorstellen tijdens het typen. | UX | ✅ | #180 |
 | R9-7 | Auditlog: filteren op wie het deed (klik op een naam). | feature | ✅ | #181 |
 | R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ✅ | #182 |
+| R9-8b | Bug (gevonden bij de e2e van R9-9): snel typen in een zoekveld dat in de adresbalk staat (Hosts, Thema's, Services, Gebruikers, auditlog) verloor letters. | bug | ✅ | #PRNR |
 | R9-9 | Tests: e2e voor `/`, CSV van thema's en gebruikers, en paletten zoeken. | tests | ⏳ | |
 | R9-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 9. | docs | ⏳ | |
 
