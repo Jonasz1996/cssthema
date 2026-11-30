@@ -26,6 +26,8 @@ import {
 } from "../client";
 import type { components } from "../schema";
 import type {
+  BulkDraftRequest,
+  BulkDraftResult,
   DuplicateRequest,
   ExportFormat,
   ImportConflict,
@@ -246,6 +248,15 @@ export async function importLocalFiles({
   return data;
 }
 
+/**
+ * `POST /themes/bulk-drafts`: drafts in bulk publiceren of opruimen. Standaard een droge run
+ * (`dry_run` weglaten); met `dry_run: false` gebeurt het echt, per thema apart.
+ */
+export async function bulkDrafts(body: BulkDraftRequest): Promise<BulkDraftResult> {
+  const { data } = await send(api.POST("/api/v1/themes/bulk-drafts", { body }));
+  return data;
+}
+
 // --- query-opties ---------------------------------------------------------------------------------
 
 export const themeQueries = {
@@ -418,6 +429,24 @@ export function useImportLocalFiles() {
     onSuccess: ({ imported }) => {
       for (const theme of imported) putTheme(queryClient, theme);
       void invalidateCollections(queryClient, { palettes: true, localFiles: true });
+      void invalidateHosts(queryClient);
+    },
+  });
+}
+
+/** Drafts in bulk (droge run of echt); na een echte run alles rond thema's herladen. */
+export function useBulkDrafts() {
+  const queryClient = useQueryClient();
+  return useMutation<BulkDraftResult, ApiError, BulkDraftRequest>({
+    mutationFn: bulkDrafts,
+    onSuccess: (result) => {
+      if (result.dry_run || result.done === 0) return;
+      for (const item of result.items) {
+        if (item.outcome === "published" || item.outcome === "discarded") {
+          void invalidateThemeState(queryClient, item.theme_id, { draft: true });
+        }
+      }
+      void invalidateCollections(queryClient, { palettes: true });
       void invalidateHosts(queryClient);
     },
   });
