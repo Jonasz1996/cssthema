@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 7 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 8 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,25 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 8
+
+Ronde 7 is af (#140 → #151). Volgende punten, elk een eigen PR, gestapeld op R7-10 (#151).
+GitHub Actions heeft een lange wachtrij (gratis plan: max. 20 gelijktijdige jobs voor alle
+projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R8-1 | BACKLOG ronde 8. | docs | ✅ | #PRNR |
+| R8-2 | Thema's: klik op een tag om de lijst op die tag te filteren (`/themes?tag=media`). | UX | ⏳ | |
+| R8-3 | Editor: regelterugloop aan/uit (Alt+Z), onthouden per browser. | editor | ⏳ | |
+| R8-4 | Thema's: een kant-en-klare `<link>`-tag kopiëren (voor apps waar je de HTML zelf aanpast). | feature | ⏳ | |
+| R8-5 | Login: wachtwoord tonen/verbergen met een knop (👁). | UX / toegankelijkheid | ⏳ | |
+| R8-6 | Versies: één versie als `.css` downloaden. | feature | ⏳ | |
+| R8-7 | Hosts: zoeken ook op thema- en scriptnaam ("welke hosts krijgen `alg-jellyfin`?"). | UX | ⏳ | |
+| R8-8 | Gebruikers: zoeken op naam of e-mail en filteren op rol. | UX | ⏳ | |
+| R8-9 | Tests: e2e voor de tagfilter, de versiedownload en zoeken op thema bij Hosts. | tests | ⏳ | |
+| R8-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 8. | docs | ⏳ | |
 
 ## Ronde 7
 
