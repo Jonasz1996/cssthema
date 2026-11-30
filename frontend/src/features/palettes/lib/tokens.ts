@@ -91,3 +91,19 @@ export function paletteCss(tokens: Readonly<Record<string, string>>): string {
 export function tokenValue(palette: Pick<Palette, "tokens"> | null | undefined, name: KnownToken) {
   return palette?.tokens[name] ?? DEFAULT_TOKENS[name];
 }
+
+const TOKEN_NAME = /^[a-z][a-z0-9-]{0,62}$/;
+const FORBIDDEN = /[;{}<>\\\n\r]|\/\*|\*\//;
+
+/** Eerste fout in de rijen (zelfde regels als de server), of `null`. */
+export function rowError(rows: readonly { name: string; value: string }[]): string | null {
+  const seen = new Set<string>();
+  for (const { name, value } of rows) {
+    const n = name.trim();
+    if (!TOKEN_NAME.test(n)) return `name:${n}`;
+    if (seen.has(n)) return `double:${n}`;
+    seen.add(n);
+    if (!value.trim() || FORBIDDEN.test(value)) return `value:${n}`;
+  }
+  return null;
+}
