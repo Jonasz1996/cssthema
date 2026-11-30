@@ -8,7 +8,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Thema's maken, dupliceren, verwijderen (prullenbak) en terugzetten | 🎨 Thema's | — | [04-ui-wireframes](04-ui-wireframes.md) |
+| Thema's maken, dupliceren, verwijderen (prullenbak) en terugzetten; tags zetten (Instellingen) en erop filteren (klik op een tag, `/themes?tag=media`) | 🎨 Thema's, Editor › Instellingen | — | [04-ui-wireframes](04-ui-wireframes.md) |
 | Editor met Monaco: autocomplete, lint, autosave, undo/redo, Ctrl+K commando's, Ctrl+P snel openen | Thema › Bewerken | — | [preview-en-editor](ops/preview-en-editor.md) |
 | Live preview op de demo-pagina of een snapshot van je app, desktop/tablet/mobiel | Editor, rechts | snapshot: zie Services | [preview-en-editor](ops/preview-en-editor.md) |
 | Element kiezen in de preview, regel onder de cursor licht op | Editor › preview | — | [preview-en-editor](ops/preview-en-editor.md) |
@@ -19,6 +19,8 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Zien op welke hosts een thema live staat; filter "Op geen enkele host" | 🎨 Thema's (kaart, status), editor › statusbalk | — | — |
 | Een selectie thema's in één keer naar de prullenbak (terug via "Verwijderd") | 🎨 Thema's › ☑ Selecteren | — | — |
 | Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
+| Regelterugloop aan/uit, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
+| Kant-en-klare `<link>`-tag kopiëren voor apps waar je de HTML zelf aanpast | Thema-kaart › ⋯, Editor › ⤓ | — | — |
 | CSS opmaken (inspringen) | Editor › Opmaken, Shift+Alt+F | — | — |
 | Aantal `!important` (oranje vanaf 50) en waarschuwing voor thema's vanaf 500 KB | Editor › statusbalk, 🎨 Thema's (kaart) | — | — |
 | Editor op een regel openen | `/editor/<id>?regel=12` | — | — |
@@ -49,7 +51,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Eén NPM-regel met `$host` voor alle proxy hosts; per host kiezen welke thema's en scripts | 🌐 Hosts | de regel in NPM | [uitrol](ops/uitrol.md), [10-theme-injectie](10-theme-injectie.md) |
+| Eén NPM-regel met `$host` voor alle proxy hosts; per host kiezen welke thema's en scripts; zoeken op host, thema of script | 🌐 Hosts | de regel in NPM | [uitrol](ops/uitrol.md), [10-theme-injectie](10-theme-injectie.md) |
 | De regel in alle proxy hosts zetten (droge run, back-up, terugdraaien) | `scripts/npm/regel.py` | NPM-login met MFA-code | [scripts/npm](../scripts/npm/README.md) |
 | Vast NPM-blok per app (alternatief voor de regel) | Hosts › NPM-config | — | [huisstijl](ops/huisstijl.md) |
 | Proxy hosts uit NPM lezen | Hosts › Uit NPM | NPM-login met MFA-code | [huisstijl](ops/huisstijl.md) |
@@ -72,10 +74,10 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Lokale accounts met MFA (ook als noodweg); sterktemeter, bekende wachtwoorden worden geweigerd | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
+| Lokale accounts met MFA (ook als noodweg); sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
-| Gebruikers: rol, uitschakelen, aanmeldlog | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
+| Gebruikers: rol, uitschakelen, aanmeldlog; zoeken en filteren op rol (`/users?rol=editor`) | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
 | Systeem: versies, database, Redis, vrije schijfruimte, laatste back-up; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
 | API-keys met scopes (ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.`, als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
