@@ -250,6 +250,7 @@ function RecentRow({ theme }: { theme: Theme }) {
 function LastOpened() {
   const { t } = useI18n();
   const recent = useEditorStore((state) => state.recent);
+  const clearRecent = useEditorStore((state) => state.clearRecent);
   if (recent.length === 0) return null;
   return (
     <nav
@@ -262,6 +263,14 @@ function LastOpened() {
           ✎ {tab.name}
         </ButtonLink>
       ))}
+      <Button
+        variant="mini"
+        onClick={clearRecent}
+        aria-label={t("dashboard.lastOpenedClear")}
+        title={t("dashboard.lastOpenedClear")}
+      >
+        ✕
+      </Button>
     </nav>
   );
 }

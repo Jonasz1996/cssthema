@@ -88,6 +88,8 @@ interface EditorState {
   openTab: (tab: EditorTab, activeId?: string, keep?: (id: string) => boolean) => string[];
   /** Tab sluiten; geeft het id van de buur die actief moet worden (of `null`). */
   closeTab: (id: string) => string | null;
+  /** "Laatst geopend" leegmaken (R13-6); de open tabs blijven. */
+  clearRecent: () => void;
   setLayout: (patch: Partial<EditorLayout>) => void;
   resetLayout: () => void;
   /**
@@ -192,6 +194,7 @@ export const useEditorStore = create<EditorState>()(
         const neighbour = rest[Math.min(index, rest.length - 1)];
         return neighbour?.id ?? null;
       },
+      clearRecent: () => set({ recent: [] }),
       setLayout: (patch) =>
         set((state) => ({ layout: normalizeLayout({ ...state.layout, ...patch }) })),
       resetLayout: () => set({ layout: DEFAULT_LAYOUT }),

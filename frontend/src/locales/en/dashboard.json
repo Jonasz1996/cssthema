@@ -47,5 +47,6 @@
   "kpiClusterforge": "From ClusterForge",
   "kpiClusterforgeSub": "pages in Services",
   "kpiClusterforgeChanged": "{n} changed after publish",
-  "lastOpened": "Last opened"
+  "lastOpened": "Last opened",
+  "lastOpenedClear": "Clear last opened"
 }
