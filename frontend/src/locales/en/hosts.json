@@ -312,5 +312,7 @@
   "color_gruvbox": "Gruvbox",
   "color_oceaan": "Ocean",
   "export": "Export",
-  "importFile": "Or choose a file (NPM config or the JSON from Export):"
+  "importFile": "Or choose a file (NPM config or the JSON from Export):",
+  "csv": "CSV ({count})",
+  "csvHint": "The list as shown now (with search and filter) as CSV, to open in a spreadsheet."
 }
