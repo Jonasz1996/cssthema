@@ -37,7 +37,7 @@ test("kleuren in dit thema en stijlregels in de statusbalk", async ({ page, api 
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("#ff0000");
   await expect(rows.first()).toContainText("2×");
-  await rows.nth(1).getByRole("button").click();
+  await rows.nth(1).getByRole("button").first().click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^Rg 2, Kol/)).toBeVisible();
 });
