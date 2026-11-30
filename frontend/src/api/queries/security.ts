@@ -9,6 +9,7 @@ export type ApiKeyCreated = components["schemas"]["ApiKeyCreated"];
 export type ApiKeyScope = components["schemas"]["ApiKeyScope"];
 export type AuditEntry = components["schemas"]["AuditEntry"];
 export type MetaInfo = components["schemas"]["MetaInfo"];
+export type SystemInfo = components["schemas"]["SystemInfo"];
 
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "themes:read",
@@ -24,6 +25,7 @@ export const securityKeys = {
   meta: ["meta"] as const,
   apiKeys: ["api-keys"] as const,
   audit: ["audit"] as const,
+  system: ["system"] as const,
 };
 
 export function useMeta() {
@@ -31,6 +33,16 @@ export function useMeta() {
     queryKey: securityKeys.meta,
     queryFn: async ({ signal }) => (await send(api.GET("/api/v1/meta", { signal }))).data,
     staleTime: 5 * 60_000,
+    retry: shouldRetry,
+  });
+}
+
+/** Systeeminfo voor Beheer (R4-10); 403 voor wie geen Admin is (dan geen nieuwe poging). */
+export function useSystemInfo() {
+  return useQuery({
+    queryKey: securityKeys.system,
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/system", { signal }))).data,
+    staleTime: 60_000,
     retry: shouldRetry,
   });
 }

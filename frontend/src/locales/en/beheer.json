@@ -39,5 +39,15 @@
   "account": "My account",
   "accountLine": "Signed in as {name}.",
   "logoutEverywhere": "Sign out everywhere",
-  "logoutEverywhereConfirm": "Every session of this account becomes invalid: in this browser, on your other devices and in other browsers. You sign in again afterwards. Use this if you think someone else has your session."
+  "logoutEverywhereConfirm": "Every session of this account becomes invalid: in this browser, on your other devices and in other browsers. You sign in again afterwards. Use this if you think someone else has your session.",
+  "system": "System",
+  "systemUnknown": "unknown",
+  "systemVersion": "Version",
+  "systemDatabase": "database {size}",
+  "systemMigration": "migration {rev}",
+  "systemRedisMemory": "{size} memory",
+  "systemThemes": "Themes",
+  "systemThemesLine": "{themes} themes, {versions} versions",
+  "systemDiskFree": "{free} free of {total}",
+  "systemDiskMissing": "folder does not exist"
 }

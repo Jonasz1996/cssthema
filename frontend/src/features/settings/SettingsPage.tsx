@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, Fragment, useState } from "react";
 import { isApiError } from "@/api/client";
 import {
   API_KEY_SCOPES,
@@ -13,6 +13,7 @@ import {
   useCreateApiKey,
   useMeta,
   useRevokeApiKey,
+  useSystemInfo,
 } from "@/api/queries/security";
 import {
   Button,
@@ -32,6 +33,7 @@ import {
   toast,
 } from "@/components/ui";
 import { logout, useAuthState } from "@/features/auth/queries";
+import { formatBytes } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
 
 function when(value: string | null | undefined): string {
@@ -65,6 +67,7 @@ export function SettingsPage() {
         </div>
       </Category>
       <AccountSection />
+      <SystemSection />
       <ApiKeysSection />
       <AuditSection />
     </section>
@@ -244,6 +247,71 @@ function AccountSection() {
       >
         {t("beheer.logoutEverywhereConfirm")}
       </ConfirmDialog>
+    </Category>
+  );
+}
+
+/** Systeem (R4-10): versies, database, Redis en vrije schijfruimte. Alleen voor een Admin. */
+function SystemSection() {
+  const { t, locale } = useI18n();
+  const info = useSystemInfo();
+  if (info.isError && isApiError(info.error) && info.error.status === 403) return null;
+  const bytes = (value: number | null | undefined) =>
+    value == null ? t("beheer.systemUnknown") : formatBytes(value, locale);
+  const text = (value: string | number | null | undefined) =>
+    value == null ? t("beheer.systemUnknown") : String(value);
+  const data = info.data;
+  return (
+    <Category title={t("beheer.system")} defaultOpen={false} storageKey="cssthema.beheer.system">
+      <div className="px-3.5 pb-3">
+        {info.isPending ? (
+          <Loading />
+        ) : !data ? (
+          <p className="m-0 text-err">{errorText(info.error)}</p>
+        ) : (
+          <dl
+            className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[13px]"
+            data-testid="system-info"
+          >
+            <dt className="text-muted">{t("beheer.systemVersion")}</dt>
+            <dd className="m-0">
+              {data.version} ({data.environment}) · Python {data.python} · {data.auth_mode}
+            </dd>
+            <dt className="text-muted">PostgreSQL</dt>
+            <dd className="m-0">
+              {text(data.postgres_version)} ·{" "}
+              {t("beheer.systemDatabase", { size: bytes(data.database_bytes) })} ·{" "}
+              {t("beheer.systemMigration", { rev: text(data.migration) })}
+            </dd>
+            <dt className="text-muted">Redis</dt>
+            <dd className="m-0">
+              {text(data.redis_version)} ·{" "}
+              {t("beheer.systemRedisMemory", { size: bytes(data.redis_memory_bytes) })}
+            </dd>
+            <dt className="text-muted">{t("beheer.systemThemes")}</dt>
+            <dd className="m-0">
+              {t("beheer.systemThemesLine", {
+                themes: text(data.themes),
+                versions: text(data.versions),
+              })}
+            </dd>
+            {data.disks.map((disk) => (
+              <Fragment key={disk.name}>
+                <dt className="text-muted">{disk.name}</dt>
+                <dd className="m-0" data-disk={disk.name}>
+                  <Code>{disk.path}</Code>{" "}
+                  {disk.exists
+                    ? t("beheer.systemDiskFree", {
+                        free: bytes(disk.free_bytes),
+                        total: bytes(disk.total_bytes),
+                      })
+                    : t("beheer.systemDiskMissing")}
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
+        )}
+      </div>
     </Category>
   );
 }
