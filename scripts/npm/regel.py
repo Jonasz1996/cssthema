@@ -14,6 +14,11 @@ Gebruik (zie README.md):
     python regel.py ... --toepassen                                        # alle hosts
     python regel.py --npm http://IP-VAN-NPM:81 --terugzetten npm-advanced-backup-....json
 
+Met `--per-app --cssthema http://IP-VAN-CSSTHEMA` krijgt elke host in de plaats van de regel
+met $host een vast blok met een link per thema en script van zijn koppeling (pagina Hosts, of
+`*`), zoals de knop "NPM-config" het toont. Vraagt cssthema een login, download dan het
+bestand met de knop "Koppelingen voor regel.py" en geef het mee met `--koppelingen`.
+
 Nodig: Python 3.9+, verder niets.
 """
 
@@ -23,6 +28,7 @@ import argparse
 import contextlib
 import difflib
 import getpass
+import hashlib
 import json
 import os
 import re
@@ -69,15 +75,7 @@ def regel_blok(basis: str, *, eigen_domein: bool = False, met_script: bool = Fal
         f"sub_filter '</head>' '{_tags(EIGEN_PREFIX, script=met_script)}';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING}"
-        f"location ^~ {EIGEN_PREFIX}/ {{\n"
-        "    limit_except GET HEAD { deny all; }\n"
-        '    proxy_set_header Cookie "";\n'
-        '    proxy_set_header Authorization "";\n'
-        "    proxy_connect_timeout 2s;\n"
-        "    proxy_read_timeout 5s;\n"
-        "    proxy_ssl_server_name on;\n"
-        f"    proxy_pass {basis}/;\n"
-        "}\n"
+        f"{_eigen_location(basis)}"
         f"{MARKER_EINDE}\n"
     )
 
@@ -87,6 +85,136 @@ def _tags(base: str, *, script: bool) -> str:
     if script:
         tags += f'<script src="{base}/host/$host.js" defer></script>'
     return tags + "</head>"
+
+
+# --- vaste links per app (--per-app), zelfde tekst als snippet_per_app() in de backend ---
+
+PER_APP_ATTR = "data-cssthema"
+
+
+def vingerafdruk(themas: list[str], scripts: list[str]) -> str:
+    raw = "\n".join(themas) + "\x00" + "\n".join(scripts)
+    return hashlib.sha256(raw.encode()).hexdigest()[:8]
+
+
+def per_app_blok(
+    basis: str,
+    host: str,
+    themas: list[str],
+    scripts: list[str],
+    *,
+    eigen_domein: bool = False,
+    met_script: bool = False,
+) -> str:
+    """Het vaste blok voor één host: een link per thema en script van zijn koppeling, zoals de
+    knop "NPM-config" op de pagina Hosts het toont. Leeg als er niets te laden is."""
+    basis = basis.rstrip("/")
+    voor = EIGEN_PREFIX if eigen_domein else basis
+    met = list(scripts) if (not eigen_domein or met_script) else []
+    if not themas and not met:
+        return ""
+    merk = f'{PER_APP_ATTR}="vast-{vingerafdruk(themas, scripts)}"'
+    tags: list[str] = []
+    for naam in themas:
+        tags.append(
+            f'<link rel="stylesheet" href="{voor}/{naam}.css"'
+            + (f" {merk}" if not tags else "")
+            + ">"
+        )
+    for naam in met:
+        tags.append(
+            f'<script src="{voor}/{naam}.js" defer'
+            + (f" {merk}" if not tags else "")
+            + "></script>"
+        )
+    if not eigen_domein:
+        label = "vaste links"
+    else:
+        label = "vaste links, eigen domein, " + ("CSS en script" if met_script else "alleen CSS")
+    uit = (
+        f"{MARKER_BEGIN}: {host} ({label})\n"
+        "# Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.\n"
+        f"sub_filter '</head>' '{''.join(tags)}</head>';\n"
+        "sub_filter_once on;\n"
+        f"{_ACCEPT_ENCODING}"
+    )
+    if eigen_domein:
+        uit += _eigen_location(basis)
+    return uit + f"{MARKER_EINDE}\n"
+
+
+def _eigen_location(basis: str) -> str:
+    return (
+        f"location ^~ {EIGEN_PREFIX}/ {{\n"
+        "    limit_except GET HEAD { deny all; }\n"
+        '    proxy_set_header Cookie "";\n'
+        '    proxy_set_header Authorization "";\n'
+        "    proxy_connect_timeout 2s;\n"
+        "    proxy_read_timeout 5s;\n"
+        "    proxy_ssl_server_name on;\n"
+        f"    proxy_pass {basis}/;\n"
+        "}\n"
+    )
+
+
+@dataclass
+class Koppeling:
+    themas: list[str]
+    scripts: list[str]
+    aan: bool = True
+    bron: str = ""  # de hostnaam van de koppeling, of "*"
+
+
+@dataclass
+class Koppelingen:
+    """Wat cssthema per host laadt (GET /api/v1/hosts/npm-config/overview)."""
+
+    hosts: dict[str, Koppeling]
+    standaard: Koppeling | None
+
+    def voor(self, namen: list[str]) -> Koppeling | None:
+        """De eigen koppeling van de eerste domeinnaam die er een heeft, anders `*`."""
+        for naam in namen:
+            if naam in self.hosts:
+                return self.hosts[naam]
+        return self.standaard
+
+
+def koppelingen_lezen(data: Any) -> Koppelingen:
+    def een(item: dict[str, Any], bron: str) -> Koppeling:
+        return Koppeling(
+            [str(n) for n in item.get("styles") or []],
+            [str(n) for n in item.get("scripts") or []],
+            bool(item.get("enabled", True)),
+            bron,
+        )
+
+    if not isinstance(data, dict) or "hosts" not in data:
+        raise ValueError("geen overzicht van cssthema (verwacht: hosts en default)")
+    hosts = {str(h["hostname"]).lower(): een(h, str(h["hostname"])) for h in data["hosts"]}
+    standaard = een(data["default"], "*") if data.get("default") else None
+    return Koppelingen(hosts, standaard)
+
+
+def koppelingen_ophalen(cssthema: str | None, bestand: Path | None) -> Koppelingen:
+    if bestand:
+        try:
+            return koppelingen_lezen(json.loads(bestand.read_text(encoding="utf-8")))
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            sys.exit(f"{bestand} is geen koppelingen-bestand van cssthema ({e}).")
+    url = f"{(cssthema or '').rstrip('/')}/api/v1/hosts/npm-config/overview"
+    try:
+        return koppelingen_lezen(_http_json(url))
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            sys.exit(
+                f"cssthema vraagt een login ({e.code}). Download het bestand op de pagina Hosts "
+                "(kaart 'Regel voor NPM', knop 'Koppelingen voor regel.py') en geef het mee "
+                "met --koppelingen."
+            )
+        sys.exit(f"Koppelingen ophalen bij {url} mislukt: HTTP {e.code}")
+    except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as e:
+        sys.exit(f"Koppelingen ophalen bij {url} mislukt: {e}")
 
 
 # ---------------------------------------------------------------------------------------
@@ -257,7 +385,12 @@ def oude_links(oud: str, oude_hosts: set[str]) -> list[str]:
 
 
 def nieuwe_config(
-    oud: str, basis: str, oude_hosts: set[str], *, met_script: bool = False
+    oud: str,
+    basis: str,
+    oude_hosts: set[str],
+    *,
+    met_script: bool = False,
+    per_app: tuple[str, Koppeling] | None = None,
 ) -> Resultaat:
     """Haalt de oude thema-regels op server-niveau weg en zet het blok ervoor in de plaats.
 
@@ -265,13 +398,14 @@ def nieuwe_config(
     Een host met een eigen `sub_filter` die niet van cssthema is, of met `sub_filter` binnen een
     eigen `location /`, krijgt `nieuw=None`: daar kan het script niet veilig kiezen.
     """
-    r = _nieuwe_config(oud, basis, oude_hosts, met_script=met_script)
+    r = _nieuwe_config(oud, basis, oude_hosts, met_script=met_script, per_app=per_app)
     # Vangnet voor ongewone opmaak: een tweede keer verandert er niets meer, anders staat het
     # blok niet waar het hoort (bv. binnen een location).
     if (
         r.nieuw is not None
         and r.nieuw != oud
-        and _nieuwe_config(r.nieuw, basis, oude_hosts, met_script=met_script).nieuw != r.nieuw
+        and _nieuwe_config(r.nieuw, basis, oude_hosts, met_script=met_script, per_app=per_app).nieuw
+        != r.nieuw
     ):
         return Resultaat(
             None, "handmatig nakijken: ongewone opmaak (blok niet zeker op server-niveau)"
@@ -279,7 +413,14 @@ def nieuwe_config(
     return r
 
 
-def _nieuwe_config(oud: str, basis: str, oude_hosts: set[str], *, met_script: bool) -> Resultaat:
+def _nieuwe_config(
+    oud: str,
+    basis: str,
+    oude_hosts: set[str],
+    *,
+    met_script: bool,
+    per_app: tuple[str, Koppeling] | None = None,
+) -> Resultaat:
     try:
         stellingen, commentaar = ontleden(oud)
     except ConfigError as e:
@@ -340,7 +481,13 @@ def _nieuwe_config(oud: str, basis: str, oude_hosts: set[str], *, met_script: bo
             weg.append((st.begin, st.einde))
 
     met = eigen and (met_script or script_behouden)
-    blok = regel_blok(basis, eigen_domein=eigen, met_script=met)
+    if per_app is None:
+        blok = regel_blok(basis, eigen_domein=eigen, met_script=met)
+    else:
+        host, k = per_app
+        blok = per_app_blok(basis, host, k.themas, k.scripts, eigen_domein=eigen, met_script=met)
+        if not blok:
+            return Resultaat(None, "niets te laden: de koppeling heeft geen thema's")
     if "\r\n" in oud:
         blok = blok.replace("\n", "\r\n")
     nieuw = _vervangen(oud, weg, commentaar, blok)
@@ -564,14 +711,31 @@ def plan_maken(hosts: list[dict[str, Any]], args: argparse.Namespace) -> list[Pl
             elif (h.get("meta") or {}).get("nginx_online") is False:
                 p.reden = "offline in NPM: eerst die fout oplossen"
             else:
-                r = nieuwe_config(oud, args.basis, oude_hosts, met_script=args.met_script)
+                per_app = None
+                koppelingen: Koppelingen | None = getattr(args, "koppelingen_data", None)
+                k = koppelingen.voor(namen) if koppelingen else None
+                if koppelingen is not None:
+                    per_app = (namen[0], k) if k and k.aan else None
+                if koppelingen is not None and per_app is None:
+                    p.reden = (
+                        "geen koppeling in cssthema (ook geen *)"
+                        if k is None
+                        else f"koppeling {k.bron} staat uit in cssthema"
+                    )
+                    plannen.append(p)
+                    continue
+                r = nieuwe_config(
+                    oud, args.basis, oude_hosts, met_script=args.met_script, per_app=per_app
+                )
                 if r.nieuw is None:
                     p.reden = r.reden
                 elif r.nieuw == oud:
                     p.status = "al goed"
                 else:
                     p.status, p.nieuw = "gewijzigd", r.nieuw
-                    p.reden = _variant(r)
+                    p.reden = _variant(r) + (
+                        f", vaste links ({per_app[1].bron})" if per_app else ""
+                    )
         plannen.append(p)
     plannen.sort(key=lambda p: p.namen[0])
     return plannen
@@ -792,6 +956,19 @@ def main() -> None:
     p.add_argument(
         "--met-script", action="store_true", help="ook het script via het eigen domein (CSP-apps)"
     )
+    p.add_argument(
+        "--per-app",
+        action="store_true",
+        help="vaste links per host (thema's van zijn koppeling) in plaats van de regel met $host",
+    )
+    p.add_argument(
+        "--cssthema", help="adres van het dashboard voor --per-app, bv. http://192.168.114.154"
+    )
+    p.add_argument(
+        "--koppelingen",
+        type=Path,
+        help="voor --per-app: het bestand van de knop 'Koppelingen voor regel.py' (bij login)",
+    )
     p.add_argument("--host", help="alleen deze host (een van zijn domeinnamen)")
     p.add_argument(
         "--hosts-conf", type=Path, help="schrijf de oude links per host naar dit bestand"
@@ -821,8 +998,17 @@ def main() -> None:
         args.basis = args.basis.rstrip("/")
         if args.backup and args.backup.exists():
             p.error(f"{args.backup} bestaat al")
+        if args.per_app and not (args.cssthema or args.koppelingen):
+            p.error("geef bij --per-app ook --cssthema (adres van het dashboard) of --koppelingen")
+        if (args.cssthema or args.koppelingen) and not args.per_app:
+            p.error("--cssthema en --koppelingen horen bij --per-app")
         if args.hosts_conf and args.hosts_conf.exists():
             p.error(f"{args.hosts_conf} bestaat al: kies een andere naam of laat --hosts-conf weg")
+    args.koppelingen_data = (
+        koppelingen_ophalen(args.cssthema, args.koppelingen)
+        if args.per_app and not args.terugzetten
+        else None
+    )
     npm = Npm(base, npm_login(base, args.npm_gebruiker))
     if args.terugzetten:
         sys.exit(terugzetten(npm, args.terugzetten, (args.host or "").strip().lower()))
