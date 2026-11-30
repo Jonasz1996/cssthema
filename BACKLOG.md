@@ -39,7 +39,7 @@ elk een eigen PR, gestapeld op R10-10b (#213). Elke PR is lokaal getest; de CI m
 | R11-2 | Sneltoetsen om te navigeren: `g` en dan `d` (dashboard), `t` (thema's), `p` (paletten), `h` (hosts), `s` (services), `u` (gebruikers), `b` (beheer). | UX | ✅ | #215 |
 | R11-3 | `?` buiten de editor toont de sneltoetsen van de app. | UX | ✅ | #216 |
 | R11-4 | Editor: "Kleuren in dit thema" (Ctrl+K): alle kleuren met een staal, klik springt naar het eerste gebruik. | editor | ✅ | #217 |
-| R11-5 | Themakaart: wie de draft het laatst wijzigde, en wanneer. | UX | ⏳ | |
+| R11-5 | Themakaart: wie de draft het laatst wijzigde, en wanneer. | UX | ✅ | #PRNR |
 | R11-6 | Hosts: een hostnaam met één klik kopiëren. | UX | ⏳ | |
 | R11-7 | Editor: aantal regels en selectors in de statusbalk. | editor | ⏳ | |
 | R11-8 | 404-pagina: knoppen naar de hoofdpagina's in plaats van alleen "terug". | UX | ⏳ | |

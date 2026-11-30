@@ -264,7 +264,12 @@ export function ThemeCard({
             </time>
           ) : (
             <time dateTime={updated} title={formatDateTime(updated, locale)}>
-              {t("themes.updatedAgo", { time: formatRelativeTime(updated, locale) })}
+              {theme.draft_updated_by
+                ? t("themes.updatedAgoBy", {
+                    time: formatRelativeTime(updated, locale),
+                    name: theme.draft_updated_by.display_name,
+                  })
+                : t("themes.updatedAgo", { time: formatRelativeTime(updated, locale) })}
             </time>
           )}
           {" · "}

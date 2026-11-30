@@ -199,5 +199,6 @@
   "csvHint": "De geladen lijst (met zoekterm en filters) als CSV, om te openen in een spreadsheet. Scrol eerst naar onder om meer thema's te laden.",
   "pageChanged": "pagina veranderd",
   "pageChangedHint": "ClusterForge zag de app-pagina {time} veranderen, na de laatste publicatie. Test het thema opnieuw in de editor.",
-  "sortSize": "Grootste eerst"
+  "sortSize": "Grootste eerst",
+  "updatedAgoBy": "gewijzigd {time} door {name}"
 }
