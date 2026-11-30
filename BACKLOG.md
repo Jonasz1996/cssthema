@@ -38,7 +38,7 @@ Ronde 4 is af (#110 → #119). Volgende punten, elk een eigen PR, gestapeld op R
 | R5-2 | Editor: openen op een regel (`/editor/<id>?regel=12`); de resultaten van "Ook in de CSS" (R4-9) springen naar die regel. | UX | ✅ | #121 |
 | R5-3 | Thema's: filter "op geen enkele host" om ongebruikte thema's op te ruimen. | UX | ✅ | #122 |
 | R5-4 | Beheer › Mijn account: laatste aanmelding (tijd en IP) tonen. | security | ✅ | #123 |
-| R5-5 | Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (uit R4-10). | beheer | ✅ | #PRNR |
+| R5-5 | Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (uit R4-10). | beheer | ✅ | #124 |
 | R5-6 | Tests: e2e voor Overal afmelden (login-project) en voor zoeken in de CSS. | tests | ⏳ | |
 | R5-7 | Tests: testdekking voor de frontend in CI, met een drempel (zoals R4-8 voor de backend). | tests | ⏳ | |
 | R5-8 | Docs: `docs/functies.md` en het runbook bijwerken met ronde 3 en 4 (Overal afmelden, Systeem, CSS zoeken, hosts exporteren). | docs | ⏳ | |
