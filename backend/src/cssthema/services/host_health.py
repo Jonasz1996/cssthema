@@ -433,6 +433,31 @@ def _result(
 
 
 PAGE_FIELD = "_page"
+PER_APP_FIELD = "per_app"
+
+
+def per_app_check(
+    results: Iterable[tuple[str, dict[str, Any]]],
+    bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
+
+    `bindings`: hostnaam → (thema's, scripts). De vingerafdruk in de pagina komt van het blok
+    dat je kopieerde; is de koppeling sindsdien veranderd, dan wordt het oordeel een
+    waarschuwing.
+    """
+    out: list[tuple[str, dict[str, Any]]] = []
+    for name, result in results:
+        found = result.get(PER_APP_FIELD)
+        binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
+        if found and binding is not None:
+            styles, scripts = (list(map(str, part)) for part in binding)
+            expected = per_app_fingerprint(styles, scripts)
+            if found != expected:
+                verdict = domain.per_app_outdated(str(found), expected)
+                result = {**result, "level": str(verdict.level), "detail": verdict.detail}
+        out.append((name, result))
+    return out
 
 
 # --- thema-drift: breekt een app-update het thema? ---------------------------------------------
@@ -710,31 +735,4 @@ async def history(redis: Redis, limit: int = 50) -> list[dict[str, Any]]:
             out.append(json.loads(value))
         except ValueError:
             continue
-    return out
-
-
-PER_APP_FIELD = "per_app"
-
-
-def per_app_check(
-    results: Iterable[tuple[str, dict[str, Any]]],
-    bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
-) -> list[tuple[str, dict[str, Any]]]:
-    """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
-
-    `bindings`: hostnaam → (thema's, scripts). De vingerafdruk in de pagina komt van het blok
-    dat je kopieerde; is de koppeling sindsdien veranderd, dan wordt het oordeel een
-    waarschuwing.
-    """
-    out: list[tuple[str, dict[str, Any]]] = []
-    for name, result in results:
-        found = result.get(PER_APP_FIELD)
-        binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
-        if found and binding is not None:
-            styles, scripts = (list(map(str, part)) for part in binding)
-            expected = per_app_fingerprint(styles, scripts)
-            if found != expected:
-                verdict = domain.per_app_outdated(str(found), expected)
-                result = {**result, "level": str(verdict.level), "detail": verdict.detail}
-        out.append((name, result))
     return out
