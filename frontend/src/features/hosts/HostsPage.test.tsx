@@ -410,6 +410,18 @@ describe("HostsPage", () => {
       ],
     });
 
+    it("toont met één knop alleen de hosts met een probleem (R3-3)", async () => {
+      renderPage(<HostsPage />, { path: "/hosts", server: server(undefined, health) });
+      await screen.findByRole("table", { name: "Host-koppelingen" });
+      const toggle = await screen.findByRole("button", { name: "⚠ Alleen problemen (1)" });
+      expect(toggle).toHaveAttribute("aria-pressed", "false");
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(rows()).toHaveLength(1);
+      expect(within(rows()[0]!).getByText("proxmox.example")).toBeInTheDocument();
+      expect(screen.getByText("1 van 3")).toBeInTheDocument();
+    });
+
     it("controleert één host opnieuw (R3-2)", async () => {
       const api = server(undefined, health).on("POST", "/api/v1/hosts/check", () =>
         json({ started: true }),

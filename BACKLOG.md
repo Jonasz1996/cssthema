@@ -36,7 +36,7 @@ Ronde 2 is af. Volgende punten, weer elk een eigen PR, gestapeld op R2-7 (#99).
 |---|---|---|---|---|
 | R3-1 | CHANGELOG: ronde 2 in "Nog niet uitgebracht" (agent-versie, licht/donker per host, snelstart, Authentik-brand, audits in CI, e2e login). | docs | ✅ | #100 |
 | R3-2 | Hosts: per host **opnieuw controleren** (alleen die host) in plaats van altijd alle hosts. | UX | ✅ | #101 |
-| R3-3 | Hosts: filter "alleen problemen" (gebroken thema, regel laadt niet, host onbereikbaar). | UX | ⏳ | |
+| R3-3 | Hosts: filter "alleen problemen" (gebroken thema, regel laadt niet, host onbereikbaar). | UX | ✅ | #102 |
 | R3-4 | Hosts: **kleurvariant** (Nord, Dracula, Catppuccin, Gruvbox, Oceaan) per host in één klik kiezen, zoals licht/donker. | feature | ⏳ | |
 | R3-5 | Performance: de editor (Monaco) pas laden als je hem opent, zodat het dashboard sneller start (bundel nu > 500 kB). | performance | ⏳ | |
 | R3-6 | Authentik: **Afmelden** meldt ook af bij Authentik (OIDC end-session), met een instelling om dat uit te zetten. | SSO | ⏳ | |

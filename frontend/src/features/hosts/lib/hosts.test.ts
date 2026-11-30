@@ -5,6 +5,7 @@ import {
   brokenByUpdate,
   bulkRequest,
   healthLabelKey,
+  hasProblem,
   healthSummary,
   lightModeOf,
   nextLightMode,
@@ -170,5 +171,29 @@ describe("licht/donker per host (R2-9)", () => {
       "alg-var-licht",
     ]);
     expect(withLightMode(["huisstijl", "alg-var-licht"], "uit")).toEqual(["huisstijl"]);
+  });
+});
+
+describe("hasProblem (R3-3)", () => {
+  it("telt waarschuwingen, fouten en een gebroken thema; niet wat uit staat", () => {
+    expect(hasProblem(makeHostHealth({ level: "error" }))).toBe(true);
+    expect(hasProblem(makeHostHealth({ level: "warn" }))).toBe(true);
+    expect(hasProblem(makeHostHealth({ level: "ok" }))).toBe(false);
+    expect(hasProblem(makeHostHealth({ level: "error", enabled: false }))).toBe(false);
+    expect(hasProblem(makeHostHealth({ level: "error", excluded: true }))).toBe(false);
+    expect(hasProblem(undefined)).toBe(false);
+    const broken = makeHostHealth({
+      level: "ok",
+      check: makeHostCheck({
+        drift: {
+          status: "broken",
+          missing: [".login-box"],
+          checked_tokens: 3,
+          fingerprint: "b",
+          baseline_fingerprint: "a",
+        },
+      }),
+    });
+    expect(hasProblem(broken)).toBe(true);
   });
 });
