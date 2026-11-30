@@ -6,6 +6,8 @@ import {
   makeHostCheck,
   makeHostHealth,
   makeHostHealthOverview,
+  makeServiceSummary,
+  makeSnapshotSummary,
   makeTheme,
   makeVersionSummary,
   testId,
@@ -222,5 +224,44 @@ describe("DashboardPage", () => {
       "href",
       "/themes?new=1",
     );
+  });
+
+  it("toont de tegel Van ClusterForge met de diensten die na publicatie veranderden", async () => {
+    const agent = (changed_at: string) =>
+      makeSnapshotSummary({
+        agent: {
+          system: "clusterforge",
+          app: null,
+          app_version: null,
+          node: null,
+          cluster: null,
+          path: "/",
+          checked_at: changed_at,
+          changed_at,
+        },
+      });
+    const npm = makeServiceSummary({
+      hostname: "npm.lan",
+      snapshots: [agent("2026-11-30T12:00:00Z")],
+    });
+    const pve = makeServiceSummary({
+      hostname: "pve.lan",
+      snapshots: [agent("2026-11-20T12:00:00Z")],
+    });
+    const theme = (slug: string) =>
+      makeTheme({
+        slug,
+        published_version: makeVersionSummary({ created_at: "2026-11-29T08:00:00Z" }),
+      });
+    const server = createServer()
+      .on("GET", "/api/v1/dashboard", () => json(makeDashboard({ recent })))
+      .on("GET", "/api/v1/services", () => json([npm, pve, makeServiceSummary()]))
+      .on("GET", "/api/v1/themes", () =>
+        json({ items: [theme("npm"), theme("pve")], next_cursor: null }),
+      );
+    renderPage(<DashboardPage />, { server });
+    const link = await screen.findByRole("link", { name: /1 veranderd na publicatie/ });
+    expect(link).toHaveAttribute("href", "/services?filter=changed");
+    expect(kpi("Van ClusterForge").getByText("2")).toBeInTheDocument();
   });
 });
