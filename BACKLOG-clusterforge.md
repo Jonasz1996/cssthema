@@ -4,6 +4,21 @@ Werkt de thread "ClusterForge-agents laden app-HTML in cssthema" af, punt voor p
 als eigen PR (gestapeld) met groene CI. Status: ☐ open, ◐ bezig, ☑ PR klaar.
 Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's op).
 
+## Ronde 5 (1/12 nacht)
+
+| # | Punt | Repo | Soort | Status |
+| --- | --- | --- | --- | --- |
+| 45 | Dashboard: tegel "Van ClusterForge" met hoeveel er veranderden na publicatie | cssthema | UX | ◐ deze PR |
+| 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ☐ |
+| 47 | Tests: een key met alleen `snapshots:push` mag niet opruimen of "Wat veranderde" lezen | cssthema | security | ☐ |
+| 48 | "Wat veranderde" downloaden als `.diff` | cssthema | UX | ☐ |
+| 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ☐ |
+| 50 | Bij een 429 van cssthema de rest van de ronde stoppen in plaats van elke pagina te laten falen | ClusterForge | performance | ☐ |
+| 51 | Aandacht nodig (oranje) als de bewaarde key meer mag dan aanleveren | ClusterForge | security | ☐ |
+| 52 | Extra pagina's per host (`domein=/pad`) naast de algemene | ClusterForge | feature | ☐ |
+| 53 | Kolom Verstuurd en Gecontroleerd relatief ("3 u geleden"), exacte tijd in de tooltip | ClusterForge | UX | ☐ |
+| 54 | Docs: cssthema-paginas.md bijwerken voor rondes 4-5 | ClusterForge | docs | ☐ |
+
 ## Ronde 4 (1/12 nacht)
 
 CI op GitHub draait traag (Free-plan, 20 jobs voor zes projecten): lokaal getest, de CI moet
