@@ -60,3 +60,30 @@ themeTest("toegankelijk: Editor en Versies", async ({ page, api }) => {
     expect(serious, serious.join("\n")).toEqual([]);
   }
 });
+
+/** R7-7: ook met een open dialoog (focusval, labels, contrast in de overlay). */
+async function seriousIn(page: import("@playwright/test").Page, label: string) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .include('[role="dialog"]')
+    .analyze();
+  return result.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+test("toegankelijk: dialogen Nieuwe host en Nieuw thema", async ({ page }) => {
+  const all: string[] = [];
+  for (const [path, button, label] of [
+    ["/hosts", "+ Nieuwe host", "Nieuwe host"],
+    ["/themes", "+ Nieuw", "Nieuw thema"],
+  ] as const) {
+    await page.goto(path);
+    await page.getByRole("button", { name: button, exact: true }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    all.push(...(await seriousIn(page, label)));
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  expect(all, all.join("\n")).toEqual([]);
+});
