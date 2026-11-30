@@ -8,8 +8,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 
 | # | Punt | Repo | Soort | Status |
 | --- | --- | --- | --- | --- |
-| 45 | Dashboard: tegel "Van ClusterForge" met hoeveel er veranderden na publicatie | cssthema | UX | ◐ deze PR |
-| 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ☐ |
+| 45 | Dashboard: tegel "Van ClusterForge" met hoeveel er veranderden na publicatie | cssthema | UX | ☑ #183 |
+| 46 | Editor: snapshotkeuze markeert pagina's die na de publicatie veranderden | cssthema | UX | ◐ deze PR |
 | 47 | Tests: een key met alleen `snapshots:push` mag niet opruimen of "Wat veranderde" lezen | cssthema | security | ☐ |
 | 48 | "Wat veranderde" downloaden als `.diff` | cssthema | UX | ☐ |
 | 49 | Docs: uitrol stap 9 en troubleshooting bijwerken (rondes 3-5) | cssthema | docs | ☐ |

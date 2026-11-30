@@ -307,5 +307,6 @@
   "analysisVariables": "CSS variables",
   "analysisCounts": "{classes} classes, {ids} ids, {variables} variables",
   "analysisNone": "Nothing found.",
-  "previewSourceAgent": "{host} · from ClusterForge"
+  "previewSourceAgent": "{host} · from ClusterForge",
+  "previewSourceChanged": "{label} · changed after publish"
 }
