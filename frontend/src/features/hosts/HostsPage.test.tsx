@@ -643,6 +643,78 @@ describe("HostsPage", () => {
       });
     });
   });
+  it("toont het vaste NPM-blok per host en wisselt van variant", async () => {
+    const seen: string[] = [];
+    const api = server().on("GET", "/api/v1/hosts/npm-config", ({ url }) => {
+      const variant = url.searchParams.get("variant") ?? "main";
+      seen.push(`${url.searchParams.get("hostname")}:${variant}`);
+      const href =
+        variant === "main" ? "https://css.example/alg-proxmox.css" : "/alg-thema/alg-proxmox.css";
+      return json({
+        hostname: "proxmox.example",
+        matched: "proxmox.example",
+        enabled: true,
+        excluded: false,
+        variant,
+        styles: ["algemeen", "alg-proxmox"],
+        scripts: [],
+        fingerprint: "0123abcd",
+        missing: variant === "main" ? ["alg-proxmox"] : [],
+        block: `# cssthema: proxmox.example (vaste links)\nsub_filter '</head>' '<link rel="stylesheet" href="${href}"></head>';\n# /cssthema\n`,
+        reason: "",
+      });
+    });
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    const [first, second] = rows();
+    expect(
+      within(first!).queryByRole("button", { name: /NPM-config van/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      within(second!).getByRole("button", { name: "NPM-config van proxmox.example kopiëren" }),
+    );
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "NPM-config voor proxmox.example" }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
+        "https://css.example/alg-proxmox.css",
+      ),
+    );
+    expect(dialog.getByText(/eigen koppeling/)).toBeInTheDocument();
+    expect(document.querySelector("[data-npm-config-missing]")).toHaveTextContent("alg-proxmox");
+    fireEvent.change(dialog.getByLabelText("Variant"), { target: { value: "own_domain" } });
+    await waitFor(() =>
+      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
+        "/alg-thema/alg-proxmox.css",
+      ),
+    );
+    expect(seen).toEqual(["proxmox.example:main", "proxmox.example:own_domain"]);
+  });
+
+  it("legt uit waarom een host geen NPM-blok krijgt", async () => {
+    const api = server().on("GET", "/api/v1/hosts/npm-config", () =>
+      json({
+        hostname: "vault.example",
+        matched: "vault.example",
+        enabled: false,
+        excluded: false,
+        variant: "main",
+        styles: ["nord"],
+        scripts: [],
+        fingerprint: "0123abcd",
+        block: "",
+        reason: "De koppeling vault.example staat uit.",
+        missing: [],
+      }),
+    );
+    renderPage(<HostsPage />, { path: "/hosts", server: api });
+    await screen.findByRole("table", { name: "Host-koppelingen" });
+    fireEvent.click(screen.getByRole("button", { name: "NPM-config van vault.example kopiëren" }));
+    expect(await screen.findByText("De koppeling vault.example staat uit.")).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "NPM-config voor vault.example" }));
+    expect(dialog.getByRole("button", { name: "Blok kopiëren" })).toBeDisabled();
+  });
 
   it("huisstijl: de e-mails van het themapakket bekijken", async () => {
     const api = server()
@@ -774,78 +846,5 @@ describe("HostsPage", () => {
       challenge_token: "ch",
       code: "123456",
     });
-  });
-
-  it("toont het vaste NPM-blok per host en wisselt van variant", async () => {
-    const seen: string[] = [];
-    const api = server().on("GET", "/api/v1/hosts/npm-config", ({ url }) => {
-      const variant = url.searchParams.get("variant") ?? "main";
-      seen.push(`${url.searchParams.get("hostname")}:${variant}`);
-      const href =
-        variant === "main" ? "https://css.example/alg-proxmox.css" : "/alg-thema/alg-proxmox.css";
-      return json({
-        hostname: "proxmox.example",
-        matched: "proxmox.example",
-        enabled: true,
-        excluded: false,
-        variant,
-        styles: ["algemeen", "alg-proxmox"],
-        scripts: [],
-        fingerprint: "0123abcd",
-        missing: variant === "main" ? ["alg-proxmox"] : [],
-        block: `# cssthema: proxmox.example (vaste links)\nsub_filter '</head>' '<link rel="stylesheet" href="${href}"></head>';\n# /cssthema\n`,
-        reason: "",
-      });
-    });
-    renderPage(<HostsPage />, { path: "/hosts", server: api });
-    await screen.findByRole("table", { name: "Host-koppelingen" });
-    const [first, second] = rows();
-    expect(
-      within(first!).queryByRole("button", { name: /NPM-config van/ }),
-    ).not.toBeInTheDocument();
-    fireEvent.click(
-      within(second!).getByRole("button", { name: "NPM-config van proxmox.example kopiëren" }),
-    );
-    const dialog = within(
-      await screen.findByRole("dialog", { name: "NPM-config voor proxmox.example" }),
-    );
-    await waitFor(() =>
-      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
-        "https://css.example/alg-proxmox.css",
-      ),
-    );
-    expect(dialog.getByText(/eigen koppeling/)).toBeInTheDocument();
-    expect(document.querySelector("[data-npm-config-missing]")).toHaveTextContent("alg-proxmox");
-    fireEvent.change(dialog.getByLabelText("Variant"), { target: { value: "own_domain" } });
-    await waitFor(() =>
-      expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
-        "/alg-thema/alg-proxmox.css",
-      ),
-    );
-    expect(seen).toEqual(["proxmox.example:main", "proxmox.example:own_domain"]);
-  });
-
-  it("legt uit waarom een host geen NPM-blok krijgt", async () => {
-    const api = server().on("GET", "/api/v1/hosts/npm-config", () =>
-      json({
-        hostname: "vault.example",
-        matched: "vault.example",
-        enabled: false,
-        excluded: false,
-        variant: "main",
-        styles: ["nord"],
-        scripts: [],
-        fingerprint: "0123abcd",
-        block: "",
-        reason: "De koppeling vault.example staat uit.",
-        missing: [],
-      }),
-    );
-    renderPage(<HostsPage />, { path: "/hosts", server: api });
-    await screen.findByRole("table", { name: "Host-koppelingen" });
-    fireEvent.click(screen.getByRole("button", { name: "NPM-config van vault.example kopiëren" }));
-    expect(await screen.findByText("De koppeling vault.example staat uit.")).toBeInTheDocument();
-    const dialog = within(screen.getByRole("dialog", { name: "NPM-config voor vault.example" }));
-    expect(dialog.getByRole("button", { name: "Blok kopiëren" })).toBeDisabled();
   });
 });
