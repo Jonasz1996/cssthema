@@ -716,3 +716,130 @@ def test_bestaand_hosts_conf_niet_overschrijven(
         regel.main()
     assert e.value.code == 2
     assert conf.read_text(encoding="utf-8") == "# uit stap 1\n"
+
+
+# --- vaste links per app (--per-app) ------------------------------------------------------
+
+OVERZICHT = {
+    "public_base_url": BASIS,
+    "default": {
+        "hostname": "*",
+        "enabled": True,
+        "styles": ["alg-kern", "huisstijl"],
+        "scripts": ["algemeen"],
+    },
+    "hosts": [
+        {
+            "hostname": "proxmox100.jbogaert.be",
+            "enabled": True,
+            "styles": ["huisstijl", "hs-proxmox"],
+            "scripts": ["algemeen"],
+        },
+        {
+            "hostname": "portainer.jbogaert.be",
+            "enabled": True,
+            "styles": ["huisstijl"],
+            "scripts": ["algemeen"],
+        },
+        {"hostname": "oud.jbogaert.be", "enabled": False, "styles": ["x"], "scripts": []},
+        {"hostname": "klaar.jbogaert.be", "enabled": False, "styles": [], "scripts": []},
+    ],
+    "excluded_hosts": [],
+}
+
+
+def test_per_app_blok_gelijk_aan_backend() -> None:
+    hosts = pytest.importorskip("cssthema.domain.hosts")
+    if not hasattr(hosts, "snippet_per_app"):
+        pytest.skip("de backend heeft het vaste blok nog niet")
+    args = (BASIS, "a.jbogaert.be", ["huisstijl", "hs-proxmox"], ["algemeen"])
+    assert regel.per_app_blok(*args) == hosts.snippet_per_app(*args)
+    assert regel.per_app_blok(*args, eigen_domein=True) == hosts.snippet_per_app(
+        *args, variant="own_domain"
+    )
+    assert regel.per_app_blok(*args, eigen_domein=True, met_script=True) == hosts.snippet_per_app(
+        *args, variant="own_domain_script"
+    )
+    assert regel.vingerafdruk(["a"], ["b"]) == hosts.per_app_fingerprint(["a"], ["b"])
+
+
+def test_per_app_plan() -> None:
+    k = regel.koppelingen_lezen(OVERZICHT)
+    hosts = [*HOSTS, host(11, "nieuw.jbogaert.be", AUTHENTIK)]
+    plannen = {p.namen[0]: p for p in regel.plan_maken(hosts, opties(koppelingen_data=k))}
+    proxmox = plannen["proxmox100.jbogaert.be"]
+    assert (proxmox.status, proxmox.reden) == (
+        "gewijzigd",
+        "hoofdregel, vaste links (proxmox100.jbogaert.be)",
+    )
+    assert f'href="{BASIS}/hs-proxmox.css"' in proxmox.nieuw
+    assert "/host/$host.css" not in proxmox.nieuw
+    # Volgt * (geen eigen rij); Authentik blijft letterlijk staan.
+    nieuw = plannen["nieuw.jbogaert.be"]
+    assert nieuw.reden == "hoofdregel, vaste links (*)"
+    assert AUTHENTIK in nieuw.nieuw and f'href="{BASIS}/alg-kern.css"' in nieuw.nieuw
+    # CSP-app via het eigen domein: alleen CSS, geen script.
+    portainer = plannen["portainer.jbogaert.be"]
+    assert 'href="/alg-thema/huisstijl.css"' in portainer.nieuw
+    assert "<script" not in portainer.nieuw.split("sub_filter_once")[0]
+    # De regel met $host wordt een vast blok; een uitgeschakelde koppeling: niet aanraken.
+    assert plannen["klaar.jbogaert.be"].status == "overgeslagen"
+    assert plannen["klaar.jbogaert.be"].reden == "koppeling klaar.jbogaert.be staat uit in cssthema"
+
+
+def test_per_app_tweede_keer_al_goed_en_terug_naar_host_regel() -> None:
+    k = regel.koppelingen_lezen(OVERZICHT)
+    eerst = regel.plan_maken([host(1, "proxmox100.jbogaert.be", OUD)], opties(koppelingen_data=k))
+    blok = eerst[0].nieuw
+    weer = regel.plan_maken([host(1, "proxmox100.jbogaert.be", blok)], opties(koppelingen_data=k))
+    assert weer[0].status == "al goed"
+    # Zonder --per-app wordt het vaste blok weer de regel met $host.
+    terug = regel.plan_maken([host(1, "proxmox100.jbogaert.be", blok)], opties())
+    assert terug[0].status == "gewijzigd"
+    assert terug[0].nieuw == HOOFDREGEL
+
+
+def test_per_app_zonder_standaard_en_lege_koppeling() -> None:
+    k = regel.koppelingen_lezen(
+        {"hosts": [{"hostname": "a.jbogaert.be", "styles": [], "scripts": []}], "default": None}
+    )
+    plannen = {
+        p.namen[0]: p
+        for p in regel.plan_maken(
+            [host(1, "a.jbogaert.be", OUD), host(2, "b.jbogaert.be", OUD)],
+            opties(koppelingen_data=k),
+        )
+    }
+    assert plannen["a.jbogaert.be"].reden == "niets te laden: de koppeling heeft geen thema's"
+    assert plannen["b.jbogaert.be"].reden == "geen koppeling in cssthema (ook geen *)"
+
+
+def test_per_app_koppelingen_uit_bestand_of_dashboard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bestand = tmp_path / "k.json"
+    bestand.write_text(json.dumps(OVERZICHT), encoding="utf-8")
+    assert "proxmox100.jbogaert.be" in regel.koppelingen_ophalen(None, bestand).hosts
+    urls: list[str] = []
+    monkeypatch.setattr(regel, "_http_json", lambda url, *a, **kw: urls.append(url) or OVERZICHT)
+    regel.koppelingen_ophalen("http://192.168.114.154/", None)
+    assert urls == ["http://192.168.114.154/api/v1/hosts/npm-config/overview"]
+
+    def login(url: str, *a: Any, **kw: Any) -> Any:
+        raise urllib.error.HTTPError(url, 401, "x", {}, None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(regel, "_http_json", login)
+    with pytest.raises(SystemExit, match="--koppelingen"):
+        regel.koppelingen_ophalen("http://192.168.114.154", None)
+    bestand.write_text("[]", encoding="utf-8")
+    with pytest.raises(SystemExit, match="geen koppelingen-bestand"):
+        regel.koppelingen_ophalen(None, bestand)
+
+
+def test_per_app_opties_horen_samen(monkeypatch: pytest.MonkeyPatch) -> None:
+    basis = ["regel.py", "--npm", "http://npm:81", "--basis", BASIS, "--dashboard", "c.be"]
+    for extra in (["--per-app"], ["--cssthema", "http://192.168.114.154"]):
+        monkeypatch.setattr(sys, "argv", [*basis, *extra])
+        with pytest.raises(SystemExit) as e:
+            regel.main()
+        assert e.value.code == 2
