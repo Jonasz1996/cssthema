@@ -5,7 +5,9 @@ import { SHAKE_TARGET_ID } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/motion";
 import type { NetworkMode } from "@/lib/particles";
+import { useAuthState } from "@/features/auth/queries";
 import { isNavItemActive, isWideRoute, mainNav } from "./nav";
+import { OpenDashboardBanner } from "./OpenDashboardBanner";
 import { SessionExpiredBanner } from "./SessionExpired";
 import { routeCommand } from "./shell-command";
 import { BackgroundToggle, LanguageToggle, LogoutButton, SystemStatus } from "./ShellControls";
@@ -13,17 +15,21 @@ import { useUiStore } from "./ui-store";
 
 function MainNav({ pathname }: { pathname: string }) {
   const { t } = useI18n();
+  const { data: auth } = useAuthState();
+  const admin = !!auth && auth.mode !== "geen" && auth.user?.role === "admin";
   return (
     <nav aria-label={t("nav.label")} className="min-w-0">
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
-        {mainNav.map((item) => (
-          <li key={item.to}>
-            <ButtonLink to={item.to} active={isNavItemActive(item, pathname)}>
-              <span aria-hidden>{item.emoji}</span>
-              {t(item.labelKey)}
-            </ButtonLink>
-          </li>
-        ))}
+        {mainNav
+          .filter((item) => admin || !item.adminOnly)
+          .map((item) => (
+            <li key={item.to}>
+              <ButtonLink to={item.to} active={isNavItemActive(item, pathname)}>
+                <span aria-hidden>{item.emoji}</span>
+                {t(item.labelKey)}
+              </ButtonLink>
+            </li>
+          ))}
       </ul>
     </nav>
   );
@@ -70,6 +76,7 @@ export function AppShell() {
               </div>
             </header>
             <SessionExpiredBanner />
+            <OpenDashboardBanner />
             <main id="main" tabIndex={-1} className="min-w-0 outline-none">
               <Outlet />
             </main>
