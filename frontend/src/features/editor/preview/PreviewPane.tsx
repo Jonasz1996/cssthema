@@ -691,7 +691,14 @@ export function PreviewPane({
         </Button>
       </div>
 
-      <div ref={stageRef} className="min-h-0 flex-1 overflow-auto p-2">
+      {/* Scrollt (brede viewports): met tabIndex ook met het toetsenbord (axe, R6-8). */}
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        role="region"
+        aria-label={t("editor.previewStage")}
+        className="min-h-0 flex-1 overflow-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+      >
         {bridgeState.status === "loading" && <Loading />}
         {sourceLoading && (
           <Loading label={source.snapshotId ? t("editor.snapshotLoading") : undefined} />

@@ -375,5 +375,6 @@
   "keyComment": "Regel in of uit commentaar",
   "keyMoveLine": "Regel omhoog of omlaag",
   "keyNextMatch": "Volgende gelijke tekst mee selecteren",
-  "keyNextProblem": "Naar het volgende probleem"
+  "keyNextProblem": "Naar het volgende probleem",
+  "previewStage": "Preview van de app"
 }

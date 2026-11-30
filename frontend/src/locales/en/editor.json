@@ -375,5 +375,6 @@
   "keyComment": "Toggle line comment",
   "keyMoveLine": "Move line up or down",
   "keyNextMatch": "Add next match to the selection",
-  "keyNextProblem": "Go to the next problem"
+  "keyNextProblem": "Go to the next problem",
+  "previewStage": "App preview"
 }
