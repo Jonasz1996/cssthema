@@ -5297,6 +5297,71 @@
         }
       }
     },
+    "/themes/{slug}.user.css": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst",
+        "operationId": "public_theme_userstyle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De CSS",
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Niet gewijzigd (If-None-Match / If-Modified-Since)"
+          },
+          "404": {
+            "content": {
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Onbekend"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/{ref}.css": {
       "get": {
         "tags": [

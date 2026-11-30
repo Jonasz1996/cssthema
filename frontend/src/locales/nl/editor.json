@@ -25,7 +25,7 @@
   "downloadDraft": "Draft",
   "downloadDraftHint": "wat nu in de editor staat",
   "downloadUserstyle": "Userstyle voor Stylus (.user.css)",
-  "downloadUserstyleHint": "De live versie, alleen op de gekoppelde dienst: voor apps waar NPM niets kan injecteren",
+  "downloadUserstyleHint": "De live versie, alleen op de gekoppelde dienst; Stylus werkt hem daarna zelf bij. Voor apps waar NPM niets kan injecteren",
   "downloadUserstyleNoService": "Koppel het thema eerst aan een dienst (🔗 in de preview)",
   "downloadBundle": "Bundel (.zip)",
   "downloadBundleHint": "CSS, metadata en alle versies",
