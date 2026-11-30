@@ -22,7 +22,7 @@ export { Code, Pre, Terminal, type TerminalLine, type TerminalLineKind } from ".
 export { Category, type CategoryProps, Details, type DetailsProps } from "./details";
 export { ConfirmDialog, type ConfirmDialogProps, Dialog, type DialogProps } from "./dialog";
 export { Callout, Empty, Loading } from "./feedback";
-export { Checkbox, Field, Input, Label, Select, Textarea } from "./field";
+export { Checkbox, Field, Input, Label, PasswordInput, Select, Textarea } from "./field";
 export { type ItemSeverity, ItemRow, type ItemRowProps } from "./item-row";
 export { Kpi, KpiGrid, type KpiTone } from "./kpi";
 export { useRipple } from "./ripple";

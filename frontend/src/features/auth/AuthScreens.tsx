@@ -9,6 +9,7 @@ import {
   Code,
   Field,
   Input,
+  PasswordInput,
   PageHeader,
   Pre,
   TerminalBar,
@@ -155,8 +156,7 @@ function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
           />
         </Field>
         <Field label={t("auth.password")}>
-          <Input
-            type="password"
+          <PasswordInput
             name="password"
             autoComplete="current-password"
             required
@@ -304,8 +304,7 @@ function ChangePassword() {
       <PageHeader title={t("auth.setupPasswordTitle")} hint={t("auth.setupPasswordHint")} />
       <form onSubmit={submit} noValidate>
         <Field label={t("auth.currentPassword")} error={fields.current_password}>
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             autoFocus
             value={current}
@@ -313,8 +312,7 @@ function ChangePassword() {
           />
         </Field>
         <Field label={t("auth.newPassword")} error={fields.new_password}>
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={next}
             onChange={(event) => setNext(event.target.value)}
@@ -326,8 +324,7 @@ function ChangePassword() {
           label={t("auth.repeatPassword")}
           error={mismatch ? t("auth.passwordMismatch") : undefined}
         >
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={repeat}
             onChange={(event) => setRepeat(event.target.value)}
