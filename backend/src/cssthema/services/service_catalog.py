@@ -1,5 +1,7 @@
 """Diensten en hun snapshots lezen (D1/D2): lijst, document voor de preview, afbeeldingen."""
 
+import hashlib
+import json
 import re
 import uuid
 from collections.abc import Sequence
@@ -309,8 +311,46 @@ def _html_classes(html: str) -> set[str]:
     }
 
 
-async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.SnapshotChanges:
-    """Het CSS-verschil tussen `<pagina>-vorige` en `<pagina>` (zie page_upload._keep_previous)."""
+# Verandert de vorm van het antwoord, dan dit getal ophogen (de ETag hangt ervan af).
+CHANGES_FORMAT = 2
+
+
+def _agent_version(item: DomSnapshot) -> str | None:
+    agent = (item.capture_info or {}).get("agent")
+    return str(agent.get("app_versie") or "") or None if isinstance(agent, dict) else None
+
+
+def _content_key(item: DomSnapshot) -> list[str]:
+    """Wat de inhoud van een snapshot bepaalt: de assets zijn per inhoud uniek (sha256)."""
+    return [str(item.document_asset_id)] + [
+        str(sheet.get("asset_id")) for sheet in item.stylesheets if isinstance(sheet, dict)
+    ]
+
+
+async def snapshot_changes_tag(ctx: ServiceContext, snapshot_id: uuid.UUID) -> str | None:
+    """Goedkope ETag voor `snapshot_changes`, zonder bestanden te lezen of te diffen."""
+    pair = await _changes_pair(ctx, snapshot_id)
+    if pair is None:
+        return None
+    snapshot, previous, _ = pair
+    key = json.dumps(
+        [
+            CHANGES_FORMAT,
+            str(snapshot.id),
+            str(previous.id),
+            _content_key(snapshot),
+            _content_key(previous),
+            _agent_version(snapshot),
+            _agent_version(previous),
+        ]
+    )
+    return f'"changes-{hashlib.sha256(key.encode()).hexdigest()[:32]}"'
+
+
+async def _changes_pair(
+    ctx: ServiceContext, snapshot_id: uuid.UUID
+) -> tuple[DomSnapshot, DomSnapshot, str] | None:
+    """De snapshot, zijn `<pagina>-vorige` en de paginanaam; `None` als er geen vorige is."""
     snapshot = await ctx.session.get(DomSnapshot, snapshot_id)
     page = str((snapshot.capture_info or {}).get("pagina") or "") if snapshot else ""
     previous = (
@@ -327,10 +367,19 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         else None
     )
     if snapshot is None or previous is None:
+        return None
+    return snapshot, previous, page
+
+
+async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.SnapshotChanges:
+    """Het CSS-verschil tussen `<pagina>-vorige` en `<pagina>` (zie page_upload._keep_previous)."""
+    pair = await _changes_pair(ctx, snapshot_id)
+    if pair is None:
         raise NotFoundError(
             "Geen vorige versie",
             detail="Er is (nog) geen vorige versie van deze pagina om mee te vergelijken.",
         )
+    snapshot, previous, page = pair
     old = await snapshot_document(ctx, previous.id)
     new = await snapshot_document(ctx, snapshot.id)
     result = unified_diff(
@@ -345,15 +394,11 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
 
     old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
 
-    def version(item: DomSnapshot) -> str | None:
-        agent = (item.capture_info or {}).get("agent")
-        return str(agent.get("app_versie") or "") or None if isinstance(agent, dict) else None
-
     return schemas.SnapshotChanges(
         snapshot_id=snapshot.id,
         previous_id=previous.id,
-        previous_version=version(previous),
-        version=version(snapshot),
+        previous_version=_agent_version(previous),
+        version=_agent_version(snapshot),
         unified=unified,
         added=result.added,
         removed=result.removed,

@@ -237,6 +237,13 @@ async def delete_service(service_id: uuid.UUID, ctx: Ctx) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+def _matches(if_none_match: str | None, etag: str) -> bool:
+    """`If-None-Match` past bij de ETag; nginx maakt hem zwak (`W/`) als hij comprimeert."""
+    return if_none_match is not None and any(
+        part.strip().removeprefix("W/") in (etag, "*") for part in if_none_match.split(",")
+    )
+
+
 @router.get(
     "/snapshots/{snapshot_id}/document",
     response_model=SnapshotDocument,
@@ -252,11 +259,7 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     body = document.model_dump_json().encode("utf-8")
     etag = f'"sha256-{hashlib.sha256(body).hexdigest()[:32]}"'
     headers = {"ETag": etag, "Cache-Control": "private, no-cache"}
-    if_none_match = request.headers.get("if-none-match")
-    # nginx maakt de ETag zwak (`W/`) als hij de response comprimeert.
-    if if_none_match is not None and any(
-        part.strip().removeprefix("W/") in (etag, "*") for part in if_none_match.split(",")
-    ):
+    if _matches(request.headers.get("if-none-match"), etag):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return Response(body, media_type="application/json", headers=headers)
 
@@ -266,10 +269,17 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     response_model=SnapshotChanges,
     operation_id="snapshots_changes",
     summary="CSS-verschil met de vorige versie van deze pagina (na een app-update)",
-    responses=_NOT_FOUND,
+    responses={304: {"description": "Niet gewijzigd (If-None-Match)"}, **_NOT_FOUND},
 )
-async def snapshot_changes(snapshot_id: uuid.UUID, ctx: Ctx) -> SnapshotChanges:
-    return await service_catalog.snapshot_changes(ctx, snapshot_id)
+async def snapshot_changes(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) -> Response:
+    # Het diffen kost tijd en het verschil verandert alleen bij een nieuwe pagina: eerst een
+    # goedkope ETag uit de ids van de inhoud, en bij een match meteen 304.
+    etag = await service_catalog.snapshot_changes_tag(ctx, snapshot_id)
+    headers = {"ETag": etag, "Cache-Control": "private, no-cache"} if etag else {}
+    if etag and _matches(request.headers.get("if-none-match"), etag):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    changes = await service_catalog.snapshot_changes(ctx, snapshot_id)
+    return Response(changes.model_dump_json(), media_type="application/json", headers=headers)
 
 
 @router.get(
