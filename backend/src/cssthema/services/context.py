@@ -22,6 +22,8 @@ class Actor:
     ip: str | None = None
     user_agent: str | None = None
     request_id: str | None = None
+    # Gezet als de request met een API-key kwam (audit_logs.actor_api_key_id).
+    api_key_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

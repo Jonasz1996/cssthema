@@ -1,0 +1,185 @@
+/* ==========================================================================
+   hs-authentik.css - huisstijl voor Authentik (login én beheer)
+   Host: authentik.jbogaert.be
+
+   ANDERS DAN DE ANDERE APPS: Authentik krijgt NOOIT de NPM-regel (de login
+   van al je apps; staat in EXCLUDED_HOSTS). Authentik tekent alles in
+   shadow DOM, waar een gewone stylesheet niet in komt. Wel in komt de
+   eigen "Custom CSS" van een brand: Authentik zet die in elke shadow root.
+   Daarom staat dit bestand op zichzelf (eigen tokens, geen alg-kern nodig).
+
+   Zo zet je het:
+     Authentik > Admin interface > System > Brands > (jouw brand) > Edit
+     > Other global settings > Custom CSS: plak de inhoud van dit bestand.
+   (Oudere Authentik zonder dat veld: Settings van de flow, "Custom CSS"
+   ontbreekt daar; update Authentik of gebruik de flow-achtergrond hieronder
+   als afbeelding.)
+
+   Wat het doet, in de stijl van de homepage:
+   - de achtergrondfoto van de flow wordt het donkere radiale verloop met
+     een stil netwerkpatroon (geen script: Authentik krijgt er geen);
+   - de loginkaart wordt de statuskaart van de homepage (#242424, ronde
+     hoeken, schaduw), titel in Courier New, knop lichtgrijs met gloed;
+   - het beheer (zijbalk, kaarten, tabellen) volgt via de PatternFly-
+     variabelen dezelfde kleuren.
+   Niet in beeld getest (Authentik is in de vastlegging alleen een
+   screenshot, shadow DOM laat zich niet opslaan); de klassen en variabelen
+   zijn die van PatternFly 4 en Authentik 2024-2025.
+   ========================================================================== */
+
+:root,
+:host {
+  --hs-kaart: rgba(36, 36, 36, .94);
+  --hs-tegel: rgba(255, 255, 255, .035);
+  --hs-lijn: rgba(255, 255, 255, .12);
+  --hs-rand: rgba(255, 255, 255, .1);
+  --hs-tekst: #e0e0e0;
+  --hs-gedempt: #a0a0a0;
+  --hs-kop: #aaa;
+  --hs-knop: #6e7275;
+  --hs-knop-hover: #7e8285;
+  --hs-veld: #2a2a2a;
+  --hs-font: "Courier New", Courier, ui-monospace, "Liberation Mono", monospace;
+
+  /* Authentik eigen donker thema */
+  --ak-accent: #b5b5b5;
+  --ak-dark-foreground: var(--hs-tekst);
+  --ak-dark-foreground-darker: var(--hs-gedempt);
+  --ak-dark-background: #141414;
+  --ak-dark-background-darker: #0b0b0b;
+  --ak-dark-background-light: #242424;
+  --ak-dark-background-light-ish: #2a2a2a;
+  --ak-dark-background-lighter: #303030;
+
+  /* PatternFly 4 */
+  --pf-global--FontFamily--sans-serif: var(--hs-font);
+  --pf-global--FontFamily--heading--sans-serif: var(--hs-font);
+  --pf-global--FontFamily--redhatfont--sans-serif: var(--hs-font);
+  --pf-global--FontFamily--redhatfont--heading--sans-serif: var(--hs-font);
+  --pf-global--BackgroundColor--100: #242424;
+  --pf-global--BackgroundColor--200: #1a1a1a;
+  --pf-global--BackgroundColor--dark-100: #141414;
+  --pf-global--Color--100: var(--hs-tekst);
+  --pf-global--Color--200: var(--hs-gedempt);
+  --pf-global--link--Color: #cfcfcf;
+  --pf-global--link--Color--hover: #fff;
+  --pf-global--primary-color--100: var(--hs-knop);
+  --pf-global--primary-color--200: var(--hs-knop-hover);
+  --pf-global--active-color--100: #cfcfcf;
+  --pf-global--BorderColor--100: var(--hs-rand);
+  --pf-global--BorderRadius--sm: 8px;
+  --pf-c-button--BorderRadius: 8px;
+  --pf-c-button--m-primary--BackgroundColor: var(--hs-knop);
+  --pf-c-button--m-primary--hover--BackgroundColor: var(--hs-knop-hover);
+  --pf-c-button--m-primary--focus--BackgroundColor: var(--hs-knop-hover);
+  --pf-c-button--m-primary--active--BackgroundColor: var(--hs-knop-hover);
+  --pf-c-button--m-primary--Color: #fff;
+  --pf-c-form-control--BackgroundColor: var(--hs-veld);
+  --pf-c-form-control--BorderTopColor: transparent;
+  --pf-c-form-control--BorderRightColor: transparent;
+  --pf-c-form-control--BorderBottomColor: var(--hs-rand);
+  --pf-c-form-control--BorderLeftColor: transparent;
+  --pf-c-form-control--Color: var(--hs-tekst);
+  --pf-c-login__main--BackgroundColor: var(--hs-kaart);
+  --pf-c-card--BackgroundColor: var(--hs-kaart);
+  --pf-c-page__sidebar--BackgroundColor: rgba(20, 20, 20, .96);
+  --pf-c-nav__link--Color: var(--hs-gedempt);
+  --pf-c-nav__link--hover--Color: #fff;
+  --pf-c-nav__link--m-current--Color: #fff;
+  --pf-c-table--BackgroundColor: transparent;
+  --pf-c-table--BorderColor: var(--hs-rand);
+
+  /* flow-achtergrond: geen foto */
+  --ak-flow-background: none;
+}
+
+/* ---------- Achtergrond van de flow (homepage-verloop + stil netwerk) --- */
+.pf-c-background-image,
+.ak-login-container,
+ak-flow-executor {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .09) 1px, transparent 1.6px),
+    radial-gradient(circle at 50% 45%, #3a3a3a 0%, #2a2a2a 28%, #181818 58%, #070707 85%, #000 100%) !important;
+  background-size: 42px 42px, cover !important;
+  background-color: #000 !important;
+}
+
+.pf-c-background-image::before,
+.pf-c-background-image::after {
+  background: none !important;
+}
+
+/* ---------- De loginkaart als statuskaart van de homepage --------------- */
+.pf-c-login__main {
+  background-color: var(--hs-kaart) !important;
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .05);
+  overflow: hidden;
+}
+
+.pf-c-login__main-header .pf-c-title,
+.pf-c-login__main-header h1 {
+  font-family: var(--hs-font);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255, 255, 255, .12);
+}
+
+.pf-c-form__label-text {
+  color: var(--hs-kop);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.pf-c-form-control {
+  border-radius: 8px;
+}
+
+.pf-c-form-control:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .14);
+}
+
+.pf-c-button.pf-m-primary {
+  font-family: var(--hs-font);
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.pf-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:focus {
+  box-shadow: 0 0 22px rgba(255, 255, 255, .22);
+}
+
+.pf-c-login__footer,
+.pf-c-login__footer a {
+  color: var(--hs-gedempt) !important;
+}
+
+/* ---------- Beheer en gebruikersinterface ------------------------------- */
+.pf-c-card {
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.pf-c-card__title,
+.pf-c-page__main-section .pf-c-title.pf-m-md {
+  color: var(--hs-kop);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pf-c-nav__section-title {
+  color: var(--hs-kop);
+  letter-spacing: .08em;
+}
+
+.pf-c-nav__link.pf-m-current,
+.pf-c-nav__link:hover {
+  background-color: rgba(255, 255, 255, .07);
+  border-radius: 8px;
+}
+
+.pf-c-table tbody > tr:hover {
+  background-color: var(--hs-tegel);
+}

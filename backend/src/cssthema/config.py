@@ -88,6 +88,10 @@ class Settings(BaseSettings):
     # Handgemaakte CSS-bestanden die nginx vóór de api serveert (installatie zonder
     # Docker). Bestaat de map niet (Docker), dan zijn er gewoon geen lokale bestanden.
     css_files_dir: Path = Path("/var/lib/cssthema/css-files")
+    # De thema's uit de repo (themes/: huisstijl/, modules/, apps/, hosts-modules.conf). De knop
+    # "Huisstijl op alle hosts" publiceert daaruit wat nog ontbreekt. Standaard de map naast
+    # backend/ in de checkout (installatie zonder Docker); de Docker-image zet THEMES_DIR.
+    themes_dir: Path = Path(__file__).resolve().parents[3] / "themes"
     # Assets (snapshots, stylesheets en screenshots uit de capture-zips), content-addressed.
     storage_dir: Path = Path("/var/lib/cssthema/storage")
     # Grootte van één capture-zip (vastleggen.py maakt delen van hoogstens 24 MB).
@@ -101,6 +105,8 @@ class Settings(BaseSettings):
     # Controle van alle hosts (regel actief? breekt een app-update het thema?): elke zoveel
     # minuten via de worker; 0 = alleen met de knop op de Hosts-pagina.
     host_check_interval_minutes: int = Field(default=360, ge=0)
+    # Audit-log: rijen ouder dan zoveel dagen gaan elke nacht weg (0 = alles bewaren).
+    audit_retention_days: int = Field(default=730, ge=0)
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""
