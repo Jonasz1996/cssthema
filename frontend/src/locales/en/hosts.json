@@ -301,5 +301,7 @@
   "recheckStarted": "Checking {host} again.",
   "recheckBusy": "A check is already running; try again in a moment.",
   "onlyProblems": "Only problems ({count})",
-  "noProblems": "No problems: every host is fine or not checked yet."
+  "noProblems": "No problems: every host is fine or not checked yet.",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }
