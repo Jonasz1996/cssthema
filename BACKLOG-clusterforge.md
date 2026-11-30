@@ -10,8 +10,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | --- | --- | --- | --- | --- |
 | 65 | `<meta http-equiv="refresh">`, `<base>`, `<iframe>`, `<object>` en `<embed>` uit aangeleverde en geüploade pagina's | cssthema | security | ☑ #197 |
 | 66 | `GET /api/v1/services?source=clusterforge&changed_since=…` voor scripts en Zabbix | cssthema | feature | ☑ #198 |
-| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ◐ deze PR |
-| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ☐ |
+| 67 | Editor: preview op de vorige versie van de pagina (`<pagina>-vorige`) met één klik | cssthema | feature | ☑ #201 |
+| 68 | Lijst van de diensten met een vast aantal queries, ook met honderden snapshots (test) | cssthema | performance | ◐ deze PR |
 | 69 | Docs: "Thema nakijken na een app-update" stap voor stap | cssthema | docs | ☐ |
 | 70 | Een pagina die blijft falen trager opnieuw proberen (30 min, 1 u, 2 u … tot 6 u) | ClusterForge | performance | ☐ |
 | 71 | Tonen welke hosts wachten op een nieuwere agent (onder protocol 58) | ClusterForge | ops | ☐ |
