@@ -376,5 +376,8 @@
   "keyMoveLine": "Regel omhoog of omlaag",
   "keyNextMatch": "Volgende gelijke tekst mee selecteren",
   "keyNextProblem": "Naar het volgende probleem",
-  "previewStage": "Preview van de app"
+  "previewStage": "Preview van de app",
+  "important_one": "{count} × !important",
+  "important_other": "{count} × !important",
+  "importantTitle": "Aantal !important-declaraties. Veel !important maakt een thema moeilijk te overschrijven."
 }
