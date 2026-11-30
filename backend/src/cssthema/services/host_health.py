@@ -290,9 +290,7 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
-            results = per_app_check(
-                results, {b.hostname: (b.styles, b.scripts) for b in bindings}
-            )
+            results = per_app_check(results, {b.hostname: (b.styles, b.scripts) for b in bindings})
             previous, _ = await check_results(redis)
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
