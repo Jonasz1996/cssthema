@@ -12,7 +12,7 @@ import {
   testId,
 } from "@/api/testing/fixtures";
 import type { HostBinding, HostHealthOverview, HostOptions } from "@/api/types";
-import { createServer, renderPage, toastTexts } from "@/features/themes/testing";
+import { createServer, currentUrl, renderPage, toastTexts } from "@/features/themes/testing";
 import { HostsPage } from "./HostsPage";
 
 const fallback = makeHost({
@@ -453,7 +453,10 @@ describe("HostsPage", () => {
     });
 
     it("toont met één knop alleen de hosts met een probleem (R3-3)", async () => {
-      renderPage(<HostsPage />, { path: "/hosts", server: server(undefined, health) });
+      const { router } = renderPage(<HostsPage />, {
+        path: "/hosts",
+        server: server(undefined, health),
+      });
       await screen.findByRole("table", { name: "Host-koppelingen" });
       const toggle = await screen.findByRole("button", { name: "⚠ Alleen problemen (1)" });
       expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -462,6 +465,25 @@ describe("HostsPage", () => {
       expect(rows()).toHaveLength(1);
       expect(within(rows()[0]!).getByText("proxmox.example")).toBeInTheDocument();
       expect(screen.getByText("1 van 3")).toBeInTheDocument();
+      expect(currentUrl(router)).toBe("/hosts?problemen=1");
+    });
+
+    it("leest zoekterm en 'alleen problemen' uit de URL (R4-5)", async () => {
+      const { router } = renderPage(<HostsPage />, {
+        path: "/hosts?q=proxmox&problemen=1",
+        server: server(undefined, health),
+      });
+      await screen.findByRole("table", { name: "Host-koppelingen" });
+      expect(screen.getByRole("searchbox", { name: "Hosts zoeken" })).toHaveValue("proxmox");
+      expect(await screen.findByRole("button", { name: "⚠ Alleen problemen (1)" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(rows()).toHaveLength(1);
+      fireEvent.change(screen.getByRole("searchbox", { name: "Hosts zoeken" }), {
+        target: { value: "" },
+      });
+      expect(currentUrl(router)).toBe("/hosts?problemen=1");
     });
 
     it("controleert één host opnieuw (R3-2)", async () => {

@@ -92,7 +92,7 @@ describe("DashboardPage", () => {
     await waitFor(() => expect(kpi("Hosts met fout").getByText("1")).toBeInTheDocument());
     expect(kpi("Hosts met fout").getByRole("link", { name: /Naar Hosts/ })).toHaveAttribute(
       "href",
-      "/hosts",
+      "/hosts?problemen=1",
     );
   });
 
