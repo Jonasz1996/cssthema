@@ -10,8 +10,8 @@ Basis: cssthema #44 (agent-snapshots) en ClusterForge #191 (agent haalt pagina's
 | --- | --- | --- | --- | --- |
 | 55 | Hosts: tag "ClusterForge" bij hosts waarvan ClusterForge de pagina aanlevert, met link naar de dienst | cssthema | UX | ☑ #190 |
 | 56 | Services: sorteren op naam of "laatst veranderd" | cssthema | UX | ☑ #191 |
-| 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ◐ deze PR |
-| 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ☐ |
+| 57 | Push: hoogstens 20 agent-pagina's per dienst, zodat een verkeerd ingestelde agent cssthema niet volzet | cssthema | security | ☑ #192 |
+| 58 | E2E: dashboardtegel, markering in de snapshotkeuze en diff-download (ronde 5) | cssthema | tests | ◐ deze PR |
 | 59 | CHANGELOG en API-docs bijwerken voor rondes 5-6 | cssthema | docs | ☐ |
 | 60 | "Volgende ronde": welke pagina's ClusterForge als volgende verstuurt en wanneer | ClusterForge | feature | ☐ |
 | 61 | Ongeldige regels bij startpad en host-pagina's tonen bij opslaan in plaats van stil weglaten | ClusterForge | UX | ☐ |
