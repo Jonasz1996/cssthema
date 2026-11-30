@@ -312,7 +312,13 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
   Meldingen buiten het dashboard:
   - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
   - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
-  - **Webhook.** Zet `HOST_CHECK_WEBHOOK_URL=` met de URL van een Discord-, Gotify-, ntfy- of n8n-webhook in `/etc/cssthema/cssthema.env` en draai install.sh opnieuw. cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
+  - **Webhook.** Geef de URL van een Discord-, Gotify-, ntfy- of n8n-webhook mee aan install.sh, tussen enkele aanhalingstekens (URL's bevatten vaak `&` of `?`). Kopieer de URL uit die dienst en zet hem op de plaats van `https://ntfy.sh/cssthema-meldingen` (dat is alleen een voorbeeld):
+
+    ```
+    HOST_CHECK_WEBHOOK_URL='https://ntfy.sh/cssthema-meldingen' bash /opt/cssthema/deploy/debian/install.sh
+    ```
+
+    Weghalen: `HOST_CHECK_WEBHOOK_URL=uit bash /opt/cssthema/deploy/debian/install.sh`. Om de controle bv. elk uur te laten lopen: `HOST_CHECK_INTERVAL_MINUTES=60 bash /opt/cssthema/deploy/debian/install.sh` (`0` = alleen met de knop). cssthema stuurt bij elke nieuwe melding één POST met JSON (`text`, `content`, `message` en de lijst `hosts`).
 
 ### Wie mag de api gebruiken
 

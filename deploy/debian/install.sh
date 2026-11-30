@@ -33,6 +33,10 @@ ARG_TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
 ARG_PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
 ARG_DASHBOARD_HOST=$(hostlijst "${DASHBOARD_HOST:-}")
 ARG_EXCLUDED_HOSTS=$(hostlijst "${EXCLUDED_HOSTS:-}")
+# Thema-controle: elke hoeveel minuten (0 = alleen met de knop) en een optionele webhook
+# (`uit` haalt hem weg).
+ARG_HOST_CHECK_INTERVAL_MINUTES=${HOST_CHECK_INTERVAL_MINUTES:-}
+ARG_HOST_CHECK_WEBHOOK_URL=${HOST_CHECK_WEBHOOK_URL:-}
 ARG_AUTH_MODE=${AUTH_MODE:-}
 case $ARG_AUTH_MODE in
     '' | geen | lokaal) ;;
@@ -168,6 +172,30 @@ set_conf() { # set_conf NAAM WAARDE: regel in de configuratie vervangen of toevo
 [ -z "$ARG_PUBLIC_BASE_URL" ] || set_conf PUBLIC_BASE_URL "$ARG_PUBLIC_BASE_URL"
 [ -z "$ARG_DASHBOARD_HOST" ] || set_conf DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 [ -z "$ARG_EXCLUDED_HOSTS" ] || set_conf EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
+if [ -n "$ARG_HOST_CHECK_INTERVAL_MINUTES" ]; then
+    case $ARG_HOST_CHECK_INTERVAL_MINUTES in
+        *[!0-9]*) die "HOST_CHECK_INTERVAL_MINUTES moet een getal zijn (minuten, 0 = alleen met de knop), niet '$ARG_HOST_CHECK_INTERVAL_MINUTES'" ;;
+    esac
+    set_conf HOST_CHECK_INTERVAL_MINUTES "$ARG_HOST_CHECK_INTERVAL_MINUTES"
+fi
+if [ -n "$ARG_HOST_CHECK_WEBHOOK_URL" ]; then
+    # Een URL kan ? & = bevatten: tussen enkele aanhalingstekens, zodat `. $ENV_FILE` en
+    # systemd hem letterlijk lezen. Geen sed (& en | zijn daar speciaal).
+    sed -i '/^HOST_CHECK_WEBHOOK_URL=/d' "$ENV_FILE"
+    if [ "$ARG_HOST_CHECK_WEBHOOK_URL" = uit ]; then
+        echo "HOST_CHECK_WEBHOOK_URL weggehaald"
+    else
+        case $ARG_HOST_CHECK_WEBHOOK_URL in
+            http://* | https://*) ;;
+            *) die "HOST_CHECK_WEBHOOK_URL moet met http:// of https:// beginnen" ;;
+        esac
+        case $ARG_HOST_CHECK_WEBHOOK_URL in
+            *"'"* | *[[:space:]]*) die "HOST_CHECK_WEBHOOK_URL mag geen spaties of enkele aanhalingstekens bevatten" ;;
+        esac
+        printf "HOST_CHECK_WEBHOOK_URL='%s'\n" "$ARG_HOST_CHECK_WEBHOOK_URL" >>"$ENV_FILE"
+        echo "HOST_CHECK_WEBHOOK_URL gezet (de waarde staat in $ENV_FILE)"
+    fi
+fi
 [ -z "$ARG_AUTH_MODE" ] || set_conf AUTH_MODE "$ARG_AUTH_MODE"
 chown root:cssthema "$ENV_FILE"
 chmod 0640 "$ENV_FILE"

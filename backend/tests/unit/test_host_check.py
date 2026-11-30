@@ -3,6 +3,7 @@
 import gzip
 
 import httpx
+import pytest
 
 from cssthema.services.host_health import check_client, check_host, check_hostnames
 
@@ -212,3 +213,34 @@ async def test_fetch_bundles_only_reads_the_own_host() -> None:
         texts = await fetch_bundles(http, "app.jbogaert.be", page)
     assert texts == ['cls("sidebar")']
     assert seen == ["https://app.jbogaert.be/app.1.js"]
+
+
+async def test_run_check_if_due_respects_the_interval(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import UTC, datetime, timedelta
+    from typing import Any
+
+    from cssthema.config import Settings
+    from cssthema.services import host_health
+
+    runs: list[int] = []
+    finished: dict[str, Any] = {}
+
+    async def fake_results(redis: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+        return {}, dict(finished)
+
+    async def fake_run(sessionmaker: Any, redis: Any, settings: Any) -> int:
+        runs.append(1)
+        return 1
+
+    monkeypatch.setattr(host_health, "check_results", fake_results)
+    monkeypatch.setattr(host_health, "run_check", fake_run)
+    settings = Settings(host_check_interval_minutes=60)
+
+    assert await host_health.run_check_if_due(None, None, settings) == 1  # type: ignore[arg-type]
+    finished["finished_at"] = datetime.now(UTC).isoformat()
+    assert await host_health.run_check_if_due(None, None, settings) == 0  # type: ignore[arg-type]
+    finished["finished_at"] = (datetime.now(UTC) - timedelta(minutes=61)).isoformat()
+    assert await host_health.run_check_if_due(None, None, settings) == 1  # type: ignore[arg-type]
+    off = Settings(host_check_interval_minutes=0)
+    assert await host_health.run_check_if_due(None, None, off) == 0  # type: ignore[arg-type]
+    assert len(runs) == 2
