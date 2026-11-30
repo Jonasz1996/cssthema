@@ -189,5 +189,8 @@
   "trashFailed_one": "{count} theme not deleted",
   "trashFailed_other": "{count} themes not deleted",
   "large": "large theme",
-  "largeHint": "Larger than 500 KB: every app loads this on every page. Consider removing unused rules or splitting the theme."
+  "largeHint": "Larger than 500 KB: every app loads this on every page. Consider removing unused rules or splitting the theme.",
+  "filterByTag": "Only themes tagged #{tag}",
+  "tagFilter": "Tag #{tag}",
+  "tagFilterClear": "Remove tag filter #{tag}"
 }

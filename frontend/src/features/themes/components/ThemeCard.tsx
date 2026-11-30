@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import type { Palette, Theme } from "@/api/types";
 import { Button, ButtonLink, Tag } from "@/components/ui";
 import { itemRowVariants } from "@/components/ui/item-row";
@@ -195,7 +195,14 @@ export function ThemeCard({
       <div className="mt-2 flex flex-wrap gap-1.5">
         <ThemeStatusTags theme={theme} />
         {theme.tags.map((tag) => (
-          <Tag key={tag}>#{tag}</Tag>
+          <Link
+            key={tag}
+            to={`/themes?tag=${encodeURIComponent(tag)}`}
+            title={t("themes.filterByTag", { tag })}
+            className="rounded-full no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <Tag className="cursor-pointer hover:bg-white/14">#{tag}</Tag>
+          </Link>
         ))}
       </div>
 

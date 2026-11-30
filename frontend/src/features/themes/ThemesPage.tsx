@@ -71,6 +71,7 @@ function shellCommand(filters: BrowserFilters, paletteSlug: string | undefined):
   const parts = ["cssthema themes"];
   if (filters.q.trim()) parts.push(`--search ${JSON.stringify(filters.q.trim())}`);
   if (filters.status !== "all") parts.push(`--status ${filters.status}`);
+  if (filters.tag) parts.push(`--tag ${filters.tag}`);
   if (paletteSlug) parts.push(`--palette ${paletteSlug}`);
   return parts.join(" ");
 }
@@ -352,6 +353,18 @@ export function ThemesPage() {
             </option>
           ))}
         </Select>
+        {filters.tag && (
+          <Button
+            variant="mini"
+            aria-pressed
+            onClick={() => update({ tag: "" })}
+            aria-label={t("themes.tagFilterClear", { tag: filters.tag })}
+            className="border-white/40 bg-white/16"
+            data-tag-filter={filters.tag}
+          >
+            {t("themes.tagFilter", { tag: filters.tag })} <span aria-hidden>✕</span>
+          </Button>
+        )}
       </div>
 
       <section

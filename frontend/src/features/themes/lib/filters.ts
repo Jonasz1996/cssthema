@@ -1,7 +1,7 @@
 import type { Theme, ThemeListFilters, ThemeSort } from "@/api/types";
 
 /**
- * Filters van de themabrowser (`/themes`), bewaard in de URL (`?q=&status=&palette=&sort=`)
+ * Filters van de themabrowser (`/themes`), bewaard in de URL (`?q=&status=&palette=&tag=&sort=`)
  * zodat terugknop, herladen en delen werken.
  *
  * De API kent `status=published|draft` en `include_deleted`; "draft gewijzigd" en "verwijderd"
@@ -30,6 +30,8 @@ export interface BrowserFilters {
   status: StatusFilter;
   /** Palet-id, of `""` voor alle paletten. */
   palette: string;
+  /** Eén tag (zonder `#`), of `""` voor alle (R8-2). */
+  tag: string;
   sort: ThemeSort;
 }
 
@@ -37,6 +39,7 @@ export const EMPTY_FILTERS: BrowserFilters = {
   q: "",
   status: "all",
   palette: "",
+  tag: "",
   sort: DEFAULT_SORT,
 };
 
@@ -50,6 +53,7 @@ export function parseFilters(params: URLSearchParams): BrowserFilters {
     q: params.get("q") ?? "",
     status: oneOf(params.get("status"), STATUS_FILTERS, "all"),
     palette: params.get("palette") ?? "",
+    tag: (params.get("tag") ?? "").replace(/^#/, "").slice(0, 40),
     sort: oneOf(params.get("sort"), THEME_SORTS, DEFAULT_SORT),
   };
 }
@@ -67,6 +71,7 @@ export function writeFilters(params: URLSearchParams, filters: BrowserFilters): 
   set("q", filters.q, "");
   set("status", filters.status, "all");
   set("palette", filters.palette, "");
+  set("tag", filters.tag, "");
   set("sort", filters.sort, DEFAULT_SORT);
   return next;
 }
@@ -76,6 +81,7 @@ export function toApiFilters(filters: BrowserFilters): ThemeListFilters {
   const api: ThemeListFilters = { sort: filters.sort, limit: PAGE_SIZE };
   if (filters.q.trim()) api.q = filters.q.trim();
   if (filters.palette) api.palette_id = filters.palette;
+  if (filters.tag) api.tag = filters.tag;
   switch (filters.status) {
     case "live":
       api.status = "published";
@@ -124,7 +130,12 @@ export function filtersClientSide(status: StatusFilter): boolean {
 
 /** Of er filters actief zijn (voor de lege toestand: "geen resultaten" i.p.v. "nog geen thema's"). */
 export function hasActiveFilters(filters: BrowserFilters): boolean {
-  return Boolean(filters.q.trim()) || filters.status !== "all" || Boolean(filters.palette);
+  return (
+    Boolean(filters.q.trim()) ||
+    filters.status !== "all" ||
+    Boolean(filters.palette) ||
+    Boolean(filters.tag)
+  );
 }
 
 export interface LoadMoreState {

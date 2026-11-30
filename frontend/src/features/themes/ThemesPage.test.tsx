@@ -63,6 +63,28 @@ function server() {
 }
 
 describe("ThemesPage", () => {
+  it("filtert op een tag via de kaart en de adresbalk (R8-2)", async () => {
+    const items = themes().map((theme, index) =>
+      index === 0 ? { ...theme, tags: ["media"] } : theme,
+    );
+    const api = server().on("GET", "/api/v1/themes", () => page(items));
+    renderPage(<ThemesPage />, { path: "/themes?tag=media", server: api });
+    expect(
+      await screen.findByRole("button", { name: "Filter op tag #media weghalen" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        api
+          .callsTo("GET", "/api/v1/themes")
+          .some((call) => call.url.searchParams.get("tag") === "media"),
+      ).toBe(true),
+    );
+    expect(within(card("proxmox")).getByRole("link", { name: "#media" })).toHaveAttribute(
+      "href",
+      "/themes?tag=media",
+    );
+  });
+
   it("waarschuwt op de kaart voor een thema vanaf 500 KB (R7-3)", async () => {
     const items = themes().map((theme, index) =>
       index === 0 ? { ...theme, draft_size_bytes: 600 * 1024 } : theme,
