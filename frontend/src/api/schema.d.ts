@@ -1154,6 +1154,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Users
+         * @description Alle gebruikers, laatst aangemeld eerst.
+         */
+        get: operations["users_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update User */
+        patch: operations["users_update"];
+        trace?: never;
+    };
+    "/api/v1/users/logins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Logins
+         * @description Recente aanmeldingen, geweigerde aanmeldingen, resets en wijzigingen (auditlog).
+         */
+        get: operations["users_logins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/{hostname}.css": {
         parameters: {
             query?: never;
@@ -2113,6 +2170,26 @@ export interface components {
              */
             checked_at: string;
         };
+        /** HostDriftEvent */
+        HostDriftEvent: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Status
+             * @description `broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis.
+             * @enum {string}
+             */
+            status: "broken" | "updated" | "accepted";
+            /** Missing */
+            missing?: string[];
+            /** Generator */
+            generator?: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
         /**
          * HostDriftOverview
          * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
@@ -2129,6 +2206,11 @@ export interface components {
             checked: number;
             /** Check Finished At */
             check_finished_at: string | null;
+            /**
+             * History
+             * @description De laatste 50 meldingen, nieuwste eerst.
+             */
+            history?: components["schemas"]["HostDriftEvent"][];
         };
         /** HostHealth */
         HostHealth: {
@@ -2265,6 +2347,11 @@ export interface components {
              * @default
              */
             reason: string;
+            /**
+             * Missing
+             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             */
+            missing?: string[];
         };
         /**
          * HostNpmOverview
@@ -2328,6 +2415,11 @@ export interface components {
             scripts: string[];
             /** Fingerprint */
             fingerprint: string;
+            /**
+             * Missing
+             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             */
+            missing?: string[];
         };
         /** HuisstijlHost */
         HuisstijlHost: {
@@ -2617,6 +2709,28 @@ export interface components {
             imported: components["schemas"]["ImportedTheme"][];
             /** Skipped */
             skipped: components["schemas"]["SkippedFile"][];
+        };
+        /** LoginEvent */
+        LoginEvent: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Action */
+            action: string;
+            /** Ok */
+            ok: boolean;
+            /** User Id */
+            user_id: string | null;
+            /** Display Name */
+            display_name: string | null;
+            /** Ip */
+            ip: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
         };
         /** LoginRequest */
         LoginRequest: {
@@ -3537,6 +3651,40 @@ export interface components {
              */
             failed_stylesheets: string[];
         };
+        /** UserOut */
+        UserOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string | null;
+            /** Display Name */
+            display_name: string;
+            role: components["schemas"]["UserRole"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "lokaal" | "oidc" | "systeem";
+            /**
+             * Follows Groups
+             * @description Rol komt bij elke aanmelding uit Authentik.
+             */
+            follows_groups: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Mfa
+             * @description Lokaal account: MFA ingesteld. Anders null.
+             */
+            mfa: boolean | null;
+            /** Last Login At */
+            last_login_at: string | null;
+            /** Is Me */
+            is_me: boolean;
+        };
         /** UserRef */
         UserRef: {
             /**
@@ -3546,6 +3694,19 @@ export interface components {
             id: string;
             /** Display Name */
             display_name: string;
+        };
+        /**
+         * UserRole
+         * @enum {string}
+         */
+        UserRole: "admin" | "editor" | "viewer";
+        /** UserUpdate */
+        UserUpdate: {
+            role?: components["schemas"]["UserRole"] | null;
+            /** Follows Groups */
+            follows_groups?: boolean | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -7337,6 +7498,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Gebruiker niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Je eigen account of een ongeldige combinatie */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_logins: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginEvent"][];
                 };
             };
             /** @description Validation Error */
