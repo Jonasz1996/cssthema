@@ -231,7 +231,13 @@ jobs:
           docker exec deb chown -R root:root /opt/cssthema
       - name: install.sh, eerste keer
         if: matrix.scenario == 'nieuw'
-        run: docker exec -e TRUSTED_PROXIES=192.0.2.10 -e DASHBOARD_HOST="localhost 127.0.0.1" deb bash /opt/cssthema/deploy/debian/install.sh
+        run: |
+          docker exec -e TRUSTED_PROXIES=192.0.2.10 -e DASHBOARD_HOST="localhost 127.0.0.1" deb bash /opt/cssthema/deploy/debian/install.sh | tee install.log
+          # Aanmelden is standaard verplicht, ook op het LAN; het script maakt een admin-account.
+          docker exec deb grep -q "^AUTH_MODE=lokaal$" /etc/cssthema/cssthema.env
+          grep -qF "Meld je aan op" install.log
+          docker exec deb cssthema-account lijst | grep -qF "admin@cssthema"
+          test "$(docker exec deb curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/api/v1/themes)" = 401
       - name: Oude versie installeren, met een SQL_ASCII-database en data
         if: matrix.scenario == 'bijwerken'
         run: |
@@ -266,7 +272,11 @@ jobs:
             curl -fsS http://127.0.0.1/oud-thema.css | grep -qF "café"
             curl -fsS http://127.0.0.1/oud.js | grep -qF "window.oud = 1;"
             curl -fsS -o /dev/null http://127.0.0.1/oud-bestand.css
-            curl -fsS http://127.0.0.1/api/v1/themes | grep -qF "\"slug\":\"oud-thema\""
+            # Een installatie die open stond (geen login), vraagt na de update een login.
+            grep -q "^AUTH_MODE=lokaal$" /etc/cssthema/cssthema.env
+            test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/api/v1/themes)" = 401
+            cssthema-account lijst | grep -qF "admin@cssthema"
+            test "$(runuser -u postgres -- psql -d cssthema -tAc "SELECT count(*) FROM themes WHERE slug = '"'"'oud-thema'"'"'")" = 1
             head=$(cd /opt/cssthema/backend && /usr/local/lib/cssthema/venv/bin/alembic heads | cut -d" " -f1)
             test "$(runuser -u postgres -- psql -d cssthema -tAc "SELECT version_num FROM alembic_version")" = "$head"
             # De back-up vóór de update hoort bij de oude versie, ook al schreef die
@@ -315,7 +325,9 @@ jobs:
             cp /root/cssthema.env.goed /etc/cssthema/cssthema.env
           '
       - name: install.sh, nog een keer (bijwerken)
-        run: docker exec -e PUBLIC_BASE_URL=https://css.example.test deb bash /opt/cssthema/deploy/debian/install.sh
+        # Open dashboard (geen login) blijft mogelijk als je het expliciet vraagt; de rooktest
+        # hieronder gebruikt de api zonder login.
+        run: docker exec -e PUBLIC_BASE_URL=https://css.example.test -e AUTH_MODE=geen deb bash /opt/cssthema/deploy/debian/install.sh
       - name: Capture-zip voor de rooktest
         run: |
           python3 - <<'PY'
