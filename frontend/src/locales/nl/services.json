@@ -177,5 +177,6 @@
   "sortLabel": "Sorteren",
   "sortAddress": "Op adres",
   "sortName": "Op naam",
-  "sortChanged": "Laatst veranderd"
+  "sortChanged": "Laatst veranderd",
+  "appDetected": "Herkende app (uit de pagina)"
 }
