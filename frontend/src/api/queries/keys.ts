@@ -22,6 +22,7 @@ import type { DiffRef, ThemeListFilters } from "../types";
  * ["hosts", "npm-config", host, variant]       vast Advanced-blok voor één host
  * ["services", "list"]                         diensten met hun snapshots (capture-zips)
  * ["services", "document", snapshotId]         HTML + CSS van een snapshot (preview)
+ * ["services", "changes", snapshotId]          CSS-verschil met <pagina>-vorige
  * ["dashboard"]
  * ```
  *
@@ -79,6 +80,7 @@ export const serviceKeys = {
   list: () => [...serviceKeys.all, "list"] as const,
   document: (snapshotId: string) => [...serviceKeys.all, "document", snapshotId] as const,
   analysis: (snapshotId: string) => [...serviceKeys.all, "analysis", snapshotId] as const,
+  changes: (snapshotId: string) => [...serviceKeys.all, "changes", snapshotId] as const,
 };
 
 export const dashboardKeys = {
