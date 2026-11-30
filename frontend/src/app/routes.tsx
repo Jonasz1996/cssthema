@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import type { RouteObject } from "react-router";
 import { Loading } from "@/components/ui";
 import { AiStudioPage } from "@/features/ai-studio/AiStudioPage";
+import { UsersPage } from "@/features/users/UsersPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { DiscoveryPage } from "@/features/discovery/DiscoveryPage";
 import { HostsPage } from "@/features/hosts/HostsPage";
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
           { path: "hosts", element: <HostsPage /> },
           { path: "jobs", element: <JobsPage /> },
           { path: "settings", element: <SettingsPage /> },
+          { path: "users", element: <UsersPage /> },
           ...devRoutes(),
           { path: "*", element: <NotFoundPage /> },
         ],
