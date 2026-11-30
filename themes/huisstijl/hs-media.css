@@ -1,7 +1,9 @@
 /* ==========================================================================
    hs-media.css - huisstijl voor het media-platform
-   Hosts: plex, jellyfin, emby, tautulli, jellyseerr, overseerr (elke host
-   waarvan het eerste deel zo heet)
+   Hosts: plex, jellyfin, emby, tautulli, jellyseerr, overseerr, de *arr-apps
+   (sonarr, radarr, lidarr, readarr, prowlarr, bazarr), photoprism, immich,
+   navidrome, audiobookshelf, metube, threadfin (elke host waarvan het eerste
+   deel zo heet)
    Stapel: alg-kern, huisstijl, (frameworks van die app), alg-<app>, hs-media.
 
    Eén bestand voor alle media-apps, zodat ze er als één platform uitzien:
@@ -116,4 +118,63 @@
 #plex [role="dialog"] {
   border-radius: var(--hs-radius-kaart);
   box-shadow: var(--hs-schaduw-kaart);
+}
+
+/* ---------- *arr-apps (Sonarr, Radarr, Lidarr, Readarr, Prowlarr, Bazarr) -- */
+/* CSS-modules: klassen als PageSidebar-sidebar-AbC12; het voorvoegsel is
+   stabiel, het achtervoegsel verandert per versie. */
+[class*="PageHeader-header-"] {
+  background: transparent !important;
+  border-bottom: 1px solid var(--hs-lijn);
+}
+
+[class*="PageSidebar-sidebar-"],
+[class*="PageSidebar-sidebarContainer-"] {
+  background: var(--hs-kaart) !important;
+}
+
+[class*="PageSidebarItem-isActiveItem-"],
+[class*="PageSidebarItem-item-"]:hover {
+  background: var(--hs-tegel-hover) !important;
+  border-radius: var(--alg-radius-midden);
+}
+
+[class*="ModalHeader-modalHeader-"],
+[class*="FieldSet-legend-"],
+[class*="PageContentBody-"] h1,
+[class*="TableHeaderCell-headerCell-"] {
+  color: var(--hs-kop) !important;
+  font-weight: var(--hs-kop-gewicht) !important;
+  letter-spacing: var(--hs-kop-spatie);
+  text-transform: uppercase;
+}
+
+[class*="Card-card-"],
+[class*="Modal-modal-"],
+[class*="ModalContent-modalContent-"],
+[class*="OverviewPoster-content-"],
+[class*="SeriesIndexPoster-content-"],
+[class*="MovieIndexPoster-content-"] {
+  background: var(--hs-kaart) !important;
+  border-radius: var(--hs-radius-tegel) !important;
+  box-shadow: var(--hs-schaduw-tegel) !important;
+}
+
+[class*="Button-primary-"],
+[class*="Button-success-"] {
+  background: var(--hs-knop) !important;
+  border-color: transparent !important;
+  border-radius: var(--alg-radius-midden) !important;
+  color: #fff !important;
+}
+
+[class*="Button-primary-"]:hover,
+[class*="Button-success-"]:hover {
+  background: var(--hs-knop-hover) !important;
+  box-shadow: var(--hs-knop-gloed) !important;
+}
+
+[class*="Input-input-"],
+[class*="TextInput-input-"] {
+  border-radius: var(--alg-radius-midden) !important;
 }
