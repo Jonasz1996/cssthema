@@ -32,6 +32,7 @@ const FILTER_LABELS: Record<SnapshotFilter, MessageKey> = {
   all: "services.filterAll",
   with: "services.filterWith",
   without: "services.filterWithout",
+  clusterforge: "services.filterClusterforge",
 };
 
 /**

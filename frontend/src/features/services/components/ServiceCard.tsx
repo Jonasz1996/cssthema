@@ -153,6 +153,17 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                   })}
                 </span>
               )}
+              {latest?.agent?.changed_at && (
+                <span
+                  data-testid="agent-changed"
+                  title={formatDateTime(latest.agent.changed_at, locale)}
+                >
+                  {" · "}
+                  {t("services.agentChanged", {
+                    time: formatRelativeTime(latest.agent.changed_at, locale),
+                  })}
+                </span>
+              )}
               {latest?.agent?.checked_at && (
                 <span title={formatDateTime(latest.agent.checked_at, locale)}>
                   {" · "}

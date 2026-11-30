@@ -19,7 +19,7 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 
 // --- filteren -------------------------------------------------------------------------------
 
-export const SNAPSHOT_FILTERS = ["all", "with", "without"] as const;
+export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge"] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
 
 /** Of de dienst een vastgelegde pagina heeft om tegen te previewen (`snapshot.html`). */
@@ -27,8 +27,13 @@ export function hasDocument(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.has_document);
 }
 
+/** Of ClusterForge de pagina van deze dienst automatisch aanlevert. */
+export function fromClusterforge(service: ServiceSummary): boolean {
+  return service.snapshots.some((snapshot) => snapshot.agent != null);
+}
+
 /**
- * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot". Zonder
+ * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
  */
 export function filterServices(
@@ -40,6 +45,7 @@ export function filterServices(
   return services.filter((service) => {
     if (filter === "with" && !hasDocument(service)) return false;
     if (filter === "without" && hasDocument(service)) return false;
+    if (filter === "clusterforge" && !fromClusterforge(service)) return false;
     if (!q) return true;
     return [service.name, service.hostname].some((text) => text.toLowerCase().includes(q));
   });
