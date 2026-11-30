@@ -11179,6 +11179,38 @@
             },
             "type": "array",
             "title": "Disks"
+          },
+          "backup_expected": {
+            "type": "boolean",
+            "title": "Backup Expected",
+            "description": "cssthema-backup hoort te draaien (installatie zonder Docker).",
+            "default": false
+          },
+          "backup_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup At",
+            "description": "Laatste geslaagde back-up."
+          },
+          "backup_check_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Check At",
+            "description": "Laatste geslaagde proefterugzetting (cssthema-backup controleren)."
           }
         },
         "type": "object",

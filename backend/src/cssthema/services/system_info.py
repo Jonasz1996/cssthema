@@ -6,6 +6,7 @@ Elke bron mag falen zonder dat de rest verdwijnt: wat niet lukt, komt als `null`
 import asyncio
 import platform
 import shutil
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,14 @@ class SystemInfo(BaseModel):
     themes: int | None = None
     versions: int | None = None
     disks: list[DiskInfo]
+    backup_expected: bool = Field(
+        default=False, description="cssthema-backup hoort te draaien (installatie zonder Docker)."
+    )
+    backup_at: datetime | None = Field(default=None, description="Laatste geslaagde back-up.")
+    backup_check_at: datetime | None = Field(
+        default=None,
+        description="Laatste geslaagde proefterugzetting (cssthema-backup controleren).",
+    )
 
 
 def disk_info(name: str, path: Path) -> DiskInfo:
@@ -53,6 +62,18 @@ def disk_info(name: str, path: Path) -> DiskInfo:
     return DiskInfo(
         name=name, path=str(path), exists=True, total_bytes=usage.total, free_bytes=usage.free
     )
+
+
+def read_marker(path: Path) -> datetime | None:
+    """Tijdstip uit een bestand van cssthema-backup (`date -Iseconds`), of None."""
+    try:
+        text_value = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    try:
+        return datetime.fromisoformat(text_value) if text_value else None
+    except ValueError:
+        return None
 
 
 async def _database(session: AsyncSession) -> dict[str, Any]:
@@ -103,5 +124,8 @@ async def collect(session: AsyncSession, redis: Any, settings: Settings) -> Syst
         python=platform.python_version(),
         auth_mode=settings.auth_mode,
         disks=disks,
+        backup_expected=settings.state_dir.is_dir(),
+        backup_at=read_marker(settings.state_dir / "laatste-backup"),
+        backup_check_at=read_marker(settings.state_dir / "laatste-controle"),
         **values,
     )

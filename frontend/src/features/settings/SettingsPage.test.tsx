@@ -103,6 +103,9 @@ describe("SettingsPage (Beheer)", () => {
           migration: "0006",
           redis_version: "7.2.4",
           redis_memory_bytes: 2048,
+          backup_expected: true,
+          backup_at: "2026-11-30T03:15:00Z",
+          backup_check_at: null,
           themes: 60,
           versions: 412,
           disks: [
@@ -123,6 +126,7 @@ describe("SettingsPage (Beheer)", () => {
     expect(info).toHaveTextContent("17.2 · database 12");
     expect(info).toHaveTextContent("migratie 0006");
     expect(info).toHaveTextContent("60 thema's, 412 versies");
+    expect(screen.getByTestId("system-backup")).toHaveTextContent("proefterugzetting nog nooit");
     expect(info.querySelector('[data-disk="css-files"]')).toHaveTextContent(/vrij van/);
     expect(info.querySelector('[data-disk="storage"]')).toHaveTextContent("map bestaat niet");
   });

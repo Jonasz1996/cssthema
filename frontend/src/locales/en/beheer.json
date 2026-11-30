@@ -58,5 +58,8 @@
   "stale": "unused {days} d",
   "staleHint": "Active, but unused for {days} days. Revoke it if you no longer need it.",
   "staleCallout_one": "{count} key has not been used for {days} days. Revoke it if nothing needs it.",
-  "staleCallout_other": "{count} keys have not been used for {days} days. Revoke them if nothing needs them."
+  "staleCallout_other": "{count} keys have not been used for {days} days. Revoke them if nothing needs them.",
+  "systemBackup": "Backup",
+  "systemBackupLine": "last {backup} · test restore {check}",
+  "systemNever": "never"
 }

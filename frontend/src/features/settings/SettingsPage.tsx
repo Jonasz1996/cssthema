@@ -347,6 +347,19 @@ function SystemSection() {
                 versions: text(data.versions),
               })}
             </dd>
+            {data.backup_expected && (
+              <>
+                <dt className="text-muted">{t("beheer.systemBackup")}</dt>
+                <dd className="m-0" data-testid="system-backup">
+                  {t("beheer.systemBackupLine", {
+                    backup: data.backup_at ? when(data.backup_at) : t("beheer.systemNever"),
+                    check: data.backup_check_at
+                      ? when(data.backup_check_at)
+                      : t("beheer.systemNever"),
+                  })}
+                </dd>
+              </>
+            )}
             {data.disks.map((disk) => (
               <Fragment key={disk.name}>
                 <dt className="text-muted">{disk.name}</dt>

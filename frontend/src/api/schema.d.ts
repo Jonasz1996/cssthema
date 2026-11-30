@@ -3798,6 +3798,22 @@ export interface components {
             versions?: number | null;
             /** Disks */
             disks: components["schemas"]["DiskInfo"][];
+            /**
+             * Backup Expected
+             * @description cssthema-backup hoort te draaien (installatie zonder Docker).
+             * @default false
+             */
+            backup_expected: boolean;
+            /**
+             * Backup At
+             * @description Laatste geslaagde back-up.
+             */
+            backup_at?: string | null;
+            /**
+             * Backup Check At
+             * @description Laatste geslaagde proefterugzetting (cssthema-backup controleren).
+             */
+            backup_check_at?: string | null;
         };
         /** Theme */
         Theme: {

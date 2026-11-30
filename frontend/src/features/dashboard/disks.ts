@@ -14,3 +14,16 @@ export function lowDisks(info: SystemInfo | undefined): SystemInfo["disks"] {
       disk.free_bytes / disk.total_bytes < DISK_WARN_FRACTION,
   );
 }
+
+/** Na zoveel uur zonder geslaagde back-up waarschuwt het dashboard (R6-6), zoals Zabbix. */
+export const BACKUP_WARN_HOURS = 36;
+
+/**
+ * Is de back-up te oud? Alleen als cssthema-backup hoort te draaien (installatie zonder Docker):
+ * nog nooit een back-up, of de laatste is ouder dan `BACKUP_WARN_HOURS`.
+ */
+export function backupTooOld(info: SystemInfo | undefined, now: Date = new Date()): boolean {
+  if (!info?.backup_expected) return false;
+  if (!info.backup_at) return true;
+  return now.getTime() - new Date(info.backup_at).getTime() > BACKUP_WARN_HOURS * 3600_000;
+}
