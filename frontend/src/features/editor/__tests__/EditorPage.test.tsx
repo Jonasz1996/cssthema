@@ -652,6 +652,15 @@ describe("EditorPage", () => {
     expect(revealCalls).toEqual([[1, 21]]);
   });
 
+  it("offers the Stylus userstyle only once the theme is linked to a service", async () => {
+    setup();
+    await editorTextarea();
+    fireEvent.click(screen.getByRole("button", { name: "Downloaden" }));
+    const item = await screen.findByRole("menuitem", { name: /Userstyle voor Stylus/ });
+    expect(item).toBeDisabled();
+    expect(item).toHaveTextContent("Koppel het thema eerst aan een dienst");
+  });
+
   it("copies the live URL without navigator.clipboard (http on a LAN address)", async () => {
     setup();
     await editorTextarea();

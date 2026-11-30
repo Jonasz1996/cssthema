@@ -10,6 +10,7 @@ from sqlalchemy import delete, select
 from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service
+from cssthema.db.models.enums import SnapshotOrigin
 from cssthema.domain import dom_analysis, fingerprints
 from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
@@ -57,6 +58,7 @@ def _summary(snapshot: DomSnapshot) -> schemas.SnapshotSummary:
         document_captured_at=_moment(kept.get("vastgelegd")) if isinstance(kept, dict) else None,
         imported_at=snapshot.created_at,
         agent=_agent(info),
+        refetchable=snapshot.origin == SnapshotOrigin.URL_IMPORT and bool(info.get("url")),
     )
 
 

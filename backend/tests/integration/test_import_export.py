@@ -297,3 +297,33 @@ async def test_bundle_with_odd_metadata(api: Api) -> None:
     assert "\0" not in message
     assert message.startswith("Bericht yyy")
     assert len(message) <= 500
+
+
+async def test_export_userstyle_for_a_domain(api: Api) -> None:
+    theme = await api.published_theme(css="a { color: red }")
+    response = await api.client.get(
+        f"{THEMES}/{theme['id']}/export",
+        params={"format": "userstyle", "domain": "proxmox.jbogaert.be"},
+    )
+    assert response.status_code == 200, response.text
+    assert (
+        response.headers["Content-Disposition"]
+        == f'attachment; filename="{theme["slug"]}.user.css"'
+    )
+    assert response.text.startswith("/* ==UserStyle==")
+    assert '@-moz-document domain("proxmox.jbogaert.be") {' in response.text
+    assert "a{color:red}" in response.text
+
+
+async def test_export_userstyle_needs_a_domain_and_a_publication(api: Api) -> None:
+    theme = await api.published_theme(css="a { color: red }")
+    url = f"{THEMES}/{theme['id']}/export"
+    no_domain = await api.client.get(url, params={"format": "userstyle"})
+    assert no_domain.status_code == 409, no_domain.text
+    bad = await api.client.get(url, params={"format": "userstyle", "domain": 'x") {'})
+    assert bad.status_code == 422, bad.text
+    draft = await api.create_theme(css="a{}")
+    unpublished = await api.client.get(
+        f"{THEMES}/{draft['id']}/export", params={"format": "userstyle", "domain": "a.be"}
+    )
+    assert unpublished.status_code == 409

@@ -7,7 +7,9 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, Form, Request, Response, UploadFile, status
 
 from cssthema.api.deps import Ctx
-from cssthema.api.errors import Problem
+from cssthema.api.deps import api_key_scopes as api_key_scope_list
+from cssthema.api.errors import Problem, ProblemError
+from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.schemas.captures import (
     AgentSnapshotResult,
     CaptureImportResult,
@@ -21,6 +23,9 @@ from cssthema.schemas.captures import (
 from cssthema.services import capture_import, page_upload, service_catalog, url_import
 
 router = APIRouter(tags=["services"])
+
+# De zip van cf-agent is hoogstens 640 kB; ruim daarboven is geen agent meer.
+MAX_AGENT_ZIP = 4 * 1024 * 1024
 
 Responses = dict[int | str, dict[str, Any]]
 _NOT_FOUND: Responses = {404: {"model": Problem, "description": "Niet gevonden"}}
@@ -74,10 +79,15 @@ async def upload_page(
     description="Zoals `/pages`, maar voor een agent op de node van de app: een zip met de "
     "HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. "
     "Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een "
-    "API-key met scope `services:write` (Beheer → API-keys).",
-    responses={422: {"model": Problem, "description": "Geen bruikbare webpagina"}},
+    "API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.",
+    responses={
+        403: {"model": Problem, "description": "Key zonder snapshots:push of services:write"},
+        413: {"model": Problem, "description": "Zip groter dan 4 MB"},
+        422: {"model": Problem, "description": "Geen bruikbare webpagina"},
+    },
 )
 async def push_agent_snapshot(
+    request: Request,
     ctx: Ctx,
     file: Annotated[UploadFile, File(description="Zip met index.html en index_files/")],
     hostname: Annotated[str, Form(max_length=300, description="Publieke host van de app")],
@@ -88,7 +98,22 @@ async def push_agent_snapshot(
     cluster: Annotated[str | None, Form(max_length=120)] = None,
     path: Annotated[str | None, Form(max_length=500, description="Opgevraagd pad")] = None,
 ) -> AgentSnapshotResult:
-    data = await file.read(ctx.settings.capture_max_bytes + 1)
+    scopes = api_key_scope_list(request)
+    if scopes is not None and not api_keys_domain.may_push(scopes):
+        raise ProblemError(
+            403,
+            "forbidden_scope",
+            "Scope ontbreekt",
+            detail="Deze key mag geen pagina's aanleveren: geef hem scope snapshots:push.",
+        )
+    data = await file.read(MAX_AGENT_ZIP + 1)
+    if len(data) > MAX_AGENT_ZIP:
+        raise ProblemError(
+            413,
+            "too_large",
+            "Pagina te groot",
+            detail=f"Een agent levert hoogstens {MAX_AGENT_ZIP >> 20} MB aan.",
+        )
     agent = {
         "app": app or "",
         "app_versie": app_version or "",
@@ -112,6 +137,20 @@ async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
     return await url_import.import_url(
         ctx, body.url, body.hostname, body.page, verify_tls=body.verify_tls
     )
+
+
+@router.post(
+    "/snapshots/{snapshot_id}/refetch",
+    response_model=UrlImportResult,
+    operation_id="snapshots_refetch",
+    summary="Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+    responses={
+        422: {"model": Problem, "description": "Geen URL-import, of niet op te halen"},
+        **_NOT_FOUND,
+    },
+)
+async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
+    return await url_import.refetch_snapshot(ctx, snapshot_id)
 
 
 @router.get(
