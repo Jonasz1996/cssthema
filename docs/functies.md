@@ -17,9 +17,11 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Drafts in bulk publiceren of opruimen (met droge run) | Thema's › Drafts in bulk | — | — |
 | Zoeken in de CSS van alle thema's ("Ook in de CSS"), klik opent de editor op die regel | 🎨 Thema's › zoekveld | — | — |
 | Zien op welke hosts een thema live staat; filter "Op geen enkele host" | 🎨 Thema's (kaart, status), editor › statusbalk | — | — |
+| Een selectie thema's in één keer naar de prullenbak (terug via "Verwijderd") | 🎨 Thema's › ☑ Selecteren | — | — |
+| Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
 | CSS opmaken (inspringen) | Editor › Opmaken, Shift+Alt+F | — | — |
 | Editor op een regel openen | `/editor/<id>?regel=12` | — | — |
-| Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken | 🎨 Paletten | — | — |
+| Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken, met contrastcontrole (WCAG AA) | 🖌️ Paletten | — | — |
 | CSS-template maken uit een geüploade pagina | Preview › CSS-template | snapshot | [preview-en-editor](ops/preview-en-editor.md) |
 | AI-voorstellen (Claude schrijft CSS voor de app in de preview) | Preview › AI-voorstel, 🤖 AI-studio | `ANTHROPIC_API_KEY` | [preview-en-editor](ops/preview-en-editor.md) |
 
@@ -60,22 +62,22 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Gezondheidscontrole per host: laadt de regel, staat de CSS er; ook één host opnieuw; filter "alleen problemen" (ook in de URL: `/hosts?problemen=1`) | Hosts › Controleren, of status › Opnieuw controleren | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
+| Gezondheidscontrole per host: laadt de regel, staat de CSS er; ook één host opnieuw; filter "alleen problemen" (ook in de URL: `/hosts?problemen=1`); sorteren op status | Hosts › Controleren, of status › Opnieuw controleren | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
 | Breekt een app-update het thema? Elke 6 uur, met app-versie en geschiedenis | Hosts, `/api/v1/hosts/drift` | — | [runbook-thema-gebroken](ops/runbook-thema-gebroken.md) |
 | Webhook bij een gebroken thema | `HOST_CHECK_WEBHOOK_URL` | — | [monitoring](ops/monitoring.md) |
-| Zabbix-items (werking, versie, back-ups, gebroken thema's) | Zabbix-agent | API-key | [monitoring](ops/monitoring.md) |
+| Zabbix-items (werking, versie, back-ups, gebroken thema's, databasegrootte, vrije ruimte) | Zabbix-agent | API-key | [monitoring](ops/monitoring.md) |
 
 ## Aanmelden en beheer
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Lokale accounts met MFA (ook als noodweg) | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
+| Lokale accounts met MFA (ook als noodweg); bekende wachtwoorden worden geweigerd | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
 | Gebruikers: rol, uitschakelen, aanmeldlog | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
-| Systeem: versies, database, Redis, vrije schijfruimte; waarschuwing op het dashboard onder 10 % | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
-| API-keys met scopes, auditlog (2 jaar, als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| Systeem: versies, database, Redis, vrije schijfruimte, laatste back-up; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
+| API-keys met scopes (ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, als CSV te downloaden), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 

@@ -49,11 +49,17 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Beheer › Mijn account: je laatste aanmeldingen met IP (#123).
 - Dashboard: waarschuwing als `storage` of `css-files` minder dan 10 % vrij heeft (#124);
   Zabbix-items voor databasegrootte en vrije ruimte (#129).
+- Thema's: een selectie in één keer naar de prullenbak (#131).
+- Paletten: contrastcontrole (WCAG AA) tussen tekst- en achtergrondkleuren (#132).
+- Beheer: API-keys die 90 dagen niet gebruikt zijn, gemarkeerd (#133); Systeem en dashboard
+  tonen de laatste back-up en waarschuwen na 36 uur (#135).
+- Hosts: sorteren op naam, status en aan/uit (#136).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
 
 ### Security
+- Lokale accounts: bekende wachtwoorden (`wachtwoord`, `azertyuiop`, …) worden geweigerd (#134).
 - CI wordt rood bij bekende lekken in afhankelijkheden (`pip-audit`, `pnpm audit`);
   `certifi`, `opentelemetry-api` en `dompurify` bijgewerkt (#92).
 
@@ -65,6 +71,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - `docs/ops/na-de-merge.md`: de server bijwerken na de grote merge, en hoe terug (#111).
 - CI meet de testdekking van de backend (#117) en de frontend (#126) en faalt onder de drempel.
 - E2E voor Overal afmelden en zoeken in de CSS (#125); docs bij met ronde 4 en 5 (#127).
+- Toegankelijkheidstest ook op de editor en de versiepagina; het preview-vlak is nu met het
+  toetsenbord bereikbaar (#137). E2E voor de prullenbak in bulk en het contrast (#138).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

@@ -104,6 +104,8 @@ AUTH_MODE=oidc bash /opt/cssthema/deploy/debian/install.sh
 2. Beheer → Logboek: zoek rijen met *via API-key* om te zien wat er met de key gebeurde.
 3. Maak een nieuwe key en zet die waar de oude stond (Uptime Kuma, `/etc/zabbix/cssthema-api.header`).
 
+Voorkomen: keys met *90 d ongebruikt* in de lijst heeft niets meer nodig; trek ze in.
+
 Denk je dat iemand anders met **je account** is aangemeld (een vergeten sessie, een onbekend IP
 bij 🔐 Beheer → Mijn account → *Laatste aanmeldingen*)? Klik daar **Overal afmelden**: elke
 sessie van je account wordt ongeldig. Wijzig daarna je wachtwoord (lokaal account) of in
@@ -132,7 +134,17 @@ Geen back-upmap meer, maar wel een download van **Thema's › Alles exporteren**
 **Import › Uploaden**: elk thema komt terug met al zijn versies (hosts, scripts en accounts
 zitten er niet in; die staan alleen in de back-up van `cssthema-backup`).
 
-## 7. De schijf loopt vol
+## 7. De schijf loopt vol (of de back-up loopt niet meer)
+
+Meldt het dashboard *Geen back-up in de laatste 36 uur*:
+
+```bash
+systemctl status cssthema-backup.timer cssthema-backup.service --no-pager
+journalctl -u cssthema-backup -n 50 --no-pager
+cssthema-backup lijst
+```
+
+Vaak is het een volle schijf (zie hieronder) of een `BACKUP_DIR` die niet meer gekoppeld is.
 
 Het dashboard waarschuwt (rode melding *Schijf bijna vol*) zodra `storage` of `css-files` minder
 dan 10 % vrij heeft; 🔐 Beheer → Systeem toont de vrije ruimte en de grootte van de database.
