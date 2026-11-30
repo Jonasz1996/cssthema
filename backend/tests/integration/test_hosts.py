@@ -578,6 +578,7 @@ async def test_huisstijl_package_has_authentik_css_and_emails(api: Api) -> None:
         "authentik/custom.css",
         "nginx-proxy-manager/stylus.css",
         "authentik/email/cssthema-wachtwoord-vergeten.html",
+        "authentik/cssthema-brand-blueprint.yaml",
     } <= names
 
 

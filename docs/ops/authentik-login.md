@@ -53,6 +53,27 @@ Daarna in de Authentik-beheerinterface:
 
 De blueprint nog eens laden verandert niets aan bestaande leden of aan het client secret.
 
+### Het loginscherm in de huisstijl
+
+Een tweede blueprint, `themes/pakket/authentik/cssthema-brand-blueprint.yaml`, zet de huisstijl
+(`themes/huisstijl/hs-authentik.css`) in de *Custom CSS* van de brand `authentik-default`, zodat
+het loginscherm en het beheer van Authentik meteen de huisstijl hebben. Alleen dat veld
+verandert; titel, logo en flows blijven. Nodig: Authentik 2025.4 of nieuwer. Heeft je
+loginscherm een eigen brand (*System > Brands*, kolom *Domain*), pas dan in het bestand de regel
+`brand_domain` aan. Het bestand zit ook in het themapakket (Hosts › Huisstijl › Pakket).
+
+Op dezelfde machine, met dezelfde `WORKER` als hierboven:
+
+```bash
+WORKER=authentik-worker-1
+curl -fsSL -o /tmp/cssthema-brand-blueprint.yaml https://raw.githubusercontent.com/Jonasz1996/cssthema/main/themes/pakket/authentik/cssthema-brand-blueprint.yaml
+docker cp /tmp/cssthema-brand-blueprint.yaml "$WORKER":/tmp/cssthema-brand-blueprint.yaml
+docker exec "$WORKER" ak apply_blueprint /tmp/cssthema-brand-blueprint.yaml
+```
+
+Open daarna het loginscherm in een privévenster. Weer weg: *System > Brands > (brand) > Edit >
+Custom CSS* leegmaken. Na een update van de huisstijl laad je de blueprint opnieuw.
+
 ## 1. In Authentik
 
 In de Authentik-beheerinterface (Admin interface):

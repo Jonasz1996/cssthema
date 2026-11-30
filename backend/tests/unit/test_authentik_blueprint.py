@@ -64,7 +64,9 @@ def test_every_group_is_bound_to_the_application() -> None:
     assert len({b["attrs"]["order"] for b in bindings}) == len(bindings)
 
 
-BRAND_BLUEPRINT = BLUEPRINT.with_name("cssthema-brand-blueprint.yaml")
+BRAND_BLUEPRINT = (
+    BLUEPRINT.parents[2] / "themes" / "pakket" / "authentik" / "cssthema-brand-blueprint.yaml"
+)
 HS_AUTHENTIK = BLUEPRINT.parents[2] / "themes" / "huisstijl" / "hs-authentik.css"
 
 

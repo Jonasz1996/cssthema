@@ -20,7 +20,8 @@ Voor de LXC van cssthema (dashboard op `http://192.168.114.154/`). Uitleg over d
 4. Optioneel alle NPM-hosts erbij: *Hosts* → **Uit NPM** (inloggen met 2FA) → **Huisstijl-droge run
    met deze hosts** → **Toepassen**.
 5. Authentik apart: plak `themes/huisstijl/hs-authentik.css` in Authentik bij *System > Brands >
-   (brand) > Custom CSS*. Het NPM-beheer met Stylus (stappen bovenaan
+   (brand) > Custom CSS*, of laad de blueprint `themes/pakket/authentik/cssthema-brand-blueprint.yaml`
+   (zie [authentik-login](authentik-login.md#het-loginscherm-in-de-huisstijl)). Het NPM-beheer met Stylus (stappen bovenaan
    `themes/huisstijl/hs-nginx-proxy-manager.css`).
 
 ## 2. Controleren

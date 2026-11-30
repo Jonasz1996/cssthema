@@ -1,6 +1,6 @@
 """Maakt de Authentik-blueprint voor het loginscherm (R2-10).
 
-Uitvoer: deploy/authentik/cssthema-brand-blueprint.yaml.
+Uitvoer: themes/pakket/authentik/cssthema-brand-blueprint.yaml (zit ook in het themapakket).
 
 Authentik tekent zijn loginscherm in shadow DOM; alleen de *Custom CSS* van een brand komt daar
 in. Deze blueprint zet `themes/huisstijl/hs-authentik.css` in die Custom CSS (veld
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "themes" / "huisstijl" / "hs-authentik.css"
-TARGET = ROOT / "deploy" / "authentik" / "cssthema-brand-blueprint.yaml"
+TARGET = ROOT / "themes" / "pakket" / "authentik" / "cssthema-brand-blueprint.yaml"
 
 HEADER = """\
 # Authentik-blueprint voor cssthema (backlog R2-10): de huisstijl op het loginscherm.
