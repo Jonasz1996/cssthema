@@ -609,6 +609,7 @@ describe("HostsPage", () => {
         styles: ["algemeen", "alg-proxmox"],
         scripts: [],
         fingerprint: "0123abcd",
+        missing: variant === "main" ? ["alg-proxmox"] : [],
         block: `# cssthema: proxmox.example (vaste links)\nsub_filter '</head>' '<link rel="stylesheet" href="${href}"></head>';\n# /cssthema\n`,
         reason: "",
       });
@@ -631,6 +632,7 @@ describe("HostsPage", () => {
       ),
     );
     expect(dialog.getByText(/eigen koppeling/)).toBeInTheDocument();
+    expect(document.querySelector("[data-npm-config-missing]")).toHaveTextContent("alg-proxmox");
     fireEvent.change(dialog.getByLabelText("Variant"), { target: { value: "own_domain" } });
     await waitFor(() =>
       expect(document.querySelector("[data-npm-config-block]")).toHaveTextContent(
@@ -653,6 +655,7 @@ describe("HostsPage", () => {
         fingerprint: "0123abcd",
         block: "",
         reason: "De koppeling vault.example staat uit.",
+        missing: [],
       }),
     );
     renderPage(<HostsPage />, { path: "/hosts", server: api });
