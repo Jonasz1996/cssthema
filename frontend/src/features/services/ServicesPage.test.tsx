@@ -192,7 +192,14 @@ describe("ServicesPage", () => {
     const tag = npmCard.getByText("ClusterForge · npm 2.12.3");
     expect(tag.getAttribute("title")).toContain("node npm1 (cluster npm), pad /login");
     expect(npmCard.getByText(/ClusterForge controleerde 10 min/)).toBeInTheDocument();
+    expect(npmCard.getByTestId("agent-changed")).toHaveTextContent(/pagina veranderd 10 uur/);
     expect(card("Proxmox").queryByText(/ClusterForge/)).not.toBeInTheDocument();
+
+    const filters = within(screen.getByRole("group", { name: "Filter op snapshot" }));
+    fireEvent.click(filters.getByRole("button", { name: "Van ClusterForge" }));
+    expect(screen.getAllByRole("article").map((el) => el.getAttribute("data-service"))).toEqual([
+      "npm",
+    ]);
   });
 
   it("zoekt op naam en hostnaam en filtert op met of zonder snapshot", async () => {
