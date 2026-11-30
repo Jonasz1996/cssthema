@@ -28,6 +28,24 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
 
+## Ronde 12
+
+Ronde 11 is af (#214 → #228). Volgende punten, elk een eigen PR, gestapeld op R11-10 (#228).
+Elke PR is lokaal getest; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R12-1 | BACKLOG ronde 12. | docs | ✅ | #PRNR |
+| R12-2 | Kleuren in dit thema: een kleur overal in één keer vervangen door een andere. | editor | ⏳ | |
+| R12-3 | Editor: "Dubbele selectors" via Ctrl+K: selectors die in meer dan één regel staan, klik springt erheen. | editor | ⏳ | |
+| R12-4 | Hosts: filter "zonder thema" (hosts met een lege lijst stijlen). | UX | ⏳ | |
+| R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ⏳ | |
+| R12-6 | Paletten: een palet dupliceren. | UX | ⏳ | |
+| R12-7 | Dashboard: "Laatst geopend" met de vijf thema's die je het laatst in de editor had. | UX | ⏳ | |
+| R12-8 | Editor: commentaar aan/uit voor de selectie ook in het commandopalet. | editor | ⏳ | |
+| R12-9 | Tests: e2e voor ronde 12. | tests | ⏳ | |
+| R12-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 12. | docs | ⏳ | |
+
 ## Ronde 11
 
 Ronde 10 is af (#200 → #213, inclusief de ClusterForge-PR's tot #204 via #67). Volgende punten,
