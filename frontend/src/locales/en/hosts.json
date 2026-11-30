@@ -288,5 +288,7 @@
   "emailsDescription": "This is how the Authentik emails look with the house style, filled in with sample data. To install: see LEESMIJ.txt in the pack.",
   "emailsLoading": "Loading emails…",
   "emailsChoose": "Email",
-  "emailsFrame": "Preview of {name}"
+  "emailsFrame": "Preview of {name}",
+  "fromClusterforge": "ClusterForge",
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
 }
