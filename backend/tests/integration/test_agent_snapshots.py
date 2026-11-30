@@ -203,3 +203,25 @@ async def test_no_second_check_while_one_runs(api: Api) -> None:
     # De autouse-fixture houdt het slot vast: dan start er geen tweede controle.
     result = await push(api, host(), agent_zip())
     assert result["host_check_started"] is False
+
+
+async def test_version_from_the_agent_goes_into_the_theme_check(api: Api) -> None:
+    """R2-2: de versie die de agent meestuurt gaat voor op wat de pagina laat raden."""
+    from cssthema.domain import theme_drift
+    from cssthema.repositories import hosts as host_repo
+
+    name = host()
+    await push(api, name, agent_zip())
+    await push(api, name, agent_zip(".kaart{color:blue}"), app_version="2.13.0")
+    async with api.app.state.sessionmaker() as session:
+        versions = await host_repo.agent_versions(session)
+    assert versions[name] == "2.13.0"
+
+    page = theme_drift.parse_page('<script src="/js/2.12.0/app.js"></script>')
+
+    async def css(_: str) -> str:
+        return ".kaart{color:red}"
+
+    results = [(name, {host_health.PAGE_FIELD: page.to_json()})]
+    out = await host_health.apply_drift(api.app.state.redis, results, css, None, versions)
+    assert out[0][1]["drift"]["version"] == "2.13.0"

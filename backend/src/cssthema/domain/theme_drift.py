@@ -17,7 +17,7 @@ over als signaal dat de app veranderde).
 import hashlib
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from html.parser import HTMLParser
 from typing import Any
@@ -46,6 +46,8 @@ class Page:
     # Klassen/id's van het thema die als tekst in de scripts/stylesheets van de app staan (voor
     # single-page apps, die hun HTML pas met JavaScript opbouwen). None: niet bekeken.
     asset_tokens: frozenset[str] | None = None
+    # Versie die een ClusterForge-agent meestuurde (R2-2): exact, dus gaat voor op het raden.
+    reported_version: str | None = None
 
     @property
     def version(self) -> str | None:
@@ -56,7 +58,7 @@ class Page:
         (`?v=8.2.4`, `/static/10.10.3/`, `main-2.1.0.js`). Geen nummer gevonden: None. Telt niet
         mee in de vingerafdruk (die blijft zoals hij was).
         """
-        return app_version(self.generator, self.assets)
+        return self.reported_version or app_version(self.generator, self.assets)
 
     @property
     def fingerprint(self) -> str:
@@ -69,6 +71,7 @@ class Page:
             "generator": self.generator,
             "tokens": sorted(self.tokens),
             "asset_tokens": None if self.asset_tokens is None else sorted(self.asset_tokens),
+            "reported_version": self.reported_version,
         }
 
     @classmethod
@@ -82,10 +85,14 @@ class Page:
             asset_tokens=frozenset(str(t) for t in raw["asset_tokens"])
             if isinstance(raw.get("asset_tokens"), list)
             else None,
+            reported_version=str(raw["reported_version"]) if raw.get("reported_version") else None,
         )
 
     def with_asset_tokens(self, found: frozenset[str] | None) -> "Page":
-        return Page(self.assets, self.generator, self.tokens, found)
+        return replace(self, asset_tokens=found)
+
+    def with_reported_version(self, version: str | None) -> "Page":
+        return replace(self, reported_version=version or None)
 
 
 @dataclass(frozen=True, slots=True)

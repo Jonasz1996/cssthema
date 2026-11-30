@@ -16,7 +16,7 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
 | `file` | zip met `index.html` en `index_files/` (gelinkte CSS, afbeeldingen, fonts) |
 | `hostname` | publieke host van de app, bv. `nginx.jbogaert.be` (verplicht) |
 | `page` | naam van de pagina, standaard `start` |
-| `app`, `app_version`, `node`, `cluster`, `path` | waar het vandaan komt (alleen getoond) |
+| `app`, `app_version`, `node`, `cluster`, `path` | waar het vandaan komt; `app_version` gaat ook naar de thema-controle |
 
 - Zelfde verwerking als **Pagina uploaden**: scripts weg, CSS als snapshot-CSS, beelden
   en fonts als `data:`-URL.
@@ -26,6 +26,9 @@ het thema kan in de editor-preview meteen op de nieuwe pagina getest worden.
 - Een key met scope `snapshots:push` of `services:write` mag aanleveren; een key met alleen
   `snapshots:push` krijgt op elk ander endpoint 403 `forbidden_scope`.
 - Elke aanlevering staat in de audit-log als `page.agent`.
+- De thema-controle op **Hosts** toont en meldt de `app_version` van de agent in plaats van de
+  versie die ze uit de pagina raadt ("Jellyfin 10.10.3 → 10.11.0 brak het thema"): de agent
+  kent de versie exact.
 
 ## Instellen (eenmalig)
 
