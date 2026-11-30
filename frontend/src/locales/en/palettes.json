@@ -52,5 +52,8 @@
   "save": "Save",
   "cancel": "Cancel",
   "saved": "Palette {name} saved",
-  "saveFailed": "Saving failed"
+  "saveFailed": "Saving failed",
+  "contrast": "Contrast (WCAG)",
+  "contrastOk": "all pass AA",
+  "contrastFailing": "{count} below {min}:1, hard to read"
 }

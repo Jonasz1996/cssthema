@@ -24,6 +24,7 @@ import { listOf } from "@/features/themes/lib/list";
 import { useI18n } from "@/lib/i18n";
 import { prefersReducedMotion } from "@/lib/motion";
 import { PaletteEditor } from "./components/PaletteEditor";
+import { ContrastReport } from "./components/ContrastReport";
 import { PalettePreview } from "./components/PalettePreview";
 import { PaletteSwatches } from "./components/PaletteSwatches";
 import { orderedTokens, paletteCss, tokenKind, tokenVar } from "./lib/tokens";
@@ -221,6 +222,9 @@ function PaletteView({ palette, css }: { palette: Palette; css: string }) {
   return (
     <>
       <PalettePreview palette={palette} />
+      <div className="mt-3">
+        <ContrastReport tokens={palette.tokens} />
+      </div>
 
       <h3 className="mt-5 mb-0 text-[13px] font-bold text-heading">{t("palettes.tokens")}</h3>
       <Table
