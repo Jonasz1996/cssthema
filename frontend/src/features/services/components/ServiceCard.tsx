@@ -5,6 +5,7 @@ import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
+  agentStale,
   hasDocument,
   safeHttpUrl,
   SCREENSHOT_LABELS,
@@ -108,6 +109,11 @@ export function ServiceCard({ service, onZoom, onDelete }: ServiceCardProps) {
                 ClusterForge
                 {latest.agent.app ? ` · ${latest.agent.app}` : ""}
                 {latest.agent.app_version ? ` ${latest.agent.app_version}` : ""}
+              </Tag>
+            )}
+            {latest?.agent && agentStale(latest.agent.checked_at) && (
+              <Tag tone="mid" data-testid="agent-stale" title={t("services.agentStaleHint")}>
+                {t("services.agentStale")}
               </Tag>
             )}
             {latest?.has_shadow_dom && <Tag title={t("services.shadowDomHint")}>shadow DOM</Tag>}

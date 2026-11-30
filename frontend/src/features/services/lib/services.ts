@@ -39,6 +39,22 @@ export function fromClusterforge(service: ServiceSummary): boolean {
   return service.snapshots.some((snapshot) => snapshot.agent != null);
 }
 
+/** Na zoveel tijd zonder controle door ClusterForge geldt een dienst als "niet meer gezien". */
+export const AGENT_STALE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * ClusterForge controleerde deze pagina al drie dagen niet meer: de app is weg uit NPM, de
+ * koppeling staat uit of de agent bereikt cssthema niet.
+ */
+export function agentStale(
+  checkedAt: string | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!checkedAt) return false;
+  const at = Date.parse(checkedAt);
+  return Number.isFinite(at) && now - at > AGENT_STALE_MS;
+}
+
 /**
  * Filtert op naam en hostnaam (hoofdletterongevoelig) en op "met/zonder snapshot" of "van ClusterForge". Zonder
  * snapshot = geen enkele pagina met een `snapshot.html` (alleen status en screenshots).
