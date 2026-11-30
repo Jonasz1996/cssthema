@@ -1,6 +1,6 @@
 [project]
 name = "cssthema"
-version = "0.0.1"
+version = "1.0.0"
 description = "Central CSS Theme Builder — backend (API + worker)"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
@@ -20,6 +20,7 @@ dependencies = [
     "python-multipart>=0.0.20",  # multipart-uploads (thema-import)
     "httpx>=0.28",  # nginx-cache-refresh na publicatie
     "segno>=1.6.6",
+    "anthropic>=2.14.0",
 ]
 
 [project.optional-dependencies]
@@ -36,6 +37,7 @@ dev = [
 [project.scripts]
 cssthema-openapi = "cssthema.openapi:main"
 cssthema-account = "cssthema.account_cli:main"
+cssthema-ontdek = "cssthema.discover_cli:main"
 
 [build-system]
 requires = ["hatchling"]

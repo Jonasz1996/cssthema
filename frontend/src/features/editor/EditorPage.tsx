@@ -1,4 +1,13 @@
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AUTH_EXPIRED, saveBlob } from "@/api/client";
 import { useDraft, useLint, useSaveDraft, useThemeUsage } from "@/api/queries/editor";
@@ -21,6 +30,8 @@ import {
   useSessionValue,
 } from "./autosave/sessions";
 import { CodeEditor, type CodeEditorHandle, type CursorPosition } from "./components/CodeEditor";
+import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
+import { QuickOpen } from "./components/QuickOpen";
 import { ConflictDialog } from "./components/ConflictDialog";
 import { EditorTabs } from "./components/EditorTabs";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -33,6 +44,15 @@ import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
 import { type EditorShortcut, editorShortcut, LINT_DEBOUNCE_MS } from "./lib/shortcuts";
+import {
+  findRule,
+  lineOf,
+  type PickedElement,
+  previewSelector,
+  ruleAtCursor,
+  ruleForPick,
+} from "./lib/rule-at-cursor";
+import { selectorDocument, unmatchedSelectors, withSelectorWarnings } from "./lib/selector-match";
 import { collectSnapshotSymbols } from "./lib/snapshot-symbols";
 import { themeStatusTags } from "./lib/theme-status";
 import { disposeThemeModel } from "./monaco/load";
@@ -102,6 +122,26 @@ export function EditorPage() {
       symbols: collectSnapshotSymbols(snapshotData),
     };
   }, [previewSource.snapshotId, snapshotData, snapshotPage]);
+  // "Selector matcht niets" (fase 2.11): de CSS tegen het document van dezelfde snapshot,
+  // in de browser; komt als waarschuwingen bij de lint van de server.
+  const selectorDoc = useMemo(
+    () => (snapshotCompletions && snapshotData ? selectorDocument(snapshotData.html) : null),
+    [snapshotCompletions, snapshotData],
+  );
+  const unmatched = useMemo(
+    () => (selectorDoc && lintCss !== undefined ? unmatchedSelectors(lintCss, selectorDoc) : null),
+    [selectorDoc, lintCss],
+  );
+  const snapshotName = snapshotCompletions
+    ? `${snapshotCompletions.hostname} · ${snapshotCompletions.page}`
+    : "";
+  const lintResult = useMemo(
+    () =>
+      withSelectorWarnings(lint.data, unmatched, (selector) =>
+        t("editor.selectorUnmatched", { selector, snapshot: snapshotName }),
+      ),
+    [lint.data, unmatched, t, snapshotName],
+  );
 
   const tabs = useEditorStore((state) => state.tabs);
   const openTab = useEditorStore((state) => state.openTab);
@@ -117,6 +157,29 @@ export function EditorPage() {
   const [attachFill, fillHeight] = useFillHeight({ bottom: 64, min: narrow ? 1000 : 480 });
   const editorHandle = useRef<CodeEditorHandle | null>(null);
   const [cursor, setCursor] = useState<CursorPosition | null>(null);
+  // Live editor: de regel onder de cursor licht op in de preview.
+  const highlightSelector = useMemo(() => {
+    if (!session || !cursor) return null;
+    const rule = ruleAtCursor(session.getSnapshot().css, cursor.line, cursor.column);
+    return rule ? previewSelector(rule.selector) : null;
+  }, [session, cursor]);
+  // Element aangeklikt in de preview: naar zijn regel, of een nieuwe regel onderaan.
+  const pickElement = (pick: PickedElement) => {
+    const handle = editorHandle.current;
+    if (!handle || !session) return;
+    const existing = findRule(session.getSnapshot().css, pick.selector);
+    if (existing) {
+      const css = session.getSnapshot().css;
+      handle.reveal(lineOf(css, existing.open) + 1, 3);
+      toast(t("editor.pickFound", { selector: pick.selector }));
+      return;
+    }
+    handle.setContent(ruleForPick(pick), "append");
+    const css = session.getSnapshot().css;
+    const added = findRule(css, pick.selector);
+    if (added) handle.reveal(lineOf(css, added.end - 1) - 1, 3);
+    toast.ok(t("editor.pickAdded", { selector: pick.selector }));
+  };
   const [dragging, setDragging] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -165,12 +228,22 @@ export function EditorPage() {
     [setLayout],
   );
 
+  // Ctrl+K / Ctrl+P (D8). De lijst wordt bij het openen gemaakt: de preview geeft haar eigen
+  // commando's mee, met de toestand van dat moment.
+  const [paletteItems, setPaletteItems] = useState<PaletteItem[] | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
+  const editorCommands = useRef<() => PaletteItem[]>(() => []);
+
   const runShortcut = useCallback(
     (action: EditorShortcut) => {
       // Niet als er al een dialoog openstaat: de browseractie ("Pagina opslaan als") blijft
       // wel tegengehouden, maar een tweede Ctrl+S opent niets nieuws.
       if (document.querySelector("[role=dialog][aria-modal=true]")) return;
       if (action === "publish") openPublish();
+      else if (action === "commandPalette") {
+        setPaletteItems([...editorCommands.current(), ...(previewCommands.current?.() ?? [])]);
+      } else if (action === "quickOpen") setQuickOpen(true);
       else togglePreview();
     },
     [openPublish, togglePreview],
@@ -229,14 +302,11 @@ export function EditorPage() {
   const selectIssue = (issue: LintIssue) =>
     editorHandle.current?.revealCodePoint(issue.line, issue.column);
 
-  const download = (format: "css" | "bundle") => {
+  const download = (format: "css" | "bundle" | "userstyle") => {
     if (!theme) return;
+    const extension = { css: ".css", bundle: ".cssthema.zip", userstyle: ".user.css" }[format];
     exportTheme.mutate(
-      {
-        themeId: theme.id,
-        format,
-        fallbackName: format === "css" ? `${theme.slug}.css` : `${theme.slug}.cssthema.zip`,
-      },
+      { themeId: theme.id, format, fallbackName: `${theme.slug}${extension}` },
       { onError: (error) => toast.err(errorText(error, i18n)) },
     );
   };
@@ -253,6 +323,74 @@ export function EditorPage() {
     if (await copyText(theme.public_url)) toast.ok(t("editor.urlCopied"));
     else toast.err(t("editor.urlCopyFailed"));
   };
+
+  useLayoutEffect(() => {
+    editorCommands.current = () => {
+      if (!theme) return [];
+      const editable = Boolean(session) && !theme.deleted_at;
+      const { layout: current } = useEditorStore.getState();
+      return [
+        {
+          id: "publish",
+          label: t("editor.publish"),
+          hint: "Ctrl+S",
+          disabled: !editable,
+          run: openPublish,
+        },
+        {
+          id: "quick-open",
+          label: t("editor.quickOpenTitle"),
+          hint: "Ctrl+P",
+          keywords: "thema openen",
+          run: () => setQuickOpen(true),
+        },
+        {
+          id: "toggle-preview",
+          label: current.previewOpen ? t("editor.cmdHidePreview") : t("editor.cmdShowPreview"),
+          hint: "Ctrl+\\",
+          run: togglePreview,
+        },
+        {
+          id: "toggle-problems",
+          label: current.problemsOpen ? t("editor.cmdHideProblems") : t("editor.cmdShowProblems"),
+          keywords: "lint fouten waarschuwingen",
+          run: () => setLayout({ problemsOpen: !useEditorStore.getState().layout.problemsOpen }),
+        },
+        {
+          id: "toggle-explorer",
+          label: t("editor.toggleExplorer"),
+          run: () => {
+            if (narrow) setOverlayExplorerFor((open) => (open === themeId ? null : themeId));
+            else setLayout({ explorerOpen: !useEditorStore.getState().layout.explorerOpen });
+          },
+        },
+        {
+          id: "diff",
+          label: t("editor.diff"),
+          keywords: "verschil live draft",
+          run: () => void navigate(`/editor/${theme.id}/versions?from=live&to=draft`),
+        },
+        {
+          id: "versions",
+          label: t("editor.versions"),
+          keywords: "geschiedenis rollback",
+          run: () => void navigate(`/editor/${theme.id}/versions`),
+        },
+        {
+          id: "settings",
+          label: t("editor.settings"),
+          disabled: !editable,
+          run: () => setSettingsOpen(true),
+        },
+        {
+          id: "download-draft",
+          label: t("editor.downloadDraft"),
+          disabled: !session,
+          run: downloadDraft,
+        },
+      ];
+    };
+  });
 
   // --- weergave ---------------------------------------------------------------------------------
 
@@ -403,6 +541,17 @@ export function EditorPage() {
                 onSelect: () => download("bundle"),
               },
               {
+                id: "userstyle",
+                label: t("editor.downloadUserstyle"),
+                hint: !theme.published_version
+                  ? t("editor.downloadLiveNone")
+                  : theme.service_id
+                    ? t("editor.downloadUserstyleHint")
+                    : t("editor.downloadUserstyleNoService"),
+                disabled: !theme.published_version || !theme.service_id,
+                onSelect: () => download("userstyle"),
+              },
+              {
                 id: "url",
                 label: t("editor.copyUrl"),
                 hint: theme.public_url,
@@ -526,7 +675,7 @@ export function EditorPage() {
                       session={session}
                       palette={palette}
                       snapshot={snapshotCompletions}
-                      lint={lint.data}
+                      lint={lintResult}
                       readOnly={readOnly}
                       compact={narrow}
                       ariaLabel={t("editor.editorLabel", { slug: theme.slug })}
@@ -542,7 +691,7 @@ export function EditorPage() {
             {layout.problemsOpen && (
               <ProblemsPanel
                 id={problemsId}
-                lint={lint.data}
+                lint={lintResult}
                 onSelect={selectIssue}
                 onClose={() => setLayout({ problemsOpen: false })}
               />
@@ -581,6 +730,9 @@ export function EditorPage() {
                       ? undefined
                       : (css, mode) => editorHandle.current?.setContent(css, mode)
                   }
+                  onPick={readOnly ? undefined : pickElement}
+                  highlightSelector={highlightSelector}
+                  commandsRef={previewCommands}
                 />
               </div>
             </>
@@ -588,9 +740,19 @@ export function EditorPage() {
         </div>
       </div>
 
+      <CommandPalette
+        open={paletteItems !== null}
+        onClose={() => setPaletteItems(null)}
+        title={t("editor.paletteTitle")}
+        placeholder={t("editor.palettePlaceholder")}
+        items={paletteItems ?? []}
+        empty={t("editor.paletteEmpty")}
+      />
+      <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
+
       <StatusBar
         session={session}
-        lint={lint.data}
+        lint={lintResult}
         lintPending={lint.isFetching}
         cursor={cursor}
         paletteName={palette?.name ?? null}

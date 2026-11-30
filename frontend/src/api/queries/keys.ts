@@ -78,6 +78,7 @@ export const serviceKeys = {
   all: ["services"] as const,
   list: () => [...serviceKeys.all, "list"] as const,
   document: (snapshotId: string) => [...serviceKeys.all, "document", snapshotId] as const,
+  analysis: (snapshotId: string) => [...serviceKeys.all, "analysis", snapshotId] as const,
 };
 
 export const dashboardKeys = {

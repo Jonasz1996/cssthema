@@ -12,9 +12,12 @@ from cssthema.schemas.captures import (
     CaptureImportResult,
     PageUploadResult,
     ServiceSummary,
+    SnapshotAnalysis,
     SnapshotDocument,
+    UrlImportRequest,
+    UrlImportResult,
 )
-from cssthema.services import capture_import, page_upload, service_catalog
+from cssthema.services import capture_import, page_upload, service_catalog, url_import
 
 router = APIRouter(tags=["services"])
 
@@ -62,6 +65,33 @@ async def upload_page(
     )
 
 
+@router.post(
+    "/pages/url",
+    response_model=UrlImportResult,
+    operation_id="pages_import_url",
+    summary="Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot",
+    responses={422: {"model": Problem, "description": "URL niet op te halen of geweigerd"}},
+)
+async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
+    return await url_import.import_url(
+        ctx, body.url, body.hostname, body.page, verify_tls=body.verify_tls
+    )
+
+
+@router.post(
+    "/snapshots/{snapshot_id}/refetch",
+    response_model=UrlImportResult,
+    operation_id="snapshots_refetch",
+    summary="Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+    responses={
+        422: {"model": Problem, "description": "Geen URL-import, of niet op te halen"},
+        **_NOT_FOUND,
+    },
+)
+async def refetch_snapshot(snapshot_id: uuid.UUID, ctx: Ctx) -> UrlImportResult:
+    return await url_import.refetch_snapshot(ctx, snapshot_id)
+
+
 @router.get(
     "/services",
     response_model=list[ServiceSummary],
@@ -107,6 +137,17 @@ async def snapshot_document(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) 
     ):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return Response(body, media_type="application/json", headers=headers)
+
+
+@router.get(
+    "/snapshots/{snapshot_id}/analysis",
+    response_model=SnapshotAnalysis,
+    operation_id="snapshots_analysis",
+    summary="DOM-analyse van een snapshot: classes, id's, variabelen, componenten, structuur",
+    responses=_NOT_FOUND,
+)
+async def snapshot_analysis(snapshot_id: uuid.UUID, ctx: Ctx) -> SnapshotAnalysis:
+    return await service_catalog.snapshot_analysis(ctx, snapshot_id)
 
 
 @router.get(

@@ -26,6 +26,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BulkHostsDialog } from "./components/BulkHostsDialog";
 import { HuisstijlDialog } from "./components/HuisstijlDialog";
+import { NpmHostsDialog } from "./components/NpmHostsDialog";
 import { HostCheckBar } from "./components/HostCheckBar";
 import { HostDialog, type HostDialogTarget } from "./components/HostDialog";
 import { HostStatus } from "./components/HostStatus";
@@ -60,6 +61,8 @@ export function HostsPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [npmConfigHost, setNpmConfigHost] = useState<string | null>(null);
   const [huisstijlOpen, setHuisstijlOpen] = useState(false);
+  const [huisstijlExtra, setHuisstijlExtra] = useState<string[] | undefined>(undefined);
+  const [npmOpen, setNpmOpen] = useState(false);
 
   const defaultLabel = t("hosts.defaultLabel");
   const nameOf = (host: HostBinding) =>
@@ -287,7 +290,17 @@ export function HostsPage() {
         <span aria-hidden>📥</span>
         {t("hosts.import")}
       </Button>
-      <Button variant="alt" onClick={() => setHuisstijlOpen(true)}>
+      <Button variant="alt" onClick={() => setNpmOpen(true)}>
+        <span aria-hidden>🔌</span>
+        {t("hosts.npm")}
+      </Button>
+      <Button
+        variant="alt"
+        onClick={() => {
+          setHuisstijlExtra(undefined);
+          setHuisstijlOpen(true);
+        }}
+      >
         <span aria-hidden>🎨</span>
         {t("hosts.huisstijl")}
       </Button>
@@ -423,7 +436,21 @@ export function HostsPage() {
 
       <ImportHostsDialog open={importOpen} onClose={() => setImportOpen(false)} />
 
-      <HuisstijlDialog open={huisstijlOpen} onClose={() => setHuisstijlOpen(false)} />
+      <HuisstijlDialog
+        open={huisstijlOpen}
+        extraHostnames={huisstijlExtra}
+        onClose={() => setHuisstijlOpen(false)}
+      />
+
+      <NpmHostsDialog
+        open={npmOpen}
+        onClose={() => setNpmOpen(false)}
+        onHuisstijl={(hostnames) => {
+          setNpmOpen(false);
+          setHuisstijlExtra(hostnames);
+          setHuisstijlOpen(true);
+        }}
+      />
 
       <BulkHostsDialog
         open={bulkOpen}

@@ -1,7 +1,259 @@
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import { type FormEvent, useState } from "react";
+import { isApiError } from "@/api/client";
+import {
+  API_KEY_SCOPES,
+  type ApiKey,
+  type ApiKeyCreated,
+  type ApiKeyScope,
+  type AuditEntry,
+  useApiKeys,
+  useAudit,
+  useCreateApiKey,
+  useMeta,
+  useRevokeApiKey,
+} from "@/api/queries/security";
+import {
+  Button,
+  Callout,
+  Category,
+  Checkbox,
+  Code,
+  ConfirmDialog,
+  Empty,
+  Field,
+  Input,
+  Loading,
+  PageHeader,
+  Table,
+  type TableColumn,
+  Tag,
+  toast,
+} from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 
+function when(value: string | null | undefined): string {
+  return value ? new Date(value).toLocaleString() : "";
+}
+
+function errorText(error: unknown): string {
+  if (isApiError(error)) return error.detail ?? error.title;
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Beheer: versie, API-keys (aanmaken, intrekken) en het logboek (audit-log). */
 export function SettingsPage() {
   const { t } = useI18n();
-  return <PlaceholderPage title={t("nav.settings")} />;
+  const meta = useMeta();
+  return (
+    <section>
+      <PageHeader title={t("beheer.title")} hint={t("beheer.hint")} />
+      <Category title={t("beheer.version")}>
+        <div className="px-3.5 pb-3">
+          {meta.data ? (
+            <span data-testid="app-version">
+              {t("beheer.versionLine", {
+                version: meta.data.version,
+                environment: meta.data.environment,
+              })}
+            </span>
+          ) : (
+            <Loading />
+          )}
+        </div>
+      </Category>
+      <ApiKeysSection />
+      <AuditSection />
+    </section>
+  );
+}
+
+function ApiKeysSection() {
+  const { t } = useI18n();
+  const keys = useApiKeys();
+  const create = useCreateApiKey();
+  const revoke = useRevokeApiKey();
+  const [name, setName] = useState("");
+  const [scopes, setScopes] = useState<ApiKeyScope[]>(["themes:read"]);
+  const [expires, setExpires] = useState("");
+  const [created, setCreated] = useState<ApiKeyCreated | null>(null);
+  const [toRevoke, setToRevoke] = useState<ApiKey | null>(null);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    create.mutate(
+      {
+        name: name.trim(),
+        scopes,
+        expires_at: expires ? new Date(`${expires}T23:59:59`).toISOString() : null,
+      },
+      {
+        onSuccess: (key) => {
+          setCreated(key);
+          setName("");
+        },
+        onError: (error) => toast.err(errorText(error)),
+      },
+    );
+  };
+
+  const toggle = (scope: ApiKeyScope, on: boolean) =>
+    setScopes((current) => (on ? [...current, scope] : current.filter((s) => s !== scope)));
+
+  const columns: TableColumn<ApiKey>[] = [
+    { key: "name", header: t("beheer.name"), cell: (key) => key.name },
+    { key: "prefix", header: t("beheer.prefix"), cell: (key) => <Code>ct_{key.prefix}_…</Code> },
+    { key: "scopes", header: t("beheer.scopes"), cell: (key) => key.scopes.join(", ") },
+    {
+      key: "status",
+      header: t("beheer.status"),
+      cell: (key) =>
+        key.revoked_at ? (
+          <Tag tone="err">{t("beheer.revoked")}</Tag>
+        ) : key.expires_at && new Date(key.expires_at) < new Date() ? (
+          <Tag tone="mid">{t("beheer.expired")}</Tag>
+        ) : (
+          <Tag tone="ok">{t("beheer.active")}</Tag>
+        ),
+    },
+    { key: "used", header: t("beheer.lastUsed"), cell: (key) => when(key.last_used_at) },
+    { key: "created", header: t("beheer.createdAt"), cell: (key) => when(key.created_at) },
+    {
+      key: "actions",
+      header: "",
+      cell: (key) =>
+        key.revoked_at ? null : (
+          <Button variant="danger" size="sm" onClick={() => setToRevoke(key)}>
+            {t("beheer.revoke")}
+          </Button>
+        ),
+    },
+  ];
+
+  return (
+    <Category title={t("beheer.apiKeys")} meta={t("beheer.apiKeysHint")}>
+      <div className="px-3.5 pb-3">
+        {created && (
+          <Callout tone="ok">
+            {t("beheer.created")}
+            <br />
+            <Code data-testid="api-key-secret">{created.secret}</Code>
+          </Callout>
+        )}
+        <form onSubmit={submit} className="mb-3 flex flex-wrap items-end gap-3">
+          <Field label={t("beheer.name")}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+          </Field>
+          <Field label={t("beheer.expires")}>
+            <Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
+          </Field>
+          <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0">
+            <legend className="sr-only">{t("beheer.scopes")}</legend>
+            {API_KEY_SCOPES.map((scope) => (
+              <Checkbox
+                key={scope}
+                label={scope}
+                checked={scopes.includes(scope)}
+                onChange={(e) => toggle(scope, e.target.checked)}
+              />
+            ))}
+          </fieldset>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={create.isPending || !name.trim() || scopes.length === 0}
+          >
+            {t("beheer.create")}
+          </Button>
+        </form>
+        {keys.isPending ? (
+          <Loading />
+        ) : keys.isError ? (
+          <Callout tone="err">{errorText(keys.error)}</Callout>
+        ) : (
+          <Table
+            columns={columns}
+            rows={keys.data}
+            rowKey={(key) => key.id}
+            empty={t("beheer.noKeys")}
+            caption={t("beheer.apiKeys")}
+          />
+        )}
+      </div>
+      <ConfirmDialog
+        open={toRevoke !== null}
+        title={t("beheer.revoke")}
+        tone="danger"
+        confirmLabel={t("beheer.revoke")}
+        busy={revoke.isPending}
+        onCancel={() => setToRevoke(null)}
+        onConfirm={() =>
+          toRevoke &&
+          revoke.mutate(toRevoke.id, {
+            onSettled: () => setToRevoke(null),
+            onError: (error) => toast.err(errorText(error)),
+          })
+        }
+      >
+        {toRevoke && t("beheer.revokeConfirm", { name: toRevoke.name })}
+      </ConfirmDialog>
+    </Category>
+  );
+}
+
+function AuditSection() {
+  const { t } = useI18n();
+  const audit = useAudit();
+  const rows = audit.data?.pages.flatMap((page) => page.items) ?? [];
+  const columns: TableColumn<AuditEntry>[] = [
+    { key: "at", header: t("beheer.at"), cell: (entry) => when(entry.at) },
+    {
+      key: "who",
+      header: t("beheer.who"),
+      cell: (entry) => (
+        <>
+          {entry.actor_name ?? ""}
+          {entry.actor_api_key_id && <Tag className="ml-1.5">{t("beheer.viaKey")}</Tag>}
+        </>
+      ),
+    },
+    { key: "action", header: t("beheer.action"), cell: (entry) => <Code>{entry.action}</Code> },
+    { key: "object", header: t("beheer.object"), cell: (entry) => entry.entity_type },
+    { key: "ip", header: t("beheer.ip"), cell: (entry) => entry.ip },
+  ];
+  const forbidden = isApiError(audit.error) && audit.error.status === 403;
+  return (
+    <Category title={t("beheer.audit")} meta={t("beheer.auditHint")} defaultOpen={false}>
+      <div className="px-3.5 pb-3">
+        {audit.isPending ? (
+          <Loading />
+        ) : forbidden ? (
+          <Empty>{t("beheer.auditForbidden")}</Empty>
+        ) : audit.isError ? (
+          <Callout tone="err">{errorText(audit.error)}</Callout>
+        ) : (
+          <>
+            <Table
+              columns={columns}
+              rows={rows}
+              rowKey={(entry) => entry.id}
+              empty={t("beheer.noAudit")}
+              caption={t("beheer.audit")}
+              scroll
+            />
+            {audit.hasNextPage && (
+              <Button
+                variant="alt"
+                size="sm"
+                className="mt-2"
+                disabled={audit.isFetchingNextPage}
+                onClick={() => void audit.fetchNextPage()}
+              >
+                {t("beheer.more")}
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </Category>
+  );
 }

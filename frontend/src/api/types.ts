@@ -22,6 +22,8 @@ export type VersionPage = Schemas["VersionPage"];
 export type VersionSource = Schemas["VersionSource"];
 export type VersionDiff = Schemas["VersionDiff"];
 export type Palette = Schemas["Palette"];
+export type PaletteCreate = Schemas["PaletteCreate"];
+export type PaletteUpdate = Schemas["PaletteUpdate"];
 export type Dashboard = Schemas["Dashboard"];
 export type LocalCssFile = Schemas["LocalCssFile"];
 export type LocalFilesSummary = Schemas["LocalFilesSummary"];
@@ -48,6 +50,9 @@ export type SnapshotSummary = Schemas["SnapshotSummary"];
 export type SnapshotDocument = Schemas["SnapshotDocument"];
 export type CaptureImportResult = Schemas["CaptureImportResult"];
 export type PageUploadResult = Schemas["PageUploadResult"];
+export type UrlImportRequest = Schemas["UrlImportRequest"];
+export type UrlImportResult = Schemas["UrlImportResult"];
+export type SnapshotAnalysis = Schemas["SnapshotAnalysis"];
 export type UserRef = Schemas["UserRef"];
 export type EtagState = Schemas["EtagState"];
 export type Problem = Schemas["Problem"];
@@ -61,7 +66,7 @@ export type ThemeSort = NonNullable<ThemesListQuery["sort"]>;
 /** Eén kant van een diff: een versienummer of de huidige draft. */
 export type DiffRef = number | "draft";
 
-export type ExportFormat = "css" | "bundle";
+export type ExportFormat = "css" | "bundle" | "userstyle";
 export type ImportConflict = Schemas["Body_themes_import"]["on_conflict"];
 
 /**
@@ -81,6 +86,9 @@ export type HostBulkResult = Schemas["HostBulkResult"];
 export type HuisstijlRequest = Schemas["HuisstijlRequest"];
 export type HuisstijlPlan = Schemas["HuisstijlPlan"];
 export type HuisstijlHost = Schemas["HuisstijlHost"];
+export type NpmFetchRequest = Schemas["NpmFetchRequest"];
+export type NpmFetchResult = Schemas["NpmFetchResult"];
+export type NpmProxyHost = Schemas["NpmProxyHost"];
 
 /** Preview in de editor: de stapel van een host rond het bewerkte thema (`/preview/stack`). */
 export type PreviewStack = Schemas["PreviewStack"];
@@ -90,3 +98,6 @@ export type ThemeUsage = Schemas["ThemeUsage"];
 /** Antwoord van `POST /themes/import`: het thema en wat er gebeurde (`outcome`). */
 export type UploadedTheme = Schemas["UploadedTheme"];
 export type ImportOutcome = UploadedTheme["outcome"];
+export type AiProposal = Schemas["AiProposal"];
+export type AiProposalRequest = Schemas["AiProposalRequest"];
+export type AiStyle = NonNullable<AiProposalRequest["style"]>;
