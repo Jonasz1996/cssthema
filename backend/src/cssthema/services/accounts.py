@@ -251,6 +251,13 @@ async def change_password(
     await session.commit()
 
 
+async def logout_everywhere(session: AsyncSession, user: User, *, ip: str | None) -> None:
+    """Alle sessies van dit account ongeldig maken, ook de huidige (R4-7)."""
+    user.session_version = (user.session_version or 0) + 1
+    _audit(session, "account.logout_everywhere", user, user.id, ip)
+    await session.commit()
+
+
 @dataclass(frozen=True)
 class MfaSetup:
     secret: str

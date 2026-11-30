@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api/client";
 import { useHealth } from "@/api/queries/health";
-import { AUTH_KEY, useAuthState } from "@/features/auth/queries";
+import { logout, useAuthState } from "@/features/auth/queries";
 import { Button } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/motion";
@@ -93,22 +92,7 @@ export function LogoutButton() {
     <Button
       variant="mini"
       title={t("auth.loggedInAs", { name: data.user.email ?? data.user.display_name })}
-      onClick={async () => {
-        const result = await api.POST("/api/v1/auth/logout").catch(() => undefined);
-        // R3-6: een Authentik-gebruiker ook bij Authentik afmelden (end-session).
-        const redirect = result?.data?.redirect_to;
-        if (redirect) {
-          window.location.assign(redirect);
-          return;
-        }
-        client.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
-        client.setQueryData(AUTH_KEY, {
-          mode,
-          user: null,
-          must_change_password: false,
-          mfa_setup_required: false,
-        });
-      }}
+      onClick={() => void logout(client, mode)}
     >
       {t("auth.logout")}
     </Button>
