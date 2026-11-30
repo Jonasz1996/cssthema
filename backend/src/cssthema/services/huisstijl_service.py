@@ -242,6 +242,11 @@ authentik/custom.css
   Het inlogscherm en het beheer van Authentik. Authentik > Admin interface > System >
   Brands > (jouw brand) > Edit > Other global settings > Custom CSS: plak de inhoud.
 
+authentik/cssthema-brand-blueprint.yaml
+  Hetzelfde zonder plakken (Authentik 2025.4 of nieuwer): Customization > Blueprints >
+  Create, of het bestand in de blueprints-map van Authentik. Zet custom.css in de brand
+  "authentik-default"; een andere brand: pas brand_domain bovenaan aan.
+
 authentik/email/*.html
   E-mails van Authentik (wachtwoord vergeten, account bevestigen, uitnodiging).
   1. Kopieer de .html-bestanden naar de map die in de Authentik-container op /templates
@@ -271,6 +276,9 @@ def build_package(themes_dir: Path) -> bytes:
     if email_dir.is_dir():
         for path in sorted(email_dir.glob("*.html")):
             files[f"authentik/email/{path.name}"] = path
+    blueprint = themes_dir / "pakket" / "authentik" / "cssthema-brand-blueprint.yaml"
+    if blueprint.is_file():
+        files["authentik/cssthema-brand-blueprint.yaml"] = blueprint
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("LEESMIJ.txt", _PACKAGE_README)
