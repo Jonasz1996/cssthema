@@ -438,7 +438,7 @@ export function EditorPage() {
           id: "duplicate-selectors",
           label: t("editor.duplicatesTitle"),
           keywords: "dubbel duplicaat selector herhaald opruimen",
-          run: () => setDuplicates(duplicateSelectors(session.getSnapshot().css)),
+          run: () => setDuplicates(duplicateSelectors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "quick-open",
