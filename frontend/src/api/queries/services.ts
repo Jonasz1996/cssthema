@@ -79,6 +79,16 @@ export async function importUrl(body: UrlImportRequest): Promise<UrlImportResult
   return data;
 }
 
+/** Een via URL geïmporteerde pagina opnieuw laten ophalen (zelfde URL, hostnaam en pagina). */
+export async function refetchSnapshot(snapshotId: string): Promise<UrlImportResult> {
+  const { data } = await send(
+    api.POST("/api/v1/snapshots/{snapshot_id}/refetch", {
+      params: { path: { snapshot_id: snapshotId } },
+    }),
+  );
+  return data;
+}
+
 export async function fetchSnapshotAnalysis(
   snapshotId: string,
   signal?: AbortSignal,
@@ -151,6 +161,15 @@ export function useImportUrl() {
   const queryClient = useQueryClient();
   return useMutation<UrlImportResult, ApiError, UrlImportRequest>({
     mutationFn: importUrl,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.all }),
+  });
+}
+
+export function useRefetchSnapshot() {
+  const queryClient = useQueryClient();
+  return useMutation<UrlImportResult, ApiError, string>({
+    mutationFn: refetchSnapshot,
+    // Zelfde snapshot-id, nieuwe inhoud: ook het document en de analyse opnieuw laden.
     onSettled: () => queryClient.invalidateQueries({ queryKey: serviceKeys.all }),
   });
 }

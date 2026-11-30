@@ -55,6 +55,8 @@ test("webpagina uploaden en het thema daarop previewen", async ({ page, api }) =
   await expect(card).toHaveCSS("border-top-color", "rgb(0, 128, 0)");
   await expect(frame.locator(".zijbalk")).toHaveCSS("background-color", "rgb(10, 20, 30)");
   await expect(frame.locator("img.logo")).toHaveJSProperty("naturalWidth", 1);
+  // Een upload is niet opnieuw op te halen (alleen een URL-import).
+  await expect(page.getByTestId("preview-refetch")).toHaveCount(0);
 
   const services = (await (await page.request.get("/api/v1/services")).json()) as {
     id: string;
