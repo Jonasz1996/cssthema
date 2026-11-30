@@ -152,6 +152,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/oidc/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Naar Authentik om aan te melden (authorization code + PKCE) */
+        get: operations["auth_oidc_start"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oidc/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Terugkeer van Authentik: code inruilen, aanmelden en naar het dashboard */
+        get: operations["auth_oidc_callback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta": {
         parameters: {
             query?: never;
@@ -695,6 +729,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/huisstijl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huisstijl op alle hosts: eerst een droge run, dan toepassen */
+        post: operations["hosts_huisstijl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/import": {
         parameters: {
             query?: never;
@@ -764,6 +815,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pages/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot */
+        post: operations["pages_import_url"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services": {
         parameters: {
             query?: never;
@@ -815,6 +883,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshot_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DOM-analyse van een snapshot: classes, id's, variabelen, componenten, structuur */
+        get: operations["snapshots_analysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets/{asset_id}": {
         parameters: {
             query?: never;
@@ -858,6 +943,61 @@ export interface paths {
         };
         /** Welke hosts een thema krijgen (eigen koppelingen en `*`) */
         get: operations["preview_usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Api Keys */
+        get: operations["api_keys_list"];
+        put?: never;
+        /** Create Api Key */
+        post: operations["api_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Api Key */
+        delete: operations["api_keys_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit
+         * @description Nieuwste eerst. Admin, of een API-key met scope `audit:read`.
+         */
+        get: operations["audit_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -938,13 +1078,155 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalysisComponent */
+        AnalysisComponent: {
+            /**
+             * Name
+             * @description Soort: navigatie, zijbalk, knop, kaart, login, …
+             */
+            name: string;
+            /**
+             * Selector
+             * @description Voorbeeld-selector uit de pagina.
+             */
+            selector: string;
+            /** Count */
+            count: number;
+        };
+        /** AnalysisItem */
+        AnalysisItem: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
+        /** ApiKeyCreate */
+        ApiKeyCreate: {
+            /** Name */
+            name: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at?: string | null;
+        };
+        /** ApiKeyCreated */
+        ApiKeyCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Secret
+             * @description Het volledige token `ct_<prefix>_<geheim>`; alleen in dit antwoord.
+             */
+            secret: string;
+        };
+        /** ApiKeyOut */
+        ApiKeyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+            /** Scopes */
+            scopes: components["schemas"]["ApiKeyScope"][];
+            /** Expires At */
+            expires_at: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ApiKeyScope
+         * @description Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes.
+         * @enum {string}
+         */
+        ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read";
+        /** AuditEntry */
+        AuditEntry: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Actor User Id */
+            actor_user_id: string | null;
+            /** Actor Name */
+            actor_name?: string | null;
+            /** Actor Api Key Id */
+            actor_api_key_id: string | null;
+            /** Action */
+            action: string;
+            /** Entity Type */
+            entity_type: string | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Ip */
+            ip: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Changes */
+            changes: {
+                [key: string]: unknown;
+            };
+        };
+        /** AuditPage */
+        AuditPage: {
+            /** Items */
+            items: components["schemas"]["AuditEntry"][];
+            /**
+             * Next Before Id
+             * @description Geef mee als `before_id` voor de volgende (oudere) pagina.
+             */
+            next_before_id?: number | null;
+        };
         /** AuthState */
         AuthState: {
             /**
              * Mode
              * @enum {string}
              */
-            mode: "geen" | "lokaal";
+            mode: "geen" | "lokaal" | "oidc";
             user: components["schemas"]["AuthUser"] | null;
             /**
              * Must Change Password
@@ -1174,6 +1456,11 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "error";
             };
+            /**
+             * Version
+             * @default 1.0.0
+             */
+            version: string;
         };
         /** HostBinding */
         HostBinding: {
@@ -1615,6 +1902,75 @@ export interface components {
              * @description Hosts die nooit iets krijgen (DASHBOARD_HOST, de host van PUBLIC_BASE_URL en EXCLUDED_HOSTS): de regel hoort daar niet.
              */
             excluded_hosts?: string[];
+        };
+        /** HuisstijlHost */
+        HuisstijlHost: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Action
+             * @description `create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden).
+             * @enum {string}
+             */
+            action: "create" | "update" | "unchanged" | "skip";
+            /**
+             * App
+             * @description Herkende app (bv. Proxmox VE), anders null.
+             */
+            app: string | null;
+            /** @description Nu; null zonder eigen koppeling. */
+            before: components["schemas"]["HuisstijlStack"] | null;
+            /** @description Met de huisstijl; null bij `skip`. */
+            after: components["schemas"]["HuisstijlStack"] | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** HuisstijlPlan */
+        HuisstijlPlan: {
+            /**
+             * Applied
+             * @description True als de wijzigingen zijn doorgevoerd.
+             */
+            applied: boolean;
+            /**
+             * Hosts
+             * @description `*` eerst, dan op naam.
+             */
+            hosts: components["schemas"]["HuisstijlHost"][];
+            /**
+             * Publish
+             * @description Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd).
+             */
+            publish: string[];
+            /**
+             * Missing
+             * @description Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt.
+             */
+            missing: string[];
+        };
+        /**
+         * HuisstijlRequest
+         * @description Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts.
+         */
+        HuisstijlRequest: {
+            /**
+             * Apply
+             * @description False: alleen tonen wat er zou veranderen (droge run). True: toepassen.
+             * @default false
+             */
+            apply: boolean;
+            /**
+             * Hostnames
+             * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
+             */
+            hostnames?: string[] | null;
+        };
+        /** HuisstijlStack */
+        HuisstijlStack: {
+            /** Styles */
+            styles: string[];
+            /** Scripts */
+            scripts: string[];
         };
         /** ImportedTheme */
         ImportedTheme: {
@@ -2111,6 +2467,46 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** SnapshotAnalysis */
+        SnapshotAnalysis: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Hostname */
+            hostname: string;
+            /** Frameworks */
+            frameworks: string[];
+            /** Class Count */
+            class_count: number;
+            /** Id Count */
+            id_count: number;
+            /** Variable Count */
+            variable_count: number;
+            /**
+             * Classes
+             * @description Meest gebruikte classes (top 60).
+             */
+            classes: components["schemas"]["AnalysisItem"][];
+            /**
+             * Ids
+             * @description Id's (top 30).
+             */
+            ids: components["schemas"]["AnalysisItem"][];
+            /**
+             * Variables
+             * @description CSS-variabelen van de app (top 60; `count` is altijd 1).
+             */
+            variables: components["schemas"]["AnalysisItem"][];
+            /** Components */
+            components: components["schemas"]["AnalysisComponent"][];
+            /**
+             * Structure
+             * @description Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau.
+             */
+            structure: string[];
+        };
         /** SnapshotDocument */
         SnapshotDocument: {
             /**
@@ -2441,6 +2837,96 @@ export interface components {
              * @enum {string}
              */
             outcome: "created" | "new_version" | "unchanged";
+        };
+        /** UrlImportRequest */
+        UrlImportRequest: {
+            /**
+             * Url
+             * @description Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres van de app (http://192.168.114.20:8006/).
+             */
+            url: string;
+            /**
+             * Hostname
+             * @description Host van de app waar de snapshot bij hoort; anders de host uit de URL. Handig als je de app via haar LAN-adres ophaalt (langs Authentik heen).
+             */
+            hostname?: string | null;
+            /**
+             * Page
+             * @description Naam van de pagina.
+             */
+            page?: string | null;
+            /**
+             * Verify Tls
+             * @description Certificaat controleren (uit voor een zelfondertekend cert).
+             * @default true
+             */
+            verify_tls: boolean;
+        };
+        /** UrlImportResult */
+        UrlImportResult: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             * @description De snapshot om in de editor tegen te previewen.
+             */
+            snapshot_id: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Hostname */
+            hostname: string;
+            /**
+             * Page
+             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             */
+            page: string;
+            /**
+             * Service Created
+             * @description Er is een nieuwe dienst voor de host gemaakt.
+             */
+            service_created: boolean;
+            /**
+             * Stylesheets
+             * @description Gelinkte stylesheets uit de upload.
+             */
+            stylesheets: number;
+            /**
+             * Inlined Files
+             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             */
+            inlined_files: number;
+            /**
+             * Missing Stylesheets
+             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             */
+            missing_stylesheets: string[];
+            /**
+             * Detected Url
+             * @description Adres van de pagina, als het erin staat.
+             */
+            detected_url: string | null;
+            /**
+             * Final Url
+             * @description Waar de server na redirects uitkwam.
+             */
+            final_url: string;
+            /**
+             * Redirected
+             * @description De pagina stuurde door naar een andere host.
+             */
+            redirected: boolean;
+            /**
+             * Login Page
+             * @description Doorgestuurd naar wat op een loginpagina lijkt (bv. Authentik): de snapshot toont dan die login, niet de app.
+             */
+            login_page: boolean;
+            /**
+             * Failed Stylesheets
+             * @description Stylesheets die niet op te halen waren.
+             */
+            failed_stylesheets: string[];
         };
         /** UserRef */
         UserRef: {
@@ -2831,6 +3317,73 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuthState"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    auth_oidc_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    auth_oidc_callback: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -4799,6 +5352,48 @@ export interface operations {
             };
         };
     };
+    hosts_huisstijl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuisstijlRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuisstijlPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     hosts_import: {
         parameters: {
             query?: never;
@@ -5034,6 +5629,48 @@ export interface operations {
             };
         };
     };
+    pages_import_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UrlImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlImportResult"];
+                };
+            };
+            /** @description URL niet op te halen of geweigerd */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     services_list: {
         parameters: {
             query?: never;
@@ -5136,6 +5773,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotAnalysis"];
+                };
             };
             /** @description Niet gevonden */
             404: {
@@ -5277,6 +5963,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThemeUsage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyOut"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+            /** @description Ongeldige naam, scopes of vervaldatum */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Key niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    audit_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                before_id?: number | null;
+                action?: string | null;
+                entity_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
                 };
             };
             /** @description Validation Error */

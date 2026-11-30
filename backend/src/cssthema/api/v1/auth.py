@@ -1,24 +1,31 @@
-"""Aanmelden op het dashboard met een lokaal account (AUTH_MODE=lokaal).
+"""Aanmelden op het dashboard: via Authentik (AUTH_MODE=oidc) of een lokaal account.
 
 Met AUTH_MODE=geen geeft `GET /auth/me` gewoon de beheerder terug en weigeren de andere
-calls (er is dan niets om aan te melden).
+calls (er is dan niets om aan te melden). Met AUTH_MODE=oidc blijven de lokale accounts
+werken als noodweg (bv. als Authentik plat ligt).
 """
 
+import hmac
 import io
 from typing import Literal
 
 import segno
 from fastapi import APIRouter, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from cssthema.api.deps import AppSettings, DbSession, SessionUser, client_ip, get_session_user
 from cssthema.api.errors import ProblemError
 from cssthema.db.models import User
-from cssthema.domain.auth import session_token
+from cssthema.domain.auth import oidc, session_token
+from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts
+from cssthema.services import accounts, oidc_login
+
+Mode = Literal["geen", "lokaal", "oidc"]
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+log = get_logger(__name__)
 
 
 class AuthUser(BaseModel):
@@ -28,7 +35,7 @@ class AuthUser(BaseModel):
 
 
 class AuthState(BaseModel):
-    mode: Literal["geen", "lokaal"]
+    mode: Mode
     user: AuthUser | None
     must_change_password: bool = False
     mfa_setup_required: bool = False
@@ -55,10 +62,10 @@ class MfaConfirm(BaseModel):
     code: str = Field(max_length=16)
 
 
-def _state(mode: Literal["geen", "lokaal"], user: User | None) -> AuthState:
+def _state(mode: Mode, user: User | None) -> AuthState:
     if user is None:
         return AuthState(mode=mode, user=None)
-    local = mode == "lokaal"
+    local = mode != "geen" and accounts.is_local(user)
     return AuthState(
         mode=mode,
         user=AuthUser(email=user.email, display_name=user.display_name, role=user.role.value),
@@ -68,9 +75,12 @@ def _state(mode: Literal["geen", "lokaal"], user: User | None) -> AuthState:
 
 
 def _require_local(settings: AppSettings) -> None:
-    if settings.auth_mode != "lokaal":
+    if not settings.login_required:
         raise ProblemError(
-            409, "auth_disabled", "Aanmelden staat uit", detail="AUTH_MODE is niet `lokaal`."
+            409,
+            "auth_disabled",
+            "Aanmelden staat uit",
+            detail="AUTH_MODE is niet `lokaal` of `oidc`.",
         )
 
 
@@ -94,13 +104,13 @@ def _set_cookie(request: Request, response: Response, settings: AppSettings, use
 @router.get("/me", response_model=AuthState, operation_id="auth_me")
 async def me(request: Request, session: DbSession, settings: AppSettings) -> AuthState:
     """Wie is aangemeld (`user: null` als niemand), en wat moet nog ingesteld worden."""
-    if settings.auth_mode != "lokaal":
+    if not settings.login_required:
         return _state("geen", await user_repo.get_user(session, user_repo.DEV_USER_ID))
     try:
         user = await get_session_user(request, session, settings)
     except ProblemError:
-        return _state("lokaal", None)
-    return _state("lokaal", user)
+        return _state(settings.auth_mode, None)
+    return _state(settings.auth_mode, user)
 
 
 @router.post("/login", response_model=AuthState, operation_id="auth_login")
@@ -117,7 +127,7 @@ async def login(
         session, body.email, body.password, body.code, ip=client_ip(request)
     )
     _set_cookie(request, response, settings, user)
-    return _state("lokaal", user)
+    return _state(settings.auth_mode, user)
 
 
 @router.post("/logout", status_code=204, operation_id="auth_logout")
@@ -142,7 +152,7 @@ async def change_password(
         session, user, body.current_password, body.new_password, ip=client_ip(request)
     )
     _set_cookie(request, response, settings, user)
-    return _state("lokaal", user)
+    return _state(settings.auth_mode, user)
 
 
 @router.post("/mfa/start", response_model=MfaStart, operation_id="auth_mfa_start")
@@ -165,4 +175,97 @@ async def mfa_confirm(
 ) -> AuthState:
     _require_local(settings)
     await accounts.confirm_mfa(session, user, body.code, ip=client_ip(request))
-    return _state("lokaal", user)
+    return _state(settings.auth_mode, user)
+
+
+# --- Authentik (OIDC) -----------------------------------------------------------------------
+
+_FLOW_PATH = "/api/v1/auth/oidc"
+
+
+def _back_to_login(code: str) -> RedirectResponse:
+    """Terug naar het dashboard; de loginpagina toont de fout (`?oidc_fout=<code>`)."""
+    response = RedirectResponse(f"/?oidc_fout={code}", status_code=303)
+    response.delete_cookie(oidc.FLOW_COOKIE, path=_FLOW_PATH)
+    return response
+
+
+def _redirect_uri(request: Request, settings: AppSettings) -> str:
+    return settings.oidc_redirect_uri or str(request.url_for("auth_oidc_callback"))
+
+
+@router.get(
+    "/oidc/start",
+    status_code=303,
+    response_class=RedirectResponse,
+    operation_id="auth_oidc_start",
+    summary="Naar Authentik om aan te melden (authorization code + PKCE)",
+)
+async def oidc_start(request: Request, settings: AppSettings) -> RedirectResponse:
+    if settings.auth_mode != "oidc":
+        return _back_to_login("uit")
+    state, verifier = oidc.new_state(), oidc.new_verifier()
+    redirect_uri = _redirect_uri(request, settings)
+    transport = getattr(request.app.state, "oidc_transport", None)
+    try:
+        async with oidc_login.client(transport) as http:
+            found = await oidc_login.provider(settings, http)
+    except oidc_login.OidcError as exc:
+        log.warning("oidc_start_failed", code=exc.code, reason=str(exc))
+        return _back_to_login(exc.code)
+    response = RedirectResponse(
+        oidc_login.authorization_url(settings, found, state, verifier, redirect_uri),
+        status_code=303,
+    )
+    response.set_cookie(
+        oidc.FLOW_COOKIE,
+        oidc.issue_flow(settings.secret_key.get_secret_value(), state, verifier, redirect_uri),
+        max_age=oidc.FLOW_TTL_SECONDS,
+        path=_FLOW_PATH,
+        httponly=True,
+        # Lax: Authentik stuurt de browser met een gewone GET terug, vanaf een andere site.
+        samesite="lax",
+        secure=request.url.scheme == "https",
+    )
+    return response
+
+
+@router.get(
+    "/oidc/callback",
+    name="auth_oidc_callback",
+    status_code=303,
+    response_class=RedirectResponse,
+    operation_id="auth_oidc_callback",
+    summary="Terugkeer van Authentik: code inruilen, aanmelden en naar het dashboard",
+)
+async def oidc_callback(
+    request: Request,
+    session: DbSession,
+    settings: AppSettings,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+) -> RedirectResponse:
+    if settings.auth_mode != "oidc":
+        return _back_to_login("uit")
+    if error:
+        # bv. access_denied: de gebruiker mag de applicatie niet openen in Authentik.
+        log.info("oidc_provider_error", error=error[:100])
+        return _back_to_login("geweigerd")
+    flow = oidc.read_flow(
+        settings.secret_key.get_secret_value(), request.cookies.get(oidc.FLOW_COOKIE)
+    )
+    if flow is None or not state or not code or not hmac.compare_digest(flow.state, state):
+        return _back_to_login("verlopen")
+    transport = getattr(request.app.state, "oidc_transport", None)
+    try:
+        async with oidc_login.client(transport) as http:
+            claims = await oidc_login.fetch_claims(settings, http, code, flow)
+        user = await oidc_login.login(session, settings, claims, ip=client_ip(request))
+    except oidc_login.OidcError as exc:
+        log.warning("oidc_login_failed", code=exc.code, reason=str(exc))
+        return _back_to_login(exc.code)
+    response = RedirectResponse("/", status_code=303)
+    response.delete_cookie(oidc.FLOW_COOKIE, path=_FLOW_PATH)
+    _set_cookie(request, response, settings, user)
+    return response

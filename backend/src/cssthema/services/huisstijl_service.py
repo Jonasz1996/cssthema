@@ -1,0 +1,212 @@
+"""Huisstijl op alle hosts (knop op de pagina Hosts): droge run, daarna toepassen.
+
+De planning staat in `cssthema.domain.huisstijl`. Hier: welke hosts meedoen (eigen koppelingen,
+de hosts uit themes/hosts-modules.conf en diensten met een huisstijl-app), welke thema's nog
+ontbreken (die publiceren we bij toepassen uit themes/), en het toepassen zelf.
+"""
+
+from pathlib import Path
+
+from starlette.concurrency import run_in_threadpool
+
+from cssthema.db.models import HostBinding
+from cssthema.domain import hosts as host_domain
+from cssthema.domain import huisstijl as domain
+from cssthema.logging import get_logger
+from cssthema.repositories import hosts as host_repo
+from cssthema.schemas import hosts as schemas
+from cssthema.services import audit, import_export, script_files
+from cssthema.services.context import ServiceContext
+from cssthema.services.host_service import _is_file, _style_exists
+
+log = get_logger(__name__)
+
+# Waar een thema-naam in de repo staat, in deze volgorde.
+_STYLE_DIRS = ("huisstijl", "modules", "apps", "varianten")
+_BASELINE = "hosts-modules.conf"
+_MAX_FILE = 4 * 1024 * 1024
+
+
+def _read(path: Path) -> bytes | None:
+    try:
+        if path.is_file() and path.stat().st_size <= _MAX_FILE:
+            return path.read_bytes()
+    except OSError:
+        return None
+    return None
+
+
+def _repo_style(themes_dir: Path, name: str) -> Path | None:
+    for sub in _STYLE_DIRS:
+        path = themes_dir / sub / f"{name}.css"
+        if path.is_file():
+            return path
+    return None
+
+
+def _baseline(themes_dir: Path) -> dict[str, domain.Stack]:
+    raw = _read(themes_dir / _BASELINE)
+    if raw is None:
+        return {}
+    hosts, _ = host_domain.parse_npm_config(raw.decode("utf-8", "replace"))
+    return {h.hostname: domain.Stack(list(h.styles), list(h.scripts)) for h in hosts}
+
+
+def _stack(binding: HostBinding) -> domain.Stack:
+    return domain.Stack([str(n) for n in binding.styles], [str(n) for n in binding.scripts])
+
+
+def _view(plan: domain.HostPlan) -> schemas.HuisstijlHost:
+    def stack(value: domain.Stack | None) -> schemas.HuisstijlStack | None:
+        if value is None:
+            return None
+        return schemas.HuisstijlStack(styles=list(value.styles), scripts=list(value.scripts))
+
+    return schemas.HuisstijlHost(
+        hostname=plan.hostname,
+        action=plan.action,
+        app=plan.app,
+        before=stack(plan.before),
+        after=stack(plan.after),
+        reason=plan.reason,
+    )
+
+
+async def _plans(ctx: ServiceContext) -> tuple[list[domain.HostPlan], dict[str, HostBinding]]:
+    themes_dir = ctx.settings.themes_dir
+    bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
+    baseline = await run_in_threadpool(_baseline, themes_dir)
+    services = await host_repo.service_hostnames(ctx.session)
+    excluded = ctx.settings.never_inject_hosts
+
+    default_binding = bindings.get(host_domain.DEFAULT_HOST)
+    default = (
+        _stack(default_binding)
+        if default_binding is not None
+        else baseline.get(host_domain.DEFAULT_HOST)
+    )
+    names = set(bindings) | set(baseline) | {s for s in services if domain.wants_binding(s)}
+    if host_domain.DEFAULT_HOST in names:
+        names.discard(host_domain.DEFAULT_HOST)
+        ordered = [host_domain.DEFAULT_HOST, *sorted(names)]
+    else:
+        ordered = sorted(names)
+
+    plans = []
+    for hostname in ordered:
+        binding = bindings.get(hostname)
+        plans.append(
+            domain.plan_host(
+                hostname,
+                current=_stack(binding) if binding is not None else None,
+                enabled=binding.enabled if binding is not None else True,
+                baseline=baseline.get(hostname),
+                default=default,
+                excluded=hostname in excluded,
+            )
+        )
+    return plans, bindings
+
+
+async def _availability(
+    ctx: ServiceContext, plans: list[domain.HostPlan]
+) -> tuple[list[str], list[str], dict[str, Path]]:
+    """(te publiceren, ontbrekend, bronbestand per te publiceren naam). Scripts als `x.js`."""
+    themes_dir = ctx.settings.themes_dir
+    css_dir = ctx.settings.css_files_dir
+    styles: set[str] = set()
+    scripts: set[str] = set()
+    for plan in plans:
+        if plan.action in ("create", "update") and plan.after is not None:
+            styles.update(plan.after.styles)
+            scripts.update(plan.after.scripts)
+    publish: list[str] = []
+    missing: list[str] = []
+    sources: dict[str, Path] = {}
+    for name in sorted(styles):
+        if await _style_exists(ctx.delivery, css_dir, name):
+            continue
+        source = await run_in_threadpool(_repo_style, themes_dir, name)
+        if source is None:
+            missing.append(name)
+        else:
+            publish.append(name)
+            sources[name] = source
+    for name in sorted(scripts):
+        if await run_in_threadpool(_is_file, css_dir / f"{name}.js"):
+            continue
+        source = themes_dir / f"{name}.js"
+        label = f"{name}.js"
+        if await run_in_threadpool(source.is_file):
+            publish.append(label)
+            sources[label] = source
+        else:
+            missing.append(label)
+    return publish, missing, sources
+
+
+async def _publish(ctx: ServiceContext, sources: dict[str, Path]) -> None:
+    for label, path in sources.items():
+        data = await run_in_threadpool(_read, path)
+        if data is None:
+            continue
+        if label.endswith(".js"):
+            await script_files.upload_script(
+                ctx, filename=label, data=data, name=label[: -len(".js")], replace=False
+            )
+        else:
+            await import_export.import_upload(
+                ctx,
+                filename=f"{label}.css",
+                data=data,
+                on_conflict="new_version",
+                publish=True,
+                name=label,
+            )
+
+
+async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.HuisstijlPlan:
+    plans, bindings = await _plans(ctx)
+    if data.apply and data.hostnames is not None:
+        chosen = set(data.hostnames)
+        plans = [p for p in plans if p.hostname in chosen]
+    publish, missing, sources = await _availability(ctx, plans)
+    if not data.apply:
+        return schemas.HuisstijlPlan(
+            applied=False, hosts=[_view(p) for p in plans], publish=publish, missing=missing
+        )
+
+    # Eerst de thema's, zodat geen host even naar een ontbrekend thema wijst.
+    await _publish(ctx, sources)
+    changed: list[str] = []
+    for plan in plans:
+        if plan.after is None or plan.action not in ("create", "update"):
+            continue
+        binding = bindings.get(plan.hostname)
+        if binding is None:
+            ctx.session.add(
+                HostBinding(
+                    hostname=plan.hostname,
+                    styles=plan.after.styles,
+                    scripts=plan.after.scripts,
+                    note="Huisstijl",
+                )
+            )
+        else:
+            binding.styles = plan.after.styles
+            binding.scripts = plan.after.scripts
+        changed.append(plan.hostname)
+    if changed or publish:
+        audit.record(
+            ctx,
+            "host.huisstijl",
+            entity_type="host",
+            entity_id=None,
+            changes={"hosts": len(changed), "published": publish},
+        )
+    await ctx.session.commit()
+    ctx.delivery.refresh_hosts_later(changed)
+    log.info("huisstijl_applied", hosts=len(changed), published=len(publish))
+    return schemas.HuisstijlPlan(
+        applied=True, hosts=[_view(p) for p in plans], publish=publish, missing=missing
+    )
