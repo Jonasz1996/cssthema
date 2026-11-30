@@ -1,7 +1,7 @@
 # Release 1.0.0: hardening, versie en uitbrengen
 
 Wat fase 4 (docs/07 § 7) aan cssthema toevoegde, hoe je bijwerkt naar 1.0.0 en hoe een volgende
-versie uitkomt. Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md).
+versie uitkomt. Monitoring (Zabbix, Uptime Kuma) staat in [monitoring.md](monitoring.md). Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md). Als er iets misgaat: [runbook.md](runbook.md).
 
 ## Bijwerken naar 1.0.0 (je LXC 192.168.114.154)
 
@@ -33,6 +33,7 @@ staat **🔐 Beheer** met de versie.
 | Extra security headers | `docker/nginx/snippets/security-headers.conf` | `curl -sI http://127.0.0.1/healthz` |
 | Back-up proefterugzetten | `cssthema-backup controleren`, ook elke nacht | Zie "Back-ups" hieronder |
 | Versie in `/healthz` en `/readyz` | `api/health.py` | `curl -s http://127.0.0.1/readyz` |
+| Audit-log blijft 2 jaar, daarna elke nacht opgeruimd | `AUDIT_RETENTION_DAYS=730` in `/etc/cssthema/cssthema.env` (0 = alles bewaren) | Logboek toont `audit.prune` na een opruiming |
 
 Wat al bestond en blijft: blokkering van een account na 10 foute aanmeldingen, CSRF-controle op
 `Origin`/`Sec-Fetch-Site`, de api alleen voor `TRUSTED_PROXIES`, rate limits op de api en de
