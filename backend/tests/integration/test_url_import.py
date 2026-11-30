@@ -26,7 +26,7 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     (root / "static").mkdir(parents=True)
     (root / "app").mkdir()
     (root / "app" / "index.html").write_text(
-        "<!doctype html><html><head><title>Proxmox VE</title>"
+        "<!doctype html><html><head><title>pve01 - Proxmox Virtual Environment</title>"
         '<link rel="stylesheet" href="/static/main.css">'
         '<link rel="stylesheet" href="ontbreekt.css">'
         '<script src="/static/app.js"></script></head>'
@@ -82,10 +82,12 @@ async def test_url_becomes_a_snapshot_with_css_images_and_analysis(api: Api, sit
     assert any(v["name"] == "--pve-bg" for v in data["variables"])
     assert any(c["name"] == "knop" for c in data["components"])
     assert data["structure"][0] == "div#app.x-viewport"
+    assert data["app"]["key"] == "proxmox" and data["app"]["pitfalls"]
 
     services = (await api.client.get("/api/v1/services")).json()
     service = next(s for s in services if s["hostname"] == name)
     assert service["snapshots"][0]["id"] == result["snapshot_id"]
+    assert service["snapshots"][0]["app"] == "proxmox"
 
 
 async def test_same_url_again_updates_the_same_snapshot(api: Api, site: str) -> None:
@@ -109,3 +111,37 @@ async def test_non_html_is_refused(api: Api, site: str) -> None:
     )
     assert response.status_code == 422
     assert "geen HTML" in response.json()["detail"]
+
+
+async def test_refetch_uses_the_same_url_hostname_and_page(api: Api, site: str) -> None:
+    name = host()
+    body = {"url": f"{site}/app/index.html", "hostname": name, "page": "beheer"}
+    first = (await api.client.post("/api/v1/pages/url", json=body)).json()
+    services = (await api.client.get("/api/v1/services")).json()
+    summary = next(s for s in services if s["hostname"] == name)["snapshots"][0]
+    assert summary["refetchable"] is True
+
+    again = await api.client.post(f"/api/v1/snapshots/{first['snapshot_id']}/refetch")
+    assert again.status_code == 200, again.text
+    result = again.json()
+    assert result["snapshot_id"] == first["snapshot_id"]
+    assert result["hostname"] == name and result["page"] == "beheer"
+
+
+async def test_refetch_refuses_uploads_and_unknown_snapshots(api: Api) -> None:
+    name = host()
+    upload = await api.client.post(
+        "/api/v1/pages",
+        files={"file": ("pagina.html", b"<html><body class='a'>x</body></html>", "text/html")},
+        data={"hostname": name},
+    )
+    assert upload.status_code == 200, upload.text
+    snapshot_id = upload.json()["snapshot_id"]
+    services = (await api.client.get("/api/v1/services")).json()
+    summary = next(s for s in services if s["hostname"] == name)["snapshots"][0]
+    assert summary["refetchable"] is False
+
+    refused = await api.client.post(f"/api/v1/snapshots/{snapshot_id}/refetch")
+    assert refused.status_code == 422, refused.text
+    missing = await api.client.post(f"/api/v1/snapshots/{uuid.uuid4()}/refetch")
+    assert missing.status_code == 404, missing.text
