@@ -28,10 +28,12 @@ export function createServer(): FetchMock {
         environment: "test",
         public_base_url: PUBLIC_BASE,
         css_max_bytes: 1024 * 1024,
+        ai_enabled: false,
       }),
     )
     .on("GET", "/api/v1/themes", () => json({ items: [], next_cursor: null }))
     .on("GET", "/api/v1/palettes", () => json([]))
+    .on("GET", "/api/v1/services", () => json([]))
     .on("GET", "/api/v1/dashboard", () => json(makeDashboard()))
     .on("GET", "/api/v1/themes/local-files", () => json([]))
     .on("GET", "/api/v1/scripts", () => json([]))

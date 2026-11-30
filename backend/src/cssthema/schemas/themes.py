@@ -294,5 +294,19 @@ class LocalImportResult(BaseModel):
 
 
 ImportConflict = Literal["rename", "new_version", "fail"]
-ExportFormat = Literal["css", "bundle"]
+ExportFormat = Literal["css", "bundle", "userstyle"]
 SortOrder = Literal["-updated_at", "name", "-created_at"]
+
+
+class AiProposalRequest(BaseModel):
+    snapshot_id: uuid.UUID
+    style: Literal[
+        "huisstijl", "nord", "dracula", "catppuccin", "gruvbox", "solarized", "glassmorphism"
+    ] = "huisstijl"
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class AiProposal(BaseModel):
+    css: str
+    uitleg: str
+    model: str
