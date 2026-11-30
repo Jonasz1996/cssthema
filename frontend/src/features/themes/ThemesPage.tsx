@@ -51,6 +51,7 @@ const STATUS_LABELS: Record<StatusFilter, MessageKey> = {
   live: "themes.statusLive",
   dirty: "themes.statusDirty",
   never: "themes.statusNever",
+  unused: "themes.statusUnused",
   deleted: "themes.statusDeleted",
 };
 
@@ -99,7 +100,6 @@ export function ThemesPage() {
     const service = serviceOfTheme(theme, serviceList);
     return service ? lastPageChange(service) : null;
   };
-  // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
   // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.
   const hostList = useHosts().data;
   const hostsBySlug = new Map<string, string[]>();
@@ -110,6 +110,9 @@ export function ThemesPage() {
     }
   }
 
+  const usedSlugs = hostList ? new Set(hostsBySlug.keys()) : null;
+
+  // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
   const shotsByService = new Map<string, ThemeShots>();
   for (const service of serviceList) {
     const snapshot = service.snapshots.find(
@@ -129,7 +132,7 @@ export function ThemesPage() {
   const [wanted, setWanted] = useState({ key: filterKey, count: PAGE_SIZE });
   const wantedCount = wanted.key === filterKey ? wanted.count : PAGE_SIZE;
   const matching = listOf(flattenPages(themes.data)).filter((theme) =>
-    matchesStatus(theme, filters.status),
+    matchesStatus(theme, filters.status, usedSlugs),
   );
   const visible = matching.slice(0, wantedCount);
   const hasMore = matching.length > wantedCount || Boolean(themes.hasNextPage);

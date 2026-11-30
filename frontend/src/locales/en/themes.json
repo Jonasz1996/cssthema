@@ -180,6 +180,7 @@
   "cssSearchLines_one": "{count} line",
   "cssSearchLines_other": "{count} lines",
   "cssSearchOpenLine": "Open {name} at line {line} in the editor",
+  "statusUnused": "Not on any host",
   "pageChanged": "page changed",
   "pageChangedHint": "ClusterForge saw the app page change {time}, after the last publish. Test the theme again in the editor."
 }

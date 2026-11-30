@@ -9,9 +9,16 @@ import type { Theme, ThemeListFilters, ThemeSort } from "@/api/types";
  * zo'n filter zelf extra pagina's bij tot er genoeg zichtbaar is (`shouldLoadMore`).
  */
 
-export type StatusFilter = "all" | "live" | "dirty" | "never" | "deleted";
+export type StatusFilter = "all" | "live" | "dirty" | "never" | "unused" | "deleted";
 
-export const STATUS_FILTERS: readonly StatusFilter[] = ["all", "live", "dirty", "never", "deleted"];
+export const STATUS_FILTERS: readonly StatusFilter[] = [
+  "all",
+  "live",
+  "dirty",
+  "never",
+  "unused",
+  "deleted",
+];
 export const THEME_SORTS: readonly ThemeSort[] = ["-updated_at", "name", "-created_at"];
 export const DEFAULT_SORT: ThemeSort = "-updated_at";
 
@@ -80,18 +87,25 @@ export function toApiFilters(filters: BrowserFilters): ThemeListFilters {
       api.include_deleted = true;
       break;
     case "dirty":
+    case "unused":
     case "all":
       break;
   }
   return api;
 }
 
-/** Wat de browser zelf nog filtert, bovenop de server. */
+/**
+ * Wat de browser zelf nog filtert, bovenop de server. `usedSlugs`: de thema's die op minstens één
+ * host (aan) staan, `*` inbegrepen (R5-3); `null` zolang de hosts laden (dan filtert "unused" niet).
+ */
 export function matchesStatus(
-  theme: Pick<Theme, "deleted_at" | "draft_dirty">,
+  theme: Pick<Theme, "deleted_at" | "draft_dirty" | "slug">,
   status: StatusFilter,
+  usedSlugs: ReadonlySet<string> | null = null,
 ): boolean {
   switch (status) {
+    case "unused":
+      return !theme.deleted_at && (usedSlugs === null || !usedSlugs.has(theme.slug));
     case "deleted":
       return Boolean(theme.deleted_at);
     case "dirty":
@@ -105,7 +119,7 @@ export function matchesStatus(
 
 /** Of dit statusfilter (ook) in de browser filtert, zodat pagina's minder tonen dan ze laden. */
 export function filtersClientSide(status: StatusFilter): boolean {
-  return status === "dirty" || status === "deleted";
+  return status === "dirty" || status === "deleted" || status === "unused";
 }
 
 /** Of er filters actief zijn (voor de lege toestand: "geen resultaten" i.p.v. "nog geen thema's"). */

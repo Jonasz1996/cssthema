@@ -130,6 +130,23 @@ describe("ThemesPage", () => {
     );
   });
 
+  it("'op geen enkele host' toont alleen ongebruikte thema's (R5-3)", async () => {
+    renderPage(<ThemesPage />, {
+      path: "/themes?status=unused",
+      server: server().on("GET", "/api/v1/hosts", () =>
+        json([
+          makeHost({ hostname: "*", styles: ["jellyfin"] }),
+          makeHost({ hostname: "pve.example", styles: ["proxmox"] }),
+          makeHost({ hostname: "uit.example", styles: ["grafana"], enabled: false }),
+        ]),
+      ),
+    });
+    await waitFor(() => expect(document.querySelector('[data-theme-card="proxmox"]')).toBeNull());
+    expect(await screen.findByText("op geen enkele host")).toBeInTheDocument();
+    expect(card("grafana")).toBeInTheDocument();
+    expect(document.querySelector('[data-theme-card="jellyfin"]')).toBeNull();
+  });
+
   it("toont welke hosts het thema gebruiken (R4-4)", async () => {
     renderPage(<ThemesPage />, {
       path: "/themes",
