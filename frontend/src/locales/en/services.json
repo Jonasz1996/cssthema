@@ -177,5 +177,6 @@
   "sortLabel": "Sort",
   "sortAddress": "By address",
   "sortName": "By name",
-  "sortChanged": "Last changed"
+  "sortChanged": "Last changed",
+  "appDetected": "Detected app (from the page)"
 }

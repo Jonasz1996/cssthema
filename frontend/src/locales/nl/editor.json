@@ -280,7 +280,6 @@
   "templateAppend": "Onderaan toevoegen",
   "templateCancel": "Annuleren",
   "templateFailed": "Het template kon niet gemaakt worden",
-
   "selectorUnmatched": "{selector} matcht niets op de snapshot {snapshot}",
   "previewCompare": "Gepubliceerd ernaast",
   "previewCompareHint": "De gepubliceerde versie naast de draft tonen, op dezelfde pagina",
@@ -311,5 +310,8 @@
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "showPrevious": "◐ Vorige versie van de pagina",
   "showCurrent": "↺ Terug naar de huidige versie",
-  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update)."
+  "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update).",
+  "analysisApp": "Herkend: {name}",
+  "analysisRoots": "Goede startpunten:",
+  "analysisNoApp": "Geen bekende app herkend."
 }
