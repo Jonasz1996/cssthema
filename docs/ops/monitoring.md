@@ -84,4 +84,4 @@ Voor de items `cssthema.systeem.*` (uit 🔐 Beheer › Systeem) heeft de key oo
 `audit:read` nodig: vink bij het maken van de key `services:read` én `audit:read` aan.
 
 Zodra dat bestand bestaat, sturen de items het mee (`curl -H @/etc/zabbix/cssthema-api.header`, sinds PR #40).
-Zonder aanmelden (`AUTH_MODE=geen`, de standaard) is het niet nodig.
+Alleen zonder aanmelden (`AUTH_MODE=geen`, afgeraden; de standaard is `lokaal`) is het niet nodig.
