@@ -242,6 +242,8 @@ describe("otherVersion", () => {
     capturedAt: null,
     status: "ok",
     changedAt: null,
+    // Veld uit de importer-stapel (#66); hier onschuldig als het er (nog) niet is.
+    refetchable: false,
   });
   const group = {
     serviceId: "s",
