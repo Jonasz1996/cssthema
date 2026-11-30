@@ -22,8 +22,12 @@ WRITE_SCOPES = frozenset(
         ApiKeyScope.SERVICES_WRITE,
         ApiKeyScope.DISCOVERY_RUN,
         ApiKeyScope.AI_GENERATE,
+        ApiKeyScope.SNAPSHOTS_PUSH,
     }
 )
+# Scopes die maar één endpoint openen: een key met alleen deze scopes kan niets anders.
+PUSH_ONLY = frozenset({ApiKeyScope.SNAPSHOTS_PUSH})
+PUSH_PATH = "/api/v1/agent-snapshots"
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,3 +70,12 @@ def allowed_scopes(role: UserRole) -> frozenset[ApiKeyScope]:
 def may_write(scopes: list[str]) -> bool:
     """Een key zonder schrijf-scope mag alleen lezen (zoals een Viewer)."""
     return any(scope in WRITE_SCOPES for scope in scopes)
+
+
+def push_only(scopes: list[str]) -> bool:
+    """Alleen `snapshots:push`: de key mag enkel pagina's aanleveren (POST /agent-snapshots)."""
+    return bool(scopes) and all(scope in PUSH_ONLY for scope in scopes)
+
+
+def may_push(scopes: list[str]) -> bool:
+    return ApiKeyScope.SNAPSHOTS_PUSH in scopes or ApiKeyScope.SERVICES_WRITE in scopes

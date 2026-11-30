@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "@/api/client";
 import { usePreviewStack, useVersion } from "@/api/queries/editor";
+import { useRefetchSnapshot } from "@/api/queries/services";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
@@ -445,6 +446,25 @@ export function PreviewPane({
   const linkedHere = Boolean(
     theme?.service_id && source.selected && source.selected.group.serviceId === theme.service_id,
   );
+  const refetch = useRefetchSnapshot();
+  const canRefetch = Boolean(
+    theme && session && !theme.deleted_at && source.selected?.snapshot.refetchable,
+  );
+  const refetchPage = async (): Promise<void> => {
+    const target = source.selected;
+    if (!target || refetch.isPending) return;
+    try {
+      const result = await refetch.mutateAsync(target.snapshot.id);
+      toast.ok(
+        t(result.login_page ? "editor.previewRefetchLogin" : "editor.previewRefetchDone", {
+          host: result.hostname,
+        }),
+      );
+    } catch (error) {
+      toast.err(errorText(error, i18n));
+    }
+  };
+
   const linkService = async (retried = false): Promise<void> => {
     const target = source.selected;
     if (!theme || !session || !target || updateTheme.isPending) return;
@@ -555,6 +575,17 @@ export function PreviewPane({
             data-testid="preview-analysis"
           >
             🔍 {t("editor.previewAnalysis")}
+          </Button>
+        )}
+        {canRefetch && (
+          <Button
+            variant="mini"
+            disabled={refetch.isPending}
+            onClick={() => void refetchPage()}
+            title={t("editor.previewRefetchHint")}
+            data-testid="preview-refetch"
+          >
+            ↻ {refetch.isPending ? t("editor.previewRefetchBusy") : t("editor.previewRefetch")}
           </Button>
         )}
         {theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at && (

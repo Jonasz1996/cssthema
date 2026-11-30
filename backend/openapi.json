@@ -2374,7 +2374,8 @@
             "schema": {
               "enum": [
                 "css",
-                "bundle"
+                "bundle",
+                "userstyle"
               ],
               "type": "string",
               "default": "css",
@@ -2400,6 +2401,25 @@
               "title": "Version"
             },
             "description": "Alleen bij `format=css`; standaard de live versie."
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 253
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst.",
+              "title": "Domain"
+            },
+            "description": "Alleen bij `format=userstyle`; standaard de gekoppelde dienst."
           }
         ],
         "responses": {
@@ -2440,7 +2460,7 @@
             }
           },
           "409": {
-            "description": "Nog niet gepubliceerd (format=css)",
+            "description": "Nog niet gepubliceerd, of (userstyle) geen domein",
             "content": {
               "application/json": {
                 "schema": {
@@ -2450,11 +2470,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Ongeldig domein (format=userstyle)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -3969,7 +3989,7 @@
           "services"
         ],
         "summary": "Een agent (ClusterForge) levert de pagina van zijn eigen app aan",
-        "description": "Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `services:write` (Beheer → API-keys).",
+        "description": "Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.",
         "operationId": "agent_snapshots_push",
         "requestBody": {
           "content": {
@@ -3994,6 +4014,26 @@
           },
           "500": {
             "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key zonder snapshots:push of services:write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Zip groter dan 4 MB",
             "content": {
               "application/json": {
                 "schema": {
@@ -4055,6 +4095,69 @@
           },
           "422": {
             "description": "URL niet op te halen of geweigerd",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/snapshots/{snapshot_id}/refetch": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina)",
+        "operationId": "snapshots_refetch",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlImportResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geen URL-import, of niet op te halen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
             "content": {
               "application/json": {
                 "schema": {
@@ -5443,7 +5546,7 @@
               "$ref": "#/components/schemas/ApiKeyScope"
             },
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 9,
             "minItems": 1,
             "title": "Scopes"
           },
@@ -5649,7 +5752,8 @@
           "services:write",
           "discovery:run",
           "ai:generate",
-          "audit:read"
+          "audit:read",
+          "snapshots:push"
         ],
         "title": "ApiKeyScope",
         "description": "Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes."
@@ -9865,6 +9969,12 @@
               }
             ],
             "description": "Gezet als een agent (ClusterForge) de pagina aanlevert."
+          },
+          "refetchable": {
+            "type": "boolean",
+            "title": "Refetchable",
+            "description": "Via URL geïmporteerd: opnieuw op te halen met één klik.",
+            "default": false
           }
         },
         "type": "object",
