@@ -11654,6 +11654,47 @@
             ],
             "title": "Backup Check At",
             "description": "Laatste geslaagde proefterugzetting (cssthema-backup controleren)."
+          },
+          "sso_enabled": {
+            "type": "boolean",
+            "title": "Sso Enabled",
+            "description": "Authentik staat aan als aanmeldweg.",
+            "default": false
+          },
+          "sso_reachable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sso Reachable",
+            "description": "Authentik-discovery bereikbaar (null als Authentik uit staat)."
+          },
+          "sso_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sso Ms",
+            "description": "Duur van die controle in ms."
+          },
+          "sso_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sso Error"
           }
         },
         "type": "object",

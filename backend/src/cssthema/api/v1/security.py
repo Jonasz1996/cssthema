@@ -192,7 +192,12 @@ async def get_system_info(request: Request, ctx: Ctx, user: CurrentUser) -> syst
     API-key met `audit:read`)."""
     _audit_reader(request, user)
     settings = request.app.state.settings
-    return await system_info.collect(ctx.session, request.app.state.redis, settings)
+    return await system_info.collect(
+        ctx.session,
+        request.app.state.redis,
+        settings,
+        getattr(request.app.state, "oidc_transport", None),
+    )
 
 
 @router.get("/audit", response_model=AuditPage, operation_id="audit_list")

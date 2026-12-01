@@ -3954,6 +3954,24 @@ export interface components {
              * @description Laatste geslaagde proefterugzetting (cssthema-backup controleren).
              */
             backup_check_at?: string | null;
+            /**
+             * Sso Enabled
+             * @description Authentik staat aan als aanmeldweg.
+             * @default false
+             */
+            sso_enabled: boolean;
+            /**
+             * Sso Reachable
+             * @description Authentik-discovery bereikbaar (null als Authentik uit staat).
+             */
+            sso_reachable?: boolean | null;
+            /**
+             * Sso Ms
+             * @description Duur van die controle in ms.
+             */
+            sso_ms?: number | null;
+            /** Sso Error */
+            sso_error?: string | null;
         };
         /** Theme */
         Theme: {

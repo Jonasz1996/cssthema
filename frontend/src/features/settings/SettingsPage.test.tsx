@@ -187,6 +187,10 @@ describe("SettingsPage (Beheer)", () => {
           backup_check_at: null,
           themes: 60,
           versions: 412,
+          sso_enabled: true,
+          sso_reachable: false,
+          sso_ms: 3001,
+          sso_error: "ConnectError",
           disks: [
             {
               name: "css-files",
@@ -206,6 +210,9 @@ describe("SettingsPage (Beheer)", () => {
     expect(info).toHaveTextContent("migratie 0006");
     expect(info).toHaveTextContent("60 thema's, 412 versies");
     expect(screen.getByTestId("system-backup")).toHaveTextContent("proefterugzetting nog nooit");
+    expect(screen.getByTestId("system-sso")).toHaveTextContent(
+      "niet bereikbaar (ConnectError); lokaal aanmelden werkt gewoon",
+    );
     expect(info.querySelector('[data-disk="css-files"]')).toHaveTextContent(/vrij van/);
     expect(info.querySelector('[data-disk="storage"]')).toHaveTextContent("map bestaat niet");
   });

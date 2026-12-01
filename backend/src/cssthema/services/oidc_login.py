@@ -76,6 +76,30 @@ async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
     return found
 
 
+@dataclass(frozen=True)
+class Probe:
+    reachable: bool
+    ms: int
+    error: str | None = None
+
+
+async def probe(settings: Settings, http: httpx.AsyncClient) -> Probe:
+    """Is de provider nu bereikbaar? Haalt de discovery vers op, zonder cache (R15-3)."""
+    issuer = settings.oidc_issuer.rstrip("/")
+    started = time.monotonic()
+    try:
+        # Kort: de systeempagina mag niet lang hangen als Authentik plat ligt.
+        response = await http.get(f"{issuer}/.well-known/openid-configuration", timeout=3.0)
+        response.raise_for_status()
+        data = response.json()
+        if not isinstance(data, dict) or "authorization_endpoint" not in data:
+            raise ValueError("geen OpenID-configuratie")
+    except (httpx.HTTPError, ValueError) as exc:
+        ms = int((time.monotonic() - started) * 1000)
+        return Probe(False, ms, str(exc)[:200] or exc.__class__.__name__)
+    return Probe(True, int((time.monotonic() - started) * 1000))
+
+
 async def logout_url(settings: Settings, http: httpx.AsyncClient) -> str | None:
     """Waar de browser na het afmelden heen moet om ook bij Authentik af te melden (R3-6).
 
