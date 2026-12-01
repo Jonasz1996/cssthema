@@ -570,6 +570,7 @@ export function ThemesPage() {
                   selected={selection.has(theme.id)}
                   onSelectedChange={toggleSelected}
                   usedBy={hostList ? (hostsBySlug.get(theme.slug) ?? []) : null}
+                  service={serviceOfTheme(theme, serviceList) ?? null}
                 />
               </li>
             ))}

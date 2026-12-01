@@ -212,5 +212,6 @@
   "newForService": "For the service {name}: the theme uses that service's pages as preview.",
   "favorites": "Favourites",
   "favoriteOn": "Mark {name} as favourite",
-  "favoriteOff": "Remove {name} from favourites"
+  "favoriteOff": "Remove {name} from favourites",
+  "serviceHint": "The app {host} on Services (pages, screenshots)"
 }

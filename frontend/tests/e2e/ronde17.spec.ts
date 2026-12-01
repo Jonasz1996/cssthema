@@ -58,3 +58,20 @@ test("dashboard: diensten zonder thema", async ({ page, request }) => {
     await request.delete(`/api/v1/services/${serviceId}`);
   }
 });
+
+/** R17-3: de themakaart toont de app van het thema en linkt naar Services. */
+test("themakaart toont de app", async ({ page, request, api }) => {
+  const app = `r17k${Date.now().toString(36)}`;
+  const hostname = `${app}.example.be`;
+  const serviceId = await pushService(request, hostname);
+  try {
+    await api.createTheme({ name: `Thema ${app}`, slug: `alg-${app}` });
+    await page.goto(`/themes?q=alg-${app}`);
+    const link = page.locator(`[data-theme-card="alg-${app}"]`).getByTestId("theme-service");
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/services\\?q=${app}`));
+  } finally {
+    await request.delete(`/api/v1/services/${serviceId}`);
+  }
+});

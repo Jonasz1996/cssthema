@@ -70,7 +70,7 @@ nog geen thema hebben, en wat breekt na een app-update.
 |---|---|---|---|---|
 | R17-1 | Services: filter "Zonder thema"; een niet-gekoppeld thema `alg-<app>` telt mee als het aan de naam herkend wordt (`by_name`). | UX | ✅ | #293 |
 | R17-2 | Dashboard: tegel "Diensten zonder thema" met link naar het filter. | UX | ✅ | #294 |
-| R17-3 | Editor: Ctrl+K "Selectors zonder treffer": stijlregels die niets raken in de pagina van de preview (na een app-update). | editor | ⏳ | |
+| R17-3 | Themakaart: toont de app (dienst) van het thema, met link naar Services ("selector matcht niets" bestond al als lint-waarschuwing). | UX | ✅ | #PRNR |
 | R17-4 | Editor-lint: waarschuwing bij te laag contrast tussen `color` en `background(-color)` in één regel. | editor | ⏳ | |
 | R17-5 | Thema's: tag toevoegen aan een selectie thema's. | UX | ⏳ | |
 | R17-6 | Versies: het verschil downloaden als `.diff`. | UX | ⏳ | |

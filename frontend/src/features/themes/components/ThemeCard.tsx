@@ -31,6 +31,8 @@ export interface ThemeCardProps {
   onSelectedChange?: (theme: Theme, selected: boolean) => void;
   /** Hostnamen waarop dit thema geladen wordt (pagina Hosts); `*` = de standaard voor alle hosts. */
   usedBy?: readonly string[] | null;
+  /** De dienst (app) van dit thema: gekoppeld of herkend aan de slug (R17-3). */
+  service?: { name: string; hostname: string } | null;
 }
 
 export interface ThemeShots {
@@ -126,6 +128,7 @@ export function ThemeCard({
   selected = false,
   onSelectedChange,
   usedBy,
+  service,
 }: ThemeCardProps) {
   const { t, tc, locale } = useI18n();
   const navigate = useNavigate();
@@ -278,6 +281,18 @@ export function ThemeCard({
         </span>
       </p>
 
+      {service && !deleted && (
+        <p className="m-0 mt-1.5 text-[12px] text-muted">
+          <Link
+            to={`/services?q=${encodeURIComponent(service.hostname)}`}
+            className="hover:text-white"
+            data-testid="theme-service"
+            title={t("themes.serviceHint", { host: service.hostname })}
+          >
+            📸 {service.name}
+          </Link>
+        </p>
+      )}
       {usedBy && !deleted && <UsedBy hosts={usedBy} slug={theme.slug} t={t} tc={tc} />}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11.5px] text-dim">

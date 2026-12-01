@@ -212,5 +212,6 @@
   "newForService": "Voor de dienst {name}: het thema krijgt de pagina's van die dienst als preview.",
   "favorites": "Favorieten",
   "favoriteOn": "{name} als favoriet",
-  "favoriteOff": "{name} niet meer als favoriet"
+  "favoriteOff": "{name} niet meer als favoriet",
+  "serviceHint": "De app {host} op Services (pagina's, screenshots)"
 }
