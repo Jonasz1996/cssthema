@@ -59,25 +59,6 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra ze gemerged
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
-### Koppeling met ClusterForge
-De agents van ClusterForge halen de pagina van hun eigen app op en leveren ze hier aan; bij
-Services staan ze met het label ClusterForge en in de editor test je je thema op de echte,
-actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
-
-- `POST /api/v1/agent-snapshots` met een eigen scope `snapshots:push` (kan enkel aanleveren),
-  4 MB per pagina en hoogstens 600 pagina's per 5 minuten per key (#44, #65, #81).
-- Services: "pagina veranderd", filter Van ClusterForge, zoekterm en filter in de URL, "niet
-  meer gezien" na drie dagen en oude pagina's in één keer opruimen (#74, #83, #87, #165).
-- De vorige versie blijft als `<pagina>-vorige`; "Wat veranderde" toont het CSS-verschil en
-  de klassen die in de HTML bijkwamen of verdwenen (#77, #90, #161).
-- Een veranderde pagina start meteen de drift-check van de hosts van die dienst (#91).
-- Editor: melding als de app-pagina veranderde na de laatste publicatie; diensten van
-  ClusterForge als eigen groep in de snapshotkeuze (#75, #167).
-- Dashboard en Services melden als ClusterForge al een dag niets controleerde (#168).
-- Een aangeleverde of geüploade pagina verliest ook `on*`-handlers en `javascript:`-links (#142).
-- Contracttest met een vaste ClusterForge-zip, e2e-test en een Mermaid-schema van de stroom
-  (#79, #94, #95).
-
 ### Nieuw
 - Licht/donker volgens de systeeminstelling van het toestel, of altijd licht, voor het
   algemene thema en de huisstijl: keuze in "Huisstijl op alle hosts" (#69).
@@ -155,7 +136,11 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   "Commentaar aan/uit" (#236).
 - Hosts: filter "Zonder thema" (`?zonder=1`) (#232). Thema's: filter "Door mij gewijzigd"
   (`?door=ik`, API `?mine=true`) (#233).
-- Dashboard: de vijf laatst geopende thema's als snelkoppelingen (#235).
+- Dashboard: de vijf laatst geopende thema's als snelkoppelingen (#235), te wissen met ✕ (#244).
+- Editor via Ctrl+K: "Lege stijlregels opruimen" (#240) en "CSS kopiëren" (#245); bij
+  "Onbekende paletvariabelen" ook de fallback met een staal (#243).
+- Thema's: keuzelijst met alle tags en hun aantal (#241). Hosts: sorteren op aantal thema's en
+  scripts (#242). Gebruikers: laatste aanmelding als "… geleden" (#246).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
@@ -194,6 +179,7 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
   404-knoppen (#227).
 - E2E voor ronde 12: kleur vervangen, dubbele selectors, onbekende paletvariabelen, commentaar,
   filters op Hosts en Thema's, laatst geopend (#237).
+- E2E voor ronde 13 (#247).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

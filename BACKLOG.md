@@ -44,7 +44,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R13-7 | Editor: Ctrl+K "Kopieer CSS" kopieert de hele draft naar het klembord. | editor | ✅ | #245 |
 | R13-8 | Gebruikers: laatste aanmelding relatief ("3 dagen geleden") met de datum als tooltip. | UX | ✅ | #246 |
 | R13-9 | Tests: e2e voor ronde 13. | tests | ✅ | #247 |
-| R13-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 13. | docs | ⏳ | |
+| R13-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 13. | docs | ✅ | #248 |
 
 ## Ronde 12
 
