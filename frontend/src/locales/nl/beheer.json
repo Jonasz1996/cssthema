@@ -107,5 +107,8 @@
   "auditQuickKeys": "API-keys",
   "auditDetails": "Details",
   "auditDetailsShow_one": "{count} veld",
-  "auditDetailsShow_other": "{count} velden"
+  "auditDetailsShow_other": "{count} velden",
+  "systemCopy": "Systeeminfo kopiëren",
+  "systemCopied": "Systeeminfo gekopieerd; plak ze in je bugmelding.",
+  "systemCopyFailed": "Kopiëren lukte niet."
 }

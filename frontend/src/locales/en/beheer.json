@@ -107,5 +107,8 @@
   "auditQuickKeys": "API keys",
   "auditDetails": "Details",
   "auditDetailsShow_one": "{count} field",
-  "auditDetailsShow_other": "{count} fields"
+  "auditDetailsShow_other": "{count} fields",
+  "systemCopy": "Copy system info",
+  "systemCopied": "System info copied; paste it into your bug report.",
+  "systemCopyFailed": "Copying failed."
 }
