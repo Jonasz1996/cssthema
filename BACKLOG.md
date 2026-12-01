@@ -76,7 +76,7 @@ Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lop
 | R14-7 | Editor: klik op de !important-teller in de statusbalk springt naar het volgende `!important`. | editor | ✅ | #259 |
 | R14-8 | Services: knop om het adres van een dienst te kopiëren. | UX | ✅ | #261 |
 | R14-9 | Tests: e2e voor ronde 14. | tests | ✅ | #267 |
-| R14-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 14. | docs | ⏳ | |
+| R14-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 14. | docs | ✅ | #268 |
 | R14-11 | Bug: Monaco gooit soms "AbstractContextKeyService has been disposed" als een diff-editor sluit (publiceervenster, Versies); die ene opruimmelding stilleggen (maakte de acceptatietest wisselvallig). | bug / tests | ✅ | #251 |
 
 ## Ronde 13

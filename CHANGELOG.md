@@ -141,9 +141,30 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   "Onbekende paletvariabelen" ook de fallback met een staal (#243).
 - Thema's: keuzelijst met alle tags en hun aantal (#241). Hosts: sorteren op aantal thema's en
   scripts (#242). Gebruikers: laatste aanmelding als "… geleden" (#246).
+- Editor: Ctrl+K "Selector kopiëren" (#254); een klik op de `!important`-teller springt naar
+  de volgende (#259). Versies: "CSS van vN kopiëren" (#256).
+- Dashboard: melding als drafts al een week of langer niet gepubliceerd zijn, met filter
+  "Draft ligt al een week" op Thema's (#255). Themakaart: "op N hosts" opent Hosts gefilterd (#252).
+- Hosts: alle zichtbare hostnamen kopiëren, één per regel (#257). Services: adres van een dienst
+  kopiëren (#261).
+
+### Aanmelden: Authentik is een toevoeging (SSO-principe)
+- Een Authentik-login maakt nooit een tweede account bij een bestaand e-mailadres en koppelt
+  ook niet vanzelf (`oidc_fout=account_bestaat`); lokaal aanmelden is geen "noodweg" meer maar
+  gelijkwaardig (#260).
+- Loginscherm: de knop "Aanmelden met Authentik" en het lokale formulier staan er allebei meteen
+  (#262).
+- Instellingen › Account: je lokale account zelf aan Authentik koppelen of ontkoppelen, na
+  wachtwoord en MFA-code; migratie 0007 (`users.sso_subject`) (#263).
+- Een account dat via Authentik ontstond, kiest na een verse Authentik-aanmelding een eigen
+  wachtwoord en MFA, zodat het binnen kan als Authentik plat ligt; ook met
+  `cssthema-account lokaal <e-mail>` (#264).
+- `AUTH_MODE=lokaal` met `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` zet Authentik
+  erbij; `AUTH_MODE=oidc` blijft werken als alias. Installer en ClusterForge-recept volgen (#265).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
+- E2E: een losse Monaco-fout bij het sluiten van de editor liet tests soms falen (#251).
 - In de editor slikte Monaco na Ctrl+K de volgende toets in (#189).
 - Thema-controle: de bewaarde vorige pagina van een ClusterForge-agent kon de oude app-versie
   laten winnen (#199).
@@ -180,6 +201,9 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - E2E voor ronde 12: kleur vervangen, dubbele selectors, onbekende paletvariabelen, commentaar,
   filters op Hosts en Thema's, laatst geopend (#237).
 - E2E voor ronde 13 (#247).
+- E2E voor ronde 14 en het loginscherm met beide aanmeldwegen (#254, #259, #267); tests dat
+  lokaal aanmelden, API-keys en afmelden werken terwijl Authentik plat ligt (#266).
+- Docs: het VIP 192.168.114.160 en het env-bestand van ClusterForge (#250).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 
