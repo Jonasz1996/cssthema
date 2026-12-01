@@ -209,7 +209,7 @@ export function filterCounts(
 
 // --- sorteren ------------------------------------------------------------------------------
 
-export const SERVICE_SORTS = ["address", "name", "changed"] as const;
+export const SERVICE_SORTS = ["address", "name", "changed", "stale"] as const;
 export type ServiceSort = (typeof SERVICE_SORTS)[number];
 
 /** De sortering uit de URL; een onbekende waarde wordt "address" (zoals de server). */
@@ -234,7 +234,10 @@ export function lastChange(service: ServiceSummary): number {
   return last;
 }
 
-/** Op adres (zoals de server), op naam, of het laatst veranderd eerst (gelijke tijden op naam). */
+/**
+ * Op adres (zoals de server), op naam, het laatst veranderd eerst, of het langst niet bijgewerkt
+ * eerst (R15-8; diensten zonder snapshot achteraan). Gelijke tijden op naam.
+ */
 export function sortServices(
   services: readonly ServiceSummary[],
   sort: ServiceSort,
@@ -243,6 +246,11 @@ export function sortServices(
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
   if (sort === "address") return [...services];
   if (sort === "name") return [...services].sort(byName);
+  if (sort === "stale") {
+    // Zonder snapshot (0) achteraan: daar valt niets opnieuw vast te leggen.
+    const key = (service: ServiceSummary) => lastChange(service) || Number.POSITIVE_INFINITY;
+    return [...services].sort((a, b) => key(a) - key(b) || byName(a, b));
+  }
   return [...services].sort((a, b) => lastChange(b) - lastChange(a) || byName(a, b));
 }
 

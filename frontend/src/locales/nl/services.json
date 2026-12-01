@@ -184,5 +184,6 @@
   "sortChanged": "Laatst veranderd",
   "csv": "CSV ({count})",
   "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en filter) als CSV.",
-  "appDetected": "Herkende app (uit de pagina)"
+  "appDetected": "Herkende app (uit de pagina)",
+  "sortStale": "Langst niet bijgewerkt"
 }

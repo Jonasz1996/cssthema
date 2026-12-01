@@ -184,5 +184,6 @@
   "sortChanged": "Last changed",
   "csv": "CSV ({count})",
   "csvHint": "The list as shown (with search and filter) as CSV.",
-  "appDetected": "Detected app (from the page)"
+  "appDetected": "Detected app (from the page)",
+  "sortStale": "Longest unchanged"
 }
