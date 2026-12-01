@@ -181,3 +181,16 @@ test("logboek: details van een regel", async ({ page, api }) => {
   await details.locator("summary").click();
   await expect(details.locator("pre")).toContainText("{");
 });
+
+/** R16-8: Beheer › Systeem kopieert de systeeminfo voor een bugmelding. */
+test("systeeminfo kopiëren", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/settings");
+  await page.locator("summary", { hasText: "Systeem" }).click();
+  await page.getByTestId("system-copy").click();
+  await expect(page.getByText("Systeeminfo gekopieerd; plak ze in je bugmelding.")).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^cssthema \S+ \(/);
+  expect(text).toContain("PostgreSQL");
+  expect(text).toContain("Browser ");
+});

@@ -48,6 +48,8 @@ import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { isStaleKey, STALE_DAYS } from "./api-keys";
+import { systemInfoText } from "./system-text";
+import { copyText } from "@/features/themes/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 function when(value: string | null | undefined): string {
@@ -648,6 +650,20 @@ function SystemSection() {
               </Fragment>
             ))}
           </dl>
+        )}
+        {data && (
+          <Button
+            variant="mini"
+            className="mt-2.5"
+            data-testid="system-copy"
+            onClick={() =>
+              void copyText(systemInfoText(data, { userAgent: navigator.userAgent })).then((ok) =>
+                ok ? toast.ok(t("beheer.systemCopied")) : toast.err(t("beheer.systemCopyFailed")),
+              )
+            }
+          >
+            ⧉ {t("beheer.systemCopy")}
+          </Button>
         )}
       </div>
     </Category>

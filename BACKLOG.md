@@ -75,7 +75,7 @@ de app, beheer van gekoppelde accounts, en wat bij een bugmelding helpt.
 | R16-5 | Gebruikers (Admin): Authentik ontkoppelen voor een ander account, met audit. | SSO / beheer | ✅ | #285 |
 | R16-6 | `cssthema-account ontkoppel <e-mail>`. | SSO / ops | ✅ | #286 |
 | R16-7 | Logboek: klik op een regel toont de details (`changes`) als JSON. | UX | ✅ | #287 |
-| R16-8 | Beheer › Systeem: "Systeeminfo kopiëren" (versies, database, Redis, Authentik, schijf) voor een bugmelding. | ops | ⏳ | |
+| R16-8 | Beheer › Systeem: "Systeeminfo kopiëren" (versies, database, Redis, Authentik, schijf) voor een bugmelding. | ops | ✅ | #PRNR |
 | R16-9 | Versies: zoeken in de versieberichten. | UX | ⏳ | |
 | R16-10 | Thema's: favorieten ⭐ (per browser) en filter "Favorieten". | UX | ⏳ | |
 | R16-11 | e2e ronde 16. | tests | ⏳ | |
