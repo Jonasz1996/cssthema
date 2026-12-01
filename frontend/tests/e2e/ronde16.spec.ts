@@ -227,3 +227,32 @@ test("thema's als favoriet", async ({ page, api }) => {
   await page.getByTestId("favorites").getByRole("link", { name }).click();
   await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}`));
 });
+
+/** R16-11: de nieuwe onderdelen van ronde 16 zonder ernstige axe-fouten. */
+test("toegankelijk: favorieten, filters en systeem", async ({ page, api }) => {
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  const slug = `r16axe-${Date.now().toString(36)}`;
+  const name = `E2E axe ${slug.slice(-6)}`;
+  await api.createTheme({ name, slug });
+  const check = async () => {
+    await page.waitForLoadState("networkidle");
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .exclude(".monaco-editor")
+      .analyze();
+    const serious = result.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    expect(serious, serious.join("\n")).toEqual([]);
+  };
+  await page.goto(`/themes?q=${slug}`);
+  await page.getByRole("button", { name: `${name} als favoriet` }).click();
+  await expect(page.getByTestId("favorites")).toBeVisible();
+  await check();
+  await page.goto("/hosts?uit=1");
+  await check();
+  await page.goto("/settings?audit=theme.");
+  await page.locator("summary", { hasText: "Systeem" }).click();
+  await expect(page.getByTestId("system-copy")).toBeVisible();
+  await check();
+});
