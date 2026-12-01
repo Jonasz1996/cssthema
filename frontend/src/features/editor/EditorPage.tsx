@@ -43,7 +43,7 @@ import { PublishDialog } from "./components/PublishDialog";
 import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
-import { type ThemeColor, themeColors } from "./lib/theme-colors";
+import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
@@ -882,6 +882,15 @@ export function EditorPage() {
           setColors(null);
           // Na het sluiten: de dialoog geeft de focus terug en zou de sprong anders overschrijven.
           window.setTimeout(() => editorHandle.current?.reveal(color.line, color.column), 50);
+        }}
+        readOnly={readOnly}
+        onReplace={(color, to) => {
+          if (!session) return;
+          const result = replaceColor(session.getSnapshot().css, color.value, to);
+          if (result.count === 0) return;
+          editorHandle.current?.setContent(result.css, "replace");
+          setColors(themeColors(result.css));
+          toast.ok(t("editor.colorsReplaced", { from: color.value, to, count: result.count }));
         }}
       />
 

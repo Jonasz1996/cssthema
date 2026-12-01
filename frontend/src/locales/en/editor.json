@@ -420,5 +420,9 @@
   "rules_one": "{count} rule",
   "rules_other": "{count} rules",
   "selectors_one": "{count} selector",
-  "selectors_other": "{count} selectors"
+  "selectors_other": "{count} selectors",
+  "colorsReplace": "Replace",
+  "colorsReplaceNamed": "Replace {color} everywhere",
+  "colorsReplaceWith": "New colour for {color}",
+  "colorsReplaced": "{from} → {to} ({count}×). Ctrl+Z undoes it."
 }

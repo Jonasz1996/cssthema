@@ -420,5 +420,9 @@
   "rules_one": "{count} stijlregel",
   "rules_other": "{count} stijlregels",
   "selectors_one": "{count} selector",
-  "selectors_other": "{count} selectors"
+  "selectors_other": "{count} selectors",
+  "colorsReplace": "Vervangen",
+  "colorsReplaceNamed": "{color} overal vervangen",
+  "colorsReplaceWith": "Nieuwe kleur voor {color}",
+  "colorsReplaced": "{from} → {to} ({count}×). Ctrl+Z maakt het ongedaan."
 }
