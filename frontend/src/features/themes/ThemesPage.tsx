@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { BulkDraftsDialog, type BulkScope } from "./components/BulkDraftsDialog";
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
+import { FavoritesBar } from "./components/FavoritesBar";
 import { NewThemeDialog } from "./components/NewThemeDialog";
 import { ThemeCard, type ThemeShots } from "./components/ThemeCard";
 import { CssSearchResults } from "./components/CssSearchResults";
@@ -511,6 +512,7 @@ export function ThemesPage() {
           </div>
         )}
 
+        <FavoritesBar />
         <CssSearchResults query={debouncedQ} />
 
         {themes.isPending ? (

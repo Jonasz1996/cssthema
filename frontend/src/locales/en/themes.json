@@ -209,5 +209,8 @@
   "allTags": "All tags",
   "actionCopySlug": "Copy slug",
   "slugCopied": "Slug copied: {slug}",
-  "newForService": "For the service {name}: the theme uses that service's pages as preview."
+  "newForService": "For the service {name}: the theme uses that service's pages as preview.",
+  "favorites": "Favourites",
+  "favoriteOn": "Mark {name} as favourite",
+  "favoriteOff": "Remove {name} from favourites"
 }

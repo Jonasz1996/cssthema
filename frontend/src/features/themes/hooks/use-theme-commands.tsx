@@ -5,6 +5,7 @@ import { Button, toast } from "@/components/ui";
 import { fx } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
 import { exportFilename } from "../lib/actions";
+import { useFavorites } from "../favorites";
 import { copyText } from "../lib/clipboard";
 import { linkTag } from "../lib/link-tag";
 import { errorText } from "../lib/errors";
@@ -140,6 +141,8 @@ export function useThemeCommands(): ThemeCommands {
         return false;
       }
       if (hard) {
+        // Definitief weg: ook uit de favorieten (R16-10).
+        useFavorites.getState().sync({ id: theme.id, removed: true });
         toast.ok(t("themes.purged", { name: theme.name }));
       } else {
         let id = 0;

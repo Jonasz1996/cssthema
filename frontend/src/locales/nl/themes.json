@@ -209,5 +209,8 @@
   "allTags": "Alle tags",
   "actionCopySlug": "Slug kopiëren",
   "slugCopied": "Slug gekopieerd: {slug}",
-  "newForService": "Voor de dienst {name}: het thema krijgt de pagina's van die dienst als preview."
+  "newForService": "Voor de dienst {name}: het thema krijgt de pagina's van die dienst als preview.",
+  "favorites": "Favorieten",
+  "favoriteOn": "{name} als favoriet",
+  "favoriteOff": "{name} niet meer als favoriet"
 }
