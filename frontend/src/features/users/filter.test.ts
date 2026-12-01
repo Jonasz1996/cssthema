@@ -28,6 +28,16 @@ describe("filterUsers", () => {
     expect(filterUsers(users, "jonas", "editor")).toEqual([]);
     expect(filterUsers(users, " ", "")).toHaveLength(3);
   });
+
+  it("houdt met noMfa alleen accounts zonder MFA over (niet de SSO-accounts zonder wachtwoord)", () => {
+    const mixed = [
+      user({ id: "1", mfa: true }),
+      user({ id: "2", mfa: false }),
+      user({ id: "3", mfa: null }),
+    ];
+    expect(filterUsers(mixed, "", "", true).map((u) => u.id)).toEqual(["2"]);
+    expect(filterUsers(mixed, "", "")).toHaveLength(3);
+  });
 });
 
 describe("usersToCsv (R9-4)", () => {

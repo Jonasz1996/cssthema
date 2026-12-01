@@ -168,3 +168,16 @@ test("API-keys: snelkeuze voor de vervaldatum", async ({ page }) => {
     "true",
   );
 });
+
+/** R17-9: filter "Zonder MFA" op Gebruikers (`/users?mfa=nee`). */
+test("gebruikers: filter zonder MFA", async ({ page }) => {
+  await page.goto("/users");
+  const box = page.getByRole("checkbox", { name: "Zonder MFA" });
+  await box.click();
+  await expect(page).toHaveURL(/mfa=nee/);
+  await page.reload();
+  await expect(box).toBeChecked();
+  await box.click();
+  await expect(page).not.toHaveURL(/mfa=nee/);
+  await expect(box).not.toBeChecked();
+});
