@@ -43,10 +43,12 @@ import { PublishDialog } from "./components/PublishDialog";
 import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { DuplicateSelectorsDialog } from "./components/DuplicateSelectorsDialog";
+import { GoToSelectorDialog } from "./components/GoToSelectorDialog";
 import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
 import { UnknownTokensDialog } from "./components/UnknownTokensDialog";
 import { type UnknownToken, unknownTokens } from "./lib/unknown-tokens";
 import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-selectors";
+import { type SelectorPlace, selectorList } from "./lib/selector-list";
 import { removeEmptyRules } from "./lib/empty-rules";
 import { importantPositions, nextImportant } from "./lib/important";
 import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
@@ -270,6 +272,7 @@ export function EditorPage() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [colors, setColors] = useState<ThemeColor[] | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateSelector[] | null>(null);
+  const [selectorPlaces, setSelectorPlaces] = useState<SelectorPlace[] | null>(null);
   const [unknown, setUnknown] = useState<UnknownToken[] | null>(null);
   const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
   const editorCommands = useRef<() => PaletteItem[]>(() => []);
@@ -493,6 +496,12 @@ export function EditorPage() {
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
           run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
+        },
+        {
+          id: "go-to-selector",
+          label: t("editor.goToSelector"),
+          keywords: "naar selector regel springen zoeken outline overzicht",
+          run: () => setSelectorPlaces(selectorList(session?.getSnapshot().css ?? "")),
         },
         {
           id: "duplicate-selectors",
@@ -960,6 +969,14 @@ export function EditorPage() {
         onPick={(token) => {
           setUnknown(null);
           window.setTimeout(() => editorHandle.current?.reveal(token.line, token.column), 50);
+        }}
+      />
+      <GoToSelectorDialog
+        places={selectorPlaces}
+        onClose={() => setSelectorPlaces(null)}
+        onPick={(place) => {
+          setSelectorPlaces(null);
+          window.setTimeout(() => editorHandle.current?.reveal(place.line, place.column), 50);
         }}
       />
       <DuplicateSelectorsDialog
