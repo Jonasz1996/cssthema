@@ -5281,6 +5281,25 @@
               "title": "Until"
             },
             "description": "Tot en met deze dag (UTC)"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen wat deze gebruiker of API-key deed (R9-7)",
+              "title": "Actor"
+            },
+            "description": "Alleen wat deze gebruiker of API-key deed (R9-7)"
           }
         ],
         "responses": {
@@ -5416,6 +5435,25 @@
               ],
               "title": "Entity Type"
             }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alleen wat deze gebruiker of API-key deed (R9-7)",
+              "title": "Actor"
+            },
+            "description": "Alleen wat deze gebruiker of API-key deed (R9-7)"
           }
         ],
         "responses": {
