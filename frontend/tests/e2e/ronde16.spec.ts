@@ -53,3 +53,23 @@ test("thema maken vanuit Services", async ({ page, request, api }) => {
     await request.delete(`/api/v1/services/${serviceId}`);
   }
 });
+
+/** R16-2: het dashboard telt de hosts zonder thema en linkt naar het filter. */
+test("dashboard: hosts zonder thema", async ({ page, request }) => {
+  const hostname = `e2e-kaal-${Date.now().toString(36)}.example.be`;
+  const created = await request.post("/api/v1/hosts", {
+    data: { hostname, styles: [], scripts: [], enabled: true, note: null },
+  });
+  expect(created.status()).toBe(201);
+  const id = ((await created.json()) as { id: string }).id;
+  try {
+    await page.goto("/");
+    const link = page.getByTestId("kpi-bare-hosts");
+    await expect(link).toHaveAttribute("href", "/hosts?zonder=1");
+    await link.click();
+    await expect(page).toHaveURL(/zonder=1/);
+    await expect(page.getByText(hostname)).toBeVisible();
+  } finally {
+    await request.delete(`/api/v1/hosts/${id}`);
+  }
+});

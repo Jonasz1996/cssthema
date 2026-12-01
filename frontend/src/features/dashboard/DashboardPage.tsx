@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { HealthError } from "@/api/client";
 import { useDashboard } from "@/api/queries/dashboard";
 import { useHealth } from "@/api/queries/health";
-import { useHostHealth } from "@/api/queries/hosts";
+import { useHostHealth, useHosts } from "@/api/queries/hosts";
 import { useSystemInfo } from "@/api/queries/security";
 import type { Theme } from "@/api/types";
 import {
@@ -19,7 +19,7 @@ import {
   PageHeader,
   Tag,
 } from "@/components/ui";
-import { healthSummary } from "@/features/hosts/lib/hosts";
+import { healthSummary, isBareHost } from "@/features/hosts/lib/hosts";
 import { useServices } from "@/api/queries/services";
 import { useThemes } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
@@ -171,6 +171,31 @@ function HostErrorsKpi() {
           <Link
             to={errors ? "/hosts?problemen=1" : "/hosts"}
             className="text-muted hover:text-white"
+          >
+            {t("hosts.kpiErrorsSub")} →
+          </Link>
+        ) : undefined
+      }
+    />
+  );
+}
+
+/** KPI "Hosts zonder thema" (R16-2): hosts zonder eigen thema, klik opent Hosts gefilterd. */
+function BareHostsKpi() {
+  const { t, locale } = useI18n();
+  const hosts = useHosts();
+  const bare = hosts.isSuccess ? listOf(hosts.data).filter(isBareHost).length : null;
+  return (
+    <Kpi
+      label={t("hosts.kpiBare")}
+      value={kpiValue(bare, intlLocale(locale))}
+      tone={bare ? "mid" : "default"}
+      sub={
+        bare !== null ? (
+          <Link
+            to={bare ? "/hosts?zonder=1" : "/hosts"}
+            className="text-muted hover:text-white"
+            data-testid="kpi-bare-hosts"
           >
             {t("hosts.kpiErrorsSub")} →
           </Link>
@@ -425,6 +450,7 @@ export function DashboardPage() {
           }
         />
         <HostErrorsKpi />
+        <BareHostsKpi />
         <ClusterforgeKpi />
       </KpiGrid>
 
