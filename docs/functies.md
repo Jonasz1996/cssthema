@@ -26,6 +26,9 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Door de versies lopen met `j`/`k` | Versies | — | — |
 | Palet-tokens van het gekoppelde palet kopiëren als `:root { … }` | Editor › Ctrl+K, 🖌️ Paletten › CSS | — | — |
 | Slug van een thema kopiëren | 🎨 Thema's › kaart › ⋯ | — | — |
+| Vaste kleuren die in het palet staan vervangen door `var(--ct-…)` | Editor › Ctrl+K › Vaste kleuren → palet-tokens | gekoppeld palet | — |
+| Versies zoeken op bericht, nummer (`v12`) of naam | Versies › zoekveld | — | — |
+| Favoriete thema's (★, in deze browser) als balk met links | 🎨 Thema's (kaart), 📊 Dashboard | — | — |
 | Zoekveld van een lijst (Thema's, Hosts, Gebruikers, Services, Paletten) met `/` | overal | — | — |
 | Naar een pagina met `g` + letter (`g d`, `g t`, `g p`, `g h`, `g s`, `g i`, `g b`, `g u`); `?` toont alle sneltoetsen | overal | — | — |
 | Kleuren in dit thema (aantal, klik springt naar de eerste plek) | Editor › Ctrl+K › Kleuren in dit thema | — | — |
@@ -33,6 +36,8 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Hostnaam kopiëren, of alle zichtbare hostnamen (één per regel) | 🌐 Hosts › ⧉ naast de naam, ⧉ Hostnamen kopiëren | — | — |
 | Adres van een dienst kopiëren | 📸 Services › ⧉ naast het adres | — | — |
 | Services sorteren op adres, naam, laatst veranderd of langst niet bijgewerkt (`?sort=stale`) | 📸 Services › Sorteren | — | — |
+| Thema van een dienst openen, of er een maken voor die dienst | 📸 Services › kaart | — | — |
+| Hosts zonder thema tellen (tegel) en uitgeschakelde hosts filteren (`/hosts?uit=1`) | 📊 Dashboard, 🌐 Hosts | — | — |
 | Een kleur overal vervangen | Editor › Ctrl+K › Kleuren in dit thema › ✎ | — | — |
 | Dubbele selectors en onbekende `var(--ct-…)` vinden | Editor › Ctrl+K | — | — |
 | Commentaar aan/uit | Editor › Ctrl+/ of Ctrl+K | — | — |
@@ -100,10 +105,10 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Lokale accounts met MFA (werken altijd, ook naast Authentik); Authentik maakt nooit een tweede account bij een bestaand e-mailadres; sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan; je lokale account zelf koppelen, of een Authentik-account een eigen wachtwoord + MFA geven | Login › Aanmelden met Authentik, Instellingen › Account | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (AUTH_MODE blijft `lokaal`) | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
-| Gebruikers: rol, uitschakelen, aanmeldlog; bron (Lokaal, Authentik, Lokaal + Authentik); zoeken, filteren op rol (`/users?rol=editor`) en sorteren | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
+| Gebruikers: rol, uitschakelen, aanmeldlog; bron (Lokaal, Authentik, Lokaal + Authentik); Authentik ontkoppelen voor een ander (ook `cssthema-account ontkoppel`); zoeken, filteren op rol (`/users?rol=editor`) en sorteren | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
-| Systeem: versies, database, Redis, Authentik bereikbaar, vrije schijfruimte, laatste back-up; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
-| API-keys met scopes (hernoemen; ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.` of de snelfilters Aanmeldingen, Thema's, API-keys, periode of wie (klik op een naam), als CSV met dezelfde filters), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| Systeem: versies, database, Redis, Authentik bereikbaar, vrije schijfruimte, laatste back-up; als tekst kopiëren voor een bugmelding; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
+| API-keys met scopes (hernoemen; ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.` of de snelfilters Aanmeldingen, Thema's, API-keys, details per regel, periode of wie (klik op een naam), als CSV met dezelfde filters), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 
