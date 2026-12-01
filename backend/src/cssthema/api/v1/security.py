@@ -24,7 +24,7 @@ from cssthema.schemas.security import (
     AuditPage,
 )
 from cssthema.services import api_keys as api_key_service
-from cssthema.services import system_info
+from cssthema.services import sso_settings, system_info
 
 router = APIRouter(tags=["security"])
 
@@ -191,7 +191,7 @@ async def get_system_info(request: Request, ctx: Ctx, user: CurrentUser) -> syst
     """Versies, databasegrootte, Redis en vrije schijfruimte (R4-10). Alleen Admin (of een
     API-key met `audit:read`)."""
     _audit_reader(request, user)
-    settings = request.app.state.settings
+    settings = await sso_settings.effective(ctx.session, request.app.state.settings)
     return await system_info.collect(
         ctx.session,
         request.app.state.redis,

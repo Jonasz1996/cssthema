@@ -15,7 +15,7 @@ from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts
+from cssthema.services import accounts, sso_settings
 from cssthema.services import api_keys as api_key_service
 from cssthema.services.context import Actor, ServiceContext
 from cssthema.services.errors import PreconditionRequiredError
@@ -32,12 +32,22 @@ async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
-def get_app_settings(request: Request) -> Settings:
+async def get_app_settings(request: Request, session: DbSession) -> Settings:
+    """De instellingen, met Authentik uit Beheer erbij als de env er geen heeft (sso_settings)."""
+    settings: Settings = request.app.state.settings
+    return await sso_settings.effective(session, settings)
+
+
+AppSettings = Annotated[Settings, Depends(get_app_settings)]
+
+
+def get_env_settings(request: Request) -> Settings:
+    """Alleen de env, zonder databank: voor checks die niets met Authentik te maken hebben."""
     settings: Settings = request.app.state.settings
     return settings
 
 
-AppSettings = Annotated[Settings, Depends(get_app_settings)]
+EnvSettings = Annotated[Settings, Depends(get_env_settings)]
 
 
 async def get_session_user(request: Request, session: DbSession, settings: AppSettings) -> User:
@@ -170,7 +180,7 @@ def _netloc(url: str) -> str | None:
     return parts.netloc.lower() if parts.scheme and parts.netloc else None
 
 
-def require_same_origin(request: Request, settings: AppSettings) -> None:
+def require_same_origin(request: Request, settings: EnvSettings) -> None:
     """Muterende requests alleen vanaf het dashboard zelf: CSRF-bescherming (docs/05 § 1).
 
     Fase 1 heeft geen login en dus geen CSRF-token: elke request is de admin. Een multipart-

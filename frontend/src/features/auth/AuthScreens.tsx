@@ -68,6 +68,7 @@ const OIDC_ERRORS = [
   "uitgeschakeld",
   "uit",
   "account_bestaat",
+  "geen_account",
 ] as const;
 
 /**

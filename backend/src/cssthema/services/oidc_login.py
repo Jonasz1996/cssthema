@@ -173,7 +173,7 @@ async def fetch_claims(
 async def login(
     session: AsyncSession, settings: Settings, claims: dict[str, Any], *, ip: str | None
 ) -> User:
-    """Gebruiker aanmaken of bijwerken; rol uit de groepen (tenzij role_override).
+    """Gebruiker aanmaken (alleen met OIDC_AUTO_CREATE) of bijwerken; rol uit de groepen.
 
     Bestaat er al een account met hetzelfde e-mailadres maar zonder deze Authentik-`sub`, dan
     weigert de login (`account_bestaat`): geen tweede account, en ook geen stille koppeling.
@@ -227,6 +227,18 @@ async def login(
                 "account_bestaat",
                 f"Er bestaat al een account met {email}; Authentik maakt er geen tweede bij",
             )
+        if not settings.oidc_auto_create:
+            # Standaard maakt Authentik geen accounts (SSO-principe): een admin maakt het account
+            # en de gebruiker koppelt Authentik zelf, na wachtwoord + MFA.
+            _audit(
+                session,
+                "account.oidc_denied",
+                None,
+                ip,
+                {"sub": subject, "reden": "geen_account", "email": email},
+            )
+            await session.commit()
+            raise OidcError("geen_account", f"Geen cssthema-account gekoppeld aan {name}")
         if role is None:
             _audit(session, "account.oidc_denied", None, ip, {"sub": subject, "groups": groups})
             await session.commit()

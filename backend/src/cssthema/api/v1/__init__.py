@@ -13,6 +13,7 @@ from cssthema.api.v1 import (
     scripts,
     security,
     services,
+    sso_settings,
     themes,
     users,
 )
@@ -33,4 +34,5 @@ _protected.include_router(services.router)
 _protected.include_router(preview.router)
 _protected.include_router(security.router)
 _protected.include_router(users.router)
+_protected.include_router(sso_settings.router)
 router.include_router(_protected)

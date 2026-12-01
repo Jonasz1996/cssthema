@@ -62,6 +62,10 @@ class Settings(BaseSettings):
     # de provider), zodat de volgende aanmelding weer om een wachtwoord vraagt. Uit: alleen
     # cssthema afmelden (Authentik blijft aangemeld, handig met meerdere apps).
     oidc_logout_at_provider: bool = True
+    # Mag een Authentik-login een nieuw account aanmaken voor iemand die nog geen account heeft?
+    # Standaard niet (SSO-principe): een admin maakt het account, de gebruiker koppelt Authentik
+    # zelf in Beheer > Mijn account. Aan: wie in een cssthema-groep zit, krijgt een account.
+    oidc_auto_create: bool = False
     # Authentik-groepen per rol (komma-gescheiden). Wie in geen enkele zit, komt er niet in.
     # Zit iemand in meerdere, dan telt de hoogste rol.
     oidc_admin_groups: Annotated[list[str], NoDecode] = Field(
