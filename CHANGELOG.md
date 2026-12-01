@@ -137,10 +137,18 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - Thema-instellingen: bestaande tags als voorstel tijdens het typen (#180).
 - Beheer: het auditlog filteren op wie het deed, met een klik op de naam; ook in de CSV (#181).
 - Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht (#182).
+- Editor: minimap aan/uit (#202) en lettergrootte groter/kleiner (#210) via Ctrl+K, onthouden
+  per browser.
+- Thema's: sorteren op grootte, grootste eerst (#205).
+- Services als CSV downloaden (#206); Gebruikers sorteren op naam, rol of laatste aanmelding (#207).
+- Beheer: een API-key hernoemen (#208); het auditlog filteren op periode, met één filterbalk
+  voor de lijst en de CSV (#209).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
 - In de editor slikte Monaco na Ctrl+K de volgende toets in (#189).
+- Thema-controle: de bewaarde vorige pagina van een ClusterForge-agent kon de oude app-versie
+  laten winnen (#199).
 
 ### Sneller
 - Pagina's laden pas als je ze opent: de hoofdbundel van het dashboard is half zo groot (#104).
@@ -167,6 +175,8 @@ actuele pagina (docs/ops/clusterforge-snapshots.md, uitrol stap 9).
 - E2E voor tags zetten en erop filteren, en hosts zoeken op thema (#162).
 - E2E voor `/`, CSV van thema's en gebruikers, paletten zoeken en Ga naar regel (#189), en
   voor snel typen in de zoekvelden (#187).
+- E2E voor ronde 10: sorteren op grootte, services als CSV, gebruikers sorteren, key hernoemen,
+  logboek op periode, minimap en lettergrootte (#211).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

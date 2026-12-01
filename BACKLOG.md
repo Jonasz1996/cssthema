@@ -45,7 +45,7 @@ elke PR is lokaal getest, de CI moet nog lopen.
 | R10-7 | Auditlog: ook in de lijst filteren op periode (vanaf/tot), niet alleen in de CSV. | feature | ✅ | #209 |
 | R10-8 | Editor: lettergrootte groter/kleiner (Ctrl+K), onthouden per browser. | editor | ✅ | #210 |
 | R10-9 | Tests: e2e voor ronde 10. | tests | ✅ | #211 |
-| R10-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 10. | docs | ⏳ | |
+| R10-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 10. | docs | ✅ | #212 |
 
 ## Ronde 9
 
