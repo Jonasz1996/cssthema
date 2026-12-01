@@ -28,3 +28,24 @@ test("naar een selector springen", async ({ page, api }) => {
   await expect(dialog).toBeHidden();
   await expect(page.getByText("Rg 5, Kol 3")).toBeVisible();
 });
+
+/** R15-5: de statusbalk toont "live vN, … geleden" en opent Versies. */
+test("statusbalk toont de live versie", async ({ page, api }) => {
+  const slug = uniqueSlug("r15live");
+  const theme = await api.createTheme({
+    name: `E2E live ${slug.slice(-6)}`,
+    slug,
+    css: "body { color: red; }\n",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+  await expect(page.locator("[data-live-version]")).toHaveText("nog niet live");
+
+  await api.publish(theme.id);
+  await page.reload();
+  await waitForEditor(page);
+  const live = page.getByRole("button", { name: /^live v1, / });
+  await expect(live).toBeVisible();
+  await live.click();
+  await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}/versions`));
+});

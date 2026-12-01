@@ -447,5 +447,8 @@
   "copySelector": "Copy selector",
   "copySelectorDone": "{selector} copied.",
   "copySelectorNone": "Put the cursor in a style rule to copy its selector.",
-  "copyCssFailed": "Copy failed; use Ctrl+A and Ctrl+C in the editor."
+  "copyCssFailed": "Copy failed; use Ctrl+A and Ctrl+C in the editor.",
+  "liveVersion": "live v{n}, {ago}",
+  "liveVersionNone": "not live yet",
+  "liveVersionTitle": "Click for Versions."
 }

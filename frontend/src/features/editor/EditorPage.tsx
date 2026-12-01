@@ -1022,6 +1022,8 @@ export function EditorPage() {
           const next = nextImportant(importantPositions(css), cursor);
           if (next) editorHandle.current?.reveal(next.line, next.column);
         }}
+        liveVersion={theme.published_version ?? null}
+        onOpenVersions={() => void navigate(`/editor/${theme.id}/versions`)}
       />
 
       {session && (
