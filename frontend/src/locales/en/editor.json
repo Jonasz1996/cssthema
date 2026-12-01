@@ -284,6 +284,7 @@
   "templateCancel": "Cancel",
   "templateFailed": "The template could not be made",
   "selectorUnmatched": "{selector} matches nothing on the snapshot {snapshot}",
+  "lowContrast": "Contrast too low ({ratio}:1, AA needs 4.5:1) between color and background in {selector}",
   "previewCompare": "Published alongside",
   "previewCompareHint": "Show the published version next to the draft, on the same page",
   "previewCompareDraft": "Draft (live)",

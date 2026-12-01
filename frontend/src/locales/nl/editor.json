@@ -284,6 +284,7 @@
   "templateCancel": "Annuleren",
   "templateFailed": "Het template kon niet gemaakt worden",
   "selectorUnmatched": "{selector} matcht niets op de snapshot {snapshot}",
+  "lowContrast": "Te laag contrast ({ratio}:1, AA vraagt 4,5:1) tussen color en achtergrond in {selector}",
   "previewCompare": "Gepubliceerd ernaast",
   "previewCompareHint": "De gepubliceerde versie naast de draft tonen, op dezelfde pagina",
   "previewCompareDraft": "Draft (live)",
