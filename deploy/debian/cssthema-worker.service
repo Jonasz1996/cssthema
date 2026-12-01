@@ -3,6 +3,10 @@ Description=cssthema worker (arq)
 Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/installatie-debian.md
 After=network-online.target redis-server.service valkey-server.service cssthema-api.service
 Wants=network-online.target
+# Volgt de api: een herstart of stop van cssthema-api neemt de worker mee
+# (Jonas 1/12), en cssthema-api trekt hem bij elke start mee op (Wants=).
+PartOf=cssthema-api.service
+StartLimitIntervalSec=0
 
 [Service]
 User=cssthema
@@ -10,7 +14,7 @@ Group=cssthema
 WorkingDirectory=@APP_DIR@/backend
 EnvironmentFile=/etc/cssthema/cssthema.env
 ExecStart=@VENV@/bin/arq cssthema.worker.WorkerSettings
-Restart=on-failure
+Restart=always
 RestartSec=3
 NoNewPrivileges=yes
 
