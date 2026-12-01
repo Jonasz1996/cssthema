@@ -215,6 +215,9 @@ export function ThemesPage() {
       case "copy-link":
         void commands.copyLinkTag(theme);
         break;
+      case "copy-slug":
+        void commands.copySlug(theme);
+        break;
       case "delete":
         setPendingDelete({ theme, card, hard: false });
         break;

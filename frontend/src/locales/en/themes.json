@@ -206,5 +206,7 @@
   "mine": "Changed by me",
   "mineHint": "Only themes whose draft you changed last.",
   "filterTag": "Filter by tag",
-  "allTags": "All tags"
+  "allTags": "All tags",
+  "actionCopySlug": "Copy slug",
+  "slugCopied": "Slug copied: {slug}"
 }

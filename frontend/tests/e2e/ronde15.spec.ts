@@ -49,3 +49,17 @@ test("statusbalk toont de live versie", async ({ page, api }) => {
   await live.click();
   await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}/versions`));
 });
+
+/** R15-6: het menu ⋯ van een themakaart kopieert de slug. */
+test("slug kopiëren vanuit de themakaart", async ({ page, api, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const slug = uniqueSlug("r15slug");
+  const name = `E2E slug ${slug.slice(-6)}`;
+  await api.createTheme({ name, slug, css: "body { color: red; }\n" });
+  await page.goto(`/themes?q=${slug}`);
+  const card = page.locator(`[data-theme-card="${slug}"]`);
+  await card.getByRole("button", { name: `Acties voor ${name}` }).click();
+  await page.getByRole("menuitem", { name: /Slug kopiëren/ }).click();
+  await expect(page.getByText(`Slug gekopieerd: ${slug}`)).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(slug);
+});
