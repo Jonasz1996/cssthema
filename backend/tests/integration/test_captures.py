@@ -522,6 +522,23 @@ async def test_service_lists_its_themes(api: Api) -> None:
     assert created.status_code == 201, created.text
     theme = created.json()
     service = await service_of(api, name)
-    assert service["themes"] == [{"id": theme["id"], "slug": slug, "name": "Bij dienst"}]
+    assert service["themes"] == [
+        {"id": theme["id"], "slug": slug, "name": "Bij dienst", "by_name": False}
+    ]
     assert (await api.client.delete(f"/api/v1/themes/{theme['id']}")).status_code == 204
     assert (await service_of(api, name))["themes"] == []
+
+
+async def test_service_finds_unlinked_theme_by_name(api: Api) -> None:
+    """R17-1: `alg-<app>` zonder koppeling hoort bij `<app>.<domein>` (by_name)."""
+    first = f"r17{uuid.uuid4().hex[:6]}"
+    name = f"{first}.example"
+    assert (await upload(api, capture_zip(name))).status_code == 200
+    created = await api.client.post(
+        "/api/v1/themes", json={"name": "Huisstijl", "slug": f"alg-{first}"}
+    )
+    assert created.status_code == 201, created.text
+    service = await service_of(api, name)
+    assert service["themes"] == [
+        {"id": created.json()["id"], "slug": f"alg-{first}", "name": "Huisstijl", "by_name": True}
+    ]

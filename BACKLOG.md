@@ -61,6 +61,26 @@ Doorlichting van main (2a74da8):
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
 
+## Ronde 17
+
+Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Welke apps
+nog geen thema hebben, en wat breekt na een app-update.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R17-1 | Services: filter "Zonder thema"; een niet-gekoppeld thema `alg-<app>` telt mee als het aan de naam herkend wordt (`by_name`). | UX | ✅ | #PRNR |
+| R17-2 | Dashboard: tegel "Diensten zonder thema" met link naar het filter. | UX | ⏳ | |
+| R17-3 | Editor: Ctrl+K "Selectors zonder treffer": stijlregels die niets raken in de pagina van de preview (na een app-update). | editor | ⏳ | |
+| R17-4 | Editor-lint: waarschuwing bij te laag contrast tussen `color` en `background(-color)` in één regel. | editor | ⏳ | |
+| R17-5 | Thema's: tag toevoegen aan een selectie thema's. | UX | ⏳ | |
+| R17-6 | Versies: het verschil downloaden als `.diff`. | UX | ⏳ | |
+| R17-7 | Services: de kaart linkt naar die host op Hosts. | UX | ⏳ | |
+| R17-8 | API-keys: vervaldatum met snelkeuze 30, 90 of 365 dagen. | beheer | ⏳ | |
+| R17-9 | Gebruikers: filter "Zonder MFA" (`/users?mfa=nee`). | beheer | ⏳ | |
+| R17-10 | Hosts: de thema's in de lijst linken naar hun editor. | UX | ⏳ | |
+| R17-11 | e2e ronde 17. | tests | ⏳ | |
+| R17-12 | `docs/functies.md` en CHANGELOG bij met ronde 17. | docs | ⏳ | |
+
 ## Ronde 16
 
 Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Thema bij

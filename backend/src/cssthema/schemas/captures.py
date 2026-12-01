@@ -83,6 +83,9 @@ class ServiceTheme(BaseModel):
     id: uuid.UUID
     slug: str
     name: str
+    by_name: bool = Field(
+        description="Niet gekoppeld maar herkend aan de slug (`alg-npm` → `npm.<domein>`, R17-1).",
+    )
 
 
 class ServiceSummary(BaseModel):

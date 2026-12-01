@@ -11149,13 +11149,19 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "by_name": {
+            "type": "boolean",
+            "title": "By Name",
+            "description": "Niet gekoppeld maar herkend aan de slug (`alg-npm` → `npm.<domein>`, R17-1)."
           }
         },
         "type": "object",
         "required": [
           "id",
           "slug",
-          "name"
+          "name",
+          "by_name"
         ],
         "title": "ServiceTheme",
         "description": "Een (niet verwijderd) thema dat aan de dienst gekoppeld is (R16-1)."

@@ -222,7 +222,11 @@ export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCar
             variant="mini"
             to={`/editor/${encodeURIComponent(theme.id)}`}
             data-testid="service-theme"
-            title={t("services.openThemeHint", { slug: theme.slug })}
+            title={
+              theme.by_name
+                ? t("services.openThemeByNameHint", { slug: theme.slug })
+                : t("services.openThemeHint", { slug: theme.slug })
+            }
           >
             ✎ {t("services.openTheme", { name: theme.name })}
           </ButtonLink>

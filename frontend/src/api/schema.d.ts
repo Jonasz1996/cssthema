@@ -3724,6 +3724,11 @@ export interface components {
             slug: string;
             /** Name */
             name: string;
+            /**
+             * By Name
+             * @description Niet gekoppeld maar herkend aan de slug (`alg-npm` → `npm.<domein>`, R17-1).
+             */
+            by_name: boolean;
         };
         /** SkippedFile */
         SkippedFile: {

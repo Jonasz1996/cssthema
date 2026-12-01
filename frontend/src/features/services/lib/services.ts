@@ -20,7 +20,14 @@ export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
 
 // --- filteren -------------------------------------------------------------------------------
 
-export const SNAPSHOT_FILTERS = ["all", "with", "without", "clusterforge", "changed"] as const;
+export const SNAPSHOT_FILTERS = [
+  "all",
+  "with",
+  "without",
+  "clusterforge",
+  "changed",
+  "notheme",
+] as const;
 export type SnapshotFilter = (typeof SNAPSHOT_FILTERS)[number];
 
 /** De filter uit de URL; een onbekende waarde wordt "all". */
@@ -183,6 +190,8 @@ export function filterServices(
     if (filter === "with" && !hasDocument(service)) return false;
     if (filter === "without" && hasDocument(service)) return false;
     if (filter === "clusterforge" && !fromClusterforge(service)) return false;
+    // R17-1: geen gekoppeld of aan de naam herkend thema.
+    if (filter === "notheme" && service.themes.length > 0) return false;
     if (!q) return true;
     return searchTexts(service).some((text) => text.toLowerCase().includes(q));
   });
