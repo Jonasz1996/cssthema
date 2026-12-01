@@ -201,6 +201,11 @@ describe("ThemesPage", () => {
     expect(within(card("proxmox")).getByText("gebruikt door 2 hosts")).toBeInTheDocument();
     expect(within(card("grafana")).getByText("op geen enkele host")).toBeInTheDocument();
     expect(card("jellyfin")).toHaveTextContent("standaard op alle hosts (+gebruikt door 1 host)");
+    // R14-2: de tekst opent Hosts, gefilterd op het thema; "op geen enkele host" is geen link.
+    expect(
+      within(card("proxmox")).getByRole("link", { name: "Hosts met proxmox tonen" }),
+    ).toHaveAttribute("href", "/hosts?q=proxmox");
+    expect(within(card("grafana")).queryByRole("link", { name: /Hosts met/ })).toBeNull();
   });
 
   it("toont een kaart per thema met status, palet en acties", async () => {

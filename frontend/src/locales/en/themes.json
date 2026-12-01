@@ -173,6 +173,7 @@
   "exportAllHint": "One zip with every theme (each as a .cssthema.zip with all versions). Restore: Import › Upload and pick the zip.",
   "usedBy_one": "used by {count} host",
   "usedBy_other": "used by {count} hosts",
+  "usedByOpen": "Show hosts with {slug}",
   "usedByAll": "default on all hosts",
   "usedByNone": "not on any host",
   "cssSearchTitle": "Also in the CSS: “{query}”",
