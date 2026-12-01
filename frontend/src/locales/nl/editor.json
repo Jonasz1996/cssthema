@@ -429,5 +429,9 @@
   "duplicatesHint_one": "{count} selector staat in meer dan één regel van hetzelfde blok. De laatste wint; klik om erheen te springen.",
   "duplicatesHint_other": "{count} selectors staan in meer dan één regel van hetzelfde blok. De laatste wint; klik om erheen te springen.",
   "duplicatesNone": "Geen dubbele selectors.",
-  "duplicatesLine": "regel {line}"
+  "duplicatesLine": "regel {line}",
+  "unknownTokensTitle": "Onbekende paletvariabelen",
+  "unknownTokensHint": "var(--ct-…) die niet in palet {palette} staan en die het thema ook niet zelf declareert; vaak een tikfout.",
+  "unknownTokensNoPalette": "Dit thema heeft geen palet: elke var(--ct-…) die het thema niet zelf declareert, is leeg.",
+  "unknownTokensNone": "Alle paletvariabelen bestaan."
 }

@@ -429,5 +429,9 @@
   "duplicatesHint_one": "{count} selector appears in more than one rule of the same block. The last one wins; click to jump there.",
   "duplicatesHint_other": "{count} selectors appear in more than one rule of the same block. The last one wins; click to jump there.",
   "duplicatesNone": "No duplicate selectors.",
-  "duplicatesLine": "line {line}"
+  "duplicatesLine": "line {line}",
+  "unknownTokensTitle": "Unknown palette variables",
+  "unknownTokensHint": "var(--ct-…) not in palette {palette} and not declared by the theme itself; often a typo.",
+  "unknownTokensNoPalette": "This theme has no palette: every var(--ct-…) the theme does not declare itself is empty.",
+  "unknownTokensNone": "All palette variables exist."
 }
