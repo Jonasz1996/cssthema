@@ -2,7 +2,7 @@
 Description=cssthema api (FastAPI)
 Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/installatie-debian.md
 After=network-online.target postgresql.service redis-server.service valkey-server.service
-Wants=network-online.target
+Wants=network-online.target cssthema-worker.service
 
 [Service]
 User=cssthema
