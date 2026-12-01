@@ -41,7 +41,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R13-4 | Hosts: de kolommen Thema's en Scripts sorteerbaar op aantal. | UX | ✅ | #242 |
 | R13-5 | Editor: kleurstaal in "Onbekende paletvariabelen" voor de fallback-waarde als die er is. | editor | ✅ | #243 |
 | R13-6 | Dashboard: "Laatst geopend" kan je wissen. | UX | ✅ | #244 |
-| R13-7 | Editor: Ctrl+K "Kopieer CSS" kopieert de hele draft naar het klembord. | editor | ⏳ | |
+| R13-7 | Editor: Ctrl+K "Kopieer CSS" kopieert de hele draft naar het klembord. | editor | ✅ | #245 |
 | R13-8 | Gebruikers: laatste aanmelding relatief ("3 dagen geleden") met de datum als tooltip. | UX | ⏳ | |
 | R13-9 | Tests: e2e voor ronde 13. | tests | ⏳ | |
 | R13-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 13. | docs | ⏳ | |
