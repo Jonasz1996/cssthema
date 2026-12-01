@@ -72,13 +72,14 @@ export async function logout(
     window.location.assign(redirect);
     return;
   }
+  const sso = client.getQueryData<AuthState>(AUTH_KEY)?.sso_available ?? mode === "oidc";
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
   client.setQueryData<AuthState>(AUTH_KEY, {
     mode,
     user: null,
     must_change_password: false,
     mfa_setup_required: false,
-    sso_available: mode === "oidc",
+    sso_available: sso,
     sso_linked: false,
     local_login: false,
   });

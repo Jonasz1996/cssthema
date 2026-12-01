@@ -11,7 +11,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   // Tijdens het laden al het dashboard: zonder login (de standaard) is er niets te wachten.
   const { data } = useAuthState();
   if (!data || data.mode === "geen") return children;
-  if (!data.user) return <LoginScreen mode={data.mode} />;
+  // Authentik staat aan met AUTH_MODE=oidc, of met lokaal + ingevulde OIDC-waarden (S6).
+  if (!data.user) return <LoginScreen mode={data.sso_available ? "oidc" : "lokaal"} />;
   if (data.must_change_password || data.mfa_setup_required) return <SetupScreen state={data} />;
   return children;
 }

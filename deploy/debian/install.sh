@@ -24,8 +24,9 @@
 # Aanmelden op het dashboard is verplicht (AUTH_MODE=lokaal, ook op het LAN). Zonder account
 # maakt dit script een admin-account (ADMIN_EMAIL, standaard admin@cssthema) en toont het
 # tijdelijke wachtwoord. Open dashboard zonder login (afgeraden): AUTH_MODE=geen bash install.sh
-# Authentik (OIDC) erbij; de lokale accounts blijven gewoon werken (docs/ops/authentik-login.md):
-#   AUTH_MODE=oidc OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
+# Authentik (OIDC) erbij; de lokale accounts blijven gewoon werken (docs/ops/authentik-login.md).
+# Vul de drie OIDC-waarden in, AUTH_MODE blijft lokaal (oidc werkt ook nog, als alias):
+#   OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 set -euo pipefail
 
 # Meegegeven bij het aanroepen; gaan voor op wat in de configuratie staat. Hostnamen mogen
@@ -164,8 +165,9 @@ SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
 # Aanmelden op het dashboard: lokaal (eigen accounts met wachtwoord en MFA; beheren met
-# cssthema-account, zie docs/ops/accounts.md), oidc (lokale accounts plus Authentik erbij;
-# zie docs/ops/authentik-login.md) of geen (open: iedereen in TRUSTED_PROXIES mag alles).
+# cssthema-account, zie docs/ops/accounts.md) of geen (open: iedereen in TRUSTED_PROXIES mag
+# alles). Authentik komt erbij zodra de drie OIDC-waarden hieronder ingevuld zijn; de lokale
+# accounts blijven werken (docs/ops/authentik-login.md). oidc is een alias van lokaal + Authentik.
 AUTH_MODE=lokaal
 OIDC_ISSUER=
 OIDC_CLIENT_ID=
@@ -194,12 +196,21 @@ set_conf() { # set_conf NAAM WAARDE: regel in de configuratie vervangen of toevo
 # AUTH_MODE=oidc zonder issuer, client ID of secret: de api start dan niet. Eerst controleren,
 # vóór er iets in de configuratie verandert.
 conf_waarde() { grep -m1 "^$1=" "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true; }
-if [ "${ARG_AUTH_MODE:-$(conf_waarde AUTH_MODE)}" = oidc ]; then
-    for naam in OIDC_ISSUER OIDC_CLIENT_ID OIDC_CLIENT_SECRET; do
-        arg=ARG_$naam
-        waarde=${!arg:-$(conf_waarde "$naam")}
-        [ -n "$waarde" ] || die "AUTH_MODE=oidc vraagt ook $naam (zie docs/ops/authentik-login.md); er is niets veranderd"
-    done
+# Authentik staat aan met AUTH_MODE=oidc, of met lokaal zodra alle drie de OIDC-waarden er zijn.
+oidc_ontbreekt=""
+oidc_ingevuld=0
+for naam in OIDC_ISSUER OIDC_CLIENT_ID OIDC_CLIENT_SECRET; do
+    arg=ARG_$naam
+    waarde=${!arg:-$(conf_waarde "$naam")}
+    if [ -n "$waarde" ]; then oidc_ingevuld=$((oidc_ingevuld + 1)); else oidc_ontbreekt="$oidc_ontbreekt $naam"; fi
+done
+if [ "${ARG_AUTH_MODE:-$(conf_waarde AUTH_MODE)}" = oidc ] && [ -n "$oidc_ontbreekt" ]; then
+    die "AUTH_MODE=oidc vraagt ook$oidc_ontbreekt (zie docs/ops/authentik-login.md); er is niets veranderd"
+fi
+if [ "$oidc_ingevuld" -gt 0 ] && [ -n "$oidc_ontbreekt" ]; then
+    echo "Let op: Authentik blijft uit tot ook$oidc_ontbreekt ingevuld is; lokaal aanmelden werkt gewoon."
+fi
+if [ -z "$oidc_ontbreekt" ]; then
     case ${ARG_OIDC_ISSUER:-$(conf_waarde OIDC_ISSUER)} in
         http://* | https://*) ;;
         *) die "OIDC_ISSUER moet met https:// beginnen; er is niets veranderd" ;;
@@ -531,9 +542,9 @@ cssthema draait.
   Logs:             journalctl -u cssthema-api -u cssthema-worker -f
   Aanmelden:        AUTH_MODE=${AUTH_MODE:-geen} (accounts: cssthema-account lijst)
 EOF
-if [ "${AUTH_MODE:-geen}" = oidc ]; then
+if [ "${AUTH_MODE:-geen}" = oidc ] || { [ "${AUTH_MODE:-geen}" = lokaal ] && [ -n "${OIDC_ISSUER:-}" ] && [ -n "${OIDC_CLIENT_ID:-}" ] && [ -n "${OIDC_CLIENT_SECRET:-}" ]; }; then
     echo
-    echo "Aanmelden via Authentik staat aan. Redirect-URI om in Authentik in te vullen:"
+    echo "Aanmelden via Authentik staat aan, naast de lokale accounts. Redirect-URI om in Authentik in te vullen:"
     echo "  ${OIDC_REDIRECT_URI:-http://${ip:-<ip-van-deze-machine>}/api/v1/auth/oidc/callback}"
 fi
 if [ "${AUTH_MODE:-geen}" = geen ]; then

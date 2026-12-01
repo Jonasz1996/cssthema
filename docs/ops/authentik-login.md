@@ -1,10 +1,10 @@
 # Aanmelden via Authentik (OIDC)
 
-Met `AUTH_MODE=oidc` komt er een aanmeldweg **bij**: via Authentik (OpenID Connect, authorization code met PKCE). Het is een toevoeging, geen omzetting. De lokale accounts uit [accounts.md](accounts.md) (e-mail, wachtwoord en MFA) blijven gewoon werken, naast Authentik: op de loginpagina staat onder "Aanmelden met Authentik" de knop "Lokaal inloggen", en API-keys werken in elke modus. Zo kom je ook binnen als Authentik of nginx plat ligt. De rol van een Authentik-gebruiker (Admin, Editor of Viewer) komt uit zijn Authentik-groepen.
+Vul je `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` in, dan komt er een aanmeldweg **bij**: via Authentik (OpenID Connect, authorization code met PKCE). `AUTH_MODE` blijft gewoon `lokaal`; het is een toevoeging, geen omzetting (`AUTH_MODE=oidc` werkt nog als alias). De lokale accounts uit [accounts.md](accounts.md) (e-mail, wachtwoord en MFA) blijven gewoon werken, naast Authentik: op de loginpagina staat onder "Aanmelden met Authentik" meteen het lokale formulier, en API-keys werken in elke modus. Zo kom je ook binnen als Authentik of nginx plat ligt. De rol van een Authentik-gebruiker (Admin, Editor of Viewer) komt uit zijn Authentik-groepen.
 
 **Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan. Een Authentik-login koppelen aan een bestaand account in je eigen instellingen, met bevestiging, staat op de backlog (S4).
 
-Zonder `AUTH_MODE=oidc` geldt de standaard `AUTH_MODE=lokaal`: aanmelden met een lokaal account (zie [accounts.md](accounts.md)). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
+Zonder die drie waarden is het alleen lokaal: aanmelden met een lokaal account (zie [accounts.md](accounts.md)). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
 
 ## Rollen
 
@@ -107,10 +107,12 @@ Zet daarna de login via Authentik aan. Vervang op de eerste drie regels de waard
 OIDC_ISSUER='plak-hier-de-OpenID-Configuration-Issuer'
 OIDC_CLIENT_ID='plak-hier-de-Client-ID'
 OIDC_CLIENT_SECRET='plak-hier-het-Client-Secret'
-AUTH_MODE=oidc OIDC_ISSUER="$OIDC_ISSUER" OIDC_CLIENT_ID="$OIDC_CLIENT_ID" OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" bash /opt/cssthema/deploy/debian/install.sh
+OIDC_ISSUER="$OIDC_ISSUER" OIDC_CLIENT_ID="$OIDC_CLIENT_ID" OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" bash /opt/cssthema/deploy/debian/install.sh
 ```
 
-De installer stopt zonder iets te veranderen als een van de drie ontbreekt. Op het einde toont hij de redirect-URI die in Authentik moet staan.
+Ontbreekt een van de drie, dan zegt de installer dat Authentik uit blijft; lokaal aanmelden werkt gewoon.
+
+Via ClusterForge (de drie cssthema-nodes) gaan deze drie regels niet via het formulier: zet ze in `/opt/cf-cssthema/files/.cf/cssthema.env` (het secret blijft zo buiten ClusterForge) en rol uit; `AUTH_MODE` blijft `lokaal`. Op het einde toont hij de redirect-URI die in Authentik moet staan.
 
 Controleer dat de server Authentik kan bereiken (moet `200` geven):
 
@@ -119,7 +121,12 @@ Controleer dat de server Authentik kan bereiken (moet `200` geven):
 curl -s -o /dev/null -w '%{http_code}\n' "${OIDC_ISSUER%/}/.well-known/openid-configuration"
 ```
 
-Terug naar alleen lokale accounts: `AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh`. De instellingen blijven in `/etc/cssthema/cssthema.env` staan.
+Terug naar alleen lokale accounts: maak `OIDC_CLIENT_SECRET` leeg en herstart de api:
+
+```bash
+sed -i 's/^OIDC_CLIENT_SECRET=.*/OIDC_CLIENT_SECRET=/' /etc/cssthema/cssthema.env
+systemctl restart cssthema-api
+```
 
 ## Hoe het werkt
 

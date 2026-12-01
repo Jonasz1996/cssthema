@@ -474,3 +474,48 @@ async def test_cli_gives_an_sso_account_a_temporary_password(
         assert user.sso_subject == "oidc:" + authentik.claims["sub"]
     login = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
     assert login.status_code == 200 and login.json()["must_change_password"] is True
+
+
+# --- S6: AUTH_MODE=lokaal met ingevulde OIDC-waarden zet Authentik erbij ----------------------
+
+
+@pytest.fixture
+async def local_plus_sso(
+    settings: Settings, authentik: FakeAuthentik
+) -> AsyncIterator[AsyncClient]:
+    app = create_app(
+        settings.model_copy(
+            update={
+                "auth_mode": "lokaal",
+                "oidc_issuer": ISSUER,
+                "oidc_client_id": "cssthema",
+                "oidc_client_secret": SecretStr("s3cret"),
+            }
+        )
+    )
+    app.state.oidc_transport = httpx.MockTransport(authentik)
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        yield client
+
+
+async def test_local_mode_with_oidc_values_offers_both(
+    local_plus_sso: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    me = (await local_plus_sso.get("/api/v1/auth/me")).json()
+    assert me["mode"] == "lokaal" and me["sso_available"] is True
+    done = await _login(local_plus_sso, authentik, ["cssthema-editors"])
+    assert done.headers["location"] == "/"
+    assert (await local_plus_sso.get("/api/v1/auth/me")).json()["user"]["role"] == "editor"
+    await local_plus_sso.post("/api/v1/auth/logout")
+    email, secret = await _ready_local(engine, mfa=False)
+    await _local_login(local_plus_sso, engine, email, secret)
+    assert (await local_plus_sso.get("/api/v1/auth/me")).json()["user"]["email"] == email
+
+
+async def test_local_mode_without_oidc_values_stays_local(api: Any) -> None:
+    """De gewone testapp heeft geen OIDC-waarden: Authentik blijft uit."""
+    start = await api.client.get("/api/v1/auth/oidc/start")
+    assert start.status_code == 303 and start.headers["location"] == "/?oidc_fout=uit"
