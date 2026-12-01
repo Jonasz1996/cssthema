@@ -446,6 +446,25 @@ export function EditorPage() {
           },
         },
         {
+          id: "copy-selector",
+          label: t("editor.copySelector"),
+          keywords: "kopieer kopiëren klembord selector regel cursor",
+          run: () => {
+            // R14-3: de selector van de stijlregel onder de cursor.
+            const css = session?.getSnapshot().css ?? "";
+            const rule = cursor ? ruleAtCursor(css, cursor.line, cursor.column) : null;
+            if (!rule) {
+              toast.err(t("editor.copySelectorNone"));
+              return;
+            }
+            void copyText(rule.selector).then((ok) =>
+              ok
+                ? toast.ok(t("editor.copySelectorDone", { selector: rule.selector }))
+                : toast.err(t("editor.copyCssFailed")),
+            );
+          },
+        },
+        {
           id: "remove-empty-rules",
           label: t("editor.emptyRules"),
           keywords: "leeg lege regels opruimen schoonmaken verwijderen",
