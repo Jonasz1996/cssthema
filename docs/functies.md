@@ -13,10 +13,11 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Live preview op de demo-pagina of een snapshot van je app, desktop/tablet/mobiel | Editor, rechts | snapshot: zie Services | [preview-en-editor](ops/preview-en-editor.md) |
 | Element kiezen in de preview, regel onder de cursor licht op | Editor › preview | — | [preview-en-editor](ops/preview-en-editor.md) |
 | Draft en live naast elkaar vergelijken, ook vanuit het publiceervenster | Preview › Vergelijken, of Publiceren › Eerst naast elkaar bekijken | een live versie | [preview-en-editor](ops/preview-en-editor.md) |
-| Publiceren met versies, diff, terugzetten (rollback) | Editor › Publiceren, Versies | — | — |
+| Publiceren met versies, diff, terugzetten (rollback); CSS van een versie kopiëren | Editor › Publiceren, Versies | — | — |
 | Drafts in bulk publiceren of opruimen (met droge run) | Thema's › Drafts in bulk | — | — |
 | Zoeken in de CSS van alle thema's ("Ook in de CSS"), klik opent de editor op die regel | 🎨 Thema's › zoekveld | — | — |
-| Zien op welke hosts een thema live staat; filter "Op geen enkele host" | 🎨 Thema's (kaart, status), editor › statusbalk | — | — |
+| Zien op welke hosts een thema live staat (klik opent Hosts gefilterd); filter "Op geen enkele host" | 🎨 Thema's (kaart, status), editor › statusbalk | — | — |
+| Melding voor drafts die al een week liggen; filter "Draft ligt al een week" | 📊 Dashboard, 🎨 Thema's › Status | — | — |
 | Een selectie thema's in één keer naar de prullenbak (terug via "Verwijderd") | 🎨 Thema's › ☑ Selecteren | — | — |
 | Overzicht van de sneltoetsen | Editor › `?` of Ctrl+K › Sneltoetsen | — | — |
 | Ga naar regel | Editor › Ctrl+G of Ctrl+K › Ga naar regel | — | — |
@@ -24,20 +25,21 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Naar een pagina met `g` + letter (`g d`, `g t`, `g p`, `g h`, `g s`, `g i`, `g b`, `g u`); `?` toont alle sneltoetsen | overal | — | — |
 | Kleuren in dit thema (aantal, klik springt naar de eerste plek) | Editor › Ctrl+K › Kleuren in dit thema | — | — |
 | Stijlregels en selectors tellen | Editor › statusbalk | — | — |
-| Hostnaam kopiëren | 🌐 Hosts › ⧉ naast de naam | — | — |
+| Hostnaam kopiëren, of alle zichtbare hostnamen (één per regel) | 🌐 Hosts › ⧉ naast de naam, ⧉ Hostnamen kopiëren | — | — |
+| Adres van een dienst kopiëren | 📸 Services › ⧉ naast het adres | — | — |
 | Een kleur overal vervangen | Editor › Ctrl+K › Kleuren in dit thema › ✎ | — | — |
 | Dubbele selectors en onbekende `var(--ct-…)` vinden | Editor › Ctrl+K | — | — |
 | Commentaar aan/uit | Editor › Ctrl+/ of Ctrl+K | — | — |
 | Hosts zonder thema (`/hosts?zonder=1`), thema's door mij gewijzigd (`/themes?door=ik`) | 🌐 Hosts, 🎨 Thema's | — | — |
 | Laatst geopende thema's (te wissen met ✕) | 📊 Dashboard, bovenaan | — | — |
-| Lege stijlregels opruimen, CSS kopiëren | Editor › Ctrl+K | — | — |
+| Lege stijlregels opruimen, CSS kopiëren, selector van de regel onder de cursor kopiëren | Editor › Ctrl+K | — | — |
 | Filteren op tag met aantallen | 🎨 Thema's › Alle tags | — | — |
 | Lijst als CSV: thema's, hosts, services, gebruikers | 🎨 Thema's, 🌐 Hosts, 📸 Services, 👥 Gebruikers › ⬇ CSV | — | — |
 | Thema's sorteren (gewijzigd, naam, aangemaakt, grootte) | 🎨 Thema's › Sorteren | — | — |
 | Regelterugloop, minimap en lettergrootte, onthouden per browser | Editor › Alt+Z of Ctrl+K | — | — |
 | Kant-en-klare `<link>`-tag kopiëren voor apps waar je de HTML zelf aanpast | Thema-kaart › ⋯, Editor › ⤓ | — | — |
 | CSS opmaken (inspringen) | Editor › Opmaken, Shift+Alt+F | — | — |
-| Aantal `!important` (oranje vanaf 50) en waarschuwing voor thema's vanaf 500 KB | Editor › statusbalk, 🎨 Thema's (kaart) | — | — |
+| Aantal `!important` (oranje vanaf 50; klik springt naar de volgende) en waarschuwing voor thema's vanaf 500 KB | Editor › statusbalk, 🎨 Thema's (kaart) | — | — |
 | Editor op een regel openen | `/editor/<id>?regel=12` | — | — |
 | Paletten (`--ct-*`-tokens) maken, dupliceren, bewerken, met contrastcontrole (WCAG AA); als JSON exporteren en importeren; zoeken op naam | 🖌️ Paletten | — | — |
 | CSS-template maken uit een geüploade pagina | Preview › CSS-template | snapshot | [preview-en-editor](ops/preview-en-editor.md) |
@@ -90,7 +92,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
 | Lokale accounts met MFA (werken altijd, ook naast Authentik); Authentik maakt nooit een tweede account bij een bestaand e-mailadres; sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
-| Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (AUTH_MODE blijft `lokaal`) | [authentik-login](ops/authentik-login.md) |
+| Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan; je lokale account zelf koppelen, of een Authentik-account een eigen wachtwoord + MFA geven | Login › Aanmelden met Authentik, Instellingen › Account | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (AUTH_MODE blijft `lokaal`) | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
 | Gebruikers: rol, uitschakelen, aanmeldlog; zoeken, filteren op rol (`/users?rol=editor`) en sorteren | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
