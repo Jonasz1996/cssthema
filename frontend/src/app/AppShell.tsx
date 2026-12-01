@@ -9,6 +9,7 @@ import { useReducedMotion } from "@/lib/motion";
 import type { NetworkMode } from "@/lib/particles";
 import { useAuthState } from "@/features/auth/queries";
 import { isNavItemActive, isWideRoute, mainNav } from "./nav";
+import { AppShortcuts } from "./AppShortcuts";
 import { OpenDashboardBanner } from "./OpenDashboardBanner";
 import { SessionExpiredBanner } from "./SessionExpired";
 import { routeCommand } from "./shell-command";
@@ -88,6 +89,7 @@ export function AppShell() {
         </Card>
       </div>
       <Toaster />
+      <AppShortcuts />
       <ScrollRestoration />
     </div>
   );

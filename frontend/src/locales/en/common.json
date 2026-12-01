@@ -48,5 +48,11 @@
   "openDashboardTitle": "Dashboard without sign-in",
   "openDashboardText": "Anyone on your network can change themes and scripts that run in all your apps here, without signing in. Turn sign-in on at the server (then Authentik via docs/ops/authentik-login.md):",
   "passwordShow": "Show password",
-  "passwordHide": "Hide password"
+  "passwordHide": "Hide password",
+  "shortcuts": "Keyboard shortcuts",
+  "shortcutsHint": "Work everywhere except while typing in a field. In the editor, the ? button shows the editor shortcuts.",
+  "keySearch": "Go to the list's search field",
+  "keyHelp": "This overview",
+  "keyGo": "Go to {page}",
+  "keyPalette": "Commands in the editor"
 }
