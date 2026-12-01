@@ -784,3 +784,23 @@ async def test_search_css_finds_lines_in_drafts(api: Api) -> None:
     none = (await api.client.get(f"{THEMES}/search-css", params={"q": "%_%"})).json()
     assert all("%_%" in line["text"] for item in none["items"] for line in item["lines"])
     assert (await api.client.get(f"{THEMES}/search-css", params={"q": "x"})).status_code == 422
+
+
+async def test_sort_by_size_largest_first_with_cursor(api: Api) -> None:
+    """R10-3: sorteren op grootte van de draft, grootste eerst, ook over pagina's."""
+    marker = uuid.uuid4().hex[:8]
+    themes = [await api.create_theme(name=f"Maat {marker} {i}") for i in range(3)]
+    for index, theme in enumerate(themes):
+        await api.save_draft(theme, "a { color: red }\n" * (index + 1) * 10)
+    seen: list[str] = []
+    cursor = None
+    while True:
+        params: dict[str, Any] = {"q": marker, "sort": "-size", "limit": 2}
+        if cursor:
+            params["cursor"] = cursor
+        page = (await api.client.get(THEMES, params=params)).json()
+        seen.extend(item["id"] for item in page["items"])
+        cursor = page["next_cursor"]
+        if cursor is None:
+            break
+    assert seen == [t["id"] for t in reversed(themes)]

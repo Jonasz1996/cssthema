@@ -27,7 +27,7 @@ from sqlalchemy.orm import aliased, defer
 from cssthema.db.models import Theme, ThemeSlugRedirect, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus
 
-ThemeSort = Literal["-updated_at", "name", "-created_at"]
+ThemeSort = Literal["-updated_at", "name", "-created_at", "-size"]
 
 # Een oude slug geeft zo lang een 301 naar de nieuwe (docs/05 § 4.11); oudere rijen negeren.
 REDIRECT_MAX_AGE = timedelta(days=90)
@@ -158,7 +158,13 @@ async def list_theme_rows(
         tags = type_coerce(Theme.tags, postgresql.ARRAY(String(40)))
         stmt = stmt.where(tags.contains([filters.tag.strip().lower()]))
 
-    if sort == "name":
+    if sort == "-size":
+        # Grootste draft eerst (R10-3); zelfde maat als `draft_size_bytes`.
+        size = func.coalesce(func.octet_length(Theme.draft_css), 0)
+        if after is not None:
+            stmt = stmt.where(tuple_(size, Theme.id) < tuple_(after[0], after[1]))
+        stmt = stmt.order_by(size.desc(), Theme.id.desc())
+    elif sort == "name":
         if after is not None:
             stmt = stmt.where(tuple_(Theme.name, Theme.id) > tuple_(after[0], after[1]))
         stmt = stmt.order_by(Theme.name.asc(), Theme.id.asc())

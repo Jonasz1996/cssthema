@@ -19,7 +19,7 @@ export const STATUS_FILTERS: readonly StatusFilter[] = [
   "unused",
   "deleted",
 ];
-export const THEME_SORTS: readonly ThemeSort[] = ["-updated_at", "name", "-created_at"];
+export const THEME_SORTS: readonly ThemeSort[] = ["-updated_at", "name", "-created_at", "-size"];
 export const DEFAULT_SORT: ThemeSort = "-updated_at";
 
 /** Aantal thema's per pagina (deelbaar door 1, 2, 3 en 4 kolommen). */

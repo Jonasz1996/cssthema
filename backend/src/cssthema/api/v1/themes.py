@@ -111,7 +111,7 @@ async def list_themes(
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
     cursor: Annotated[str | None, Query(max_length=1024)] = None,
 ) -> ThemePage:
-    kind: ValueKind = "str" if sort == "name" else "datetime"
+    kind: ValueKind = {"name": "str", "-size": "int"}.get(sort, "datetime")  # type: ignore[assignment]
     after = decode_cursor(cursor, sort=sort, kind=kind) if cursor else None
     filters = ThemeFilters(
         q=_search_text(q),
@@ -127,7 +127,11 @@ async def list_themes(
     next_cursor = None
     if has_more and items:
         last = items[-1]
-        value: Any = {"name": last.name, "-created_at": last.created_at}.get(sort, last.updated_at)
+        value: Any = {
+            "name": last.name,
+            "-created_at": last.created_at,
+            "-size": last.draft_size_bytes,
+        }.get(sort, last.updated_at)
         next_cursor = encode_cursor(sort, value, last.id)
     return ThemePage(items=items, next_cursor=next_cursor)
 

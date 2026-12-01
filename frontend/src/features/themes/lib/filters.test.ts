@@ -150,3 +150,11 @@ describe("shouldLoadMore", () => {
     expect(shouldLoadMore({ ...base, isFetching: true })).toBe(false);
   });
 });
+
+describe("sorteren op grootte (R10-3)", () => {
+  it("leest en schrijft sort=-size", () => {
+    const filters = parseFilters(new URLSearchParams("sort=-size"));
+    expect(filters.sort).toBe("-size");
+    expect(toApiFilters(filters).sort).toBe("-size");
+  });
+});
