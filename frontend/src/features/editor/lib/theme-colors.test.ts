@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { replaceColor, themeColors } from "./theme-colors";
+import { colorsToTokens, replaceColor, themeColors } from "./theme-colors";
 
 describe("themeColors (R11-4)", () => {
   it("vindt hex-, rgb- en hsl-kleuren met hun eerste positie", () => {
@@ -33,5 +33,33 @@ describe("themeColors (R11-4)", () => {
     expect(replaceColor("a { color: rgb( 1 , 2 , 3 ) }", "rgb(1,2,3)", "red").css).toBe(
       "a { color: red }",
     );
+  });
+});
+
+describe("colorsToTokens (R16-4)", () => {
+  const tokens = [
+    ["bg", "#141414"],
+    ["surface", "#1E1E1E"],
+    ["fg", "rgb(221, 221, 221)"],
+    ["accent", "#141414"],
+    ["radius", "10px"],
+  ] as const;
+
+  it("vervangt exacte paletkleuren, ook met andere hoofdletters of spaties", () => {
+    const css = "a { color: RGB(221,221,221); background: #1e1e1e; border-color: #141414; }";
+    expect(colorsToTokens(css, tokens)).toEqual({
+      css: "a { color: var(--ct-fg); background: var(--ct-surface); border-color: var(--ct-bg); }",
+      count: 3,
+      tokens: ["fg", "surface", "bg"],
+    });
+  });
+
+  it("laat commentaar, andere kleuren en eigen variabelen staan", () => {
+    const css = ":root { --ct-bg: #141414; --mijn: #1e1e1e }\n/* #141414 */ b { color: #141415; }";
+    expect(colorsToTokens(css, tokens)).toEqual({ css, count: 0, tokens: [] });
+  });
+
+  it("negeert tokens die geen kleur zijn", () => {
+    expect(colorsToTokens("a { margin: 10px; }", tokens).count).toBe(0);
   });
 });

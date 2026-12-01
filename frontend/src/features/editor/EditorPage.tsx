@@ -20,7 +20,11 @@ import { t as translate, useI18n } from "@/lib/i18n";
 import { useDocumentTitle } from "@/lib/use-document-title";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/features/themes/lib/clipboard";
-import { DEFAULT_TOKENS, paletteCss as paletteRootCss } from "@/features/palettes/lib/tokens";
+import {
+  DEFAULT_TOKENS,
+  orderedTokens,
+  paletteCss as paletteRootCss,
+} from "@/features/palettes/lib/tokens";
 import { linkTag } from "@/features/themes/lib/link-tag";
 import { errorText } from "@/features/themes/lib/errors";
 import type { SaveState, SessionSnapshot } from "./autosave/draft-session";
@@ -52,7 +56,7 @@ import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-sele
 import { type SelectorPlace, selectorList } from "./lib/selector-list";
 import { removeEmptyRules } from "./lib/empty-rules";
 import { importantPositions, nextImportant } from "./lib/important";
-import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
+import { colorsToTokens, replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
@@ -484,6 +488,33 @@ export function EditorPage() {
                       : t("editor.copyPaletteCssDefault"),
                   )
                 : toast.err(t("editor.copyCssFailed")),
+            );
+          },
+        },
+        {
+          id: "colors-to-tokens",
+          label: t("editor.colorsToTokens"),
+          keywords: "kleuren palet tokens var ct vervangen vaste hex",
+          run: () => {
+            // R16-4: vaste kleuren die exact een token van het palet zijn → var(--ct-…).
+            if (!session || !editable) return;
+            if (!palette) {
+              toast.err(t("editor.colorsToTokensNoPalette"));
+              return;
+            }
+            const result = colorsToTokens(
+              session.getSnapshot().css,
+              orderedTokens(palette.tokens),
+            );
+            if (result.count === 0) {
+              toast(t("editor.colorsToTokensNone", { name: palette.name }));
+              return;
+            }
+            editorHandle.current?.setContent(result.css, "replace");
+            toast.ok(
+              i18n.tc("editor.colorsToTokensDone", result.count, {
+                tokens: result.tokens.map((name) => `--ct-${name}`).join(", "),
+              }),
             );
           },
         },

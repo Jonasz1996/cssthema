@@ -98,3 +98,34 @@ test("hosts: filter uitgeschakeld", async ({ page, request }) => {
     for (const id of ids) await request.delete(`/api/v1/hosts/${id}`);
   }
 });
+
+/** R16-4: Ctrl+K "Vaste kleuren → palet-tokens" zet paletkleuren om naar `var(--ct-…)`. */
+test("vaste kleuren naar palet-tokens", async ({ page, request, api }) => {
+  const palettes = (await (await request.get("/api/v1/palettes")).json()) as {
+    id: string;
+    slug: string;
+    tokens: Record<string, string>;
+  }[];
+  const palette = palettes.find((item) => item.slug === "terminal")!;
+  const slug = `r16tok-${Date.now().toString(36)}`;
+  const created = await request.post("/api/v1/themes", {
+    data: {
+      name: `E2E tokens ${slug.slice(-6)}`,
+      slug,
+      palette_id: palette.id,
+      css: `body { background: ${palette.tokens.bg}; color: #123456; }\n`,
+    },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const theme = (await created.json()) as { id: string };
+  api.track(theme.id);
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+  await page.locator(".monaco-editor .view-lines").click();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("vaste kleuren");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/1 kleur vervangen door --ct-bg/)).toBeVisible();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("var(--ct-bg)");
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("#123456");
+});
