@@ -23,6 +23,7 @@ import {
   CardTitle,
   ConfirmDialog,
   Field,
+  Input,
   Loading,
   Select,
   Tag,
@@ -50,6 +51,7 @@ import {
   defaultFrom,
   refLabel,
   resolveComparison,
+  filterVersions,
   stepRef,
 } from "./compare";
 
@@ -163,6 +165,8 @@ export function VersionsPage() {
   const localDirty = useSessionValue(peekSession(themeId), selectDirty, false);
 
   const [sideBySide, setSideBySide] = useState(!narrow);
+  const [search, setSearch] = useState("");
+  const shown = filterVersions(versions, search);
   const [confirm, setConfirm] = useState<"rollback" | "reset" | null>(null);
   const [rollbackMessage, setRollbackMessage] = useState("");
 
@@ -188,7 +192,7 @@ export function VersionsPage() {
 
   // R15-10: `j`/`k` kiezen de volgende/vorige versie in de lijst (niet in een veld of dialoog).
   const step = useEffectEvent((delta: 1 | -1) => {
-    const order: CompareRef[] = ["draft", ...versions.map((version) => version.version_number)];
+    const order: CompareRef[] = ["draft", ...shown.map((version) => version.version_number)];
     const next = stepRef(order, comparison.to, delta);
     if (next === null) return;
     select(next);
@@ -376,6 +380,18 @@ export function VersionsPage() {
             narrow ? "max-h-[38%]" : "w-[340px] flex-none",
           )}
         >
+          {versions.length > 1 && (
+            <div className="border-b border-line p-1.5">
+              <Input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t("versions.searchPlaceholder")}
+                aria-label={t("versions.search")}
+                className="py-1 text-[12.5px]"
+              />
+            </div>
+          )}
           <ul className="m-0 min-h-0 flex-1 list-none space-y-1 overflow-auto p-1.5">
             <li>
               <button
@@ -427,8 +443,12 @@ export function VersionsPage() {
               </li>
             ) : versions.length === 0 ? (
               <li className="px-3 py-2 text-[12.5px] text-muted">{t("versions.none")}</li>
+            ) : shown.length === 0 ? (
+              <li className="px-3 py-2 text-[12.5px] text-muted">
+                {t("versions.searchNone", { q: search.trim() })}
+              </li>
             ) : (
-              versions.map((version) => (
+              shown.map((version) => (
                 <VersionRow
                   key={version.id}
                   version={version}

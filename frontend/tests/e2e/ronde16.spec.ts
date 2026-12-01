@@ -194,3 +194,18 @@ test("systeeminfo kopiëren", async ({ page, context }) => {
   expect(text).toContain("PostgreSQL");
   expect(text).toContain("Browser ");
 });
+
+/** R16-9: in Versies zoeken op bericht. */
+test("versies zoeken op bericht", async ({ page, api }) => {
+  const slug = `r16ver-${Date.now().toString(36)}`;
+  const theme = await api.createTheme({ name: `E2E zoek ${slug.slice(-6)}`, slug, css: ".a{}\n" });
+  await api.publish(theme.id, "eerste opzet");
+  await api.putDraft(theme.id, ".b{}\n");
+  await api.publish(theme.id, "knoppen donkerder");
+  await page.goto(`/editor/${theme.id}/versions`);
+  await page.getByRole("searchbox", { name: "Versies zoeken" }).fill("knoppen");
+  await expect(page.locator('[data-version-ref="2"]')).toBeVisible();
+  await expect(page.locator('[data-version-ref="1"]')).toBeHidden();
+  await page.getByRole("searchbox", { name: "Versies zoeken" }).fill("bestaat niet");
+  await expect(page.getByText(/Geen versie met “bestaat niet”/)).toBeVisible();
+});

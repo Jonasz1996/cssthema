@@ -51,5 +51,8 @@
   "resetText": "The draft gets the CSS of v{n}. Unpublished changes in the draft will be lost; nothing is published.",
   "resetConfirm": "Replace draft",
   "draftReset": "Draft reset to v{n}.",
-  "changedMeanwhile": "The theme changed in the meantime. Reloaded; try again."
+  "changedMeanwhile": "The theme changed in the meantime. Reloaded; try again.",
+  "search": "Search versions",
+  "searchPlaceholder": "Search by message, v12 or name",
+  "searchNone": "No version matching “{q}” (among the loaded versions)."
 }
