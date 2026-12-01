@@ -7,6 +7,7 @@ import {
   parseCompareRef,
   refLabel,
   resolveComparison,
+  stepRef,
 } from "../compare";
 
 describe("version comparison (URL ⇄ state)", () => {
@@ -72,5 +73,23 @@ describe("version comparison (URL ⇄ state)", () => {
     ];
     expect(liveVersionOf(versions)?.version_number).toBe(1);
     expect(liveVersionOf([])).toBeNull();
+  });
+});
+
+describe("stepRef (R15-10)", () => {
+  const order = ["draft", 3, 2, 1] as const;
+  it("gaat met j naar beneden en met k naar boven", () => {
+    expect(stepRef(order, "draft", 1)).toBe(3);
+    expect(stepRef(order, 2, 1)).toBe(1);
+    expect(stepRef(order, 2, -1)).toBe(3);
+    expect(stepRef(order, 3, -1)).toBe("draft");
+  });
+  it("blijft aan de rand staan", () => {
+    expect(stepRef(order, 1, 1)).toBeNull();
+    expect(stepRef(order, "draft", -1)).toBeNull();
+  });
+  it("begint bovenaan of onderaan als de keuze niet in de lijst staat", () => {
+    expect(stepRef(order, 9, 1)).toBe("draft");
+    expect(stepRef(order, 9, -1)).toBe(1);
   });
 });
