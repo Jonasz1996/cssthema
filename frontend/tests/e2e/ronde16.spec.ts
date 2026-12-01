@@ -170,3 +170,14 @@ test("gebruikers: Authentik ontkoppelen voor een ander", async ({ page }) => {
     page.getByRole("button", { name: "Authentik ontkoppelen voor E2E Gekoppeld" }),
   ).toBeHidden();
 });
+
+/** R16-7: het logboek toont de details (`changes`) van een regel. */
+test("logboek: details van een regel", async ({ page, api }) => {
+  const slug = `r16log-${Date.now().toString(36)}`;
+  await api.createTheme({ name: `E2E log ${slug.slice(-6)}`, slug });
+  await page.goto("/settings?audit=theme.create");
+  const table = page.getByRole("table", { name: "Logboek" });
+  const details = table.locator("[data-audit-changes]").first();
+  await details.locator("summary").click();
+  await expect(details.locator("pre")).toContainText("{");
+});

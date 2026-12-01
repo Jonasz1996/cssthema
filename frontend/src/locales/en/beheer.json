@@ -104,5 +104,8 @@
   "auditQuick": "Quick filters",
   "auditQuickLogins": "Sign-ins",
   "auditQuickThemes": "Themes",
-  "auditQuickKeys": "API keys"
+  "auditQuickKeys": "API keys",
+  "auditDetails": "Details",
+  "auditDetailsShow_one": "{count} field",
+  "auditDetailsShow_other": "{count} fields"
 }
