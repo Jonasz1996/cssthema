@@ -63,3 +63,22 @@ test("slug kopiëren vanuit de themakaart", async ({ page, api, context }) => {
   await expect(page.getByText(`Slug gekopieerd: ${slug}`)).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(slug);
 });
+
+/** R15-7: Ctrl+K "Palet-tokens kopiëren (:root)" zet de tokens op het klembord. */
+test("palet-tokens kopiëren vanuit de editor", async ({ page, api, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const slug = uniqueSlug("r15pal");
+  const theme = await api.createTheme({
+    name: `E2E palet ${slug.slice(-6)}`,
+    slug,
+    css: "body { color: var(--ct-fg); }\n",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+  await page.locator(".monaco-editor .view-lines").click();
+  await command(page, "palet-tokens kopi");
+  await expect(page.getByText(/gekopieerd als :root/)).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^:root \{\n {2}--ct-bg: /);
+  expect(copied).toContain("--ct-accent:");
+});

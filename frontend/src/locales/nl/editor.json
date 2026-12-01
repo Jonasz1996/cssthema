@@ -450,5 +450,8 @@
   "copyCssFailed": "Kopiëren lukte niet; gebruik Ctrl+A en Ctrl+C in de editor.",
   "liveVersion": "live v{n}, {ago}",
   "liveVersionNone": "nog niet live",
-  "liveVersionTitle": "Klik voor Versies."
+  "liveVersionTitle": "Klik voor Versies.",
+  "copyPaletteCss": "Palet-tokens kopiëren (:root)",
+  "copyPaletteCssDone": "Tokens van {name} gekopieerd als :root.",
+  "copyPaletteCssDefault": "Standaardtokens gekopieerd als :root (geen palet gekoppeld)."
 }

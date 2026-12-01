@@ -450,5 +450,8 @@
   "copyCssFailed": "Copy failed; use Ctrl+A and Ctrl+C in the editor.",
   "liveVersion": "live v{n}, {ago}",
   "liveVersionNone": "not live yet",
-  "liveVersionTitle": "Click for Versions."
+  "liveVersionTitle": "Click for Versions.",
+  "copyPaletteCss": "Copy palette tokens (:root)",
+  "copyPaletteCssDone": "Tokens of {name} copied as :root.",
+  "copyPaletteCssDefault": "Default tokens copied as :root (no palette linked)."
 }

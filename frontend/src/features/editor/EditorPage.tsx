@@ -20,6 +20,7 @@ import { t as translate, useI18n } from "@/lib/i18n";
 import { useDocumentTitle } from "@/lib/use-document-title";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/features/themes/lib/clipboard";
+import { DEFAULT_TOKENS, paletteCss as paletteRootCss } from "@/features/palettes/lib/tokens";
 import { linkTag } from "@/features/themes/lib/link-tag";
 import { errorText } from "@/features/themes/lib/errors";
 import type { SaveState, SessionSnapshot } from "./autosave/draft-session";
@@ -464,6 +465,24 @@ export function EditorPage() {
             void copyText(rule.selector).then((ok) =>
               ok
                 ? toast.ok(t("editor.copySelectorDone", { selector: rule.selector }))
+                : toast.err(t("editor.copyCssFailed")),
+            );
+          },
+        },
+        {
+          id: "copy-palette-css",
+          label: t("editor.copyPaletteCss"),
+          keywords: "palet tokens root variabelen kopiëren klembord ct",
+          run: () => {
+            // R15-7: de tokens van het gekoppelde palet (of de standaard) als `:root { … }`.
+            const css = paletteRootCss(palette?.tokens ?? DEFAULT_TOKENS);
+            void copyText(css).then((ok) =>
+              ok
+                ? toast.ok(
+                    palette
+                      ? t("editor.copyPaletteCssDone", { name: palette.name })
+                      : t("editor.copyPaletteCssDefault"),
+                  )
                 : toast.err(t("editor.copyCssFailed")),
             );
           },

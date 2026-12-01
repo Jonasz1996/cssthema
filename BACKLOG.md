@@ -74,7 +74,7 @@ het SSO-principe zichtbaar maakt voor de beheerder, dan kleine gemakken.
 | R15-4 | Editor: Ctrl+K "Naar selector…" kiest een stijlregel uit de lijst en springt erheen. | editor | ✅ | #272 |
 | R15-5 | Editor-statusbalk: "live vN, … geleden" met link naar Versies. | editor | ✅ | #273 |
 | R15-6 | Themakaart ⋯: slug kopiëren. | UX | ✅ | #274 |
-| R15-7 | Paletten: tokens kopiëren als `:root { --ct-…: …; }`. | UX | ⏳ | |
+| R15-7 | Editor: Ctrl+K "Palet-tokens kopiëren (:root)" voor het gekoppelde palet (op Paletten bestond dit al). | editor | ✅ | #275 |
 | R15-8 | Services: sorteren op laatste snapshot (nieuwste of oudste eerst). | UX | ⏳ | |
 | R15-9 | Logboek: snelfilter "Aanmeldingen" (alle `account.*`-acties). | UX | ⏳ | |
 | R15-10 | Versies: `j`/`k` voor de volgende/vorige versie in de lijst. | UX | ⏳ | |
