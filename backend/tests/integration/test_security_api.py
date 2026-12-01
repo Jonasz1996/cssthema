@@ -150,6 +150,7 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert info["postgres_version"]
     assert info["database_bytes"] > 0
     assert info["migration"]
+    assert info["sso_enabled"] is False and info["sso_reachable"] is None  # R15-3
     assert info["redis_version"]
     assert info["themes"] >= 0
     assert {disk["name"] for disk in info["disks"]} == {"css-files", "storage"}

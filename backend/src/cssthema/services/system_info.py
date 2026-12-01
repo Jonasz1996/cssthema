@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +19,7 @@ from cssthema import __version__
 from cssthema.config import Settings
 from cssthema.db.models import Theme, ThemeVersion
 from cssthema.logging import get_logger
+from cssthema.services import oidc_login
 
 log = get_logger(__name__)
 
@@ -53,6 +55,12 @@ class SystemInfo(BaseModel):
         default=None,
         description="Laatste geslaagde proefterugzetting (cssthema-backup controleren).",
     )
+    sso_enabled: bool = Field(default=False, description="Authentik staat aan als aanmeldweg.")
+    sso_reachable: bool | None = Field(
+        default=None, description="Authentik-discovery bereikbaar (null als Authentik uit staat)."
+    )
+    sso_ms: int | None = Field(default=None, description="Duur van die controle in ms.")
+    sso_error: str | None = None
 
 
 def disk_info(name: str, path: Path) -> DiskInfo:
@@ -104,8 +112,17 @@ async def _redis(redis: Any) -> dict[str, Any]:
     }
 
 
-async def collect(session: AsyncSession, redis: Any, settings: Settings) -> SystemInfo:
+async def collect(
+    session: AsyncSession,
+    redis: Any,
+    settings: Settings,
+    sso_transport: httpx.AsyncBaseTransport | None = None,
+) -> SystemInfo:
     values: dict[str, Any] = {}
+    if settings.sso_enabled:
+        async with oidc_login.client(sso_transport) as http:
+            found = await oidc_login.probe(settings, http)
+        values.update(sso_reachable=found.reachable, sso_ms=found.ms, sso_error=found.error)
     try:
         values.update(await _database(session))
     except Exception as exc:
@@ -123,6 +140,7 @@ async def collect(session: AsyncSession, redis: Any, settings: Settings) -> Syst
         environment=settings.environment,
         python=platform.python_version(),
         auth_mode=settings.auth_mode,
+        sso_enabled=settings.sso_enabled,
         disks=disks,
         backup_expected=settings.state_dir.is_dir(),
         backup_at=read_marker(settings.state_dir / "laatste-backup"),

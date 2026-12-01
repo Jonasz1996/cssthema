@@ -607,6 +607,19 @@ function SystemSection() {
                 versions: text(data.versions),
               })}
             </dd>
+            {data.sso_enabled && (
+              <>
+                <dt className="text-muted">{t("beheer.systemSso")}</dt>
+                <dd
+                  className={cn("m-0", data.sso_reachable ? "text-ok" : "text-err")}
+                  data-testid="system-sso"
+                >
+                  {data.sso_reachable
+                    ? t("beheer.systemSsoOk", { ms: text(data.sso_ms) })
+                    : t("beheer.systemSsoDown", { error: text(data.sso_error) })}
+                </dd>
+              </>
+            )}
             {data.backup_expected && (
               <>
                 <dt className="text-muted">{t("beheer.systemBackup")}</dt>

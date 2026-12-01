@@ -616,3 +616,16 @@ async def test_failed_sso_attempts_never_create_or_change_accounts(
         assert await session.scalar(select(func.count()).select_from(User)) == before
         local = await accounts.find_local(session, email)
         assert local is not None and local.sso_subject is None and local.role == UserRole.ADMIN
+
+
+async def test_system_page_says_whether_authentik_is_reachable(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    """R15-3: Instellingen › Systeem controleert Authentik vers (zonder cache)."""
+    await _login(client, authentik, ["cssthema-admins"])
+    up = (await client.get("/api/v1/system")).json()
+    assert up["sso_enabled"] is True and up["sso_reachable"] is True
+    assert isinstance(up["sso_ms"], int) and up["sso_error"] is None
+    authentik.down = True
+    down = (await client.get("/api/v1/system")).json()
+    assert down["sso_reachable"] is False and "plat" in down["sso_error"]

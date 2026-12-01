@@ -36,7 +36,19 @@ test("lege regels opruimen, fallback en CSS kopiëren", async ({ page, api, cont
 });
 
 /** R13-4, R13-6 en R13-8 (R13-3 zit in de unit-test van ThemesPage). */
-test("hosts sorteren, laatst geopend wissen en gebruikers", async ({ page, api }) => {
+test("hosts sorteren, laatst geopend wissen en gebruikers", async ({ page, api, request }) => {
+  // Eén eigen host, zodat de tabel (en dus de sorteerknop) er ook op een lege database is.
+  const host = await request.post("/api/v1/hosts", {
+    data: {
+      hostname: `e2e-sort-${Date.now().toString(36)}.example.be`,
+      styles: [],
+      scripts: [],
+      enabled: true,
+      note: null,
+    },
+  });
+  expect(host.status()).toBe(201);
+  const hostId = ((await host.json()) as { id: string }).id;
   const slug = uniqueSlug("tag13");
   const theme = await api.createTheme({ name: `E2E tag ${slug.slice(-6)}`, slug, css: "a{}" });
   await page.goto(`/editor/${theme.id}`);
@@ -51,6 +63,8 @@ test("hosts sorteren, laatst geopend wissen en gebruikers", async ({ page, api }
   const header = page.getByRole("columnheader", { name: "Thema's" });
   await header.getByRole("button").click();
   await expect(header).toHaveAttribute("aria-sort", "ascending");
+
+  await request.delete(`/api/v1/hosts/${hostId}`);
 
   await page.goto("/users");
   await expect(page.getByRole("table", { name: "Gebruikers" }).locator("time").first()).toHaveText(
