@@ -58,6 +58,7 @@ import {
   toInput,
   withColorVariant,
   withLightMode,
+  isBareHost,
 } from "./lib/hosts";
 
 /**
@@ -121,11 +122,11 @@ export function HostsPage() {
     (health.data?.hosts ?? []).map((item) => [item.hostname, item]),
   );
   const problems = list.filter((host) => hasProblem(healthByHost.get(host.hostname))).length;
-  const bare = list.filter((host) => (host.styles ?? []).length === 0).length;
+  const bare = list.filter(isBareHost).length;
   const visible = filterHosts(list, query, defaultLabel).filter(
     (host) =>
       (!onlyProblems || hasProblem(healthByHost.get(host.hostname))) &&
-      (!onlyBare || (host.styles ?? []).length === 0),
+      (!onlyBare || isBareHost(host)),
   );
   const copyableNames = visible.filter((host) => !isDefaultHost(host.hostname));
   const hasDefault = list.some((host) => isDefaultHost(host.hostname));

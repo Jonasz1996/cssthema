@@ -326,5 +326,6 @@
   "hostCopied": "{host} copied",
   "onlyBare": "Without theme ({count})",
   "onlyBareHint": "Hosts without styles: cssthema gives them nothing.",
-  "noBare": "Every host has at least one theme."
+  "noBare": "Every host has at least one theme.",
+  "kpiBare": "Hosts without a theme"
 }

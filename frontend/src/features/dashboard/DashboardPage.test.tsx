@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
 import {
   makeDashboard,
+  makeHost,
   makeHostCheck,
   makeHostHealth,
   makeHostHealthOverview,
@@ -171,7 +172,20 @@ describe("DashboardPage", () => {
 
   it("toont '—' zolang de cijfers er niet zijn", () => {
     renderPage(<DashboardPage />);
-    expect(screen.getAllByText("—")).toHaveLength(5);
+    expect(screen.getAllByText("—")).toHaveLength(6);
+  });
+
+  it("toont hoeveel hosts geen thema hebben, met een link naar het filter (R16-2)", async () => {
+    const server = createServer().on("GET", "/api/v1/hosts", () =>
+      json([
+        makeHost({ hostname: "*", styles: ["algemeen"] }),
+        makeHost({ hostname: "a.example", styles: [] }),
+        makeHost({ hostname: "b.example", styles: ["proxmox"] }),
+      ]),
+    );
+    renderPage(<DashboardPage />, { server });
+    await waitFor(() => expect(kpi("Hosts zonder thema").getByText("1")).toBeInTheDocument());
+    expect(kpi("Hosts zonder thema").getByRole("link")).toHaveAttribute("href", "/hosts?zonder=1");
   });
 
   it("toont hoeveel hosts een fout hebben, met een link naar Hosts", async () => {

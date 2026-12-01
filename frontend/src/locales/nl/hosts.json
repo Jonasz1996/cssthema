@@ -326,5 +326,6 @@
   "hostCopied": "{host} gekopieerd",
   "onlyBare": "Zonder thema ({count})",
   "onlyBareHint": "Hosts zonder stijlen: die krijgen niets van cssthema.",
-  "noBare": "Elke host heeft minstens één thema."
+  "noBare": "Elke host heeft minstens één thema.",
+  "kpiBare": "Hosts zonder thema"
 }

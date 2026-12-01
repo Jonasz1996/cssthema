@@ -136,6 +136,11 @@ export function missingParts(health: HostHealth): string[] {
   return [...health.missing_styles, ...health.missing_scripts.map((name) => `${name}.js`)];
 }
 
+/** Een host zonder eigen thema (filter `/hosts?zonder=1`, dashboardtegel R16-2). */
+export function isBareHost(host: { styles?: readonly string[] | null }): boolean {
+  return (host.styles ?? []).length === 0;
+}
+
 /** Hosts die de regel laadden maar geen eigen koppeling hebben (zonder `*`). */
 export function unboundHosts(hosts: readonly HostHealth[] | undefined): HostHealth[] {
   return (hosts ?? []).filter((host) => !host.bound && !isDefaultHost(host.hostname));
