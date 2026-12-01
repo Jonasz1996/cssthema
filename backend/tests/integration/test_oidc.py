@@ -30,8 +30,11 @@ class FakeAuthentik:
         self.token_requests: list[dict[str, list[str]]] = []
         self.verifier_ok = True
         self.end_session = True
+        self.down = False
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
+        if self.down:
+            raise httpx.ConnectError("Authentik ligt plat", request=request)
         path = request.url.path
         if path.endswith("/.well-known/openid-configuration"):
             return httpx.Response(
@@ -519,3 +522,92 @@ async def test_local_mode_without_oidc_values_stays_local(api: Any) -> None:
     """De gewone testapp heeft geen OIDC-waarden: Authentik blijft uit."""
     start = await api.client.get("/api/v1/auth/oidc/start")
     assert start.status_code == 303 and start.headers["location"] == "/?oidc_fout=uit"
+
+
+# --- S7: het principe, met een onbereikbare provider -----------------------------------------
+
+
+async def test_everything_local_keeps_working_while_authentik_is_down(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    """Authentik plat (discovery faalt): alleen `/auth/oidc/*` merkt dat. Lokaal aanmelden,
+    API-keys, het dashboard en afmelden blijven werken."""
+    # Van vóór de storing: een key van een lokale admin en een aangemelde Authentik-gebruiker.
+    email, secret = await _ready_local(engine, mfa=True)
+    await _local_login(client, engine, email, secret)
+    created = await client.post(
+        "/api/v1/api-keys", json={"name": "s7-monitoring", "scopes": ["themes:read"]}
+    )
+    assert created.status_code == 201, created.text
+    bearer = {"Authorization": f"Bearer {created.json()['secret']}"}
+    await client.post("/api/v1/auth/logout")
+    await _login(client, authentik, ["cssthema-viewers"])
+    oidc_login._cache.clear()
+    authentik.down = True
+
+    # Afmelden van de Authentik-gebruiker wacht niet op Authentik.
+    out = await client.post("/api/v1/auth/logout")
+    assert out.status_code == 200 and out.json()["redirect_to"] is None
+
+    start = await client.get("/api/v1/auth/oidc/start")
+    assert start.headers["location"] == "/?oidc_fout=provider_onbereikbaar"
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert me["user"] is None and me["sso_available"] is True
+
+    await _local_login(client, engine, email, secret)
+    assert (await client.get("/api/v1/themes")).status_code == 200
+    link = await client.post(
+        "/api/v1/auth/sso/link",
+        json={"password": PASSWORD, "code": await _fresh_code(engine, email, secret)},
+    )
+    assert link.status_code == 502 and link.json()["code"] == "provider_unreachable"
+    assert (await client.get("/api/v1/auth/me")).json()["sso_linked"] is False
+
+    client.cookies.clear()
+    with_key = await client.get("/api/v1/themes", headers=bearer)
+    assert with_key.status_code == 200
+
+
+async def test_failed_sso_attempts_never_create_or_change_accounts(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    """Geen rol, verkeerde code, bestaand e-mailadres of een provider die wegvalt halverwege:
+    er komt nooit een account bij en een bestaand account verandert niet."""
+    email, _ = await _ready_local(engine, mfa=False)
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        before = await session.scalar(select(func.count()).select_from(User))
+
+    async def attempt(claims: dict[str, Any], code: str = "goede-code") -> str:
+        authentik.claims = claims
+        start = await client.get("/api/v1/auth/oidc/start")
+        state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+        done = await client.get("/api/v1/auth/oidc/callback", params={"code": code, "state": state})
+        return str(done.headers["location"])
+
+    sub = uuid.uuid4().hex
+    assert await attempt({"sub": sub, "email": email.upper(), "groups": ["cssthema-admins"]}) == (
+        "/?oidc_fout=account_bestaat"
+    )
+    assert await attempt({"sub": sub, "email": "nieuw@example.be", "groups": []}) == (
+        "/?oidc_fout=geen_rol"
+    )
+    assert (
+        await attempt(
+            {"sub": sub, "email": "nieuw@example.be", "groups": ["cssthema-admins"]}, code="fout"
+        )
+        == "/?oidc_fout=token_geweigerd"
+    )
+
+    authentik.claims = {"sub": sub, "email": "nieuw@example.be", "groups": ["cssthema-admins"]}
+    start = await client.get("/api/v1/auth/oidc/start")
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    authentik.down = True  # valt weg tussen vertrek en terugkeer
+    done = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+    assert done.headers["location"] == "/?oidc_fout=provider_onbereikbaar"
+
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        assert await session.scalar(select(func.count()).select_from(User)) == before
+        local = await accounts.find_local(session, email)
+        assert local is not None and local.sso_subject is None and local.role == UserRole.ADMIN
