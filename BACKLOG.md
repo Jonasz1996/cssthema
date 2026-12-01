@@ -91,7 +91,7 @@ nog geen thema hebben, en wat breekt na een app-update.
 | R17-6 | Versies: het verschil downloaden als `.diff`. | UX | ✅ | #301 |
 | R17-7 | Services: de kaart linkt naar die host op Hosts. | UX | ✅ | #302 |
 | R17-8 | API-keys: vervaldatum met snelkeuze 30, 90 of 365 dagen. | beheer | ✅ | #303 |
-| R17-9 | Gebruikers: filter "Zonder MFA" (`/users?mfa=nee`). | beheer | ✅ | #PRNR |
+| R17-9 | Gebruikers: filter "Zonder MFA" (`/users?mfa=nee`). | beheer | ✅ | #305 |
 | R17-10 | Hosts: de thema's in de lijst linken naar hun editor. | UX | ⏳ | |
 | R17-11 | e2e ronde 17. | tests | ⏳ | |
 | R17-12 | `docs/functies.md` en CHANGELOG bij met ronde 17. | docs | ⏳ | |
