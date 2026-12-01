@@ -282,6 +282,9 @@ export function EditorPage() {
       const action = editorShortcut(event);
       if (!action) return;
       event.preventDefault();
+      // Niet doorgeven aan Monaco: die ziet Ctrl+K anders als begin van een akkoord (Ctrl+K …)
+      // en slikt de volgende toets in de editor in, bv. het eerste cijfer bij "Ga naar regel".
+      event.stopPropagation();
       runShortcut(action);
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });
@@ -391,7 +394,9 @@ export function EditorPage() {
           label: t("editor.goToLine"),
           hint: "Ctrl+G",
           keywords: "regel lijn line nummer",
-          run: () => editorHandle.current?.goToLine(),
+          // Pas na het sluiten van het palet: dat geeft de focus terug aan Monaco en zou het
+          // "Ga naar regel"-venster meteen weer sluiten.
+          run: () => window.setTimeout(() => editorHandle.current?.goToLine(), 50),
         },
         {
           id: "quick-open",
