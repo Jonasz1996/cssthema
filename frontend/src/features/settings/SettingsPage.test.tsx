@@ -127,7 +127,7 @@ describe("SettingsPage (Beheer)", () => {
     );
   });
 
-  it("downloadt de audit-log als CSV met filters (R3-10)", async () => {
+  it("downloadt de audit-log als CSV met de filters van de lijst (R3-10, R10-7)", async () => {
     const urls = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
     URL.createObjectURL = vi.fn(() => "blob:x");
     URL.revokeObjectURL = vi.fn();
@@ -146,7 +146,7 @@ describe("SettingsPage (Beheer)", () => {
           }),
       );
     renderPage(<SettingsPage />, { server, path: "/settings" });
-    fireEvent.change(await screen.findByLabelText("Actie begint met"), {
+    fireEvent.change(await screen.findByLabelText("Audit log filteren op actie"), {
       target: { value: "theme." },
     });
     fireEvent.change(screen.getByLabelText("Vanaf"), { target: { value: "2026-11-01" } });
@@ -156,6 +156,12 @@ describe("SettingsPage (Beheer)", () => {
     expect(call?.url.searchParams.get("action")).toBe("theme.");
     expect(call?.url.searchParams.get("since")).toBe("2026-11-01");
     expect(call?.url.searchParams.has("until")).toBe(false);
+    // dezelfde periode geldt voor de lijst
+    expect(
+      server
+        .callsTo("GET", "/api/v1/audit")
+        .some((c) => c.url.searchParams.get("since") === "2026-11-01"),
+    ).toBe(true);
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
     URL.createObjectURL = urls.create;
     URL.revokeObjectURL = urls.revoke;

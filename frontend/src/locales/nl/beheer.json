@@ -31,8 +31,6 @@
   "viaKey": "via API-key",
   "more": "Meer laden",
   "noAudit": "Nog niets gelogd.",
-  "exportAction": "Actie begint met",
-  "exportActionHint": "Bv. theme. of account.login; leeg = alles.",
   "exportSince": "Vanaf",
   "exportUntil": "Tot en met",
   "exportCsv": "CSV downloaden",
@@ -72,5 +70,6 @@
   "renameLabel": "Nieuwe naam voor {name}",
   "renameSave": "Bewaren",
   "renameCancel": "Annuleren",
-  "renamed": "Key heet nu {name}."
+  "renamed": "Key heet nu {name}.",
+  "exportCsvHint": "De audit-log met de filters hierboven (actie, periode, wie) als CSV, oudste eerst."
 }

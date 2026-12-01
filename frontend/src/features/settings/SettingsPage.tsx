@@ -441,20 +441,21 @@ function SystemSection() {
   );
 }
 
-function AuditExport({ actor }: { actor: string }) {
+/** De audit-log als CSV met dezelfde filters als de lijst (R3-10, R10-7). */
+function AuditExport(filter: { action: string; actor: string; since: string; until: string }) {
   const { t } = useI18n();
-  const [action, setAction] = useState("");
-  const [since, setSince] = useState("");
-  const [until, setUntil] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <form
-      className="mb-3 flex flex-wrap items-end gap-2.5"
-      onSubmit={async (event) => {
-        event.preventDefault();
+    <Button
+      variant="alt"
+      size="sm"
+      disabled={busy}
+      aria-busy={busy || undefined}
+      title={t("beheer.exportCsvHint")}
+      onClick={async () => {
         setBusy(true);
         try {
-          await downloadAuditCsv({ action, since, until, actor });
+          await downloadAuditCsv(filter);
         } catch (error) {
           toast.err(errorText(error));
         } finally {
@@ -462,19 +463,8 @@ function AuditExport({ actor }: { actor: string }) {
         }
       }}
     >
-      <Field label={t("beheer.exportAction")} hint={t("beheer.exportActionHint")}>
-        <Input value={action} maxLength={80} onChange={(e) => setAction(e.target.value)} />
-      </Field>
-      <Field label={t("beheer.exportSince")}>
-        <Input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
-      </Field>
-      <Field label={t("beheer.exportUntil")}>
-        <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
-      </Field>
-      <Button type="submit" variant="alt" size="sm" disabled={busy} aria-busy={busy || undefined}>
-        ⬇ {t("beheer.exportCsv")}
-      </Button>
-    </form>
+      ⬇ {t("beheer.exportCsv")}
+    </Button>
   );
 }
 
@@ -485,6 +475,9 @@ function AuditSection() {
   const filter = params.get("audit") ?? "";
   // R9-7: klik op een naam toont alleen wat die gebruiker of key deed (`?audit_wie=<id>`).
   const actor = params.get("audit_wie") ?? "";
+  // R10-7: periode, ook in de adresbalk; geldt voor de lijst en de CSV.
+  const since = params.get("audit_van") ?? "";
+  const until = params.get("audit_tot") ?? "";
   const setParam = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -496,7 +489,7 @@ function AuditSection() {
       { replace: true },
     );
   const [filterText, setFilter] = useUrlText(filter, (value) => setParam("audit", value));
-  const audit = useAudit(50, filter, actor);
+  const audit = useAudit(50, filter, actor, { since, until });
   const rows = audit.data?.pages.flatMap((page) => page.items) ?? [];
   const columns: TableColumn<AuditEntry>[] = [
     { key: "at", header: t("beheer.at"), cell: (entry) => when(entry.at) },
@@ -533,11 +526,11 @@ function AuditSection() {
     <Category
       title={t("beheer.audit")}
       meta={t("beheer.auditHint")}
-      defaultOpen={params.has("audit") || params.has("audit_wie")}
+      defaultOpen={["audit", "audit_wie", "audit_van", "audit_tot"].some((k) => params.has(k))}
     >
       <div className="px-3.5 pb-3">
         {!forbidden && (
-          <div role="search" className="mb-2.5">
+          <div role="search" className="mb-2.5 flex flex-wrap items-end gap-2.5">
             <Input
               type="search"
               value={filterText}
@@ -547,6 +540,21 @@ function AuditSection() {
               aria-label={t("beheer.auditFilter")}
               className="max-w-[360px]"
             />
+            <Field label={t("beheer.exportSince")} className="m-0">
+              <Input
+                type="date"
+                value={since}
+                onChange={(event) => setParam("audit_van", event.target.value)}
+              />
+            </Field>
+            <Field label={t("beheer.exportUntil")} className="m-0">
+              <Input
+                type="date"
+                value={until}
+                onChange={(event) => setParam("audit_tot", event.target.value)}
+              />
+            </Field>
+            <AuditExport action={filter} actor={actor} since={since} until={until} />
             {actor && (
               <Button
                 variant="mini"
@@ -573,7 +581,6 @@ function AuditSection() {
           <Callout tone="err">{errorText(audit.error)}</Callout>
         ) : (
           <>
-            <AuditExport actor={actor} />
             <Table
               columns={columns}
               rows={rows}

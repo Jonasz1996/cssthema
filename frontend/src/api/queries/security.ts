@@ -119,10 +119,17 @@ export function useRevokeApiKey() {
  * Audit log, nieuwste eerst; `action` filtert op het begin van de actie (bv. `theme.`), `actor`
  * op het id van een gebruiker of API-key (R9-7).
  */
-export function useAudit(pageSize = 50, action = "", actor = "") {
+export function useAudit(
+  pageSize = 50,
+  action = "",
+  actor = "",
+  period: { since?: string; until?: string } = {},
+) {
   const prefix = action.trim();
+  const since = period.since || undefined;
+  const until = period.until || undefined;
   return useInfiniteQuery({
-    queryKey: [...securityKeys.audit, pageSize, prefix, actor],
+    queryKey: [...securityKeys.audit, pageSize, prefix, actor, since, until],
     // Bij een andere filter de vorige lijst tonen tot de nieuwe er is (geen flits naar "laden").
     placeholderData: keepPreviousData,
     initialPageParam: null as number | null,
@@ -136,6 +143,8 @@ export function useAudit(pageSize = 50, action = "", actor = "") {
                 before_id: pageParam ?? undefined,
                 action: prefix || undefined,
                 actor: actor || undefined,
+                since,
+                until,
               },
             },
             signal,

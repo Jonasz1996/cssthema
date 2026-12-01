@@ -204,3 +204,16 @@ async def test_rename_key_keeps_the_secret_and_is_audited(api: Api) -> None:
         f"/api/v1/api-keys/{key['id']}", json={"name": "y"}, headers=_bearer(key)
     )
     assert with_key.status_code in (401, 403)
+
+
+async def test_audit_list_filters_on_period(api: Api) -> None:
+    """R10-7: de lijst kent ook vanaf/tot, zoals de CSV."""
+    today = datetime.now(UTC).date()
+    tomorrow = (today + timedelta(days=1)).isoformat()
+    await _new_key(api, ["themes:read"])
+    now = (await api.client.get("/api/v1/audit", params={"since": today.isoformat()})).json()
+    assert now["items"]
+    later = (await api.client.get("/api/v1/audit", params={"since": tomorrow})).json()
+    assert later["items"] == []
+    before = (await api.client.get("/api/v1/audit", params={"until": "2000-01-01"})).json()
+    assert before["items"] == []

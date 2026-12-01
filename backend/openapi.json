@@ -5510,6 +5510,44 @@
             }
           },
           {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Vanaf deze dag (UTC), inclusief",
+              "title": "Since"
+            },
+            "description": "Vanaf deze dag (UTC), inclusief"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tot en met deze dag (UTC)",
+              "title": "Until"
+            },
+            "description": "Tot en met deze dag (UTC)"
+          },
+          {
             "name": "actor",
             "in": "query",
             "required": false,
