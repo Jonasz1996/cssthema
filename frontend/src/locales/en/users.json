@@ -6,6 +6,7 @@
   "source": "Source",
   "source_oidc": "Authentik",
   "source_lokaal": "Local",
+  "source_lokaalSso": "Local + Authentik",
   "source_systeem": "System",
   "noMfa": "MFA not set up yet",
   "role": "Role",

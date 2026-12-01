@@ -323,6 +323,9 @@ async def test_link_local_account_explicitly_with_password_and_mfa(
     done = await _link(client, engine, email, secret, sub)
     assert done.status_code == 303 and done.headers["location"] == "/settings?sso=gekoppeld"
     assert (await client.get("/api/v1/auth/me")).json()["sso_linked"] is True
+    users = (await client.get("/api/v1/users")).json()
+    mine = next(u for u in users if u["is_me"])
+    assert mine["source"] == "lokaal" and mine["sso_linked"] is True  # R15-1
 
     await client.post("/api/v1/auth/logout")
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:

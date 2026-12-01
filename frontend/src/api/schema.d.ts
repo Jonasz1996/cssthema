@@ -4297,6 +4297,12 @@ export interface components {
              * @description Lokaal account: MFA ingesteld. Anders null.
              */
             mfa: boolean | null;
+            /**
+             * Sso Linked
+             * @description Lokaal account dat ook via Authentik binnenkomt (gekoppeld, R15-1).
+             * @default false
+             */
+            sso_linked: boolean;
             /** Last Login At */
             last_login_at: string | null;
             /** Is Me */

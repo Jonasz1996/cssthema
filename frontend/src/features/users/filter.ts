@@ -43,6 +43,7 @@ export function usersToCsv(users: readonly UserRow[]): string {
     "rol_uit_groepen",
     "actief",
     "mfa",
+    "authentik_gekoppeld",
     "laatst_aangemeld",
   ];
   const yesNo = (value: boolean | null) => (value === null ? "" : value ? "ja" : "nee");
@@ -54,6 +55,7 @@ export function usersToCsv(users: readonly UserRow[]): string {
     yesNo(user.follows_groups),
     yesNo(user.is_active),
     yesNo(user.mfa),
+    user.source === "lokaal" ? yesNo(Boolean(user.sso_linked)) : "",
     user.last_login_at ?? "",
   ]);
   return toCsv(header, rows);

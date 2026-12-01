@@ -95,7 +95,9 @@ export function UsersPage() {
       header: t("users.source"),
       cell: (user) => (
         <>
-          {t(`users.source_${user.source}`)}
+          {user.source === "lokaal" && user.sso_linked
+            ? t("users.source_lokaalSso")
+            : t(`users.source_${user.source}`)}
           {user.mfa === false && (
             <Tag tone="warn" className="ml-1.5">
               {t("users.noMfa")}

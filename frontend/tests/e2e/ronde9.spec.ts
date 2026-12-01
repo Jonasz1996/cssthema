@@ -46,7 +46,9 @@ test("thema's en gebruikers als CSV", async ({ page, api }) => {
     ]).then(([download]) => download),
   );
   expect(users.name).toMatch(/^cssthema-gebruikers-/);
-  expect(users.lines[0]).toBe("naam;email;rol;bron;rol_uit_groepen;actief;mfa;laatst_aangemeld");
+  expect(users.lines[0]).toBe(
+    "naam;email;rol;bron;rol_uit_groepen;actief;mfa;authentik_gekoppeld;laatst_aangemeld",
+  );
   expect(users.lines.length).toBeGreaterThanOrEqual(2);
 });
 

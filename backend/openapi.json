@@ -12530,6 +12530,12 @@
             "title": "Mfa",
             "description": "Lokaal account: MFA ingesteld. Anders null."
           },
+          "sso_linked": {
+            "type": "boolean",
+            "title": "Sso Linked",
+            "description": "Lokaal account dat ook via Authentik binnenkomt (gekoppeld, R15-1).",
+            "default": false
+          },
           "last_login_at": {
             "anyOf": [
               {

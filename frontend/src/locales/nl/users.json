@@ -6,6 +6,7 @@
   "source": "Bron",
   "source_oidc": "Authentik",
   "source_lokaal": "Lokaal",
+  "source_lokaalSso": "Lokaal + Authentik",
   "source_systeem": "Systeem",
   "noMfa": "MFA nog niet ingesteld",
   "role": "Rol",
