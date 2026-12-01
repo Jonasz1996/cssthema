@@ -1,5 +1,6 @@
 import { makeZip } from "../../src/features/import/testing";
-import { expect, test } from "./support/fixtures";
+import { waitForEditor } from "./support/editor";
+import { expect, test, uniqueSlug } from "./support/fixtures";
 
 /** Een dienst aanleveren zoals de ClusterForge-agent het doet; geeft het id. */
 async function pushService(
@@ -74,4 +75,18 @@ test("themakaart toont de app", async ({ page, request, api }) => {
   } finally {
     await request.delete(`/api/v1/services/${serviceId}`);
   }
+});
+
+/** R17-4: te laag contrast tussen color en achtergrond in één regel staat bij de lint. */
+test("editor: waarschuwing bij te laag contrast", async ({ page, api }) => {
+  const slug = uniqueSlug("r17con");
+  const theme = await api.createTheme({
+    name: `E2E contrast ${slug.slice(-6)}`,
+    slug,
+    css: ".grijs {\n  color: #777;\n  background-color: #666;\n}\n",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+  await page.getByRole("button", { name: "1 waarschuwing" }).click();
+  await expect(page.getByText(/Te laag contrast \(1,\d:1.*in \.grijs/)).toBeVisible();
 });
