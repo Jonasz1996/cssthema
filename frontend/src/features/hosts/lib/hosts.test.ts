@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeHost, makeHostCheck, makeHostHealth } from "@/api/testing/fixtures";
 import {
+  hostnamesText,
   filterHosts,
   hostsToCsv,
   BULK_CHOICES,
@@ -261,5 +262,18 @@ describe("filterHosts op thema en script (R8-7)", () => {
     expect(filterHosts(hosts, "NETWERK", "Standaard").map((h) => h.hostname)).toEqual([
       "proxmox.example",
     ]);
+  });
+});
+
+describe("hostnamesText (R14-6)", () => {
+  it("één hostnaam per regel, zonder de standaardhost", () => {
+    expect(
+      hostnamesText([
+        { hostname: "grafana.example" },
+        { hostname: "*" },
+        { hostname: "pve.example" },
+      ]),
+    ).toBe("grafana.example\npve.example");
+    expect(hostnamesText([])).toBe("");
   });
 });

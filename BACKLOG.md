@@ -43,7 +43,7 @@ Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lop
 | R14-3 | Editor: Ctrl+K "Kopieer selector" kopieert de selector van de regel onder de cursor. | editor | ✅ | #254 |
 | R14-4 | Dashboard: melding als drafts al 7 dagen of langer niet gepubliceerd zijn, met link naar die drafts. | UX | ✅ | #255 |
 | R14-5 | Versies: "Kopieer CSS" naast Download bij een versie. | UX | ✅ | #256 |
-| R14-6 | Hosts: "Kopieer hostnamen" kopieert alle hostnamen in de (gefilterde) lijst, één per regel. | UX | ⏳ | |
+| R14-6 | Hosts: "Kopieer hostnamen" kopieert alle hostnamen in de (gefilterde) lijst, één per regel. | UX | ✅ | #257 |
 | R14-7 | Editor: klik op de !important-teller in de statusbalk springt naar het volgende `!important`. | editor | ⏳ | |
 | R14-8 | Services: knop om het adres van een dienst te kopiëren. | UX | ⏳ | |
 | R14-9 | Tests: e2e voor ronde 14. | tests | ⏳ | |
