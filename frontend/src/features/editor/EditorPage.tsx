@@ -48,6 +48,7 @@ import { UnknownTokensDialog } from "./components/UnknownTokensDialog";
 import { type UnknownToken, unknownTokens } from "./lib/unknown-tokens";
 import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-selectors";
 import { removeEmptyRules } from "./lib/empty-rules";
+import { importantPositions, nextImportant } from "./lib/important";
 import { replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
@@ -999,6 +1000,11 @@ export function EditorPage() {
         problemsId={problemsId}
         onToggleProblems={() => setLayout({ problemsOpen: !layout.problemsOpen })}
         onStatusAction={onStatusAction}
+        onNextImportant={() => {
+          const css = session?.getSnapshot().css ?? "";
+          const next = nextImportant(importantPositions(css), cursor);
+          if (next) editorHandle.current?.reveal(next.line, next.column);
+        }}
       />
 
       {session && (

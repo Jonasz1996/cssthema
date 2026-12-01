@@ -61,6 +61,8 @@ export interface StatusBarProps {
   onToggleProblems: () => void;
   /** Klik op de status bij conflict/offline/fout. */
   onStatusAction: (state: SaveState) => void;
+  /** Klik op de !important-teller: naar de volgende `!important` (R14-7). */
+  onNextImportant?: () => void;
 }
 
 /**
@@ -78,6 +80,7 @@ export function StatusBar({
   problemsId,
   onToggleProblems,
   onStatusAction,
+  onNextImportant,
 }: StatusBarProps) {
   const i18n = useI18n();
   const { t, tc, locale } = i18n;
@@ -178,14 +181,24 @@ export function StatusBar({
           {tc("editor.rules", rules)} · {tc("editor.selectors", selectors)}
         </span>
       </Cell>
-      {important > 0 && (
-        <Cell
-          className={important >= IMPORTANT_WARN_FROM ? "text-mid" : undefined}
-          title={t("editor.importantTitle")}
-        >
-          <span data-important-count>{tc("editor.important", important)}</span>
-        </Cell>
-      )}
+      {important > 0 &&
+        (onNextImportant ? (
+          <Button
+            variant="mini"
+            className={cn("mx-1 py-0.5", important >= IMPORTANT_WARN_FROM && "text-mid")}
+            onClick={onNextImportant}
+            title={`${t("editor.importantTitle")} ${t("editor.importantNext")}`}
+          >
+            <span data-important-count>{tc("editor.important", important)}</span>
+          </Button>
+        ) : (
+          <Cell
+            className={important >= IMPORTANT_WARN_FROM ? "text-mid" : undefined}
+            title={t("editor.importantTitle")}
+          >
+            <span data-important-count>{tc("editor.important", important)}</span>
+          </Cell>
+        ))}
       {cursor && (
         <Cell>{t("editor.cursorPosition", { line: cursor.line, column: cursor.column })}</Cell>
       )}
