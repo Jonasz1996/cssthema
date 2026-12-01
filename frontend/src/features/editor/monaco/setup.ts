@@ -14,6 +14,7 @@ import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import "monaco-editor/features/register.all";
 import CssWorker from "monaco-editor/language/css/css.worker?worker";
 import "monaco-editor/languages/definitions/css/register";
+import { errorHandler } from "monaco-editor/base/common/errors";
 import { cssDefaults } from "monaco-editor/languages/features/css/register";
 import { t } from "@/lib/i18n";
 import { registerPaletteProviders, registerSnapshotProviders } from "./providers";
@@ -28,6 +29,22 @@ globalThis.MonacoEnvironment = {
 };
 
 loader.config({ monaco });
+
+// Bekende opruimfout van Monaco: sluit je een (diff-)editor terwijl een uitgestelde taak nog
+// loopt, dan meldt die taak "AbstractContextKeyService has been disposed" en gooit Monaco dat
+// als ongevangen fout. De editor is dan al weg en er gaat niets verloren; alleen precies die
+// melding houden we stil, elke andere fout gaat zoals altijd naar de console.
+const reportUnexpected = errorHandler.unexpectedErrorHandler;
+errorHandler.unexpectedErrorHandler = (error: unknown) => {
+  if (isDisposedTeardown(error)) return;
+  reportUnexpected(error);
+};
+
+export function isDisposedTeardown(error: unknown): boolean {
+  return (
+    error instanceof Error && error.message.includes("AbstractContextKeyService has been disposed")
+  );
+}
 
 monaco.editor.defineTheme(MONACO_THEME_NAME, monacoTheme);
 
