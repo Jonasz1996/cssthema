@@ -30,6 +30,7 @@ import {
   Input,
   Loading,
   PageHeader,
+  PasswordInput,
   Table,
   type TableColumn,
   Tag,
@@ -43,6 +44,7 @@ import {
   useRecentLogins,
   useSetAuthState,
 } from "@/features/auth/queries";
+import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { isStaleKey, STALE_DAYS } from "./api-keys";
@@ -374,7 +376,13 @@ function AccountSection() {
   );
 }
 
-const SSO_ERRORS = ["al_gekoppeld", "verlopen", "geweigerd", "provider_onbereikbaar"] as const;
+const SSO_ERRORS = [
+  "al_gekoppeld",
+  "verlopen",
+  "geweigerd",
+  "provider_onbereikbaar",
+  "ander_account",
+] as const;
 
 /**
  * Authentik koppelen of ontkoppelen (SSO-principe, S4): altijd expliciet, na wachtwoord en
@@ -385,6 +393,8 @@ function SsoLink({ state }: { state: AuthState }) {
   const setState = useSetAuthState();
   const [params, setParams] = useSearchParams();
   const [action, setAction] = useState<"link" | "unlink" | null>(null);
+  const [choosePassword, setChoosePassword] = useState(() => params.get("sso") === "bevestigd");
+  const [newPassword, setNewPassword] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -420,11 +430,73 @@ function SsoLink({ state }: { state: AuthState }) {
       <span className="min-w-0 flex-1 text-[12.5px] text-muted">
         <b className="text-heading">{t("beheer.ssoTitle")}:</b>{" "}
         {!state.local_login
-          ? t("beheer.ssoViaAuthentik")
+          ? t("beheer.ssoViaAuthentikNoLocal")
           : state.sso_linked
             ? t("beheer.ssoLinked")
             : t("beheer.ssoNotLinked")}
       </span>
+      {!state.local_login && (
+        <Button
+          variant="alt"
+          size="sm"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const { data } = await send(api.POST("/api/v1/auth/sso/reauth"));
+              window.location.assign(data.redirect_to);
+            } catch (err) {
+              toast.err(errorText(err));
+              setBusy(false);
+            }
+          }}
+        >
+          {t("beheer.ssoLocalSetup")}
+        </Button>
+      )}
+      <ConfirmDialog
+        open={choosePassword}
+        title={t("beheer.ssoLocalTitle")}
+        tone="primary"
+        confirmLabel={t("beheer.ssoLocalSave")}
+        busy={busy}
+        onCancel={() => {
+          setChoosePassword(false);
+          setNewPassword("");
+          setError(null);
+        }}
+        onConfirm={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const { data } = await send(
+              api.POST("/api/v1/auth/local/enable", { body: { new_password: newPassword } }),
+            );
+            setChoosePassword(false);
+            setNewPassword("");
+            setState(data);
+          } catch (err) {
+            setError(errorText(err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p className="mt-0">{t("beheer.ssoLocalText")}</p>
+        <Field label={t("beheer.ssoPassword")}>
+          <PasswordInput
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+          />
+        </Field>
+        <PasswordStrength password={newPassword} />
+        {error && (
+          <Callout tone="err" role="alert" className="mt-3">
+            {error}
+          </Callout>
+        )}
+      </ConfirmDialog>
       {state.local_login && (
         <Button
           variant="alt"

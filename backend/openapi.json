@@ -608,6 +608,90 @@
         }
       }
     },
+    "/api/v1/auth/sso/reauth": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sso Reauth",
+        "description": "Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord\nkiezen (S5). Na de terugkeer: `/settings?sso=bevestigd`.",
+        "operationId": "auth_sso_reauth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoLinkStart"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/local/enable": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Local Enable",
+        "description": "Een eigen wachtwoord voor een Authentik-account, binnen 10 minuten na een verse\nAuthentik-aanmelding (`/auth/sso/reauth`). Daarna vraagt het dashboard meteen MFA in te\nstellen. Het account blijft aan Authentik gekoppeld.",
+        "operationId": "auth_local_enable",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalEnable"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthState"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "tags": [
@@ -9887,6 +9971,20 @@
           "importable"
         ],
         "title": "LocalCssFile"
+      },
+      "LocalEnable": {
+        "properties": {
+          "new_password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_password"
+        ],
+        "title": "LocalEnable"
       },
       "LocalFilesSummary": {
         "properties": {

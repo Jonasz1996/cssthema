@@ -269,6 +269,81 @@ async def confirm_identity(
     user.failed_logins = 0
 
 
+def _make_local(user: User, email: str) -> None:
+    """Een account dat via Authentik ontstond ook een lokale identiteit geven (S5).
+
+    Het blijft gekoppeld: de Authentik-`sub` gaat naar `sso_subject`, zodat aanmelden via
+    Authentik in hetzelfde account blijft binnenkomen.
+    """
+    if user.oidc_subject.startswith(LOCAL_PREFIX):
+        return
+    user.sso_subject = user.sso_subject or user.oidc_subject
+    user.oidc_subject = LOCAL_PREFIX + email
+
+
+async def _local_email_for(session: AsyncSession, user: User) -> str:
+    if not user.email:
+        raise StateConflictError(
+            "Geen e-mailadres",
+            detail="Authentik gaf geen e-mailadres door; lokaal aanmelden gaat met je e-mailadres.",
+        )
+    email = normalize_email(user.email)
+    other = await find_local(session, email)
+    if other is not None and other.id != user.id:
+        raise StateConflictError(
+            f"Er bestaat al een lokaal account {email}",
+            detail="Meld je daarmee aan en koppel Authentik in Instellingen.",
+        )
+    return email
+
+
+async def enable_local_password(
+    session: AsyncSession, user: User, new: str, *, ip: str | None
+) -> None:
+    """Een Authentik-account krijgt een eigen wachtwoord (MFA volgt meteen erna, S5)."""
+    if is_local(user):
+        raise StateConflictError("Dit account heeft al een lokaal wachtwoord")
+    problem = passwords.password_problem(new)
+    if problem is not None:
+        raise InvalidInputError(problem, errors=[field_error("new_password", problem)])
+    email = await _local_email_for(session, user)
+    _make_local(user, email)
+    user.password_hash = await to_thread.run_sync(passwords.hash_password, new)
+    user.must_change_password = False
+    user.password_expires_at = None
+    user.totp_secret = None
+    user.totp_pending_secret = None
+    user.totp_last_step = None
+    user.session_version = (user.session_version or 0) + 1
+    _audit(session, "account.local_enabled", user, user.id, ip)
+    await session.commit()
+
+
+async def enable_local_temporary(
+    session: AsyncSession, email: str, *, hours: int
+) -> tuple[User, str]:
+    """`cssthema-account lokaal`: een Authentik-account met dit e-mailadres krijgt een tijdelijk
+    wachtwoord; bij de eerste lokale aanmelding kiest de gebruiker een nieuw en stelt MFA in."""
+    email = normalize_email(email)
+    local = await find_local(session, email)
+    if local is not None:
+        raise StateConflictError(
+            f"{email} is al een lokaal account", detail="Gebruik `cssthema-account reset`."
+        )
+    result = await session.execute(
+        select(User).where(
+            func.lower(User.email) == email, User.oidc_subject.not_like(LOCAL_PREFIX + "%")
+        )
+    )
+    user = result.scalars().first()
+    if user is None:
+        raise NotFoundError(f"Geen Authentik-account met e-mailadres {email}")
+    _make_local(user, email)
+    temp = await _set_temporary_password(user, hours)
+    _audit(session, "account.local_enabled", user, None, changes={"via": "cli"})
+    return user, temp
+
+
 async def change_password(
     session: AsyncSession, user: User, current: str, new: str, *, ip: str | None
 ) -> None:

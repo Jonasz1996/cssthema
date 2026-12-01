@@ -140,6 +140,16 @@ Heb je al een lokaal account (bijvoorbeeld `admin@cssthema`), dan maakt een Auth
 
 Daarna kom je met "Aanmelden met Authentik" binnen in **datzelfde** account: rol, naam en e-mail blijven zoals in cssthema ingesteld, de Authentik-groepen veranderen er niets aan. Lokaal aanmelden blijft gewoon werken. Koppelen raakt alleen het account dat aangemeld is; hoort die Authentik-gebruiker al bij een ander account, dan weigert cssthema (`sso_fout=al_gekoppeld`). **Ontkoppelen** kan op dezelfde plek, ook na wachtwoord en MFA-code. In de auditlog: `account.sso_linked`, `account.sso_unlinked`, `account.sso_denied`.
 
+## Een Authentik-account ook lokaal laten aanmelden
+
+Een account dat via Authentik ontstond, heeft eerst geen eigen wachtwoord. Ligt Authentik plat, dan kom je er niet in. Zo los je dat op, één keer per account:
+
+1. Meld je aan via Authentik en open **Instellingen**, blok *Account*.
+2. Klik **Lokaal wachtwoord instellen**. Je meldt je opnieuw aan bij Authentik (als bevestiging) en komt terug in Instellingen.
+3. Kies binnen 10 minuten een wachtwoord. Daarna vraagt het dashboard meteen MFA in te stellen.
+
+Het account blijft aan Authentik gekoppeld. Een beheerder kan hetzelfde op de server doen met `cssthema-account lokaal <e-mail>`: dat geeft een tijdelijk wachtwoord en bij de eerste lokale aanmelding volgen een nieuw wachtwoord en MFA.
+
 ## Problemen
 
 | Melding op de loginpagina | Oorzaak |
