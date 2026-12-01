@@ -3978,6 +3978,8 @@ export interface components {
             refetchable: boolean;
             /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
             agent?: components["schemas"]["AgentSource"] | null;
+            /** @description De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet. */
+            version_change?: components["schemas"]["VersionChange"] | null;
         };
         /** SsoLinkStart */
         SsoLinkStart: {
@@ -4605,6 +4607,27 @@ export interface components {
             css_compiled: string;
             /** Lint Warnings */
             lint_warnings: components["schemas"]["LintIssueOut"][];
+        };
+        /**
+         * VersionChange
+         * @description De app van deze pagina kreeg een nieuwe versie (V1, gemeld door de agent).
+         */
+        VersionChange: {
+            /**
+             * From Version
+             * @description Versie van de vorige snapshot, bv. `7.4.2`.
+             */
+            from_version: string;
+            /**
+             * To Version
+             * @description Versie van deze snapshot, bv. `8.0.0`.
+             */
+            to_version: string;
+            /**
+             * Changed At
+             * @description Wanneer cssthema de wissel zag.
+             */
+            changed_at: string | null;
         };
         /** VersionDiff */
         VersionDiff: {

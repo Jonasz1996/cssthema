@@ -11710,6 +11710,17 @@
               }
             ],
             "description": "Gezet als een agent (ClusterForge) de pagina aanlevert."
+          },
+          "version_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionChange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet."
           }
         },
         "type": "object",
@@ -13310,6 +13321,41 @@
           "lint_warnings"
         ],
         "title": "Version"
+      },
+      "VersionChange": {
+        "properties": {
+          "from_version": {
+            "type": "string",
+            "title": "From Version",
+            "description": "Versie van de vorige snapshot, bv. `7.4.2`."
+          },
+          "to_version": {
+            "type": "string",
+            "title": "To Version",
+            "description": "Versie van deze snapshot, bv. `8.0.0`."
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At",
+            "description": "Wanneer cssthema de wissel zag."
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_version",
+          "to_version",
+          "changed_at"
+        ],
+        "title": "VersionChange",
+        "description": "De app van deze pagina kreeg een nieuwe versie (V1, gemeld door de agent)."
       },
       "VersionDiff": {
         "properties": {

@@ -534,3 +534,31 @@ async def test_service_list_uses_a_fixed_number_of_queries(api: Api) -> None:
         await push(api, name, agent_zip(), page="login")
         await push(api, name, agent_zip(css=".kaart{color:blue}"), page="login")
     assert await queries() == few
+
+
+async def test_a_new_app_version_is_recorded_as_a_version_change(api: Api) -> None:
+    """V1: een andere `app_versie` dan de vorige snapshot is een versiewissel (met audit)."""
+    name = host()
+    await push(api, name, agent_zip(), app_version="7.4.2")
+    assert (await snapshot_of(api, name))["version_change"] is None
+
+    await push(api, name, agent_zip(".kaart{color:blue}"), app_version="8.0.0")
+    change = (await snapshot_of(api, name))["version_change"]
+    assert change["from_version"] == "7.4.2" and change["to_version"] == "8.0.0"
+    assert change["changed_at"]
+    audit = await api.client.get("/api/v1/audit", params={"action": "service.version_changed"})
+    rows = [row for row in audit.json()["items"] if row["changes"].get("to") == "8.0.0"]
+    assert rows and rows[0]["changes"]["from"] == "7.4.2"
+
+    # Zelfde versie, andere inhoud: de wissel blijft zichtbaar, zonder tweede auditregel.
+    await push(api, name, agent_zip(".kaart{color:green}"), app_version="8.0.0")
+    assert (await snapshot_of(api, name))["version_change"]["to_version"] == "8.0.0"
+    again = await api.client.get("/api/v1/audit", params={"action": "service.version_changed"})
+    assert len([r for r in again.json()["items"] if r["entity_id"] == rows[0]["entity_id"]]) == 1
+
+
+async def test_same_version_with_other_content_is_no_version_change(api: Api) -> None:
+    name = host()
+    await push(api, name, agent_zip())
+    await push(api, name, agent_zip(".kaart{color:blue}"))
+    assert (await snapshot_of(api, name))["version_change"] is None
