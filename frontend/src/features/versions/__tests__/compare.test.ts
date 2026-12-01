@@ -9,6 +9,7 @@ import {
   resolveComparison,
   filterVersions,
   stepRef,
+  diffFileName,
 } from "../compare";
 
 describe("version comparison (URL ⇄ state)", () => {
@@ -109,5 +110,12 @@ describe("filterVersions (R16-9)", () => {
   });
   it("geeft alles terug zonder zoekterm", () => {
     expect(filterVersions(list, "  ")).toHaveLength(3);
+  });
+});
+
+describe("diffFileName", () => {
+  it("noemt beide kanten", () => {
+    expect(diffFileName("proxmox", 3, 5)).toBe("proxmox-v3-v5.diff");
+    expect(diffFileName("proxmox", 5, "draft")).toBe("proxmox-v5-draft.diff");
   });
 });

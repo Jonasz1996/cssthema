@@ -34,6 +34,7 @@
   "monacoFailed": "De diffweergave kon niet geladen worden",
   "download": "v{n} downloaden",
   "copyCss": "CSS van v{n} kopiëren",
+  "downloadDiff": "Verschil downloaden (.diff)",
   "copyCssDone": "CSS van v{n} gekopieerd.",
   "copyCssFailed": "Kopiëren lukte niet; download de versie in de plaats.",
   "openInEditor": "In editor openen",

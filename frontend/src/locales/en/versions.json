@@ -34,6 +34,7 @@
   "monacoFailed": "The diff view could not be loaded",
   "download": "Download v{n}",
   "copyCss": "Copy CSS of v{n}",
+  "downloadDiff": "Download diff (.diff)",
   "copyCssDone": "CSS of v{n} copied.",
   "copyCssFailed": "Copying failed; download the version instead.",
   "openInEditor": "Open in editor",
