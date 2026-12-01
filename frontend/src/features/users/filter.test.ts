@@ -47,8 +47,10 @@ describe("usersToCsv (R9-4)", () => {
       } as UserRow,
     ]);
     const lines = csv.trimEnd().split("\r\n");
-    expect(lines[0]).toBe("naam;email;rol;bron;rol_uit_groepen;actief;mfa;laatst_aangemeld");
-    expect(lines[1]).toBe('"Jan; de beheerder";jan@example.be;admin;lokaal;nee;ja;ja;');
+    expect(lines[0]).toBe(
+      "naam;email;rol;bron;rol_uit_groepen;actief;mfa;authentik_gekoppeld;laatst_aangemeld",
+    );
+    expect(lines[1]).toBe('"Jan; de beheerder";jan@example.be;admin;lokaal;nee;ja;ja;nee;');
   });
 });
 

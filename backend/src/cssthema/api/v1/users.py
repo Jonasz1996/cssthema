@@ -48,6 +48,10 @@ class UserOut(BaseModel):
     follows_groups: bool = Field(description="Rol komt bij elke aanmelding uit Authentik.")
     is_active: bool
     mfa: bool | None = Field(description="Lokaal account: MFA ingesteld. Anders null.")
+    sso_linked: bool = Field(
+        default=False,
+        description="Lokaal account dat ook via Authentik binnenkomt (gekoppeld, R15-1).",
+    )
     last_login_at: datetime | None
     is_me: bool
 
@@ -87,6 +91,7 @@ def _out(user: User, me: User) -> UserOut:
         follows_groups=source == "oidc" and not user.role_override,
         is_active=user.is_active,
         mfa=(user.totp_secret is not None) if source == "lokaal" else None,
+        sso_linked=source == "lokaal" and user.sso_subject is not None,
         last_login_at=user.last_login_at,
         is_me=user.id == me.id,
     )

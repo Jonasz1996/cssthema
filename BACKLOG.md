@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder wat alleen Jonas kan doen. Laatst bijgewerkt: 1 december 2026 (ronde 14 en SSO-principe S1–S7 toegevoegd).
+daaronder wat alleen Jonas kan doen. Laatst bijgewerkt: 1 december 2026 (ronde 15 toegevoegd; ronde 14 en SSO-principe S1–S7 klaar).
 
 Stand 1 december 2026: alles tot en met ronde 13 zit in `main` (#67 en #69 tot #248, plus de
 stapels van de andere werkstromen). Vanaf ronde 14 is elke PR gebaseerd op `main` en wordt hij
@@ -60,6 +60,26 @@ Doorlichting van main (2a74da8):
 | S5 | **Lokaal wachtwoord + MFA voor SSO-accounts**: een account dat via Authentik ontstond kan in Instellingen een wachtwoord en MFA instellen (eerst bevestigen met een verse Authentik-login), zodat het ook binnen kan als Authentik plat ligt. `cssthema-account` kan dat ook voor een admin. Het account blijft gekoppeld. | feature / SSO | ✅ | #264 |
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
+
+## Ronde 15
+
+Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Eerst wat
+het SSO-principe zichtbaar maakt voor de beheerder, dan kleine gemakken.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R15-1 | Gebruikers: bron "Lokaal + Authentik" voor een gekoppeld lokaal account (ook in de CSV). | SSO / UX | ✅ | #269 |
+| R15-2 | `cssthema-account lijst` toont ook "Authentik gekoppeld" en de Authentik-accounts zonder eigen wachtwoord. | SSO / ops | ⏳ | |
+| R15-3 | Instellingen › Systeem: is Authentik bereikbaar (discovery, met tijd in ms)? | SSO / ops | ⏳ | |
+| R15-4 | Editor: Ctrl+K "Naar selector…" kiest een stijlregel uit de lijst en springt erheen. | editor | ⏳ | |
+| R15-5 | Editor-statusbalk: "live vN, … geleden" met link naar Versies. | editor | ⏳ | |
+| R15-6 | Themakaart ⋯: slug kopiëren. | UX | ⏳ | |
+| R15-7 | Paletten: tokens kopiëren als `:root { --ct-…: …; }`. | UX | ⏳ | |
+| R15-8 | Services: sorteren op laatste snapshot (nieuwste of oudste eerst). | UX | ⏳ | |
+| R15-9 | Logboek: snelfilter "Aanmeldingen" (alle `account.*`-acties). | UX | ⏳ | |
+| R15-10 | Versies: `j`/`k` voor de volgende/vorige versie in de lijst. | UX | ⏳ | |
+| R15-11 | e2e ronde 15. | tests | ⏳ | |
+| R15-12 | `docs/functies.md` en CHANGELOG bij met ronde 15. | docs | ⏳ | |
 
 ## Ronde 14
 
