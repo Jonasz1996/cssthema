@@ -726,6 +726,10 @@ async def test_list_filters_and_cursor(api: Api) -> None:
     assert [t["id"] for t in status["items"]] == [published["id"]]
     tagged = (await api.client.get(THEMES, params={"q": marker, "tag": "Even"})).json()
     assert len(tagged["items"]) == 3
+    # R12-5: alles hier is door deze gebruiker gewijzigd
+    mine = (await api.client.get(THEMES, params={"q": marker, "mine": "true"})).json()
+    assert {t["id"] for t in mine["items"]} == {t["id"] for t in created}
+    assert all(t["draft_updated_by"] is not None for t in mine["items"])
 
     # een cursor van een andere sortering, of onzin: 400
     for cursor in (by_created["next_cursor"], "x"):

@@ -22,6 +22,7 @@ import {
   toast,
 } from "@/components/ui";
 import { downloadCsv } from "@/lib/csv";
+import { cn } from "@/lib/utils";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { BulkDraftsDialog, type BulkScope } from "./components/BulkDraftsDialog";
 import { DuplicateThemeDialog } from "./components/DuplicateThemeDialog";
@@ -77,6 +78,7 @@ function shellCommand(filters: BrowserFilters, paletteSlug: string | undefined):
   if (filters.q.trim()) parts.push(`--search ${JSON.stringify(filters.q.trim())}`);
   if (filters.status !== "all") parts.push(`--status ${filters.status}`);
   if (filters.tag) parts.push(`--tag ${filters.tag}`);
+  if (filters.mine) parts.push("--mine");
   if (paletteSlug) parts.push(`--palette ${paletteSlug}`);
   return parts.join(" ");
 }
@@ -372,6 +374,15 @@ export function ThemesPage() {
             </option>
           ))}
         </Select>
+        <Button
+          variant="mini"
+          aria-pressed={filters.mine}
+          onClick={() => update({ mine: !filters.mine })}
+          title={t("themes.mineHint")}
+          className={cn(filters.mine && "border-white/40 bg-white/16")}
+        >
+          👤 {t("themes.mine")}
+        </Button>
         {filters.tag && (
           <Button
             variant="mini"

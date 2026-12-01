@@ -202,5 +202,7 @@
   "pageChanged": "pagina veranderd",
   "pageChangedHint": "ClusterForge zag de app-pagina {time} veranderen, na de laatste publicatie. Test het thema opnieuw in de editor.",
   "sortSize": "Grootste eerst",
-  "updatedAgoBy": "gewijzigd {time} door {name}"
+  "updatedAgoBy": "gewijzigd {time} door {name}",
+  "mine": "Door mij gewijzigd",
+  "mineHint": "Alleen thema's waarvan jij de draft het laatst wijzigde."
 }

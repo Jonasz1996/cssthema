@@ -4788,6 +4788,8 @@ export interface operations {
                 palette_id?: string | null;
                 service_id?: string | null;
                 tag?: string | null;
+                /** @description Alleen thema's waarvan jij de draft het laatst wijzigde. */
+                mine?: boolean;
                 include_deleted?: boolean;
                 sort?: "-updated_at" | "name" | "-created_at" | "-size";
                 limit?: number;
