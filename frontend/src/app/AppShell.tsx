@@ -3,6 +3,7 @@ import { BackgroundCanvas } from "@/components/BackgroundCanvas";
 import { ButtonLink, Card, CardBody, TerminalBar, Toaster } from "@/components/ui";
 import { SHAKE_TARGET_ID } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
+import { useGoKeys } from "@/lib/go-keys";
 import { useSlashSearch } from "@/lib/slash-search";
 import { useReducedMotion } from "@/lib/motion";
 import type { NetworkMode } from "@/lib/particles";
@@ -46,6 +47,7 @@ export function AppShell() {
   const wide = isWideRoute(pathname);
   const reducedMotion = useReducedMotion();
   useSlashSearch();
+  useGoKeys();
   const backgroundEnabled = useUiStore((state) => state.backgroundEnabled);
   const commandOverride = useUiStore((state) => state.commandOverride);
   const mode: NetworkMode =
