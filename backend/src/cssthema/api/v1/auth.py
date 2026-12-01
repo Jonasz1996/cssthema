@@ -340,7 +340,7 @@ async def oidc_start(request: Request, settings: AppSettings) -> RedirectRespons
 
 
 async def _begin_flow(
-    request: Request, settings: AppSettings, *, link_user: str | None
+    request: Request, settings: AppSettings, *, link_user: str | None, purpose: str | None = None
 ) -> tuple[str, str]:
     """Adres bij Authentik en de flow-cookie (state, PKCE en eventueel het te koppelen account)."""
     state, verifier = oidc.new_state(), oidc.new_verifier()
@@ -349,7 +349,7 @@ async def _begin_flow(
     async with oidc_login.client(transport) as http:
         found = await oidc_login.provider(settings, http)
     cookie = oidc.issue_flow(
-        settings.secret_key.get_secret_value(), state, verifier, redirect_uri, link_user
+        settings.secret_key.get_secret_value(), state, verifier, redirect_uri, link_user, purpose
     )
     return oidc_login.authorization_url(settings, found, state, verifier, redirect_uri), cookie
 
@@ -397,6 +397,8 @@ async def oidc_callback(
     if flow is None or not state or not code or not hmac.compare_digest(flow.state, state):
         return _back_to_login("verlopen")
     transport = getattr(request.app.state, "oidc_transport", None)
+    if flow.link_user is not None and flow.purpose == "lokaal":
+        return await _finish_fresh(request, session, settings, code, flow)
     if flow.link_user is not None:
         return await _finish_link(request, session, settings, code, flow)
     try:
@@ -456,7 +458,9 @@ async def sso_link(
     await accounts.confirm_identity(session, user, body.password, body.code, ip=client_ip(request))
     await session.commit()
     try:
-        url, flow_cookie = await _begin_flow(request, settings, link_user=str(user.id))
+        url, flow_cookie = await _begin_flow(
+            request, settings, link_user=str(user.id), purpose="koppel"
+        )
     except oidc_login.OidcError as exc:
         raise ProblemError(
             502, "provider_unreachable", "Authentik niet bereikbaar", detail=str(exc)
@@ -508,3 +512,96 @@ async def _finish_link(
         log.warning("sso_link_failed", code=exc.code, reason=str(exc))
         return _back_to_settings(f"sso_fout={exc.code}")
     return _back_to_settings("sso=gekoppeld")
+
+
+# --- Lokaal wachtwoord + MFA voor een Authentik-account (SSO-principe, S5) ---------------------
+
+_AUTH_PATH = "/api/v1/auth"
+
+
+class LocalEnable(BaseModel):
+    new_password: str = Field(max_length=256)
+
+
+@router.post("/sso/reauth", response_model=SsoLinkStart, operation_id="auth_sso_reauth")
+async def sso_reauth(
+    request: Request, response: Response, settings: AppSettings, user: SessionUser
+) -> SsoLinkStart:
+    """Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord
+    kiezen (S5). Na de terugkeer: `/settings?sso=bevestigd`."""
+    if settings.auth_mode != "oidc":
+        raise ProblemError(409, "sso_off", "Authentik staat uit")
+    if accounts.is_local(user):
+        raise ProblemError(409, "already_local", "Dit account heeft al een lokaal wachtwoord")
+    try:
+        url, flow_cookie = await _begin_flow(
+            request, settings, link_user=str(user.id), purpose="lokaal"
+        )
+    except oidc_login.OidcError as exc:
+        raise ProblemError(
+            502, "provider_unreachable", "Authentik niet bereikbaar", detail=str(exc)
+        ) from exc
+    _set_flow_cookie(request, response, flow_cookie)
+    return SsoLinkStart(redirect_to=url)
+
+
+async def _finish_fresh(
+    request: Request, session: DbSession, settings: AppSettings, code: str, flow: oidc.Flow
+) -> RedirectResponse:
+    """Terug van Authentik na "opnieuw bevestigen": alleen voor hetzelfde account en dezelfde
+    Authentik-gebruiker; dan 10 minuten lang een wachtwoord mogen kiezen."""
+    try:
+        user = await get_session_user(request, session, settings)
+    except ProblemError:
+        return _back_to_settings("sso_fout=verlopen")
+    if str(user.id) != flow.link_user or accounts.is_local(user):
+        return _back_to_settings("sso_fout=verlopen")
+    transport = getattr(request.app.state, "oidc_transport", None)
+    try:
+        async with oidc_login.client(transport) as http:
+            claims = await oidc_login.fetch_claims(settings, http, code, flow)
+    except oidc_login.OidcError as exc:
+        log.warning("sso_reauth_failed", code=exc.code, reason=str(exc))
+        return _back_to_settings(f"sso_fout={exc.code}")
+    subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
+    if subject not in (user.oidc_subject, user.sso_subject):
+        return _back_to_settings("sso_fout=ander_account")
+    response = _back_to_settings("sso=bevestigd")
+    response.set_cookie(
+        oidc.FRESH_COOKIE,
+        oidc.issue_fresh(settings.secret_key.get_secret_value(), str(user.id)),
+        max_age=oidc.FRESH_TTL_SECONDS,
+        path=_AUTH_PATH,
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https",
+    )
+    return response
+
+
+@router.post("/local/enable", response_model=AuthState, operation_id="auth_local_enable")
+async def local_enable(
+    body: LocalEnable,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+    user: SessionUser,
+) -> AuthState:
+    """Een eigen wachtwoord voor een Authentik-account, binnen 10 minuten na een verse
+    Authentik-aanmelding (`/auth/sso/reauth`). Daarna vraagt het dashboard meteen MFA in te
+    stellen. Het account blijft aan Authentik gekoppeld."""
+    fresh = oidc.read_fresh(
+        settings.secret_key.get_secret_value(), request.cookies.get(oidc.FRESH_COOKIE)
+    )
+    if fresh != str(user.id):
+        raise ProblemError(
+            403,
+            "reauth_required",
+            "Eerst opnieuw bevestigen via Authentik",
+            detail="Klik opnieuw op 'Lokaal wachtwoord instellen'.",
+        )
+    await accounts.enable_local_password(session, user, body.new_password, ip=client_ip(request))
+    response.delete_cookie(oidc.FRESH_COOKIE, path=_AUTH_PATH)
+    _set_cookie(request, response, settings, user)
+    return _state(settings.auth_mode, user)

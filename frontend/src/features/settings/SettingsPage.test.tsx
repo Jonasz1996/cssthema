@@ -326,13 +326,44 @@ describe("SettingsPage (Beheer)", () => {
       );
     });
 
-    it("toont niets zonder Authentik, en geen knop voor een Authentik-account", async () => {
-      renderPage(<SettingsPage />, {
-        server: serverFor(meWith({ local_login: false, sso_linked: true })),
-        path: "/settings",
-      });
-      expect(await screen.findByTestId("sso-link")).toHaveTextContent("kwam via Authentik");
+    it("een Authentik-account bevestigt eerst via Authentik (S5)", async () => {
+      const assign = vi.fn();
+      vi.stubGlobal("location", { ...window.location, assign });
+      const server = serverFor(meWith({ local_login: false, sso_linked: true })).on(
+        "POST",
+        "/api/v1/auth/sso/reauth",
+        () => json({ redirect_to: "https://auth.example.be/authorize?y=1" }),
+      );
+      renderPage(<SettingsPage />, { server, path: "/settings" });
+      expect(await screen.findByTestId("sso-link")).toHaveTextContent("nog geen eigen wachtwoord");
       expect(screen.queryByRole("button", { name: "Authentik koppelen" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Lokaal wachtwoord instellen" }));
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith("https://auth.example.be/authorize?y=1"),
+      );
+      vi.unstubAllGlobals();
+    });
+
+    it("na de bevestiging kiest een Authentik-account een wachtwoord (S5)", async () => {
+      const server = serverFor(meWith({ local_login: false, sso_linked: true })).on(
+        "POST",
+        "/api/v1/auth/local/enable",
+        () => json(meWith({ local_login: true, sso_linked: true, mfa_setup_required: true })),
+      );
+      renderPage(<SettingsPage />, { server, path: "/settings?sso=bevestigd" });
+      const dialog = await screen.findByRole("dialog", { name: "Kies een eigen wachtwoord" });
+      fireEvent.change(within(dialog).getByLabelText("Wachtwoord"), {
+        target: { value: "Een-Lang-Wachtwoord-2026" },
+      });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Wachtwoord opslaan" }));
+      await waitFor(() =>
+        expect(server.callsTo("POST", "/api/v1/auth/local/enable")[0]?.body).toEqual({
+          new_password: "Een-Lang-Wachtwoord-2026",
+        }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "Kies een eigen wachtwoord" })).toBeNull(),
+      );
     });
   });
 

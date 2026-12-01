@@ -398,3 +398,79 @@ async def test_link_needs_oidc_mode(api: Any) -> None:
     """Zonder Authentik (AUTH_MODE=geen in de gewone testapp) kan er niets gekoppeld worden."""
     response = await api.client.post("/api/v1/auth/sso/link", json={"password": "x"})
     assert response.status_code in (401, 409)
+
+
+# --- S5: een Authentik-account krijgt ook een lokaal wachtwoord + MFA ---------------------------
+
+
+async def _reauth(client: AsyncClient) -> httpx.Response:
+    start = await client.post("/api/v1/auth/sso/reauth")
+    assert start.status_code == 200, start.text
+    state = parse_qs(urlsplit(start.json()["redirect_to"]).query)["state"][0]
+    return await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+
+
+async def test_sso_account_gets_local_password_after_fresh_authentik_login(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    await _login(client, authentik, ["cssthema-editors"])
+    email = authentik.claims["email"]
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert me["sso_linked"] and not me["local_login"]
+
+    early = await client.post("/api/v1/auth/local/enable", json={"new_password": PASSWORD})
+    assert early.status_code == 403 and early.json()["code"] == "reauth_required"
+
+    back = await _reauth(client)
+    assert back.headers["location"] == "/settings?sso=bevestigd"
+    weak = await client.post("/api/v1/auth/local/enable", json={"new_password": "kort"})
+    assert weak.status_code == 422
+    done = await client.post("/api/v1/auth/local/enable", json={"new_password": PASSWORD})
+    assert done.status_code == 200, done.text
+    state = done.json()
+    assert state["local_login"] and state["sso_linked"] and state["mfa_setup_required"]
+
+    # Authentik plat? Lokaal aanmelden lukt nu (MFA instellen volgt in het dashboard).
+    await client.post("/api/v1/auth/logout")
+    local = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+    assert local.status_code == 200 and local.json()["user"]["role"] == "editor"
+
+    # En via Authentik komt hij nog altijd in hetzelfde account binnen.
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        before = await session.scalar(select(func.count()).select_from(User))
+    await client.post("/api/v1/auth/logout")
+    start = await client.get("/api/v1/auth/oidc/start")
+    query_state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    again = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": query_state}
+    )
+    assert again.headers["location"] == "/"
+    assert (await client.get("/api/v1/auth/me")).json()["user"]["email"] == email
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        assert await session.scalar(select(func.count()).select_from(User)) == before
+
+
+async def test_fresh_login_must_be_the_same_authentik_user(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    await _login(client, authentik, ["cssthema-viewers"])
+    authentik.claims = {**authentik.claims, "sub": uuid.uuid4().hex}
+    back = await _reauth(client)
+    assert back.headers["location"] == "/settings?sso_fout=ander_account"
+    denied = await client.post("/api/v1/auth/local/enable", json={"new_password": PASSWORD})
+    assert denied.status_code == 403
+
+
+async def test_cli_gives_an_sso_account_a_temporary_password(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    await _login(client, authentik, ["cssthema-admins"])
+    email = authentik.claims["email"]
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        user, temp = await accounts.enable_local_temporary(session, email, hours=24)
+        await session.commit()
+        assert user.sso_subject == "oidc:" + authentik.claims["sub"]
+    login = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    assert login.status_code == 200 and login.json()["must_change_password"] is True

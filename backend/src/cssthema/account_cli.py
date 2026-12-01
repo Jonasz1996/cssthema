@@ -36,6 +36,11 @@ def _parser() -> argparse.ArgumentParser:
         "reset", help="tijdelijk wachtwoord geven en MFA wissen (bij 'kan niet inloggen')"
     )
     reset.add_argument("email")
+    local = sub.add_parser(
+        "lokaal",
+        help="een Authentik-account ook lokaal laten aanmelden (tijdelijk wachtwoord, dan MFA)",
+    )
+    local.add_argument("email")
     sub.add_parser("lijst", help="alle lokale accounts")
     off = sub.add_parser("uitschakelen", help="account blokkeren (meldt ook af)")
     off.add_argument("email")
@@ -75,6 +80,10 @@ async def _run(args: argparse.Namespace) -> int:
                 user, temp = await accounts.reset_local(session, args.email, hours=hours)
                 await session.commit()
                 _print_temp(user, temp, hours, "Account gereset")
+            elif args.command == "lokaal":
+                user, temp = await accounts.enable_local_temporary(session, args.email, hours=hours)
+                await session.commit()
+                _print_temp(user, temp, hours, "Lokaal aanmelden aangezet (blijft aan Authentik)")
             elif args.command == "lijst":
                 users = await accounts.list_local(session)
                 if not users:
@@ -94,7 +103,7 @@ async def _run(args: argparse.Namespace) -> int:
                 user = await accounts.set_active(session, args.email, active)
                 await session.commit()
                 print(f"{user.email}: {'ingeschakeld' if active else 'uitgeschakeld'}")
-            if settings.auth_mode == "geen" and args.command in {"nieuw", "reset"}:
+            if settings.auth_mode == "geen" and args.command in {"nieuw", "reset", "lokaal"}:
                 print()
                 print(
                     "Let op: AUTH_MODE staat op geen; het dashboard vraagt nog geen login "

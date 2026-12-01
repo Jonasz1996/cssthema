@@ -46,6 +46,7 @@ Daarna meldt de gebruiker zich aan met het tijdelijke wachtwoord, kiest een nieu
 |---|---|
 | `cssthema-account nieuw <e-mail>` | nieuw account met tijdelijk wachtwoord (rol `admin`; `--rol editor` of `--rol viewer` kan ook, maar rollen worden nog niet afgedwongen) |
 | `cssthema-account reset <e-mail>` | tijdelijk wachtwoord, MFA gewist, overal afgemeld |
+| `cssthema-account lokaal <e-mail>` | een account dat via Authentik ontstond, krijgt een tijdelijk wachtwoord (blijft aan Authentik gekoppeld) |
 | `cssthema-account lijst` | alle accounts, met rol en of MFA ingesteld is |
 | `cssthema-account uitschakelen <e-mail>` | account blokkeren en afmelden |
 | `cssthema-account inschakelen <e-mail>` | geblokkeerd account weer toelaten |
