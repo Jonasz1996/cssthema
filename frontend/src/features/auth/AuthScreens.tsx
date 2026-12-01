@@ -67,6 +67,7 @@ const OIDC_ERRORS = [
   "provider_onbereikbaar",
   "uitgeschakeld",
   "uit",
+  "account_bestaat",
 ] as const;
 
 export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {
@@ -97,7 +98,7 @@ export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {
   return <LocalLogin onAuthentik={mode === "oidc" ? () => setLocal(false) : undefined} />;
 }
 
-/** Aanmelden met een lokaal account; met AUTH_MODE=oidc de noodweg. */
+/** Aanmelden met een lokaal account; werkt ook met AUTH_MODE=oidc (SSO is een toevoeging). */
 function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
   const { t } = useI18n();
   const setState = useSetAuthState();

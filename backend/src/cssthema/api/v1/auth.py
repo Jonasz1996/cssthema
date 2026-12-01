@@ -2,7 +2,7 @@
 
 Met AUTH_MODE=geen geeft `GET /auth/me` gewoon de beheerder terug en weigeren de andere
 calls (er is dan niets om aan te melden). Met AUTH_MODE=oidc blijven de lokale accounts
-werken als noodweg (bv. als Authentik plat ligt).
+gewoon werken naast Authentik (SSO is een toevoeging, ook als Authentik plat ligt).
 """
 
 import hmac

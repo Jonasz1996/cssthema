@@ -89,7 +89,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 
 | Functie | Waar | Nodig | Meer |
 |---|---|---|---|
-| Lokale accounts met MFA (ook als noodweg); sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
+| Lokale accounts met MFA (werken altijd, ook naast Authentik); Authentik maakt nooit een tweede account bij een bestaand e-mailadres; sterktemeter, bekende wachtwoorden worden geweigerd, wachtwoord tonen met 👁 | Login, `cssthema-account` | — | [accounts](ops/accounts.md) |
 | Aanmelden via Authentik (OIDC), rol uit groepen; blueprint maakt alles aan | Login › Aanmelden met Authentik | `AUTH_MODE=oidc` | [authentik-login](ops/authentik-login.md) |
 | Login verplicht, ook op het LAN | — | standaard | [accounts](ops/accounts.md) |
 | Gebruikers: rol, uitschakelen, aanmeldlog; zoeken, filteren op rol (`/users?rol=editor`) en sorteren | 👥 Gebruikers | Admin | [authentik-login](ops/authentik-login.md) |

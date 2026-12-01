@@ -1,6 +1,8 @@
 # Aanmelden via Authentik (OIDC)
 
-Met `AUTH_MODE=oidc` meld je je op het dashboard aan via Authentik (OpenID Connect, authorization code met PKCE). De rol in cssthema (Admin, Editor of Viewer) komt uit je Authentik-groepen. De lokale accounts uit [accounts.md](accounts.md) blijven werken als **noodweg**: onder de knop "Aanmelden met Authentik" staat "Lokaal inloggen", voor als Authentik plat ligt.
+Met `AUTH_MODE=oidc` komt er een aanmeldweg **bij**: via Authentik (OpenID Connect, authorization code met PKCE). Het is een toevoeging, geen omzetting. De lokale accounts uit [accounts.md](accounts.md) (e-mail, wachtwoord en MFA) blijven gewoon werken, naast Authentik: op de loginpagina staat onder "Aanmelden met Authentik" de knop "Lokaal inloggen", en API-keys werken in elke modus. Zo kom je ook binnen als Authentik of nginx plat ligt. De rol van een Authentik-gebruiker (Admin, Editor of Viewer) komt uit zijn Authentik-groepen.
+
+**Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan. Een Authentik-login koppelen aan een bestaand account in je eigen instellingen, met bevestiging, staat op de backlog (S4).
 
 Zonder `AUTH_MODE=oidc` geldt de standaard `AUTH_MODE=lokaal`: aanmelden met een lokaal account (zie [accounts.md](accounts.md)). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
 
@@ -126,7 +128,7 @@ Terug naar alleen lokale accounts: `AUTH_MODE=lokaal bash /opt/cssthema/deploy/d
 3. cssthema ruilt die code zelf, server naar server, in bij Authentik (met client secret en `code_verifier`) en haalt de gebruiker op bij het userinfo-endpoint: `sub`, e-mail, naam en groepen.
 4. De gebruiker krijgt dezelfde sessiecookie als bij een lokaal account (12 uur, `SESSION_HOURS`).
 
-Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oidc_login`, `account.oidc_denied`). **Afmelden** in cssthema meldt een Authentik-gebruiker ook af bij Authentik: de browser gaat naar het end-session-adres van de provider, dat de *invalidation flow* van Authentik toont. Zo vraagt de volgende aanmelding weer je wachtwoord. Liever alleen uit cssthema (Authentik blijft aangemeld voor je andere apps): `OIDC_LOGOUT_AT_PROVIDER=false bash /opt/cssthema/deploy/debian/install.sh`. Lokale accounts (noodweg) melden alleen af bij cssthema.
+Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oidc_login`, `account.oidc_denied`). **Afmelden** in cssthema meldt een Authentik-gebruiker ook af bij Authentik: de browser gaat naar het end-session-adres van de provider, dat de *invalidation flow* van Authentik toont. Zo vraagt de volgende aanmelding weer je wachtwoord. Liever alleen uit cssthema (Authentik blijft aangemeld voor je andere apps): `OIDC_LOGOUT_AT_PROVIDER=false bash /opt/cssthema/deploy/debian/install.sh`. Lokale accounts melden alleen af bij cssthema.
 
 ## Problemen
 
@@ -144,8 +146,8 @@ Gebruik je het dashboard via een andere naam of achter een proxy die de Host ver
 
 De algemene stappen (noodaccount, reset, login uitzetten) staan in het runbook, sectie "Niemand kan nog inloggen" (`docs/ops/runbook.md`). Specifiek voor Authentik:
 
-- **Authentik ligt plat of is onbereikbaar**: klik op **Lokaal inloggen** en gebruik je noodaccount. Test de verbinding met het `curl`-commando onder stap 2.
+- **Authentik ligt plat of is onbereikbaar**: klik op **Lokaal inloggen** en gebruik je lokale account. Test de verbinding met het `curl`-commando onder stap 2.
 - **"Je zit in geen enkele cssthema-groep"**: zet jezelf in Authentik terug in `cssthema-admins`.
-- **Per ongeluk uitgeschakeld of op Viewer gezet**: meld je aan met het noodaccount en zet het recht op de pagina **Gebruikers**.
+- **Per ongeluk uitgeschakeld of op Viewer gezet**: meld je lokaal aan en zet het recht op de pagina **Gebruikers**.
 - **"Te veel aanmeldpogingen"**: nginx laat 10 pogingen per minuut per IP toe. Wacht een minuut.
 

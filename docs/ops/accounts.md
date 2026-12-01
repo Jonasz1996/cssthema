@@ -2,7 +2,7 @@
 
 Aanmelden is verplicht, ook op het LAN: standaard staat `AUTH_MODE=lokaal`. Het dashboard heeft dan eigen accounts met een wachtwoord en verplichte MFA (een code uit een authenticator-app zoals Aegis, Google Authenticator, 1Password of Bitwarden). De CSS- en JS-bestanden voor je apps blijven altijd zonder login bereikbaar.
 
-Aanmelden via Authentik (OIDC) kan ook, met deze lokale accounts als noodweg: zie [authentik-login.md](authentik-login.md).
+Aanmelden via Authentik (OIDC) kan er ook bij: dat is een toevoeging, deze lokale accounts blijven altijd werken (ook als Authentik plat ligt). Zie [authentik-login.md](authentik-login.md).
 
 Accounts beheer je op de server met `cssthema-account` (als root, in de cssthema-container).
 
