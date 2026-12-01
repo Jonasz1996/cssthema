@@ -25,4 +25,13 @@ describe("ThemeCard", () => {
     expect(await screen.findByText("Oud")).toBeInTheDocument();
     expect(screen.queryByTestId("theme-page-changed")).toBeNull();
   });
+
+  it("toont wie de draft het laatst wijzigde (R11-5)", async () => {
+    const theme = makeTheme({
+      name: "Met auteur",
+      draft_updated_by: { id: "00000000-0000-0000-0000-000000000009", display_name: "Jonas" },
+    });
+    renderPage(<ThemeCard theme={theme} onAction={vi.fn()} />);
+    expect(await screen.findByText(/door Jonas/)).toBeInTheDocument();
+  });
 });
