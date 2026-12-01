@@ -318,5 +318,8 @@
   "csv": "CSV ({count})",
   "csvHint": "The list as shown now (with search and filter) as CSV, to open in a spreadsheet.",
   "fromClusterforge": "ClusterForge",
-  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service"
+  "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service",
+  "copyHost": "Copy hostname",
+  "copyHostNamed": "Copy {host}",
+  "hostCopied": "{host} copied"
 }

@@ -925,4 +925,17 @@ describe("HostsPage", () => {
       code: "123456",
     });
   });
+
+  it("kopieert een hostnaam met één klik (R11-6)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderPage(<HostsPage />, { path: "/hosts", server: server() });
+    fireEvent.click(await screen.findByRole("button", { name: "Kopieer proxmox.example" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("proxmox.example"));
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({ tone: "ok", text: "proxmox.example gekopieerd" }),
+    );
+    // De standaardregel (*) heeft geen kopieerknop.
+    expect(screen.queryByRole("button", { name: "Kopieer *" })).toBeNull();
+  });
 });

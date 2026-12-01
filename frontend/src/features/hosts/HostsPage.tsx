@@ -1,3 +1,4 @@
+import { copyText } from "@/features/themes/lib/clipboard";
 import { useId, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -271,6 +272,24 @@ export function HostsPage() {
       cell: (host) => (
         <span className={cn("block min-w-[12ch]", !host.enabled && "opacity-60")}>
           <b className="break-words text-heading">{nameOf(host)}</b>
+          {!isDefaultHost(host.hostname) && (
+            <button
+              type="button"
+              data-testid="host-copy"
+              aria-label={t("hosts.copyHostNamed", { host: host.hostname })}
+              title={t("hosts.copyHost")}
+              className="ml-1 cursor-pointer rounded border-0 bg-transparent px-1 text-[12px] text-dim hover:text-heading focus-visible:outline-2 focus-visible:outline-white"
+              onClick={() =>
+                void copyText(host.hostname).then((ok) =>
+                  ok
+                    ? toast.ok(t("hosts.hostCopied", { host: host.hostname }))
+                    : toast.err(t("hosts.copyFailed")),
+                )
+              }
+            >
+              ⧉
+            </button>
+          )}
           {clusterforgeHosts.has(host.hostname.toLowerCase()) && (
             <Link
               to={`/services?q=${encodeURIComponent(host.hostname)}&filter=clusterforge`}
