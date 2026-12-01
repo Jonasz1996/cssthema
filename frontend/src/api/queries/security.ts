@@ -80,6 +80,27 @@ export function useCreateApiKey() {
   });
 }
 
+/** Een key hernoemen (R10-6); geheim en scopes blijven. */
+export function useRenameApiKey() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ keyId, name }: { keyId: string; name: string }) =>
+      (
+        await send(
+          api.PATCH("/api/v1/api-keys/{key_id}", {
+            params: { path: { key_id: keyId } },
+            body: { name },
+          }),
+        )
+      ).data,
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: securityKeys.apiKeys }),
+        client.invalidateQueries({ queryKey: securityKeys.audit }),
+      ]),
+  });
+}
+
 export function useRevokeApiKey() {
   const client = useQueryClient();
   return useMutation({

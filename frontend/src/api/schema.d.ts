@@ -1286,7 +1286,11 @@ export interface paths {
         delete: operations["api_keys_revoke"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Rename Api Key
+         * @description Een key hernoemen (R10-6). Eigen keys; een Admin ook die van anderen.
+         */
+        patch: operations["api_keys_rename"];
         trace?: never;
     };
     "/api/v1/audit/export.csv": {
@@ -1744,6 +1748,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ApiKeyRename */
+        ApiKeyRename: {
+            /** Name */
+            name: string;
         };
         /**
          * ApiKeyScope
@@ -8197,6 +8206,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Key niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_keys_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyOut"];
+                };
             };
             /** @description Key niet gevonden */
             404: {

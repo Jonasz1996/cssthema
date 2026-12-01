@@ -182,3 +182,25 @@ async def test_audit_filters_on_actor(api: Api) -> None:
     nobody = "00000000-0000-7000-8000-00000000dead"
     assert (await api.client.get("/api/v1/audit", params={"actor": nobody})).json()["items"] == []
     assert (await api.client.get("/api/v1/audit", params={"actor": "x"})).status_code == 422
+
+
+async def test_rename_key_keeps_the_secret_and_is_audited(api: Api) -> None:
+    """R10-6: andere naam, zelfde geheim en scopes."""
+    key = await _new_key(api, ["themes:read"])
+    renamed = await api.client.patch(f"/api/v1/api-keys/{key['id']}", json={"name": "zabbix"})
+    assert renamed.status_code == 200, renamed.text
+    assert renamed.json()["name"] == "zabbix" and renamed.json()["scopes"] == ["themes:read"]
+    assert (await api.client.get("/api/v1/themes", headers=_bearer(key))).status_code == 200
+    audit = (await api.client.get("/api/v1/audit", params={"action": "api_key.rename"})).json()
+    assert any(e["entity_id"] == key["id"] for e in audit["items"])
+
+    empty = await api.client.patch(f"/api/v1/api-keys/{key['id']}", json={"name": " "})
+    assert empty.status_code == 422
+    missing = await api.client.patch(
+        "/api/v1/api-keys/00000000-0000-7000-8000-00000000dead", json={"name": "x"}
+    )
+    assert missing.status_code == 404
+    with_key = await api.client.patch(
+        f"/api/v1/api-keys/{key['id']}", json={"name": "y"}, headers=_bearer(key)
+    )
+    assert with_key.status_code in (401, 403)

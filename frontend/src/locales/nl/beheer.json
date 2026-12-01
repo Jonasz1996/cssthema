@@ -67,5 +67,10 @@
   "auditOnlyThis": "Alleen wat deze gebruiker of key deed",
   "auditActor": "Alleen {name}",
   "auditActorUnknown": "deze key",
-  "auditActorClear": "Filter op wie weghalen"
+  "auditActorClear": "Filter op wie weghalen",
+  "rename": "{name} hernoemen",
+  "renameLabel": "Nieuwe naam voor {name}",
+  "renameSave": "Bewaren",
+  "renameCancel": "Annuleren",
+  "renamed": "Key heet nu {name}."
 }

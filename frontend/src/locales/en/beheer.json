@@ -67,5 +67,10 @@
   "auditOnlyThis": "Only what this user or key did",
   "auditActor": "Only {name}",
   "auditActorUnknown": "this key",
-  "auditActorClear": "Remove the who filter"
+  "auditActorClear": "Remove the who filter",
+  "rename": "Rename {name}",
+  "renameLabel": "New name for {name}",
+  "renameSave": "Save",
+  "renameCancel": "Cancel",
+  "renamed": "Key is now called {name}."
 }

@@ -97,6 +97,23 @@ describe("SettingsPage (Beheer)", () => {
     });
   });
 
+  it("hernoemt een key in de tabel (R10-6)", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([key]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("PATCH", "/api/v1/api-keys/:id", () => json({ ...key, name: "monitoring" }));
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    fireEvent.click(await screen.findByRole("button", { name: "zabbix hernoemen" }));
+    const input = screen.getByLabelText("Nieuwe naam voor zabbix");
+    fireEvent.change(input, { target: { value: " monitoring " } });
+    fireEvent.click(screen.getByRole("button", { name: "Bewaren" }));
+    await waitFor(() => expect(server.callsTo("PATCH", "/api/v1/api-keys/:id")).toHaveLength(1));
+    expect(server.callsTo("PATCH", "/api/v1/api-keys/:id")[0]!.body).toEqual({
+      name: "monitoring",
+    });
+    await waitFor(() => expect(screen.queryByLabelText("Nieuwe naam voor zabbix")).toBeNull());
+  });
+
   it("markeert keys die 90 dagen niet gebruikt zijn (R6-4)", async () => {
     const server = createServer()
       .on("GET", "/api/v1/api-keys", () =>

@@ -19,6 +19,7 @@ from cssthema.schemas.security import (
     ApiKeyCreate,
     ApiKeyCreated,
     ApiKeyOut,
+    ApiKeyRename,
     AuditEntry,
     AuditPage,
 )
@@ -61,6 +62,23 @@ async def create_api_key(
         ctx, user, name=body.name, scopes=body.scopes, expires_at=body.expires_at
     )
     return ApiKeyCreated(**ApiKeyOut.model_validate(row).model_dump(), secret=token)
+
+
+@router.patch(
+    "/api-keys/{key_id}",
+    response_model=ApiKeyOut,
+    operation_id="api_keys_rename",
+    responses={404: {"model": Problem, "description": "Key niet gevonden"}},
+)
+async def rename_api_key(
+    key_id: uuid.UUID, body: ApiKeyRename, request: Request, ctx: Ctx, user: CurrentUser
+) -> ApiKeyOut:
+    """Een key hernoemen (R10-6). Eigen keys; een Admin ook die van anderen."""
+    _no_key(request)
+    row = await api_key_service.rename_key(
+        ctx, key_id, body.name, any_user=user.role == UserRole.ADMIN
+    )
+    return ApiKeyOut.model_validate(row)
 
 
 @router.delete(
