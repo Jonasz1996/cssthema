@@ -49,6 +49,36 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def describe(user: User) -> str:
+    """Eén regel voor `cssthema-account lijst`."""
+    local = user.oidc_subject.startswith(accounts.LOCAL_PREFIX)
+    flags = [user.role.value]
+    if local:
+        flags.append("MFA aan" if user.totp_secret else "MFA nog instellen")
+        if user.must_change_password:
+            flags.append("tijdelijk wachtwoord")
+        if user.sso_subject is not None:
+            flags.append("Authentik gekoppeld")
+    if not user.is_active:
+        flags.append("UITGESCHAKELD")
+    return f"{user.email or user.display_name}  ({', '.join(flags)})"
+
+
+def listing(local: list[User], sso_only: list[User]) -> list[str]:
+    """De lokale accounts, en apart de Authentik-accounts zonder eigen wachtwoord (R15-2)."""
+    lines = [describe(user) for user in local]
+    if not local:
+        lines.append("Nog geen lokale accounts. Maak er een met: cssthema-account nieuw <e-mail>")
+    if sso_only:
+        lines.append("")
+        lines.append(
+            "Alleen via Authentik (geen eigen wachtwoord; ligt Authentik plat, dan kunnen ze er "
+            "niet in. Oplossen: cssthema-account lokaal <e-mail>):"
+        )
+        lines.extend(describe(user) for user in sso_only)
+    return lines
+
+
 def _print_temp(user: User, temp: str, hours: int, what: str) -> None:
     print(f"{what}: {user.email}")
     print()
@@ -85,19 +115,10 @@ async def _run(args: argparse.Namespace) -> int:
                 await session.commit()
                 _print_temp(user, temp, hours, "Lokaal aanmelden aangezet (blijft aan Authentik)")
             elif args.command == "lijst":
-                users = await accounts.list_local(session)
-                if not users:
-                    print(
-                        "Nog geen lokale accounts. Maak er een met: cssthema-account nieuw <e-mail>"
-                    )
-                for user in users:
-                    mfa = "MFA aan" if user.totp_secret else "MFA nog instellen"
-                    flags = [user.role.value, mfa]
-                    if user.must_change_password:
-                        flags.append("tijdelijk wachtwoord")
-                    if not user.is_active:
-                        flags.append("UITGESCHAKELD")
-                    print(f"{user.email}  ({', '.join(flags)})")
+                for line in listing(
+                    await accounts.list_local(session), await accounts.list_sso_only(session)
+                ):
+                    print(line)
             else:
                 active = args.command == "inschakelen"
                 user = await accounts.set_active(session, args.email, active)
