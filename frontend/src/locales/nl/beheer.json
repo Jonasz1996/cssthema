@@ -104,5 +104,8 @@
   "auditQuick": "Snelfilters",
   "auditQuickLogins": "Aanmeldingen",
   "auditQuickThemes": "Thema's",
-  "auditQuickKeys": "API-keys"
+  "auditQuickKeys": "API-keys",
+  "auditDetails": "Details",
+  "auditDetailsShow_one": "{count} veld",
+  "auditDetailsShow_other": "{count} velden"
 }

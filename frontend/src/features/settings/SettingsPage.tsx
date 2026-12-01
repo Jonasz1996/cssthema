@@ -689,7 +689,7 @@ const AUDIT_QUICK = [
 ] as const;
 
 function AuditSection() {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   // De filter staat in de adresbalk (R7-8): `/settings?audit=theme.` is te delen en blijft na F5.
   const [params, setParams] = useSearchParams();
   const filter = params.get("audit") ?? "";
@@ -740,6 +740,22 @@ function AuditSection() {
     { key: "action", header: t("beheer.action"), cell: (entry) => <Code>{entry.action}</Code> },
     { key: "object", header: t("beheer.object"), cell: (entry) => entry.entity_type },
     { key: "ip", header: t("beheer.ip"), cell: (entry) => entry.ip },
+    {
+      key: "changes",
+      header: t("beheer.auditDetails"),
+      // R16-7: wat er precies veranderde (rol, groepen, reden van een weigering, …).
+      cell: (entry) =>
+        Object.keys(entry.changes ?? {}).length ? (
+          <details data-audit-changes>
+            <summary className="cursor-pointer text-muted hover:text-fg">
+              {tc("beheer.auditDetailsShow", Object.keys(entry.changes).length)}
+            </summary>
+            <pre className="m-0 mt-1 max-w-[420px] overflow-x-auto rounded bg-black/40 p-2 text-[11.5px] whitespace-pre-wrap break-all text-code">
+              {JSON.stringify(entry.changes, null, 2)}
+            </pre>
+          </details>
+        ) : null,
+    },
   ];
   const forbidden = isApiError(audit.error) && audit.error.status === 403;
   return (
