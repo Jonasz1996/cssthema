@@ -83,6 +83,10 @@ async def agent_versions(session: AsyncSession) -> dict[str, str]:
     )
     best: dict[str, tuple[str, str]] = {}
     for base_url, info, created_at in rows:
+        # De bewaarde vorige versie (`<pagina>-vorige`) telt niet: binnen dezelfde seconde
+        # aangeleverd had ze hetzelfde tijdstip en kon ze de oude versie laten winnen.
+        if (info or {}).get("vorige_van"):
+            continue
         agent = (info or {}).get("agent")
         if not isinstance(agent, dict):
             continue
