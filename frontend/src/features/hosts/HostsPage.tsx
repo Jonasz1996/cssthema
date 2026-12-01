@@ -8,6 +8,8 @@ import {
   useHosts,
   useUpdateHost,
 } from "@/api/queries/hosts";
+import { useUrlText } from "@/lib/use-url-text";
+import { saveBlob } from "@/api/client";
 import { useServices } from "@/api/queries/services";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
@@ -89,7 +91,7 @@ export function HostsPage() {
       },
       { replace: true },
     );
-  const setQuery = (value: string) => setParam("q", value || null);
+  const [queryText, setQuery] = useUrlText(query, (value) => setParam("q", value || null));
   const setOnlyProblems = (on: boolean) => setParam("problemen", on ? "1" : null);
   const [dialog, setDialog] = useState<HostDialogTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -516,7 +518,7 @@ export function HostsPage() {
             type="search"
             data-slash-search
             aria-keyshortcuts="/"
-            value={query}
+            value={queryText}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("hosts.searchPlaceholder")}
             aria-label={t("hosts.search")}

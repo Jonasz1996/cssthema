@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
+import { useUrlText } from "@/lib/use-url-text";
 import { useThemes } from "@/api/queries/themes";
 import type { ServiceSummary } from "@/api/types";
 import {
@@ -84,7 +85,7 @@ export function ServicesPage() {
       },
       { replace: true },
     );
-  const setQuery = (value: string) => setParam("q", value, "");
+  const [queryText, setQuery] = useUrlText(query, (value) => setParam("q", value, ""));
   const setFilter = (value: SnapshotFilter) => setParam("filter", value, "all");
   const sort = parseServiceSort(params.get("sort"));
   const setSort = (value: ServiceSort) => setParam("sort", value, "address");
@@ -171,7 +172,7 @@ export function ServicesPage() {
             type="search"
             data-slash-search
             aria-keyshortcuts="/"
-            value={query}
+            value={queryText}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("services.searchPlaceholder")}
             aria-label={t("services.search")}

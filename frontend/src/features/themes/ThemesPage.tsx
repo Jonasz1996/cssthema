@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { flattenPages } from "@/api/queries/options";
+import { useUrlText } from "@/lib/use-url-text";
 import { usePalettes } from "@/api/queries/palettes";
 import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
@@ -172,6 +173,8 @@ export function ThemesPage() {
       replace: true,
     });
 
+  const [qText, setQText] = useUrlText(filters.q, (q) => update({ q }));
+
   const setNewOpen = (open: boolean) =>
     setParams(
       (previous) => {
@@ -328,8 +331,8 @@ export function ThemesPage() {
           type="search"
           data-slash-search
           aria-keyshortcuts="/"
-          value={filters.q}
-          onChange={(event) => update({ q: event.target.value })}
+          value={qText}
+          onChange={(event) => setQText(event.target.value)}
           placeholder={t("themes.searchPlaceholder")}
           aria-label={t("themes.search")}
           className="sm:col-span-2 lg:col-span-1"
