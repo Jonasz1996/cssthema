@@ -16,6 +16,7 @@ import {
   toast,
 } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
+import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import {
   filterUsers,
   type RoleFilter,
@@ -149,7 +150,15 @@ export function UsersPage() {
     {
       key: "last",
       header: t("users.lastLogin"),
-      cell: (user) => when(user.last_login_at, locale),
+      // R13-8: relatief ("3 dagen geleden"), de volledige datum als tooltip.
+      cell: (user) =>
+        user.last_login_at ? (
+          <time dateTime={user.last_login_at} title={formatDateTime(user.last_login_at, locale)}>
+            {formatRelativeTime(user.last_login_at, locale)}
+          </time>
+        ) : (
+          ""
+        ),
     },
   ];
 
