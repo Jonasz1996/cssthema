@@ -130,6 +130,16 @@ Terug naar alleen lokale accounts: `AUTH_MODE=lokaal bash /opt/cssthema/deploy/d
 
 Elke aanmelding en elke geweigerde aanmelding staat in de auditlog (`account.oidc_login`, `account.oidc_denied`). **Afmelden** in cssthema meldt een Authentik-gebruiker ook af bij Authentik: de browser gaat naar het end-session-adres van de provider, dat de *invalidation flow* van Authentik toont. Zo vraagt de volgende aanmelding weer je wachtwoord. Liever alleen uit cssthema (Authentik blijft aangemeld voor je andere apps): `OIDC_LOGOUT_AT_PROVIDER=false bash /opt/cssthema/deploy/debian/install.sh`. Lokale accounts melden alleen af bij cssthema.
 
+## Je lokale account aan Authentik koppelen
+
+Heb je al een lokaal account (bijvoorbeeld `admin@cssthema`), dan maakt een Authentik-login met hetzelfde e-mailadres er geen tweede account bij (`oidc_fout=account_bestaat`). Koppel in de plaats je eigen account, één keer:
+
+1. Meld je lokaal aan en open **Instellingen**, blok *Account*.
+2. Klik **Authentik koppelen**, geef je wachtwoord en MFA-code en bevestig.
+3. Je gaat naar Authentik; na het aanmelden daar kom je terug op Instellingen met "Authentik is gekoppeld aan je account".
+
+Daarna kom je met "Aanmelden met Authentik" binnen in **datzelfde** account: rol, naam en e-mail blijven zoals in cssthema ingesteld, de Authentik-groepen veranderen er niets aan. Lokaal aanmelden blijft gewoon werken. Koppelen raakt alleen het account dat aangemeld is; hoort die Authentik-gebruiker al bij een ander account, dan weigert cssthema (`sso_fout=al_gekoppeld`). **Ontkoppelen** kan op dezelfde plek, ook na wachtwoord en MFA-code. In de auditlog: `account.sso_linked`, `account.sso_unlinked`, `account.sso_denied`.
+
 ## Problemen
 
 | Melding op de loginpagina | Oorzaak |

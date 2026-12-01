@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from cssthema.config import Settings
 from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import UserRole
+from cssthema.domain.auth import passwords, totp
 from cssthema.main import create_app
 from cssthema.services import accounts, oidc_login
 
@@ -245,3 +246,155 @@ async def test_logout_stays_local_without_end_session(
     await _login(client, authentik, ["cssthema-viewers"])
     response = await client.post("/api/v1/auth/logout")
     assert response.json() == {"redirect_to": None}
+
+
+# --- S4: Authentik expliciet koppelen aan een lokaal account -----------------------------------
+
+PASSWORD = "Koppel-Test-Wachtwoord-2026!"
+
+
+async def _ready_local(engine: AsyncEngine, *, mfa: bool) -> tuple[str, str | None]:
+    """Een lokaal admin-account met een gewoon wachtwoord (en MFA), klaar om aan te melden."""
+    email = f"lokaal-{uuid.uuid4().hex[:8]}@example.be"
+    secret = totp.new_secret() if mfa else None
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        user, _ = await accounts.create_local(
+            session, email, role=UserRole.ADMIN, display_name="Lokaal", hours=24
+        )
+        user.password_hash = passwords.hash_password(PASSWORD)
+        user.must_change_password = False
+        user.password_expires_at = None
+        user.totp_secret = secret
+        await session.commit()
+    return email, secret
+
+
+async def _fresh_code(engine: AsyncEngine, email: str, secret: str | None) -> str | None:
+    """Een MFA-code die nog niet gebruikt is (de laatst gebruikte stap wissen)."""
+    if secret is None:
+        return None
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        user = await accounts.find_local(session, email)
+        assert user is not None
+        user.totp_last_step = None
+        await session.commit()
+    return totp.code_at(secret)
+
+
+async def _local_login(
+    client: AsyncClient, engine: AsyncEngine, email: str, secret: str | None
+) -> None:
+    code = await _fresh_code(engine, email, secret)
+    done = await client.post(
+        "/api/v1/auth/login", json={"email": email, "password": PASSWORD, "code": code}
+    )
+    assert done.status_code == 200, done.text
+
+
+async def _link(
+    client: AsyncClient, engine: AsyncEngine, email: str, secret: str | None, sub: str
+) -> httpx.Response:
+    code = await _fresh_code(engine, email, secret)
+    start = await client.post("/api/v1/auth/sso/link", json={"password": PASSWORD, "code": code})
+    assert start.status_code == 200, start.text
+    query = parse_qs(urlsplit(start.json()["redirect_to"]).query)
+    return await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": query["state"][0]}
+    )
+
+
+async def test_link_local_account_explicitly_with_password_and_mfa(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    email, secret = await _ready_local(engine, mfa=True)
+    await _local_login(client, engine, email, secret)
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert me["sso_available"] and me["local_login"] and not me["sso_linked"]
+
+    wrong = await client.post("/api/v1/auth/sso/link", json={"password": "fout", "code": None})
+    assert wrong.status_code == 422
+
+    sub = uuid.uuid4().hex
+    # Ander e-mailadres en alleen viewer bij Authentik: de rol van het account blijft admin.
+    authentik.claims = {"sub": sub, "email": "ander@example.be", "groups": ["cssthema-viewers"]}
+    done = await _link(client, engine, email, secret, sub)
+    assert done.status_code == 303 and done.headers["location"] == "/settings?sso=gekoppeld"
+    assert (await client.get("/api/v1/auth/me")).json()["sso_linked"] is True
+
+    await client.post("/api/v1/auth/logout")
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        before = await session.scalar(select(func.count()).select_from(User))
+    start = await client.get("/api/v1/auth/oidc/start")
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    back = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+    assert back.headers["location"] == "/"
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert me["user"]["email"] == email and me["user"]["role"] == "admin"
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        assert await session.scalar(select(func.count()).select_from(User)) == before
+        actions = set(
+            await session.scalars(
+                select(AuditLog.action).where(AuditLog.action.like("account.sso_%"))
+            )
+        )
+        assert "account.sso_linked" in actions
+
+
+async def test_link_never_takes_a_subject_of_another_account(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    await _login(client, authentik, ["cssthema-viewers"])  # SSO-gebruiker B
+    taken = authentik.claims["sub"]
+    await client.post("/api/v1/auth/logout")
+    email, secret = await _ready_local(engine, mfa=False)
+    await _local_login(client, engine, email, secret)
+    authentik.claims = {"sub": taken, "email": "b@example.be", "groups": []}
+    done = await _link(client, engine, email, secret, taken)
+    assert done.headers["location"] == "/settings?sso_fout=al_gekoppeld"
+    assert (await client.get("/api/v1/auth/me")).json()["sso_linked"] is False
+
+
+async def test_link_callback_only_for_the_account_that_started_it(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    email, secret = await _ready_local(engine, mfa=False)
+    await _local_login(client, engine, email, secret)
+    start = await client.post("/api/v1/auth/sso/link", json={"password": PASSWORD})
+    state = parse_qs(urlsplit(start.json()["redirect_to"]).query)["state"][0]
+    client.cookies.delete("cssthema_sessie")  # afgemeld intussen
+    authentik.claims = {"sub": uuid.uuid4().hex, "email": "x@example.be", "groups": []}
+    done = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+    assert done.headers["location"] == "/settings?sso_fout=verlopen"
+
+
+async def test_unlink_with_confirmation(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    email, secret = await _ready_local(engine, mfa=True)
+    await _local_login(client, engine, email, secret)
+    sub = uuid.uuid4().hex
+    authentik.claims = {"sub": sub, "email": email, "groups": ["cssthema-admins"]}
+    await _link(client, engine, email, secret, sub)
+    no_code = await client.post("/api/v1/auth/sso/unlink", json={"password": PASSWORD})
+    assert no_code.status_code == 422
+    code = await _fresh_code(engine, email, secret)
+    done = await client.post("/api/v1/auth/sso/unlink", json={"password": PASSWORD, "code": code})
+    assert done.status_code == 200 and done.json()["sso_linked"] is False
+    # Ontkoppeld: dezelfde Authentik-gebruiker met hetzelfde e-mailadres wordt weer geweigerd.
+    await client.post("/api/v1/auth/logout")
+    start = await client.get("/api/v1/auth/oidc/start")
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    back = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+    assert back.headers["location"] == "/?oidc_fout=account_bestaat"
+
+
+async def test_link_needs_oidc_mode(api: Any) -> None:
+    """Zonder Authentik (AUTH_MODE=geen in de gewone testapp) kan er niets gekoppeld worden."""
+    response = await api.client.post("/api/v1/auth/sso/link", json={"password": "x"})
+    assert response.status_code in (401, 409)

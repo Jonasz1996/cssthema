@@ -45,6 +45,9 @@ async def test_without_login_everything_is_closed(client: AsyncClient) -> None:
         "user": None,
         "must_change_password": False,
         "mfa_setup_required": False,
+        "sso_available": False,
+        "sso_linked": False,
+        "local_login": False,
     }
 
 

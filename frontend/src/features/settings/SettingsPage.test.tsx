@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { json, problem } from "@/api/testing/fetch-mock";
-import { createServer, renderPage } from "@/features/themes/testing";
+import { createServer, renderPage, toastTexts } from "@/features/themes/testing";
 import { SettingsPage } from "./SettingsPage";
 
 const key = {
@@ -259,6 +259,81 @@ describe("SettingsPage (Beheer)", () => {
     await waitFor(() =>
       expect(server.callsTo("POST", "/api/v1/auth/logout-everywhere")).toHaveLength(1),
     );
+  });
+
+  describe("Authentik koppelen (S4)", () => {
+    const meWith = (extra: Record<string, unknown>) => ({
+      mode: "oidc",
+      user: { email: "jonas@example.be", display_name: "Jonas", role: "admin" },
+      must_change_password: false,
+      mfa_setup_required: false,
+      sso_available: true,
+      sso_linked: false,
+      local_login: true,
+      ...extra,
+    });
+    const serverFor = (me: object) =>
+      createServer()
+        .on("GET", "/api/v1/auth/me", () => json(me))
+        .on("GET", "/api/v1/api-keys", () => json([]))
+        .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+        .on("GET", "/api/v1/auth/logins", () => json([]));
+
+    it("koppelt pas na wachtwoord en code, en stuurt dan naar Authentik", async () => {
+      const assign = vi.fn();
+      vi.stubGlobal("location", { ...window.location, assign });
+      const server = serverFor(meWith({})).on("POST", "/api/v1/auth/sso/link", () =>
+        json({ redirect_to: "https://auth.example.be/authorize?x=1" }),
+      );
+      renderPage(<SettingsPage />, { server, path: "/settings" });
+      expect(await screen.findByTestId("sso-link")).toHaveTextContent("Niet gekoppeld");
+      fireEvent.click(screen.getByRole("button", { name: "Authentik koppelen" }));
+      const dialog = await screen.findByRole("dialog", { name: "Authentik koppelen" });
+      fireEvent.change(within(dialog).getByLabelText("Wachtwoord"), {
+        target: { value: "geheim" },
+      });
+      fireEvent.change(within(dialog).getByLabelText("MFA-code"), { target: { value: "123456" } });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Authentik koppelen" }));
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith("https://auth.example.be/authorize?x=1"),
+      );
+      const call = server.callsTo("POST", "/api/v1/auth/sso/link")[0]!;
+      expect(call.body).toEqual({ password: "geheim", code: "123456" });
+      vi.unstubAllGlobals();
+    });
+
+    it("toont een fout van de terugkeer en ontkoppelen met bevestiging", async () => {
+      const server = serverFor(meWith({ sso_linked: true })).on(
+        "POST",
+        "/api/v1/auth/sso/unlink",
+        () => json(meWith({ sso_linked: false })),
+      );
+      renderPage(<SettingsPage />, { server, path: "/settings?sso_fout=al_gekoppeld" });
+      expect(await screen.findByTestId("sso-link")).toHaveTextContent("Gekoppeld");
+      await waitFor(() =>
+        expect(toastTexts().map((item) => item.text)).toContain(
+          "Die Authentik-gebruiker hoort al bij een ander cssthema-account. Er is niets gekoppeld.",
+        ),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Ontkoppelen" }));
+      const dialog = await screen.findByRole("dialog", { name: "Ontkoppelen" });
+      fireEvent.change(within(dialog).getByLabelText("Wachtwoord"), {
+        target: { value: "geheim" },
+      });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Ontkoppelen" }));
+      await waitFor(() =>
+        expect(screen.getByTestId("sso-link")).toHaveTextContent("Niet gekoppeld"),
+      );
+    });
+
+    it("toont niets zonder Authentik, en geen knop voor een Authentik-account", async () => {
+      renderPage(<SettingsPage />, {
+        server: serverFor(meWith({ local_login: false, sso_linked: true })),
+        path: "/settings",
+      });
+      expect(await screen.findByTestId("sso-link")).toHaveTextContent("kwam via Authentik");
+      expect(screen.queryByRole("button", { name: "Authentik koppelen" })).toBeNull();
+    });
   });
 
   it("zegt dat het logboek alleen voor een Admin is", async () => {

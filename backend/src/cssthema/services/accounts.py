@@ -230,6 +230,45 @@ def _register_failure(user: User, now: datetime) -> None:
         user.failed_logins = 0
 
 
+async def confirm_identity(
+    session: AsyncSession, user: User, password: str, code: str | None, *, ip: str | None
+) -> None:
+    """Wachtwoord en (als ingesteld) MFA-code opnieuw vragen vóór een gevoelige stap (S4).
+
+    Een fout telt mee voor de blokkering, net als bij aanmelden.
+    """
+    if user.password_hash is None:
+        raise StateConflictError(
+            "Dit account heeft geen lokaal wachtwoord",
+            detail="Stel eerst een wachtwoord en MFA in voor dit account.",
+        )
+    now = _now()
+    if user.locked_until is not None and user.locked_until > now:
+        raise InvalidInputError(
+            "Account tijdelijk geblokkeerd",
+            errors=[field_error("password", "Te veel foute pogingen; probeer later opnieuw.")],
+        )
+    if not await to_thread.run_sync(passwords.verify_password, password, user.password_hash):
+        _register_failure(user, now)
+        _audit(session, "account.login_denied", user, user.id, ip, {"reden": "bevestiging"})
+        await session.commit()
+        raise InvalidInputError(
+            "Wachtwoord klopt niet",
+            errors=[field_error("password", "Het wachtwoord klopt niet.")],
+        )
+    if user.totp_secret is not None:
+        step = totp.verify(user.totp_secret, code or "", last_step=user.totp_last_step)
+        if step is None:
+            _register_failure(user, now)
+            _audit(session, "account.login_denied", user, user.id, ip, {"reden": "bevestiging"})
+            await session.commit()
+            raise InvalidInputError(
+                "Code klopt niet", errors=[field_error("code", "De MFA-code klopt niet.")]
+            )
+        user.totp_last_step = step
+    user.failed_logins = 0
+
+
 async def change_password(
     session: AsyncSession, user: User, current: str, new: str, *, ip: str | None
 ) -> None:
