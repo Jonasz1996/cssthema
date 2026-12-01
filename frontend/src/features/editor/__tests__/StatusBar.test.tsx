@@ -188,3 +188,50 @@ describe("StatusBar: gebruik (R4-4)", () => {
     expect(renderUsage({ hostnames: [], default: false })).toHaveTextContent("op geen enkele host");
   });
 });
+
+describe("live version (R15-5)", () => {
+  const base = {
+    session: undefined,
+    lint: undefined,
+    lintPending: false,
+    cursor: null,
+    paletteName: null,
+    problemsOpen: false,
+    problemsId: "problems",
+    onToggleProblems: () => {},
+    onStatusAction: () => {},
+  };
+
+  it("shows the live version with its age and opens Versions on click", () => {
+    const onOpenVersions = vi.fn();
+    const created_at = new Date(Date.now() - 5 * 60_000).toISOString();
+    render(
+      <StatusBar
+        {...base}
+        liveVersion={
+          {
+            id: "v",
+            version_number: 3,
+            source: "editor",
+            message: null,
+            sha256: "x",
+            size_bytes: 1,
+            created_by: null,
+            created_at,
+            is_live: true,
+          } as never
+        }
+        onOpenVersions={onOpenVersions}
+      />,
+      { wrapper: createQueryWrapper() },
+    );
+    const button = screen.getByRole("button", { name: /live v3, 5 min\.? geleden/ });
+    button.click();
+    expect(onOpenVersions).toHaveBeenCalledOnce();
+  });
+
+  it("says when the theme is not live yet", () => {
+    render(<StatusBar {...base} liveVersion={null} />, { wrapper: createQueryWrapper() });
+    expect(screen.getByText("nog niet live")).toBeInTheDocument();
+  });
+});

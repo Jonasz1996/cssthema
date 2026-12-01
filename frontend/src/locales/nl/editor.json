@@ -447,5 +447,8 @@
   "copySelector": "Selector kopiëren",
   "copySelectorDone": "{selector} gekopieerd.",
   "copySelectorNone": "Zet de cursor in een stijlregel om de selector te kopiëren.",
-  "copyCssFailed": "Kopiëren lukte niet; gebruik Ctrl+A en Ctrl+C in de editor."
+  "copyCssFailed": "Kopiëren lukte niet; gebruik Ctrl+A en Ctrl+C in de editor.",
+  "liveVersion": "live v{n}, {ago}",
+  "liveVersionNone": "nog niet live",
+  "liveVersionTitle": "Klik voor Versies."
 }

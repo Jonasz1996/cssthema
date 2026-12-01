@@ -1,9 +1,10 @@
 import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 import { AUTH_EXPIRED } from "@/api/client";
-import type { LintResult, ThemeUsage } from "@/api/types";
+import type { LintResult, ThemeUsage, VersionSummary } from "@/api/types";
 import { Button } from "@/components/ui";
 import { useMeta } from "@/features/themes/hooks/use-meta";
 import { apiErrorText } from "@/features/themes/lib/errors";
+import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { DraftSession, SaveState } from "../autosave/draft-session";
@@ -63,6 +64,10 @@ export interface StatusBarProps {
   onStatusAction: (state: SaveState) => void;
   /** Klik op de !important-teller: naar de volgende `!important` (R14-7). */
   onNextImportant?: () => void;
+  /** De live versie van het thema (R15-5); `null` = nog nooit gepubliceerd. */
+  liveVersion?: VersionSummary | null;
+  /** Klik op "live vN": naar Versies. */
+  onOpenVersions?: () => void;
 }
 
 /**
@@ -81,6 +86,8 @@ export function StatusBar({
   onToggleProblems,
   onStatusAction,
   onNextImportant,
+  liveVersion,
+  onOpenVersions,
 }: StatusBarProps) {
   const i18n = useI18n();
   const { t, tc, locale } = i18n;
@@ -203,6 +210,33 @@ export function StatusBar({
         <Cell>{t("editor.cursorPosition", { line: cursor.line, column: cursor.column })}</Cell>
       )}
       <Cell>CSS</Cell>
+      {liveVersion !== undefined && (
+        <>
+          <span aria-hidden className="text-line-strong">
+            │
+          </span>
+          {liveVersion ? (
+            <Button
+              variant="mini"
+              className="mx-1 py-0.5"
+              onClick={onOpenVersions}
+              disabled={!onOpenVersions}
+              title={`${formatDateTime(liveVersion.created_at, locale)} · ${t("editor.liveVersionTitle")}`}
+            >
+              <span data-live-version>
+                {t("editor.liveVersion", {
+                  n: liveVersion.version_number,
+                  ago: formatRelativeTime(liveVersion.created_at, locale),
+                })}
+              </span>
+            </Button>
+          ) : (
+            <Cell className="text-dim">
+              <span data-live-version>{t("editor.liveVersionNone")}</span>
+            </Cell>
+          )}
+        </>
+      )}
       {usage && (
         <Cell className="ml-auto" title={usage.hostnames.join(", ") || undefined}>
           <span data-theme-usage>
