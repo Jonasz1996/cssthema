@@ -406,5 +406,13 @@
   "fontReset": "Default text size",
   "showPrevious": "◐ Previous version of the page",
   "showCurrent": "↺ Back to the current version",
-  "viewingPrevious": "You are viewing the previous version of the page (before the app update)."
+  "viewingPrevious": "You are viewing the previous version of the page (before the app update).",
+  "colorsTitle": "Colours in this theme",
+  "colorsCmd": "Colours in this theme",
+  "colorsHint_one": "{count} colour, most used first. Click to jump to its first use.",
+  "colorsHint_other": "{count} colours, most used first. Click to jump to its first use.",
+  "colorsEmpty": "This theme has no colours yet.",
+  "colorsJump": "Jump to line {line}",
+  "colorsCount_one": "{count}×",
+  "colorsCount_other": "{count}×"
 }

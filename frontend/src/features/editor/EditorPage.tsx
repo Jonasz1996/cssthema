@@ -42,6 +42,8 @@ import { ProblemsPanel } from "./components/ProblemsPanel";
 import { PublishDialog } from "./components/PublishDialog";
 import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { ThemeColorsDialog } from "./components/ThemeColorsDialog";
+import { type ThemeColor, themeColors } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
@@ -260,6 +262,7 @@ export function EditorPage() {
   const [paletteItems, setPaletteItems] = useState<PaletteItem[] | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [colors, setColors] = useState<ThemeColor[] | null>(null);
   const previewCommands = useRef<(() => PaletteItem[]) | null>(null);
   const editorCommands = useRef<() => PaletteItem[]>(() => []);
 
@@ -421,6 +424,12 @@ export function EditorPage() {
           // Pas na het sluiten van het palet: dat geeft de focus terug aan Monaco en zou het
           // "Ga naar regel"-venster meteen weer sluiten.
           run: () => window.setTimeout(() => editorHandle.current?.goToLine(), 50),
+        },
+        {
+          id: "theme-colors",
+          label: t("editor.colorsCmd"),
+          keywords: "kleuren kleur colors palet hex rgb hsl",
+          run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
         },
         {
           id: "quick-open",
@@ -866,6 +875,15 @@ export function EditorPage() {
       />
       <QuickOpen open={quickOpen} onClose={() => setQuickOpen(false)} currentId={theme.id} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <ThemeColorsDialog
+        colors={colors}
+        onClose={() => setColors(null)}
+        onPick={(color) => {
+          setColors(null);
+          // Na het sluiten: de dialoog geeft de focus terug en zou de sprong anders overschrijven.
+          window.setTimeout(() => editorHandle.current?.reveal(color.line, color.column), 50);
+        }}
+      />
 
       <StatusBar
         session={session}
