@@ -105,6 +105,14 @@ async def list_local(session: AsyncSession) -> list[User]:
     return list(result.scalars())
 
 
+async def list_sso_only(session: AsyncSession) -> list[User]:
+    """Accounts die via Authentik ontstonden en (nog) geen eigen wachtwoord hebben (R15-2)."""
+    result = await session.execute(
+        select(User).where(User.oidc_subject.startswith("oidc:")).order_by(User.email)
+    )
+    return list(result.scalars())
+
+
 async def count_local(session: AsyncSession) -> int:
     result = await session.execute(
         select(func.count()).select_from(User).where(User.oidc_subject.startswith(LOCAL_PREFIX))

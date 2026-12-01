@@ -475,9 +475,11 @@ async def test_cli_gives_an_sso_account_a_temporary_password(
     await _login(client, authentik, ["cssthema-admins"])
     email = authentik.claims["email"]
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        assert email in {u.email for u in await accounts.list_sso_only(session)}  # R15-2
         user, temp = await accounts.enable_local_temporary(session, email, hours=24)
         await session.commit()
         assert user.sso_subject == "oidc:" + authentik.claims["sub"]
+        assert email not in {u.email for u in await accounts.list_sso_only(session)}
     login = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
     assert login.status_code == 200 and login.json()["must_change_password"] is True
 

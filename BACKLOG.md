@@ -69,7 +69,7 @@ het SSO-principe zichtbaar maakt voor de beheerder, dan kleine gemakken.
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | R15-1 | Gebruikers: bron "Lokaal + Authentik" voor een gekoppeld lokaal account (ook in de CSV). | SSO / UX | ✅ | #269 |
-| R15-2 | `cssthema-account lijst` toont ook "Authentik gekoppeld" en de Authentik-accounts zonder eigen wachtwoord. | SSO / ops | ⏳ | |
+| R15-2 | `cssthema-account lijst` toont ook "Authentik gekoppeld" en de Authentik-accounts zonder eigen wachtwoord. | SSO / ops | ✅ | #PRNR |
 | R15-3 | Instellingen › Systeem: is Authentik bereikbaar (discovery, met tijd in ms)? | SSO / ops | ⏳ | |
 | R15-4 | Editor: Ctrl+K "Naar selector…" kiest een stijlregel uit de lijst en springt erheen. | editor | ⏳ | |
 | R15-5 | Editor-statusbalk: "live vN, … geleden" met link naar Versies. | editor | ⏳ | |
