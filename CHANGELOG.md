@@ -152,6 +152,13 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   (#273). Versies: `j`/`k` voor de volgende/vorige versie (#278).
 - Themakaart ⋯: slug kopiëren (#274). Services: sorteren op "Langst niet bijgewerkt" (#276).
   Logboek: snelfilters Aanmeldingen, Thema's en API-keys (#277).
+- Services: per dienst "Thema …" (opent de editor) of "Thema maken" voor die dienst, naam vooraf
+  ingevuld; de API geeft `themes` per dienst (#281). Dashboard: tegel "Hosts zonder thema" (#282).
+  Hosts: filter "Uitgeschakeld" (`?uit=1`) (#283).
+- Editor via Ctrl+K: "Vaste kleuren → palet-tokens" (#284). Versies: zoeken op bericht, nummer en
+  naam (#289). Thema's: favorieten ★ in deze browser, als balk op Thema's en het Dashboard (#290).
+- Logboek: de details (`changes`) van een regel als JSON (#287). Beheer › Systeem:
+  "Systeeminfo kopiëren" voor een bugmelding (#288).
 
 ### Aanmelden: Authentik is een toevoeging (SSO-principe)
 - Een Authentik-login maakt nooit een tweede account bij een bestaand e-mailadres en koppelt
@@ -170,6 +177,9 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   (`authentik_gekoppeld`) (#269); `cssthema-account lijst` toont de koppeling en de
   Authentik-accounts zonder eigen wachtwoord (#270).
 - 🔐 Beheer › Systeem: is Authentik bereikbaar, met de tijd in ms (#271).
+- Een admin haalt de Authentik-koppeling van een ander lokaal account weg (👥 Gebruikers, of
+  `cssthema-account ontkoppel <e-mail>`); wachtwoord en MFA blijven, de sessies vervallen
+  (#285, #286).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
@@ -212,6 +222,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - E2E voor ronde 13 (#247).
 - E2E voor ronde 14 en het loginscherm met beide aanmeldwegen (#254, #259, #267); tests dat
   lokaal aanmelden, API-keys en afmelden werken terwijl Authentik plat ligt (#266).
+- E2E voor ronde 16, met een axe-test op de nieuwe onderdelen (#291). Een lintfout (RUF002) uit
+  #271 rechtgezet (#281).
 - E2E voor ronde 15 (#279). Runbook en docs/03 noemden de auditacties verkeerd (`apikey.`,
   `auth.login`); nu `api_key.` en `account.login` (#277).
 - Docs: het VIP 192.168.114.160 en het env-bestand van ClusterForge (#250).
