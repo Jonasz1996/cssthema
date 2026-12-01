@@ -396,6 +396,8 @@
   "previewSourceAgent": "{host} · from ClusterForge",
   "settingsTagsSuggest": "Existing tags:",
   "settingsTagsAdd": "Add tag {tag}",
+  "goToLine": "Go to line…",
+  "keyGoToLine": "Go to line",
   "previewSourceChanged": "{label} · changed after publish",
   "showPrevious": "◐ Previous version of the page",
   "showCurrent": "↺ Back to the current version",

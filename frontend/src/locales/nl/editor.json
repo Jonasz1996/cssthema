@@ -396,6 +396,8 @@
   "previewSourceAgent": "{host} · van ClusterForge",
   "settingsTagsSuggest": "Bestaande tags:",
   "settingsTagsAdd": "Tag {tag} toevoegen",
+  "goToLine": "Ga naar regel…",
+  "keyGoToLine": "Ga naar regel",
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "showPrevious": "◐ Vorige versie van de pagina",
   "showCurrent": "↺ Terug naar de huidige versie",

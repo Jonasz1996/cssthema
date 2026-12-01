@@ -44,7 +44,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R9-5b | Tussendoor: de nieuwe ClusterForge-PR's (#142, #161, #165, #167, #168, #171) via #67 in de keten opnemen. | release | ✅ | #177 |
 | R9-6 | Thema-instellingen: bestaande tags voorstellen tijdens het typen. | UX | ✅ | #180 |
 | R9-7 | Auditlog: filteren op wie het deed (klik op een naam). | feature | ✅ | #181 |
-| R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ⏳ | |
+| R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ✅ | #182 |
 | R9-9 | Tests: e2e voor `/`, CSV van thema's en gebruikers, en paletten zoeken. | tests | ⏳ | |
 | R9-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 9. | docs | ⏳ | |
 

@@ -666,6 +666,7 @@ describe("EditorPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sneltoetsen" }));
     const dialog = await screen.findByRole("dialog", { name: "Sneltoetsen" });
     expect(within(dialog).getByText("Shift+Alt+F")).toBeInTheDocument();
+    expect(within(dialog).getByText("Ctrl+G").closest("div")).toHaveTextContent("Ga naar regel");
     expect(dialog).toHaveTextContent("Publiceren");
   });
 
