@@ -291,6 +291,7 @@ export function DashboardPage() {
   const published = countOf(data?.themes_published);
   const dirty = countOf(data?.themes_draft_dirty);
   const deleted = countOf(data?.themes_deleted);
+  const stale = countOf(data?.themes_draft_stale) ?? 0;
   const palettes = countOf(data?.palettes_total);
   const recent = listOf(data?.recent);
   const localDir = typeof data?.local_files?.dir === "string" ? data.local_files.dir : "";
@@ -332,6 +333,21 @@ export function DashboardPage() {
           }
         >
           {t("dashboard.localFilesText", { dir: localDir })}
+        </Callout>
+      )}
+
+      {stale > 0 && (
+        <Callout
+          tone="mid"
+          data-stale-drafts-callout=""
+          title={`⏳ ${tc("dashboard.staleDraftsTitle", stale)}`}
+          actions={
+            <ButtonLink variant="primary" size="sm" to="/themes?status=stale">
+              {t("dashboard.staleDraftsAction")}
+            </ButtonLink>
+          }
+        >
+          {t("dashboard.staleDraftsText")}
         </Callout>
       )}
 

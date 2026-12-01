@@ -13,6 +13,7 @@ from sqlalchemy import (
     and_,
     case,
     delete,
+    false,
     func,
     or_,
     select,
@@ -376,22 +377,31 @@ class ThemeCounts:
     published: int
     draft_dirty: int
     deleted: int
+    draft_stale: int = 0
 
 
-async def theme_counts(session: AsyncSession) -> ThemeCounts:
+async def theme_counts(session: AsyncSession, stale_before: datetime | None = None) -> ThemeCounts:
+    """Tellers voor het dashboard. `stale_before`: drafts die sindsdien niet meer wijzigden
+    en nog niet gepubliceerd zijn, tellen als "blijven liggen" (R14-4)."""
     active = Theme.deleted_at.is_(None)
+    stale = (
+        and_(active, draft_dirty_expression(), Theme.draft_updated_at < stale_before)
+        if stale_before is not None
+        else false()
+    )
     result = await session.execute(
         select(
             func.count().filter(active),
             func.count().filter(and_(active, Theme.published_version_id.is_not(None))),
             func.count().filter(and_(active, draft_dirty_expression())),
             func.count().filter(Theme.deleted_at.is_not(None)),
+            func.count().filter(stale),
         )
         .select_from(Theme)
         .outerjoin(_published, _published.id == Theme.published_version_id)
     )
-    total, published, dirty, deleted = result.one()
-    return ThemeCounts(int(total), int(published), int(dirty), int(deleted))
+    total, published, dirty, deleted, draft_stale = result.one()
+    return ThemeCounts(int(total), int(published), int(dirty), int(deleted), int(draft_stale))
 
 
 # --- drafts in bulk -----------------------------------------------------------------------

@@ -89,6 +89,27 @@ describe("DashboardPage", () => {
     expect(kpi("Paletten").getByText("7")).toBeInTheDocument();
   });
 
+  it("meldt drafts die al een week liggen, met link naar die drafts (R14-4)", async () => {
+    const server = createServer().on("GET", "/api/v1/dashboard", () =>
+      json(makeDashboard({ themes_draft_dirty: 3, themes_draft_stale: 2, recent })),
+    );
+    renderPage(<DashboardPage />, { server });
+    expect(await screen.findByText(/2 drafts liggen al een week/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Drafts bekijken" })).toHaveAttribute(
+      "href",
+      "/themes?status=stale",
+    );
+  });
+
+  it("geen melding zonder drafts die liggen", async () => {
+    const server = createServer().on("GET", "/api/v1/dashboard", () =>
+      json(makeDashboard({ themes_draft_dirty: 3, recent })),
+    );
+    renderPage(<DashboardPage />, { server });
+    expect(await screen.findByText("3")).toBeInTheDocument();
+    expect(screen.queryByText(/liggen al een week/)).not.toBeInTheDocument();
+  });
+
   it("waarschuwt als een schijf bijna vol is (R5-5)", async () => {
     const server = createServer().on("GET", "/api/v1/system", () =>
       json({
