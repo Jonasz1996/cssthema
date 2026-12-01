@@ -54,11 +54,11 @@ zabbix_agent2 -t cssthema.thema.discovery
 
 ## Uptime Kuma
 
-- **Monitor "cssthema"**: type HTTP(s) - Keyword, URL `http://192.168.114.154/readyz`,
+- **Monitor "cssthema"**: type HTTP(s) - Keyword, URL `http://192.168.114.160/readyz`,
   keyword `"status":"ok"`.
 - **Monitor "CSS-domein"**: type HTTP(s), URL `https://cssthema.jbogaert.be/algemeen.js`
   (via NPM, zoals je apps hem laden).
-- **Monitor "Thema's"**: type HTTP(s) - Keyword, URL `http://192.168.114.154/api/v1/hosts/drift`,
+- **Monitor "Thema's"**: type HTTP(s) - Keyword, URL `http://192.168.114.160/api/v1/hosts/drift`,
   keyword `"broken":[]`. Met aanmelden aan (`AUTH_MODE=lokaal` of `oidc`) vraagt de api een login:
   maak dan in het dashboard op **🔐 Beheer** een API-key met alleen `services:read` en zet bij de
   monitor onder *Headers*:

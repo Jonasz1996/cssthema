@@ -1,7 +1,9 @@
 # Runbook: wat te doen als er iets misgaat
 
 Korte stappenplannen voor de zeven situaties die het vaakst voorkomen. Alles als root op de LXC
-(192.168.114.154), tenzij er iets anders staat. Meer symptomen en oorzaken: § 7 van
+(192.168.114.154), tenzij er iets anders staat. Draait cssthema via ClusterForge (HA), dan is
+het dashboard `http://192.168.114.160/` en staan de instellingen in
+`/opt/cf-cssthema/files/.cf/cssthema.env`. Meer symptomen en oorzaken: § 7 van
 [installatie-debian.md](installatie-debian.md).
 
 Eerst altijd:
