@@ -185,5 +185,9 @@
   "csv": "CSV ({count})",
   "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en filter) als CSV.",
   "appDetected": "Herkende app (uit de pagina)",
-  "sortStale": "Langst niet bijgewerkt"
+  "sortStale": "Langst niet bijgewerkt",
+  "openTheme": "Thema {name}",
+  "openThemeHint": "Openen in de editor ({slug})",
+  "newTheme": "Thema maken",
+  "newThemeNamed": "Thema maken voor {name}"
 }

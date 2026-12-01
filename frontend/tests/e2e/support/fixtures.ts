@@ -12,6 +12,7 @@ export interface ThemeJson {
   draft_dirty: boolean;
   public_url: string;
   tags: string[];
+  service_id: string | null;
 }
 
 /** Unieke, geldige slug (max. 64 tekens) zodat tests elkaar en bestaande thema's niet raken. */

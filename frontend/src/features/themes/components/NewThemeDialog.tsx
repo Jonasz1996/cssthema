@@ -19,6 +19,8 @@ export interface NewThemeDialogProps {
   onCreated: (theme: Theme) => void;
   /** Voorgeselecteerd palet (bv. het actieve filter). */
   initialPaletteId?: string;
+  /** Thema voor deze dienst (R16-1, `/themes?new=1&dienst=<id>`): naam vooraf ingevuld. */
+  service?: { id: string; name: string } | null;
 }
 
 /** Dialoog "Nieuw thema": naam → slug-voorstel, palet, startinhoud. */
@@ -33,12 +35,13 @@ function NewThemeDialogContent({
   onClose,
   onCreated,
   initialPaletteId = "",
+  service = null,
 }: Omit<NewThemeDialogProps, "open">) {
   const i18n = useI18n();
   const { t } = i18n;
   const formId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
-  const names = useNameSlug();
+  const names = useNameSlug(service?.name ?? "");
   const [paletteId, setPaletteId] = useState(initialPaletteId);
   const [description, setDescription] = useState("");
   const [start, setStart] = useState<StartKind>("empty");
@@ -69,7 +72,15 @@ function NewThemeDialogContent({
     setErrors({});
     const palette = palettes.find((item) => item.id === paletteId) ?? null;
     const body = buildThemeCreate(
-      { name: names.name, slug: names.slug, paletteId, description, start, copyFrom },
+      {
+        name: names.name,
+        slug: names.slug,
+        paletteId,
+        description,
+        start,
+        copyFrom,
+        serviceId: service?.id,
+      },
       palette,
     );
     create.mutate(body, {
@@ -105,6 +116,11 @@ function NewThemeDialogContent({
       submitLabel={busy ? t("themes.creating") : t("themes.create")}
     >
       <form id={formId} onSubmit={onSubmit} noValidate>
+        {service && (
+          <Callout className="mt-0 mb-3" data-testid="new-theme-service">
+            {t("themes.newForService", { name: service.name })}
+          </Callout>
+        )}
         <NameSlugFields
           state={names}
           nameRef={nameRef}

@@ -3680,6 +3680,26 @@ export interface components {
              * @description Nieuwste eerst.
              */
             snapshots: components["schemas"]["SnapshotSummary"][];
+            /**
+             * Themes
+             * @description Thema's voor deze dienst, op naam (R16-1).
+             */
+            themes: components["schemas"]["ServiceTheme"][];
+        };
+        /**
+         * ServiceTheme
+         * @description Een (niet verwijderd) thema dat aan de dienst gekoppeld is (R16-1).
+         */
+        ServiceTheme: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
         };
         /** SkippedFile */
         SkippedFile: {

@@ -30,6 +30,12 @@ describe("buildThemeCreate", () => {
     ).toEqual({ name: "Proxmox Nord", slug: "proxmox", palette_id: "p1", description: "Donker" });
   });
 
+  it("koppelt het thema aan een dienst (R16-1)", () => {
+    expect(buildThemeCreate({ ...form, serviceId: "s1" }, null)).toMatchObject({
+      service_id: "s1",
+    });
+  });
+
   it("kopie van een thema gebruikt een sjabloon van het type theme", () => {
     const body = buildThemeCreate({ ...form, start: "copy", copyFrom: "t-1" }, null);
     expect(body.template).toEqual({ kind: "theme", id: "t-1" });

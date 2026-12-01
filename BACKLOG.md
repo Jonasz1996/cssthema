@@ -61,6 +61,26 @@ Doorlichting van main (2a74da8):
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
 
+## Ronde 16
+
+Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Thema bij
+de app, beheer van gekoppelde accounts, en wat bij een bugmelding helpt.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R16-1 | Services: per dienst "Thema {naam}" (opent de editor) of "Thema maken" (nieuw thema voor die dienst, naam vooraf ingevuld); `ServiceSummary.themes`. | feature | ✅ | #281 |
+| R16-2 | Dashboard: tegel "Hosts zonder thema" (aantal) met link naar `/hosts?zonder=1`. | UX | ⏳ | |
+| R16-3 | Hosts: filter "Uitgeschakeld" (`/hosts?uit=1`). | UX | ⏳ | |
+| R16-4 | Editor: Ctrl+K "Vaste kleuren → palet-tokens": kleuren die exact een token van het gekoppelde palet zijn, vervangen door `var(--ct-…)` (met aantal en bevestiging). | editor | ⏳ | |
+| R16-5 | Gebruikers (Admin): Authentik ontkoppelen voor een ander account, met audit. | SSO / beheer | ⏳ | |
+| R16-6 | `cssthema-account ontkoppel <e-mail>`. | SSO / ops | ⏳ | |
+| R16-7 | Logboek: klik op een regel toont de details (`changes`) als JSON. | UX | ⏳ | |
+| R16-8 | Beheer › Systeem: "Systeeminfo kopiëren" (versies, database, Redis, Authentik, schijf) voor een bugmelding. | ops | ⏳ | |
+| R16-9 | Versies: zoeken in de versieberichten. | UX | ⏳ | |
+| R16-10 | Thema's: favorieten ⭐ (per browser) en filter "Favorieten". | UX | ⏳ | |
+| R16-11 | e2e ronde 16. | tests | ⏳ | |
+| R16-12 | `docs/functies.md` en CHANGELOG bij met ronde 16. | docs | ⏳ | |
+
 ## Ronde 15
 
 Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Eerst wat

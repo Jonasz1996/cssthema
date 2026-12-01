@@ -11039,6 +11039,14 @@
             "type": "array",
             "title": "Snapshots",
             "description": "Nieuwste eerst."
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceTheme"
+            },
+            "type": "array",
+            "title": "Themes",
+            "description": "Thema's voor deze dienst, op naam (R16-1)."
           }
         },
         "type": "object",
@@ -11048,9 +11056,35 @@
           "name",
           "hostname",
           "base_url",
-          "snapshots"
+          "snapshots",
+          "themes"
         ],
         "title": "ServiceSummary"
+      },
+      "ServiceTheme": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "title": "ServiceTheme",
+        "description": "Een (niet verwijderd) thema dat aan de dienst gekoppeld is (R16-1)."
       },
       "SkippedFile": {
         "properties": {

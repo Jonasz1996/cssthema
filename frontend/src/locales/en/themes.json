@@ -208,5 +208,6 @@
   "filterTag": "Filter by tag",
   "allTags": "All tags",
   "actionCopySlug": "Copy slug",
-  "slugCopied": "Slug copied: {slug}"
+  "slugCopied": "Slug copied: {slug}",
+  "newForService": "For the service {name}: the theme uses that service's pages as preview."
 }
