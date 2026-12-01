@@ -321,5 +321,8 @@
   "fromClusterforgeHint": "ClusterForge delivers this host's page; open the service",
   "copyHost": "Copy hostname",
   "copyHostNamed": "Copy {host}",
-  "hostCopied": "{host} copied"
+  "hostCopied": "{host} copied",
+  "onlyBare": "Without theme ({count})",
+  "onlyBareHint": "Hosts without styles: cssthema gives them nothing.",
+  "noBare": "Every host has at least one theme."
 }

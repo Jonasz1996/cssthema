@@ -938,4 +938,17 @@ describe("HostsPage", () => {
     // De standaardregel (*) heeft geen kopieerknop.
     expect(screen.queryByRole("button", { name: "Kopieer *" })).toBeNull();
   });
+
+  it("filtert op hosts zonder thema, in de adresbalk (R12-4)", async () => {
+    const bare = makeHost({ id: testId(7), hostname: "kaal.example", styles: [], scripts: [] });
+    const { router } = renderPage(<HostsPage />, {
+      path: "/hosts",
+      server: server([fallback, proxmox, bare]),
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Zonder thema \(1\)/ }));
+    await waitFor(() => expect(currentUrl(router)).toBe("/hosts?zonder=1"));
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("kaal.example")).toBeInTheDocument();
+    expect(within(table).queryByText("proxmox.example")).toBeNull();
+  });
 });
