@@ -1,6 +1,6 @@
 """Maakt het kleurenblok van themes/apps/alg-zabbix.css uit Zabbix' eigen thema's.
 
-Zabbix (7.0 tot 7.4) heeft geen CSS-variabelen: elk thema (blue-theme.css, dark-theme.css)
+Zabbix (7.0 tot 8.0) heeft amper CSS-variabelen: elk thema (blue-theme.css, dark-theme.css)
 is een volledige stylesheet met vaste kleuren. Wie in Zabbix het thema "Blue" (standaard)
 kiest, krijgt witte widgets; een thema dat alleen de kaders donker maakt, geeft dan een
 mengsel van donker en wit met lichtgrijze tekst op wit (de klacht van 1/12).
@@ -15,10 +15,10 @@ staan niet in deze bestanden en blijven dus ongemoeid.
 Gebruik (de css-bestanden uit /usr/share/zabbix/assets/styles/ van een Zabbix-frontend):
 
     python scripts/themes/zabbix_donker.py 7.0/blue-theme.css 7.0/dark-theme.css \
-        7.4/blue-theme.css 7.4/dark-theme.css
+        7.4/blue-theme.css 7.4/dark-theme.css 8.0/blue-theme.css 8.0/dark-theme.css
 
 Per paar (één Zabbix-versie, oudste eerst) komen de verschillen in één blok; zo werkt het
-thema op 7.0 LTS en 7.4. Het blok in de repo is gemaakt met 7.0.32 en 7.4.16.
+thema op 7.0 LTS, 7.4 en 8.0. Het blok in de repo is gemaakt met 7.0.32, 7.4.16 en 8.0.0.
 
 Het blok tussen de merktekens in themes/apps/alg-zabbix.css wordt vervangen.
 `--check` meldt alleen of het blok overeenkomt (geen bestanden gewijzigd).
@@ -145,7 +145,8 @@ def _declaraties(inhoud: str) -> dict[str, str]:
             continue
         eig, waarde = deel.split(":", 1)
         eig = eig.strip().lower()
-        if KLEUR_EIGENSCHAPPEN.match(eig):
+        # 8.0 zet een deel van zijn kleuren in variabelen (--details-panel-background-color ...)
+        if KLEUR_EIGENSCHAPPEN.match(eig) or (eig.startswith("--") and KLEUR.search(waarde)):
             uit[eig] = " ".join(waarde.split())
     return uit
 
