@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 10 toegevoegd).
+daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 11 toegevoegd).
 
 Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
@@ -27,6 +27,24 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 11
+
+Ronde 10 is af (#200 → #213, inclusief de ClusterForge-PR's tot #204 via #67). Volgende punten,
+elk een eigen PR, gestapeld op R10-10b (#213). Elke PR is lokaal getest; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R11-1 | BACKLOG ronde 11. | docs | ✅ | #214 |
+| R11-2 | Sneltoetsen om te navigeren: `g` en dan `d` (dashboard), `t` (thema's), `p` (paletten), `h` (hosts), `s` (services), `u` (gebruikers), `b` (beheer). | UX | ⏳ | |
+| R11-3 | `?` buiten de editor toont de sneltoetsen van de app. | UX | ⏳ | |
+| R11-4 | Editor: "Kleuren in dit thema" (Ctrl+K): alle kleuren met een staal, klik springt naar het eerste gebruik. | editor | ⏳ | |
+| R11-5 | Themakaart: wie de draft het laatst wijzigde, en wanneer. | UX | ⏳ | |
+| R11-6 | Hosts: een hostnaam met één klik kopiëren. | UX | ⏳ | |
+| R11-7 | Editor: aantal regels en selectors in de statusbalk. | editor | ⏳ | |
+| R11-8 | 404-pagina: knoppen naar de hoofdpagina's in plaats van alleen "terug". | UX | ⏳ | |
+| R11-9 | Tests: e2e voor ronde 11. | tests | ⏳ | |
+| R11-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 11. | docs | ⏳ | |
 
 ## Ronde 10
 
