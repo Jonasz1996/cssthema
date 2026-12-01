@@ -38,7 +38,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R13-1 | BACKLOG ronde 13. | docs | ✅ | #239 |
 | R13-2 | Editor: "Lege stijlregels opruimen" via Ctrl+K (regels zonder declaraties weg). | editor | ✅ | #240 |
 | R13-3 | Thema's: aantal per tag zichtbaar in de tagfilter ("#media (4)"). | UX | ✅ | #241 |
-| R13-4 | Hosts: per host het aantal stijlen en scripts als kolom, sorteerbaar. | UX | ⏳ | |
+| R13-4 | Hosts: de kolommen Thema's en Scripts sorteerbaar op aantal. | UX | ✅ | #242 |
 | R13-5 | Editor: kleurstaal in "Onbekende paletvariabelen" voor de fallback-waarde als die er is. | editor | ⏳ | |
 | R13-6 | Dashboard: "Laatst geopend" kan je wissen. | UX | ⏳ | |
 | R13-7 | Editor: Ctrl+K "Kopieer CSS" kopieert de hele draft naar het klembord. | editor | ⏳ | |
