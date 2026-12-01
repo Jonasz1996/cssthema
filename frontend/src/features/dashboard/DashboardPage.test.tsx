@@ -14,6 +14,7 @@ import {
 } from "@/api/testing/fixtures";
 import { createServer, currentUrl, renderPage } from "@/features/themes/testing";
 import { setLocale } from "@/lib/i18n";
+import { useEditorStore } from "@/features/editor/store";
 import { DashboardPage } from "./DashboardPage";
 
 /** De KPI-tegel met dit label (`<dt>`), om erbinnen te zoeken. */
@@ -36,6 +37,21 @@ const recent = [
 ];
 
 describe("DashboardPage", () => {
+  it("toont de laatst geopende thema's als snelkoppelingen (R12-7)", async () => {
+    useEditorStore.setState({ recent: [{ id: "t9", name: "Vaultwarden", slug: "vault" }] });
+    try {
+      const server = createServer().on("GET", "/api/v1/dashboard", () => json(makeDashboard()));
+      renderPage(<DashboardPage />, { server });
+      const nav = await screen.findByRole("navigation", { name: "Laatst geopend" });
+      expect(within(nav).getByRole("link", { name: /Vaultwarden/ })).toHaveAttribute(
+        "href",
+        "/editor/t9",
+      );
+    } finally {
+      useEditorStore.setState({ recent: [] });
+    }
+  });
+
   it("toont vier KPI's met links naar de gefilterde themalijst", async () => {
     const server = createServer().on("GET", "/api/v1/dashboard", () =>
       json(

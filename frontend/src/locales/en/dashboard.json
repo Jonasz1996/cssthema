@@ -46,5 +46,6 @@
   "backupOldHelp": "Check the server: systemctl status cssthema-backup.timer and cssthema-backup lijst.",
   "kpiClusterforge": "From ClusterForge",
   "kpiClusterforgeSub": "pages in Services",
-  "kpiClusterforgeChanged": "{n} changed after publish"
+  "kpiClusterforgeChanged": "{n} changed after publish",
+  "lastOpened": "Last opened"
 }

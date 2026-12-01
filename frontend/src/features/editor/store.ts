@@ -72,8 +72,13 @@ export const DEFAULT_LAYOUT: EditorLayout = {
   customViewport: { width: 1024, height: 768 },
 };
 
+/** Zoveel "laatst geopend" onthouden (R12-7, dashboard). */
+export const MAX_RECENT = 5;
+
 interface EditorState {
   tabs: EditorTab[];
+  /** Laatst geopende thema's, nieuwste eerst (ook als hun tab al dicht is; R12-7). */
+  recent: EditorTab[];
   layout: EditorLayout;
   /**
    * Tab toevoegen of bijwerken (naam/slug gewijzigd); de volgorde blijft. Geeft de ids van de
@@ -146,6 +151,7 @@ export const useEditorStore = create<EditorState>()(
   persist(
     (set, get) => ({
       tabs: [],
+      recent: [],
       layout: DEFAULT_LAYOUT,
       compareRequest: 0,
       requestCompare: () =>
@@ -155,6 +161,8 @@ export const useEditorStore = create<EditorState>()(
         })),
       openTab: (tab, activeId = tab.id, keep = () => false) => {
         const state = get();
+        const recent = withRecent(state.recent, tab);
+        if (!sameTabs(recent, state.recent)) set({ recent });
         const index = state.tabs.findIndex((item) => item.id === tab.id);
         if (index >= 0) {
           const current = state.tabs[index]!;
@@ -192,18 +200,36 @@ export const useEditorStore = create<EditorState>()(
       name: `${EDITOR_STORAGE_KEY}`,
       version: 1,
       storage: createJSONStorage(() => storage),
-      partialize: (state) => ({ tabs: state.tabs, layout: state.layout }),
+      partialize: (state) => ({ tabs: state.tabs, recent: state.recent, layout: state.layout }),
       merge: (persisted, current) => {
-        const saved = (persisted ?? {}) as Partial<Pick<EditorState, "tabs" | "layout">>;
+        const saved = (persisted ?? {}) as Partial<Pick<EditorState, "tabs" | "recent" | "layout">>;
         return {
           ...current,
           tabs: Array.isArray(saved.tabs) ? saved.tabs.filter(isTab).slice(-MAX_TABS) : [],
+          recent: Array.isArray(saved.recent)
+            ? saved.recent.filter(isTab).slice(0, MAX_RECENT)
+            : [],
           layout: normalizeLayout(saved.layout),
         };
       },
     },
   ),
 );
+
+/** `tab` vooraan in de lijst "laatst geopend", zonder dubbels, hoogstens `MAX_RECENT`. */
+function withRecent(recent: readonly EditorTab[], tab: EditorTab): EditorTab[] {
+  return [{ ...tab }, ...recent.filter((item) => item.id !== tab.id)].slice(0, MAX_RECENT);
+}
+
+function sameTabs(a: readonly EditorTab[], b: readonly EditorTab[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (item, index) =>
+        item.id === b[index]!.id && item.name === b[index]!.name && item.slug === b[index]!.slug,
+    )
+  );
+}
 
 /** Volgende lettergrootte: één stap groter of kleiner, of terug naar de standaard. */
 export function nextFontSize(current: number, change: "bigger" | "smaller" | "reset"): number {

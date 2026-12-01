@@ -34,6 +34,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { countOf, listOf } from "@/features/themes/lib/list";
 import { themeSeverity } from "@/features/themes/lib/status";
+import { useEditorStore } from "@/features/editor/store";
 import { BACKUP_WARN_HOURS, backupTooOld, lowDisks } from "./disks";
 import { type I18n, intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 
@@ -245,6 +246,26 @@ function RecentRow({ theme }: { theme: Theme }) {
   );
 }
 
+/** R12-7: de thema's die je in deze browser het laatst in de editor opende. */
+function LastOpened() {
+  const { t } = useI18n();
+  const recent = useEditorStore((state) => state.recent);
+  if (recent.length === 0) return null;
+  return (
+    <nav
+      aria-label={t("dashboard.lastOpened")}
+      className="mb-4 flex flex-wrap items-center gap-1.5"
+    >
+      <span className="text-[12px] text-dim">{t("dashboard.lastOpened")}:</span>
+      {recent.map((tab) => (
+        <ButtonLink key={tab.id} variant="mini" to={editorPath(tab.id)} title={`/${tab.slug}.css`}>
+          ✎ {tab.name}
+        </ButtonLink>
+      ))}
+    </nav>
+  );
+}
+
 /**
  * Dashboard (docs/04 § 3.1, F-PL-02 basis): KPI's uit `GET /dashboard`, een opvallend blok als
  * er handgemaakte CSS-bestanden te importeren zijn, recent gewijzigde thema's en de
@@ -285,6 +306,7 @@ export function DashboardPage() {
         }
       />
 
+      <LastOpened />
       <DiskWarning />
       <BackupWarning />
 
