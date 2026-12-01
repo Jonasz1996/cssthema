@@ -147,6 +147,11 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   "Draft ligt al een week" op Thema's (#255). Themakaart: "op N hosts" opent Hosts gefilterd (#252).
 - Hosts: alle zichtbare hostnamen kopiëren, één per regel (#257). Services: adres van een dienst
   kopiëren (#261).
+- Editor via Ctrl+K: "Naar selector…" springt naar een gekozen stijlregel (#272) en
+  "Palet-tokens kopiëren (:root)" (#275). Statusbalk: "live vN, … geleden", klik opent Versies
+  (#273). Versies: `j`/`k` voor de volgende/vorige versie (#278).
+- Themakaart ⋯: slug kopiëren (#274). Services: sorteren op "Langst niet bijgewerkt" (#276).
+  Logboek: snelfilters Aanmeldingen, Thema's en API-keys (#277).
 
 ### Aanmelden: Authentik is een toevoeging (SSO-principe)
 - Een Authentik-login maakt nooit een tweede account bij een bestaand e-mailadres en koppelt
@@ -161,6 +166,10 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   `cssthema-account lokaal <e-mail>` (#264).
 - `AUTH_MODE=lokaal` met `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` zet Authentik
   erbij; `AUTH_MODE=oidc` blijft werken als alias. Installer en ClusterForge-recept volgen (#265).
+- Gebruikers: bron "Lokaal + Authentik" voor een gekoppeld lokaal account, ook in de CSV
+  (`authentik_gekoppeld`) (#269); `cssthema-account lijst` toont de koppeling en de
+  Authentik-accounts zonder eigen wachtwoord (#270).
+- 🔐 Beheer › Systeem: is Authentik bereikbaar, met de tijd in ms (#271).
 
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
@@ -203,6 +212,8 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - E2E voor ronde 13 (#247).
 - E2E voor ronde 14 en het loginscherm met beide aanmeldwegen (#254, #259, #267); tests dat
   lokaal aanmelden, API-keys en afmelden werken terwijl Authentik plat ligt (#266).
+- E2E voor ronde 15 (#279). Runbook en docs/03 noemden de auditacties verkeerd (`apikey.`,
+  `auth.login`); nu `api_key.` en `account.login` (#277).
 - Docs: het VIP 192.168.114.160 en het env-bestand van ClusterForge (#250).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
