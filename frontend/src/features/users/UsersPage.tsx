@@ -62,7 +62,9 @@ export function UsersPage() {
   const sort: UserSort = (USER_SORTS as readonly string[]).includes(sortParam)
     ? (sortParam as UserSort)
     : "naam";
-  const shown = users.data ? sortUsers(filterUsers(users.data, query, role), sort) : [];
+  // R17-9: alleen accounts zonder MFA (`?mfa=nee`).
+  const noMfa = params.get("mfa") === "nee";
+  const shown = users.data ? sortUsers(filterUsers(users.data, query, role, noMfa), sort) : [];
   const setParam = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -251,6 +253,11 @@ export function UsersPage() {
                 </option>
               ))}
             </Select>
+            <Checkbox
+              label={t("users.noMfaFilter")}
+              checked={noMfa}
+              onChange={(event) => setParam("mfa", event.target.checked ? "nee" : "")}
+            />
             {shown.length > 0 && (
               <Button
                 variant="mini"
