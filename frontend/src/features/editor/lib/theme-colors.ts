@@ -9,6 +9,8 @@ export interface ThemeColor {
 
 // #rgb, #rgba, #rrggbb, #rrggbbaa en rgb()/rgba()/hsl()/hsla() zonder geneste haakjes.
 const COLOR_RE = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\([^()]*\)/gi;
+/** Een tokenwaarde die in zijn geheel één kleur is, in de vorm van `COLOR_RE`. */
+const COLOR_ONLY_RE = /^(?:#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})|(?:rgba?|hsla?)\([^()]*\))$/;
 
 /** Vervangt commentaar door spaties, zodat posities kloppen maar kleuren in commentaar niet tellen. */
 function blankComments(css: string): string {
@@ -74,4 +76,42 @@ export function themeColors(css: string): ThemeColor[] {
   return [...found.values()].sort(
     (a, b) => b.count - a.count || firstSeen.get(a.value)! - firstSeen.get(b.value)!,
   );
+}
+
+/** Staat de positie in de waarde van een eigen variabele (`--x: …`)? Die laten we staan. */
+function inCustomProperty(text: string, index: number): boolean {
+  const start = Math.max(text.lastIndexOf(";", index), text.lastIndexOf("{", index)) + 1;
+  return /^\s*--[\w-]+\s*:/.test(text.slice(start, index));
+}
+
+/**
+ * Vaste kleuren die exact de waarde van een palet-token zijn, vervangen door `var(--ct-…)`
+ * (R16-4). Bij twee tokens met dezelfde kleur wint de eerste in `order`. Commentaar en de
+ * waarden van eigen variabelen (`--ct-bg: #000`) blijven staan, anders verwijst een token naar
+ * zichzelf.
+ */
+export function colorsToTokens(
+  css: string,
+  tokens: readonly (readonly [name: string, value: string])[],
+): { css: string; count: number; tokens: string[] } {
+  const byColor = new Map<string, string>();
+  for (const [name, value] of tokens) {
+    const key = normalize(value.trim());
+    if (COLOR_ONLY_RE.test(key) && !byColor.has(key)) byColor.set(key, name);
+  }
+  const text = blankComments(css);
+  let out = "";
+  let last = 0;
+  let count = 0;
+  const used = new Set<string>();
+  for (const match of text.matchAll(COLOR_RE)) {
+    const name = byColor.get(normalize(match[0]));
+    const index = match.index ?? 0;
+    if (!name || inCustomProperty(text, index)) continue;
+    out += css.slice(last, index) + `var(--ct-${name})`;
+    last = index + match[0].length;
+    count++;
+    used.add(name);
+  }
+  return { css: out + css.slice(last), count, tokens: [...used] };
 }

@@ -453,5 +453,10 @@
   "liveVersionTitle": "Click for Versions.",
   "copyPaletteCss": "Copy palette tokens (:root)",
   "copyPaletteCssDone": "Tokens of {name} copied as :root.",
-  "copyPaletteCssDefault": "Default tokens copied as :root (no palette linked)."
+  "copyPaletteCssDefault": "Default tokens copied as :root (no palette linked).",
+  "colorsToTokens": "Fixed colors → palette tokens",
+  "colorsToTokensNoPalette": "Link a palette first (theme settings).",
+  "colorsToTokensNone": "No fixed colors that match {name} exactly.",
+  "colorsToTokensDone_one": "{count} color replaced by {tokens}. Ctrl+Z undoes it.",
+  "colorsToTokensDone_other": "{count} colors replaced by {tokens}. Ctrl+Z undoes it."
 }
