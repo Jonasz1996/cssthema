@@ -308,3 +308,11 @@ export function hostsToCsv(
   });
   return toCsv(header, rows);
 }
+
+/** Hostnamen uit de (gefilterde) lijst, één per regel, zonder de standaardhost `*` (R14-6). */
+export function hostnamesText(hosts: readonly Pick<HostBinding, "hostname">[]): string {
+  return hosts
+    .map((host) => host.hostname)
+    .filter((name) => !isDefaultHost(name))
+    .join("\n");
+}

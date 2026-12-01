@@ -49,6 +49,7 @@ import {
   filterHosts,
   hasProblem,
   HOST_ERROR_KEYS,
+  hostnamesText,
   hostsToCsv,
   isDefaultHost,
   type LightMode,
@@ -126,6 +127,7 @@ export function HostsPage() {
       (!onlyProblems || hasProblem(healthByHost.get(host.hostname))) &&
       (!onlyBare || (host.styles ?? []).length === 0),
   );
+  const copyableNames = visible.filter((host) => !isDefaultHost(host.hostname));
   const hasDefault = list.some((host) => isDefaultHost(host.hostname));
   const defaultHost = list.find((host) => isDefaultHost(host.hostname));
   // Alleen namen die nog bestaan (na verwijderen of een import blijft er niets hangen).
@@ -588,6 +590,21 @@ export function HostsPage() {
               }
             >
               ⬇ {t("hosts.csv", { count: visible.length })}
+            </Button>
+          )}
+          {copyableNames.length > 0 && (
+            <Button
+              variant="mini"
+              title={t("hosts.copyNamesHint")}
+              onClick={() =>
+                void copyText(hostnamesText(visible)).then((ok) =>
+                  ok
+                    ? toast.ok(tc("hosts.copyNamesDone", copyableNames.length))
+                    : toast.err(t("hosts.copyFailed")),
+                )
+              }
+            >
+              ⧉ {t("hosts.copyNames", { count: copyableNames.length })}
             </Button>
           )}
           {list.length > 0 && (
