@@ -4,6 +4,7 @@ import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/se
 import { downloadCsv } from "@/lib/csv";
 import { useUrlText } from "@/lib/use-url-text";
 import { useThemes } from "@/api/queries/themes";
+import { useHosts } from "@/api/queries/hosts";
 import type { ServiceSummary } from "@/api/types";
 import {
   Button,
@@ -71,6 +72,8 @@ export function ServicesPage() {
   const i18n = useI18n();
   const { t, tc } = i18n;
   const services = useServices();
+  // R17-7: welke diensten ook als host bestaan (link naar Hosts).
+  const hostNames = new Set((useHosts().data ?? []).map((host) => host.hostname.toLowerCase()));
   const remove = useDeleteService();
   const listTitleId = useId();
 
@@ -284,6 +287,7 @@ export function ServicesPage() {
                   onZoom={setZoom}
                   onDelete={setPendingDelete}
                   onChanges={setChanges}
+                  onHosts={hostNames.has(service.hostname.toLowerCase())}
                 />
               </li>
             ))}

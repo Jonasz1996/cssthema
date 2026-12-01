@@ -187,6 +187,8 @@
   "appDetected": "Herkende app (uit de pagina)",
   "sortStale": "Langst niet bijgewerkt",
   "openTheme": "Thema {name}",
+  "toHost": "Op Hosts",
+  "toHostHint": "{host} openen op de pagina Hosts (thema's per host)",
   "openThemeHint": "Openen in de editor ({slug})",
   "newTheme": "Thema maken",
   "newThemeNamed": "Thema maken voor {name}",
