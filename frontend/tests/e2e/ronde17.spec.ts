@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { makeZip } from "../../src/features/import/testing";
 import { waitForEditor } from "./support/editor";
 import { expect, test, uniqueSlug } from "./support/fixtures";
@@ -112,4 +113,22 @@ test("thema's: tag toevoegen aan een selectie", async ({ page, api }) => {
   await dialog.getByRole("button", { name: "Tag toevoegen" }).click();
   await expect(page.getByText("Tag toegevoegd aan 2 thema's")).toBeVisible();
   for (const id of ids) expect((await api.theme(id)).tags).toEqual([marker]);
+});
+
+/** R17-6: het verschil tussen twee versies downloaden als `.diff`. */
+test("versies: verschil downloaden als .diff", async ({ page, api }) => {
+  const slug = uniqueSlug("r17diff");
+  const theme = await api.createTheme({ name: `E2E diff ${slug.slice(-6)}`, slug, css: "a{}" });
+  await api.putDraft(theme.id, ".a { color: red; }\n");
+  await api.publish(theme.id);
+  await api.putDraft(theme.id, ".a { color: blue; }\n");
+  await api.publish(theme.id);
+  await page.goto(`/editor/${theme.id}/versions`);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "⤓ Verschil downloaden (.diff)" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe(`${slug}-v1-v2.diff`);
+  const text = await readFile((await file.path())!, "utf8");
+  expect(text).toContain("-.a { color: red; }");
+  expect(text).toContain("+.a { color: blue; }");
 });

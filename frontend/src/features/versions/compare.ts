@@ -105,3 +105,9 @@ export function filterVersions<
       (version.created_by?.display_name ?? "").toLowerCase().includes(q),
   );
 }
+
+/** Bestandsnaam voor het verschil (R17-6): `proxmox-v3-v5.diff`, of `…-v5-draft.diff`. */
+export function diffFileName(slug: string, from: CompareRef, to: CompareRef): string {
+  const part = (ref: CompareRef) => (ref === "draft" ? "draft" : `v${ref}`);
+  return `${slug}-${part(from)}-${part(to)}.diff`;
+}

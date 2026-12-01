@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { isApiError } from "@/api/client";
+import { isApiError, saveBlob } from "@/api/client";
 import {
   fetchDraft,
   useDiff,
@@ -53,6 +53,7 @@ import {
   resolveComparison,
   filterVersions,
   stepRef,
+  diffFileName,
 } from "./compare";
 
 /** CSS-bron van één kant van de vergelijking (versie, draft of leeg). */
@@ -509,6 +510,19 @@ export function VersionsPage() {
                 <span className="text-ok">+{diffStats.data.stats.added}</span>{" "}
                 <span className="text-err">−{diffStats.data.stats.removed}</span>
               </span>
+            )}
+            {comparison.from !== null && diffStats.data && (
+              <Button
+                variant="mini"
+                onClick={() =>
+                  saveBlob(
+                    new Blob([diffStats.data.unified], { type: "text/x-diff;charset=utf-8" }),
+                    diffFileName(theme.slug, comparison.from!, comparison.to),
+                  )
+                }
+              >
+                ⤓ {t("versions.downloadDiff")}
+              </Button>
             )}
             <div role="group" aria-label={t("versions.viewLabel")} className="ml-auto flex gap-1">
               <Button variant="mini" aria-pressed={sideBySide} onClick={() => setSideBySide(true)}>
