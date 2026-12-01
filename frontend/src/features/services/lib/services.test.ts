@@ -243,6 +243,11 @@ describe("sortServices", () => {
     expect(parseServiceSort("stale")).toBe("stale");
   });
 
+  it("filtert op diensten zonder thema (R17-1)", () => {
+    const themed = { ...a, themes: [{ id: "t", slug: "beta", name: "Beta", by_name: true }] };
+    expect(filterServices([themed, c], "", "notheme").map((s) => s.id)).toEqual(["c"]);
+  });
+
   it("leest de sortering uit de URL", () => {
     expect(parseServiceSort("changed")).toBe("changed");
     expect(parseServiceSort("x")).toBe("address");

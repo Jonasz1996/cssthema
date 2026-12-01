@@ -51,6 +51,7 @@ const FILTER_LABELS: Record<SnapshotFilter, MessageKey> = {
   without: "services.filterWithout",
   clusterforge: "services.filterClusterforge",
   changed: "services.filterChanged",
+  notheme: "services.filterNoTheme",
 };
 
 const SORT_LABELS: Record<ServiceSort, MessageKey> = {

@@ -110,17 +110,24 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
     themes = (
         await ctx.session.execute(
             select(Theme.service_id, Theme.id, Theme.slug, Theme.name)
-            .where(Theme.service_id.in_([s.id for s in services]), Theme.deleted_at.is_(None))
+            .where(Theme.deleted_at.is_(None))
             .order_by(Theme.name, Theme.id)
         )
     ).all()
+    known = {s.id for s in services}
     themes_of: dict[uuid.UUID, list[schemas.ServiceTheme]] = {}
     for service_id, theme_id, slug, name in themes:
-        if service_id is None:  # pragma: no cover - de query filtert erop
-            continue
-        themes_of.setdefault(service_id, []).append(
-            schemas.ServiceTheme(id=theme_id, slug=slug, name=name)
-        )
+        if service_id is None:
+            # R17-1: zoals de frontend (serviceOfTheme): `alg-npm` of `npm` → `npm.<domein>`.
+            match = _service_by_name(slug, services)
+            if match is not None:
+                themes_of.setdefault(match.id, []).append(
+                    schemas.ServiceTheme(id=theme_id, slug=slug, name=name, by_name=True)
+                )
+        elif service_id in known:
+            themes_of.setdefault(service_id, []).append(
+                schemas.ServiceTheme(id=theme_id, slug=slug, name=name, by_name=False)
+            )
     return [
         schemas.ServiceSummary(
             id=s.id,
@@ -133,6 +140,20 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
         )
         for s in services
     ]
+
+
+def _service_by_name(slug: str, services: Sequence[Service]) -> Service | None:
+    """De dienst die bij een niet-gekoppeld thema hoort, op naam (zelfde regel als de frontend)."""
+    name = slug.lower().removeprefix("alg-")
+    if not name:
+        return None
+    for service in services:
+        if _hostname(service.base_url).lower().startswith(f"{name}."):
+            return service
+    for service in services:
+        if service.slug.lower().startswith(name):
+            return service
+    return None
 
 
 def _changed_at(snapshot: schemas.SnapshotSummary) -> datetime:

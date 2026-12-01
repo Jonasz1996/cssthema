@@ -189,5 +189,7 @@
   "openTheme": "Theme {name}",
   "openThemeHint": "Open in the editor ({slug})",
   "newTheme": "Create theme",
-  "newThemeNamed": "Create theme for {name}"
+  "newThemeNamed": "Create theme for {name}",
+  "filterNoTheme": "Without theme",
+  "openThemeByNameHint": "Open in the editor ({slug}); recognised by name, not linked"
 }

@@ -189,5 +189,7 @@
   "openTheme": "Thema {name}",
   "openThemeHint": "Openen in de editor ({slug})",
   "newTheme": "Thema maken",
-  "newThemeNamed": "Thema maken voor {name}"
+  "newThemeNamed": "Thema maken voor {name}",
+  "filterNoTheme": "Zonder thema",
+  "openThemeByNameHint": "Openen in de editor ({slug}); herkend aan de naam, niet gekoppeld"
 }
