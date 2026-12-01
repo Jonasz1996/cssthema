@@ -29,6 +29,7 @@ export function CodeEditor({
         formatCalls.count += 1;
       },
       goToLine: () => {},
+      toggleComment: () => {},
       focus: () => {},
     });
     return () => onReady?.(null);

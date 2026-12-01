@@ -433,5 +433,6 @@
   "unknownTokensTitle": "Unknown palette variables",
   "unknownTokensHint": "var(--ct-…) not in palette {palette} and not declared by the theme itself; often a typo.",
   "unknownTokensNoPalette": "This theme has no palette: every var(--ct-…) the theme does not declare itself is empty.",
-  "unknownTokensNone": "All palette variables exist."
+  "unknownTokensNone": "All palette variables exist.",
+  "toggleComment": "Toggle comment"
 }

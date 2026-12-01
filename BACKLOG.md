@@ -42,7 +42,7 @@ Elke PR is lokaal getest; de CI moet nog lopen.
 | R12-5 | Thema's: filter "door mij gewijzigd" (`?door=ik`). | UX | ✅ | #233 |
 | R12-6 | Editor: "Onbekende paletvariabelen" via Ctrl+K: `var(--ct-…)` die niet in het palet staan en die het thema niet zelf declareert (dupliceren bestond al). | editor | ✅ | #234 |
 | R12-7 | Dashboard: "Laatst geopend" met de vijf thema's die je het laatst in de editor had. | UX | ✅ | #235 |
-| R12-8 | Editor: commentaar aan/uit voor de selectie ook in het commandopalet. | editor | ⏳ | |
+| R12-8 | Editor: commentaar aan/uit voor de selectie ook in het commandopalet. | editor | ✅ | #236 |
 | R12-9 | Tests: e2e voor ronde 12. | tests | ⏳ | |
 | R12-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 12. | docs | ⏳ | |
 

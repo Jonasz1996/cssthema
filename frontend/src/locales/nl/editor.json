@@ -433,5 +433,6 @@
   "unknownTokensTitle": "Onbekende paletvariabelen",
   "unknownTokensHint": "var(--ct-…) die niet in palet {palette} staan en die het thema ook niet zelf declareert; vaak een tikfout.",
   "unknownTokensNoPalette": "Dit thema heeft geen palet: elke var(--ct-…) die het thema niet zelf declareert, is leeg.",
-  "unknownTokensNone": "Alle paletvariabelen bestaan."
+  "unknownTokensNone": "Alle paletvariabelen bestaan.",
+  "toggleComment": "Commentaar aan/uit"
 }
