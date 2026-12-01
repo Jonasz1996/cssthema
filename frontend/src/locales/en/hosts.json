@@ -327,5 +327,8 @@
   "onlyBare": "Without theme ({count})",
   "onlyBareHint": "Hosts without styles: cssthema gives them nothing.",
   "noBare": "Every host has at least one theme.",
-  "kpiBare": "Hosts without a theme"
+  "kpiBare": "Hosts without a theme",
+  "onlyOff": "Disabled ({count})",
+  "onlyOffHint": "Hosts switched off: they get an empty bundle.",
+  "noOff": "No host is switched off."
 }

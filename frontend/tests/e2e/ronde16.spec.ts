@@ -73,3 +73,28 @@ test("dashboard: hosts zonder thema", async ({ page, request }) => {
     await request.delete(`/api/v1/hosts/${id}`);
   }
 });
+
+/** R16-3: Hosts filtert op uitgeschakelde hosts (`?uit=1`). */
+test("hosts: filter uitgeschakeld", async ({ page, request }) => {
+  const stamp = Date.now().toString(36);
+  const ids: string[] = [];
+  for (const [name, enabled] of [
+    [`e2e-uit-${stamp}.example.be`, false],
+    [`e2e-aan-${stamp}.example.be`, true],
+  ] as const) {
+    const created = await request.post("/api/v1/hosts", {
+      data: { hostname: name, styles: [], scripts: [], enabled, note: null },
+    });
+    expect(created.status()).toBe(201);
+    ids.push(((await created.json()) as { id: string }).id);
+  }
+  try {
+    await page.goto(`/hosts?q=${stamp}`);
+    await page.getByRole("button", { name: /^⏻ Uitgeschakeld/ }).click();
+    await expect(page).toHaveURL(/uit=1/);
+    await expect(page.getByText(`e2e-uit-${stamp}.example.be`)).toBeVisible();
+    await expect(page.getByText(`e2e-aan-${stamp}.example.be`)).toBeHidden();
+  } finally {
+    for (const id of ids) await request.delete(`/api/v1/hosts/${id}`);
+  }
+});
