@@ -238,6 +238,11 @@ describe("sortServices", () => {
     expect(sortServices([a, c, b], "changed").map((s) => s.id)).toEqual(["b", "a", "c"]);
   });
 
+  it("zet het langst niet bijgewerkt eerst, zonder snapshot achteraan (R15-8)", () => {
+    expect(sortServices([c, b, a], "stale").map((s) => s.id)).toEqual(["a", "b", "c"]);
+    expect(parseServiceSort("stale")).toBe("stale");
+  });
+
   it("leest de sortering uit de URL", () => {
     expect(parseServiceSort("changed")).toBe("changed");
     expect(parseServiceSort("x")).toBe("address");

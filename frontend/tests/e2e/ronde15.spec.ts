@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { makeZip } from "../../src/features/import/testing";
 import { waitForEditor } from "./support/editor";
 import { expect, test, uniqueSlug } from "./support/fixtures";
 
@@ -81,4 +82,41 @@ test("palet-tokens kopiëren vanuit de editor", async ({ page, api, context }) =
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^:root \{\n {2}--ct-bg: /);
   expect(copied).toContain("--ct-accent:");
+});
+
+/** R15-8: Services sorteren op "Langst niet bijgewerkt": de oudste snapshot eerst. */
+test("services sorteren op langst niet bijgewerkt", async ({ page }) => {
+  const stamp = Date.now().toString(36);
+  const hosts = [`e2e-oud-${stamp}.example.be`, `e2e-nieuw-${stamp}.example.be`];
+  const zip = Buffer.from(
+    await makeZip([{ name: "index.html", data: "<!DOCTYPE html><title>x</title><p>x</p>" }]),
+  );
+  for (const hostname of hosts) {
+    const response = await page.request.post("/api/v1/agent-snapshots", {
+      multipart: {
+        file: { name: "index.zip", mimeType: "application/zip", buffer: zip },
+        hostname,
+        app: "e2e",
+        app_version: "1",
+        node: "node1",
+      },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    // Opnametijden op de seconde: de tweede is duidelijk nieuwer.
+    await page.waitForTimeout(1100);
+  }
+  try {
+    await page.goto(`/services?q=${stamp}&sort=changed`);
+    await expect(page.getByRole("article").first()).toContainText(hosts[1]!);
+    await page.getByTestId("services-sort").selectOption("stale");
+    await expect(page).toHaveURL(/sort=stale/);
+    await expect(page.getByRole("article").first()).toContainText(hosts[0]!);
+  } finally {
+    const services = (await (await page.request.get("/api/v1/services")).json()) as {
+      id: string;
+      hostname: string;
+    }[];
+    for (const service of services.filter((item) => hosts.includes(item.hostname)))
+      await page.request.delete(`/api/v1/services/${service.id}`);
+  }
 });

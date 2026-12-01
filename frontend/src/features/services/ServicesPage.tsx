@@ -57,6 +57,7 @@ const SORT_LABELS: Record<ServiceSort, MessageKey> = {
   address: "services.sortAddress",
   name: "services.sortName",
   changed: "services.sortChanged",
+  stale: "services.sortStale",
 };
 
 /**
