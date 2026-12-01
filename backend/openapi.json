@@ -504,6 +504,110 @@
         }
       }
     },
+    "/api/v1/auth/sso/link": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sso Link",
+        "description": "Authentik aan je eigen (lokale) account koppelen: eerst wachtwoord en MFA-code, dan naar\nAuthentik. Na de terugkeer hoort de Authentik-gebruiker bij dit account, nooit bij een ander.",
+        "operationId": "auth_sso_link",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoLinkStart"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sso/unlink": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sso Unlink",
+        "description": "De koppeling met Authentik weghalen (na wachtwoord en MFA-code).",
+        "operationId": "auth_sso_unlink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthState"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "tags": [
@@ -6889,6 +6993,24 @@
             "type": "boolean",
             "title": "Mfa Setup Required",
             "default": false
+          },
+          "sso_available": {
+            "type": "boolean",
+            "title": "Sso Available",
+            "description": "Authentik staat aan als extra aanmeldweg (S4).",
+            "default": false
+          },
+          "sso_linked": {
+            "type": "boolean",
+            "title": "Sso Linked",
+            "description": "Dit account kan via Authentik binnen (gekoppeld, of via Authentik ontstaan).",
+            "default": false
+          },
+          "local_login": {
+            "type": "boolean",
+            "title": "Local Login",
+            "description": "Dit account heeft een lokaal wachtwoord (en MFA).",
+            "default": false
           }
         },
         "type": "object",
@@ -9293,6 +9415,33 @@
         ],
         "title": "HuisstijlStack"
       },
+      "IdentityConfirm": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "IdentityConfirm",
+        "description": "Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4)."
+      },
       "ImportedTheme": {
         "properties": {
           "id": {
@@ -10167,7 +10316,7 @@
           "action": {
             "type": "string",
             "title": "Action",
-            "description": "`account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied` of `account.logout_everywhere`."
+            "description": "`account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied`, `account.logout_everywhere`, `account.sso_linked`, `account.sso_unlinked` of `account.sso_denied`."
           },
           "ip": {
             "anyOf": [
@@ -11226,6 +11375,20 @@
           "imported_at"
         ],
         "title": "SnapshotSummary"
+      },
+      "SsoLinkStart": {
+        "properties": {
+          "redirect_to": {
+            "type": "string",
+            "title": "Redirect To",
+            "description": "Stuur de browser hierheen (Authentik)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "redirect_to"
+        ],
+        "title": "SsoLinkStart"
       },
       "StackPart": {
         "properties": {

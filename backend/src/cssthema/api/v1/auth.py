@@ -41,6 +41,27 @@ class AuthState(BaseModel):
     user: AuthUser | None
     must_change_password: bool = False
     mfa_setup_required: bool = False
+    sso_available: bool = Field(
+        default=False, description="Authentik staat aan als extra aanmeldweg (S4)."
+    )
+    sso_linked: bool = Field(
+        default=False,
+        description="Dit account kan via Authentik binnen (gekoppeld, of via Authentik ontstaan).",
+    )
+    local_login: bool = Field(
+        default=False, description="Dit account heeft een lokaal wachtwoord (en MFA)."
+    )
+
+
+class IdentityConfirm(BaseModel):
+    """Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4)."""
+
+    password: str = Field(max_length=256)
+    code: str | None = Field(default=None, max_length=16)
+
+
+class SsoLinkStart(BaseModel):
+    redirect_to: str = Field(description="Stuur de browser hierheen (Authentik).")
 
 
 class LoginRequest(BaseModel):
@@ -65,14 +86,19 @@ class MfaConfirm(BaseModel):
 
 
 def _state(mode: Mode, user: User | None) -> AuthState:
+    sso = mode == "oidc"
     if user is None:
-        return AuthState(mode=mode, user=None)
+        return AuthState(mode=mode, user=None, sso_available=sso)
     local = mode != "geen" and accounts.is_local(user)
     return AuthState(
         mode=mode,
         user=AuthUser(email=user.email, display_name=user.display_name, role=user.role.value),
         must_change_password=local and user.must_change_password,
         mfa_setup_required=local and accounts.needs_mfa_setup(user),
+        sso_available=sso,
+        sso_linked=user.sso_subject is not None
+        or user.oidc_subject.startswith(oidc.SUBJECT_PREFIX),
+        local_login=local,
     )
 
 
@@ -119,7 +145,8 @@ class OwnLogin(BaseModel):
     at: datetime
     action: str = Field(
         description="`account.login`, `account.oidc_login`, `account.login_denied`, "
-        "`account.oidc_denied` of `account.logout_everywhere`."
+        "`account.oidc_denied`, `account.logout_everywhere`, `account.sso_linked`, "
+        "`account.sso_unlinked` of `account.sso_denied`."
     )
     ip: str | None
 
@@ -130,6 +157,9 @@ LOGIN_ACTIONS = (
     "account.login_denied",
     "account.oidc_denied",
     "account.logout_everywhere",
+    "account.sso_linked",
+    "account.sso_unlinked",
+    "account.sso_denied",
 )
 
 
@@ -209,7 +239,9 @@ async def _provider_logout(
     """De afmeld-URL van Authentik (R3-6) voor een OIDC-gebruiker, anders None."""
     if not (settings.auth_mode == "oidc" and settings.oidc_logout_at_provider):
         return None
-    if user is None or not user.oidc_subject.startswith(oidc.SUBJECT_PREFIX):
+    if user is None or not (
+        user.oidc_subject.startswith(oidc.SUBJECT_PREFIX) or user.sso_subject is not None
+    ):
         return None
     transport = getattr(request.app.state, "oidc_transport", None)
     async with oidc_login.client(transport) as http:
@@ -297,22 +329,35 @@ def _redirect_uri(request: Request, settings: AppSettings) -> str:
 async def oidc_start(request: Request, settings: AppSettings) -> RedirectResponse:
     if settings.auth_mode != "oidc":
         return _back_to_login("uit")
-    state, verifier = oidc.new_state(), oidc.new_verifier()
-    redirect_uri = _redirect_uri(request, settings)
-    transport = getattr(request.app.state, "oidc_transport", None)
     try:
-        async with oidc_login.client(transport) as http:
-            found = await oidc_login.provider(settings, http)
+        url, flow_cookie = await _begin_flow(request, settings, link_user=None)
     except oidc_login.OidcError as exc:
         log.warning("oidc_start_failed", code=exc.code, reason=str(exc))
         return _back_to_login(exc.code)
-    response = RedirectResponse(
-        oidc_login.authorization_url(settings, found, state, verifier, redirect_uri),
-        status_code=303,
+    response = RedirectResponse(url, status_code=303)
+    _set_flow_cookie(request, response, flow_cookie)
+    return response
+
+
+async def _begin_flow(
+    request: Request, settings: AppSettings, *, link_user: str | None
+) -> tuple[str, str]:
+    """Adres bij Authentik en de flow-cookie (state, PKCE en eventueel het te koppelen account)."""
+    state, verifier = oidc.new_state(), oidc.new_verifier()
+    redirect_uri = _redirect_uri(request, settings)
+    transport = getattr(request.app.state, "oidc_transport", None)
+    async with oidc_login.client(transport) as http:
+        found = await oidc_login.provider(settings, http)
+    cookie = oidc.issue_flow(
+        settings.secret_key.get_secret_value(), state, verifier, redirect_uri, link_user
     )
+    return oidc_login.authorization_url(settings, found, state, verifier, redirect_uri), cookie
+
+
+def _set_flow_cookie(request: Request, response: Response, value: str) -> None:
     response.set_cookie(
         oidc.FLOW_COOKIE,
-        oidc.issue_flow(settings.secret_key.get_secret_value(), state, verifier, redirect_uri),
+        value,
         max_age=oidc.FLOW_TTL_SECONDS,
         path=_FLOW_PATH,
         httponly=True,
@@ -320,7 +365,6 @@ async def oidc_start(request: Request, settings: AppSettings) -> RedirectRespons
         samesite="lax",
         secure=request.url.scheme == "https",
     )
-    return response
 
 
 @router.get(
@@ -341,16 +385,20 @@ async def oidc_callback(
 ) -> RedirectResponse:
     if settings.auth_mode != "oidc":
         return _back_to_login("uit")
-    if error:
-        # bv. access_denied: de gebruiker mag de applicatie niet openen in Authentik.
-        log.info("oidc_provider_error", error=error[:100])
-        return _back_to_login("geweigerd")
     flow = oidc.read_flow(
         settings.secret_key.get_secret_value(), request.cookies.get(oidc.FLOW_COOKIE)
     )
+    if error:
+        # bv. access_denied: de gebruiker mag de applicatie niet openen in Authentik.
+        log.info("oidc_provider_error", error=error[:100])
+        if flow is not None and flow.link_user is not None:
+            return _back_to_settings("sso_fout=geweigerd")
+        return _back_to_login("geweigerd")
     if flow is None or not state or not code or not hmac.compare_digest(flow.state, state):
         return _back_to_login("verlopen")
     transport = getattr(request.app.state, "oidc_transport", None)
+    if flow.link_user is not None:
+        return await _finish_link(request, session, settings, code, flow)
     try:
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
@@ -362,3 +410,101 @@ async def oidc_callback(
     response.delete_cookie(oidc.FLOW_COOKIE, path=_FLOW_PATH)
     _set_cookie(request, response, settings, user)
     return response
+
+
+# --- Authentik koppelen aan een lokaal account (SSO-principe, S4) ----------------------------
+
+
+def _back_to_settings(query: str) -> RedirectResponse:
+    response = RedirectResponse(f"/settings?{query}", status_code=303)
+    response.delete_cookie(oidc.FLOW_COOKIE, path=_FLOW_PATH)
+    return response
+
+
+def _require_sso_for_local(settings: AppSettings, user: User) -> None:
+    if settings.auth_mode != "oidc":
+        raise ProblemError(
+            409,
+            "sso_off",
+            "Authentik staat uit",
+            detail="Koppelen kan alleen als Authentik als aanmeldweg aanstaat.",
+        )
+    if not accounts.is_local(user):
+        raise ProblemError(
+            409,
+            "not_local",
+            "Geen lokaal account",
+            detail="Dit account kwam via Authentik binnen en is er al mee verbonden.",
+        )
+
+
+@router.post("/sso/link", response_model=SsoLinkStart, operation_id="auth_sso_link")
+async def sso_link(
+    body: IdentityConfirm,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+    user: SessionUser,
+) -> SsoLinkStart:
+    """Authentik aan je eigen (lokale) account koppelen: eerst wachtwoord en MFA-code, dan naar
+    Authentik. Na de terugkeer hoort de Authentik-gebruiker bij dit account, nooit bij een ander.
+    """
+    _require_sso_for_local(settings, user)
+    if user.sso_subject is not None:
+        raise ProblemError(409, "already_linked", "Al gekoppeld", detail="Ontkoppel eerst.")
+    await accounts.confirm_identity(session, user, body.password, body.code, ip=client_ip(request))
+    await session.commit()
+    try:
+        url, flow_cookie = await _begin_flow(request, settings, link_user=str(user.id))
+    except oidc_login.OidcError as exc:
+        raise ProblemError(
+            502, "provider_unreachable", "Authentik niet bereikbaar", detail=str(exc)
+        ) from exc
+    _set_flow_cookie(request, response, flow_cookie)
+    return SsoLinkStart(redirect_to=url)
+
+
+@router.post("/sso/unlink", response_model=AuthState, operation_id="auth_sso_unlink")
+async def sso_unlink(
+    body: IdentityConfirm,
+    request: Request,
+    session: DbSession,
+    settings: AppSettings,
+    user: SessionUser,
+) -> AuthState:
+    """De koppeling met Authentik weghalen (na wachtwoord en MFA-code)."""
+    if not accounts.is_local(user):
+        raise ProblemError(
+            409,
+            "not_local",
+            "Geen lokaal account",
+            detail="Een account dat via Authentik ontstond kan niet ontkoppeld worden.",
+        )
+    if user.sso_subject is None:
+        raise ProblemError(409, "not_linked", "Niet gekoppeld")
+    await accounts.confirm_identity(session, user, body.password, body.code, ip=client_ip(request))
+    await oidc_login.unlink(session, user, ip=client_ip(request))
+    return _state(settings.auth_mode, user)
+
+
+async def _finish_link(
+    request: Request, session: DbSession, settings: AppSettings, code: str, flow: oidc.Flow
+) -> RedirectResponse:
+    """Terug van Authentik na "koppelen": alleen het account dat de flow startte, en alleen als
+    dat nog steeds aangemeld is in deze browser."""
+    try:
+        user = await get_session_user(request, session, settings)
+    except ProblemError:
+        return _back_to_settings("sso_fout=verlopen")
+    if str(user.id) != flow.link_user or not accounts.is_local(user):
+        return _back_to_settings("sso_fout=verlopen")
+    transport = getattr(request.app.state, "oidc_transport", None)
+    try:
+        async with oidc_login.client(transport) as http:
+            claims = await oidc_login.fetch_claims(settings, http, code, flow)
+        await oidc_login.link(session, user, claims, ip=client_ip(request))
+    except oidc_login.OidcError as exc:
+        log.warning("sso_link_failed", code=exc.code, reason=str(exc))
+        return _back_to_settings(f"sso_fout={exc.code}")
+    return _back_to_settings("sso=gekoppeld")

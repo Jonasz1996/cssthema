@@ -226,6 +226,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/sso/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sso Link
+         * @description Authentik aan je eigen (lokale) account koppelen: eerst wachtwoord en MFA-code, dan naar
+         *     Authentik. Na de terugkeer hoort de Authentik-gebruiker bij dit account, nooit bij een ander.
+         */
+        post: operations["auth_sso_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sso/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sso Unlink
+         * @description De koppeling met Authentik weghalen (na wachtwoord en MFA-code).
+         */
+        post: operations["auth_sso_unlink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta": {
         parameters: {
             query?: never;
@@ -1843,6 +1884,24 @@ export interface components {
              * @default false
              */
             mfa_setup_required: boolean;
+            /**
+             * Sso Available
+             * @description Authentik staat aan als extra aanmeldweg (S4).
+             * @default false
+             */
+            sso_available: boolean;
+            /**
+             * Sso Linked
+             * @description Dit account kan via Authentik binnen (gekoppeld, of via Authentik ontstaan).
+             * @default false
+             */
+            sso_linked: boolean;
+            /**
+             * Local Login
+             * @description Dit account heeft een lokaal wachtwoord (en MFA).
+             * @default false
+             */
+            local_login: boolean;
         };
         /** AuthUser */
         AuthUser: {
@@ -2924,6 +2983,16 @@ export interface components {
             /** Scripts */
             scripts: string[];
         };
+        /**
+         * IdentityConfirm
+         * @description Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4).
+         */
+        IdentityConfirm: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
+        };
         /** ImportedTheme */
         ImportedTheme: {
             /**
@@ -3284,7 +3353,7 @@ export interface components {
             at: string;
             /**
              * Action
-             * @description `account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied` of `account.logout_everywhere`.
+             * @description `account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied`, `account.logout_everywhere`, `account.sso_linked`, `account.sso_unlinked` of `account.sso_denied`.
              */
             action: string;
             /** Ip */
@@ -3768,6 +3837,14 @@ export interface components {
             refetchable: boolean;
             /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
             agent?: components["schemas"]["AgentSource"] | null;
+        };
+        /** SsoLinkStart */
+        SsoLinkStart: {
+            /**
+             * Redirect To
+             * @description Stuur de browser hierheen (Authentik).
+             */
+            redirect_to: string;
         };
         /** StackPart */
         StackPart: {
@@ -4706,6 +4783,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    auth_sso_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoLinkStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    auth_sso_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthState"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -14,6 +14,8 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "users"
 
     oidc_subject: Mapped[str] = mapped_column(String(255), unique=True)
+    # Een lokaal account dat de gebruiker zelf aan Authentik koppelde (`oidc:<sub>`, S4).
+    sso_subject: Mapped[str | None] = mapped_column(String(255), unique=True)
     email: Mapped[str | None] = mapped_column(String(320))
     display_name: Mapped[str] = mapped_column(String(120))
     role: Mapped[UserRole] = mapped_column(pg_enum(UserRole, "user_role"), default=UserRole.VIEWER)

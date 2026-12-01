@@ -16,7 +16,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.config import Settings
@@ -162,6 +162,18 @@ async def login(
         editor=settings.oidc_editor_groups,
         viewer=settings.oidc_viewer_groups,
     )
+    linked = await session.scalar(select(User).where(User.sso_subject == subject))
+    if linked is not None:
+        # Een lokaal account dat de gebruiker zelf koppelde (S4): rol, naam en e-mail blijven
+        # zoals in cssthema ingesteld; Authentik is hier alleen een extra manier om binnen te komen.
+        if not linked.is_active:
+            raise OidcError("uitgeschakeld", f"Account {linked.display_name} is uitgeschakeld")
+        linked.last_login_at = datetime.now(UTC)
+        _audit(
+            session, "account.oidc_login", linked, ip, {"role": linked.role.value, "linked": True}
+        )
+        await session.commit()
+        return linked
     result = await session.execute(select(User).where(User.oidc_subject == subject))
     user = result.scalar_one_or_none()
     email = claims.get("email") if isinstance(claims.get("email"), str) else None
@@ -228,6 +240,36 @@ async def login(
     )
     await session.commit()
     return user
+
+
+async def link(
+    session: AsyncSession, user: User, claims: dict[str, Any], *, ip: str | None
+) -> None:
+    """Het aangemelde account aan deze Authentik-gebruiker koppelen (S4, expliciet gevraagd).
+
+    Weigert (`al_gekoppeld`) als die Authentik-gebruiker al bij een ander account hoort.
+    """
+    subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
+    other = await session.scalar(
+        select(User).where(
+            or_(User.sso_subject == subject, User.oidc_subject == subject), User.id != user.id
+        )
+    )
+    if other is not None:
+        _audit(session, "account.sso_denied", user, ip, {"sub": subject, "reden": "al_gekoppeld"})
+        await session.commit()
+        raise OidcError("al_gekoppeld", f"{subject} hoort al bij een ander account")
+    user.sso_subject = subject
+    _audit(session, "account.sso_linked", user, ip, {"sub": subject})
+    await session.commit()
+
+
+async def unlink(session: AsyncSession, user: User, *, ip: str | None) -> None:
+    """De koppeling met Authentik weghalen; lokaal aanmelden blijft zoals het was."""
+    previous = user.sso_subject
+    user.sso_subject = None
+    _audit(session, "account.sso_unlinked", user, ip, {"sub": previous})
+    await session.commit()
 
 
 async def _user_with_email(session: AsyncSession, email: str | None) -> User | None:

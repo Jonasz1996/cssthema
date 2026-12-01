@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, Fragment, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { isApiError } from "@/api/client";
+import { api, isApiError, send } from "@/api/client";
 import { useUrlText } from "@/lib/use-url-text";
 import {
   API_KEY_SCOPES,
@@ -35,7 +35,14 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
-import { type OwnLogin, logout, useAuthState, useRecentLogins } from "@/features/auth/queries";
+import {
+  type AuthState,
+  type OwnLogin,
+  logout,
+  useAuthState,
+  useRecentLogins,
+  useSetAuthState,
+} from "@/features/auth/queries";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { isStaleKey, STALE_DAYS } from "./api-keys";
@@ -289,6 +296,9 @@ const LOGIN_LABELS: Record<string, MessageKey> = {
   "account.login_denied": "beheer.loginDenied",
   "account.oidc_denied": "beheer.loginDenied",
   "account.logout_everywhere": "beheer.loginLogoutEverywhere",
+  "account.sso_linked": "beheer.loginSsoLinked",
+  "account.sso_unlinked": "beheer.loginSsoUnlinked",
+  "account.sso_denied": "beheer.loginSsoDenied",
 };
 
 /** De laatste aanmeldingen van je account (R5-4): onbekend IP of geweigerd = opletten. */
@@ -338,6 +348,7 @@ function AccountSection() {
           <span aria-hidden>⏏</span> {t("beheer.logoutEverywhere")}
         </Button>
       </div>
+      <SsoLink state={data} />
       {logins.data && logins.data.length > 0 && <RecentLogins events={logins.data} />}
       <ConfirmDialog
         open={confirming}
@@ -360,6 +371,123 @@ function AccountSection() {
         {t("beheer.logoutEverywhereConfirm")}
       </ConfirmDialog>
     </Category>
+  );
+}
+
+const SSO_ERRORS = ["al_gekoppeld", "verlopen", "geweigerd", "provider_onbereikbaar"] as const;
+
+/**
+ * Authentik koppelen of ontkoppelen (SSO-principe, S4): altijd expliciet, na wachtwoord en
+ * MFA-code. Het resultaat komt terug als `?sso=gekoppeld` of `?sso_fout=<code>`.
+ */
+function SsoLink({ state }: { state: AuthState }) {
+  const { t } = useI18n();
+  const setState = useSetAuthState();
+  const [params, setParams] = useSearchParams();
+  const [action, setAction] = useState<"link" | "unlink" | null>(null);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const result = params.get("sso");
+  const failure = params.get("sso_fout");
+
+  useEffect(() => {
+    if (!result && !failure) return;
+    if (result === "gekoppeld") toast.ok(t("beheer.ssoDone"));
+    if (failure) {
+      const known = SSO_ERRORS.find((item) => item === failure);
+      toast.err(known ? t(`beheer.ssoError_${known}`) : t("beheer.ssoError_other"));
+    }
+    const next = new URLSearchParams(params);
+    next.delete("sso");
+    next.delete("sso_fout");
+    setParams(next, { replace: true });
+  }, [result, failure, params, setParams, t]);
+
+  if (!state.sso_available) return null;
+  const close = () => {
+    setAction(null);
+    setPassword("");
+    setCode("");
+    setError(null);
+    setBusy(false);
+  };
+  const body = { password, code: code.trim() || null };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2.5 px-3.5 pb-3" data-testid="sso-link">
+      <span className="min-w-0 flex-1 text-[12.5px] text-muted">
+        <b className="text-heading">{t("beheer.ssoTitle")}:</b>{" "}
+        {!state.local_login
+          ? t("beheer.ssoViaAuthentik")
+          : state.sso_linked
+            ? t("beheer.ssoLinked")
+            : t("beheer.ssoNotLinked")}
+      </span>
+      {state.local_login && (
+        <Button
+          variant="alt"
+          size="sm"
+          onClick={() => setAction(state.sso_linked ? "unlink" : "link")}
+        >
+          {state.sso_linked ? t("beheer.ssoUnlink") : t("beheer.ssoLink")}
+        </Button>
+      )}
+      <ConfirmDialog
+        open={action !== null}
+        title={action === "unlink" ? t("beheer.ssoUnlink") : t("beheer.ssoLink")}
+        tone={action === "unlink" ? "danger" : "primary"}
+        confirmLabel={action === "unlink" ? t("beheer.ssoUnlink") : t("beheer.ssoLink")}
+        busy={busy}
+        onCancel={close}
+        onConfirm={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            if (action === "link") {
+              const { data } = await send(api.POST("/api/v1/auth/sso/link", { body }));
+              window.location.assign(data.redirect_to);
+              return;
+            }
+            const { data } = await send(api.POST("/api/v1/auth/sso/unlink", { body }));
+            setState(data);
+            toast.ok(t("beheer.ssoUnlinkedDone"));
+            close();
+          } catch (err) {
+            setError(errorText(err));
+            setCode("");
+            setBusy(false);
+          }
+        }}
+      >
+        <p className="mt-0">
+          {action === "unlink" ? t("beheer.ssoConfirmUnlink") : t("beheer.ssoConfirmLink")}
+        </p>
+        <Field label={t("beheer.ssoPassword")}>
+          <Input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </Field>
+        <Field label={t("beheer.ssoCode")}>
+          <Input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={8}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
+        </Field>
+        {error && (
+          <Callout tone="err" role="alert" className="mt-3">
+            {error}
+          </Callout>
+        )}
+      </ConfirmDialog>
+    </div>
   );
 }
 

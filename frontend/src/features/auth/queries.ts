@@ -78,5 +78,8 @@ export async function logout(
     user: null,
     must_change_password: false,
     mfa_setup_required: false,
+    sso_available: mode === "oidc",
+    sso_linked: false,
+    local_login: false,
   });
 }

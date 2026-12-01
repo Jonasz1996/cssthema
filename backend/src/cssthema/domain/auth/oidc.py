@@ -47,17 +47,26 @@ class Flow:
     verifier: str
     redirect_uri: str
     expires_at: int
+    # Koppelen (S4): het account dat de flow startte; de callback koppelt alleen dat account.
+    link_user: str | None = None
 
 
 def _sign(secret: str, payload: str) -> str:
     return _b64(hmac.new(secret.encode(), _PURPOSE + payload.encode(), hashlib.sha256).digest())
 
 
-def issue_flow(secret: str, state: str, verifier: str, redirect_uri: str) -> str:
-    body = json.dumps(
-        {"s": state, "v": verifier, "r": redirect_uri, "e": int(time.time()) + FLOW_TTL_SECONDS},
-        separators=(",", ":"),
-    )
+def issue_flow(
+    secret: str, state: str, verifier: str, redirect_uri: str, link_user: str | None = None
+) -> str:
+    data: dict[str, object] = {
+        "s": state,
+        "v": verifier,
+        "r": redirect_uri,
+        "e": int(time.time()) + FLOW_TTL_SECONDS,
+    }
+    if link_user is not None:
+        data["l"] = link_user
+    body = json.dumps(data, separators=(",", ":"))
     payload = _b64(body.encode())
     return f"{payload}.{_sign(secret, payload)}"
 
@@ -70,7 +79,14 @@ def read_flow(secret: str, token: str | None, now: float | None = None) -> Flow 
         return None
     try:
         data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-        flow = Flow(str(data["s"]), str(data["v"]), str(data["r"]), int(data["e"]))
+        link = data.get("l")
+        flow = Flow(
+            str(data["s"]),
+            str(data["v"]),
+            str(data["r"]),
+            int(data["e"]),
+            str(link) if link is not None else None,
+        )
     except (ValueError, KeyError, TypeError):
         return None
     if flow.expires_at < (time.time() if now is None else now):
