@@ -9,12 +9,13 @@ import type { Theme, ThemeListFilters, ThemeSort } from "@/api/types";
  * zo'n filter zelf extra pagina's bij tot er genoeg zichtbaar is (`shouldLoadMore`).
  */
 
-export type StatusFilter = "all" | "live" | "dirty" | "never" | "unused" | "deleted";
+export type StatusFilter = "all" | "live" | "dirty" | "stale" | "never" | "unused" | "deleted";
 
 export const STATUS_FILTERS: readonly StatusFilter[] = [
   "all",
   "live",
   "dirty",
+  "stale",
   "never",
   "unused",
   "deleted",
@@ -99,6 +100,7 @@ export function toApiFilters(filters: BrowserFilters): ThemeListFilters {
       api.include_deleted = true;
       break;
     case "dirty":
+    case "stale":
     case "unused":
     case "all":
       break;
@@ -111,9 +113,11 @@ export function toApiFilters(filters: BrowserFilters): ThemeListFilters {
  * host (aan) staan, `*` inbegrepen (R5-3); `null` zolang de hosts laden (dan filtert "unused" niet).
  */
 export function matchesStatus(
-  theme: Pick<Theme, "deleted_at" | "draft_dirty" | "slug">,
+  theme: Pick<Theme, "deleted_at" | "draft_dirty" | "slug"> &
+    Partial<Pick<Theme, "draft_updated_at">>,
   status: StatusFilter,
   usedSlugs: ReadonlySet<string> | null = null,
+  now: number = Date.now(),
 ): boolean {
   switch (status) {
     case "unused":
@@ -124,6 +128,8 @@ export function matchesStatus(
       // Zoals de server (en de KPI op het dashboard): de draft wijkt af van de live versie,
       // of er is nog geen live versie en de draft is niet leeg.
       return !theme.deleted_at && theme.draft_dirty;
+    case "stale":
+      return isStaleDraft(theme, now);
     default:
       return true;
   }
@@ -131,7 +137,7 @@ export function matchesStatus(
 
 /** Of dit statusfilter (ook) in de browser filtert, zodat pagina's minder tonen dan ze laden. */
 export function filtersClientSide(status: StatusFilter): boolean {
-  return status === "dirty" || status === "deleted" || status === "unused";
+  return status === "dirty" || status === "stale" || status === "deleted" || status === "unused";
 }
 
 /** Of er filters actief zijn (voor de lege toestand: "geen resultaten" i.p.v. "nog geen thema's"). */
@@ -162,4 +168,17 @@ export function shouldLoadMore({
   isFetching,
 }: LoadMoreState): boolean {
   return hasNextPage && !isFetching && visible < wanted;
+}
+
+/** Zoals het dashboard (`themes_draft_stale`, R14-4): zo lang niet gewijzigd en niet gepubliceerd. */
+export const STALE_DRAFT_DAYS = 7;
+
+/** Een niet-gepubliceerde draft die al `STALE_DRAFT_DAYS` dagen of langer niet wijzigde. */
+export function isStaleDraft(
+  theme: Pick<Theme, "deleted_at" | "draft_dirty"> & Partial<Pick<Theme, "draft_updated_at">>,
+  now: number = Date.now(),
+): boolean {
+  if (theme.deleted_at || !theme.draft_dirty || !theme.draft_updated_at) return false;
+  const updated = Date.parse(theme.draft_updated_at);
+  return Number.isFinite(updated) && now - updated >= STALE_DRAFT_DAYS * 24 * 60 * 60 * 1000;
 }

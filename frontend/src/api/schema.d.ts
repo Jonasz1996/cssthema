@@ -2145,6 +2145,12 @@ export interface components {
             themes_draft_dirty: number;
             /** Themes Deleted */
             themes_deleted: number;
+            /**
+             * Themes Draft Stale
+             * @description Waarvan de draft al 7 dagen of langer niet wijzigde en niet gepubliceerd is.
+             * @default 0
+             */
+            themes_draft_stale: number;
             /** Palettes Total */
             palettes_total: number;
             /**

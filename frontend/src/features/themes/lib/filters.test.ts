@@ -125,6 +125,27 @@ describe("matchesStatus", () => {
     ]);
   });
 
+  it("draft ligt al een week: alleen gewijzigde, niet-verwijderde drafts van 7+ dagen (R14-4)", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const old = "2026-11-24T12:00:00Z";
+    const recentEdit = "2026-11-30T12:00:00Z";
+    const cases = [
+      makeTheme({ draft_dirty: true, draft_updated_at: old }),
+      makeTheme({ draft_dirty: true, draft_updated_at: recentEdit }),
+      makeTheme({ draft_dirty: false, draft_updated_at: old }),
+      makeTheme({ draft_dirty: true, draft_updated_at: old, deleted_at: old }),
+      makeTheme({ draft_dirty: true, draft_updated_at: null }),
+    ];
+    expect(cases.map((t) => matchesStatus(t, "stale", null, now))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(filtersClientSide("stale")).toBe(true);
+  });
+
   it("andere statussen filtert de server", () => {
     for (const status of ["all", "live", "never"] as const) {
       expect(matchesStatus(deleted, status)).toBe(true);

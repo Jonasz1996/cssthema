@@ -242,6 +242,7 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     themes_total: 0,
     themes_published: 0,
     themes_draft_dirty: 0,
+    themes_draft_stale: 0,
     themes_deleted: 0,
     palettes_total: 7,
     recent: [],

@@ -7548,6 +7548,12 @@
             "type": "integer",
             "title": "Themes Deleted"
           },
+          "themes_draft_stale": {
+            "type": "integer",
+            "title": "Themes Draft Stale",
+            "description": "Waarvan de draft al 7 dagen of langer niet wijzigde en niet gepubliceerd is.",
+            "default": 0
+          },
           "palettes_total": {
             "type": "integer",
             "title": "Palettes Total"

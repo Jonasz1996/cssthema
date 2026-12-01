@@ -60,6 +60,7 @@ const STATUS_LABELS: Record<StatusFilter, MessageKey> = {
   all: "themes.statusAll",
   live: "themes.statusLive",
   dirty: "themes.statusDirty",
+  stale: "themes.statusStale",
   never: "themes.statusNever",
   unused: "themes.statusUnused",
   deleted: "themes.statusDeleted",

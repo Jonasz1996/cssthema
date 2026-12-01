@@ -1,7 +1,11 @@
 """Dashboard en paletten (alleen lezen)."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import update
+
+from cssthema.db.models import Theme
 from tests.integration.api_helpers import Api
 
 BUILTIN = {
@@ -55,3 +59,24 @@ async def test_dashboard(api: Api) -> None:
         published["id"],
     ]
     assert len(after["recent"]) <= 5
+
+
+async def test_dashboard_stale_drafts(api: Api) -> None:
+    """R14-4: drafts die 7 dagen of langer niet gepubliceerd zijn, telt het dashboard apart."""
+    before = (await api.client.get("/api/v1/dashboard")).json()["themes_draft_stale"]
+    old_dirty = await api.published_theme()
+    await api.save_draft(old_dirty, "a { color: blue }")
+    old_clean = await api.published_theme()
+    fresh = await api.create_theme(css="a{}")
+    week_ago = datetime.now(UTC) - timedelta(days=8)
+    async with api.app.state.sessionmaker() as session:
+        await session.execute(
+            update(Theme)
+            .where(Theme.id.in_([uuid.UUID(old_dirty["id"]), uuid.UUID(old_clean["id"])]))
+            .values(draft_updated_at=week_ago)
+        )
+        await session.commit()
+
+    after = (await api.client.get("/api/v1/dashboard")).json()
+    assert after["themes_draft_stale"] == before + 1  # alleen old_dirty
+    assert fresh["draft_dirty"]
