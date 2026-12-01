@@ -37,6 +37,8 @@ export interface ServiceCardProps {
   onDelete: (service: ServiceSummary) => void;
   /** "Wat veranderde" (alleen als er een `<pagina>-vorige` is). */
   onChanges?: (target: ChangesTarget) => void;
+  /** R17-7: de host staat op de pagina Hosts; de kaart linkt er dan naar. */
+  onHosts?: boolean;
 }
 
 /**
@@ -45,7 +47,13 @@ export interface ServiceCardProps {
  * met thema (klik = groot). Heeft de service meer pagina's, dan staan die compact in een
  * uitklapper.
  */
-export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCardProps) {
+export function ServiceCard({
+  service,
+  onZoom,
+  onDelete,
+  onChanges,
+  onHosts = false,
+}: ServiceCardProps) {
   const { t, tc, locale } = useI18n();
   const titleId = useId();
   const latest = service.snapshots[0];
@@ -239,6 +247,15 @@ export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCar
             aria-label={t("services.newThemeNamed", { name: service.name })}
           >
             + {t("services.newTheme")}
+          </ButtonLink>
+        )}
+        {onHosts && (
+          <ButtonLink
+            variant="mini"
+            to={`/hosts?q=${encodeURIComponent(service.hostname)}`}
+            title={t("services.toHostHint", { host: service.hostname })}
+          >
+            ⇢ {t("services.toHost")}
           </ButtonLink>
         )}
         {latest && hasPrevious && onChanges && (

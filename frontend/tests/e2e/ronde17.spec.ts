@@ -132,3 +132,24 @@ test("versies: verschil downloaden als .diff", async ({ page, api }) => {
   expect(text).toContain("-.a { color: red; }");
   expect(text).toContain("+.a { color: blue; }");
 });
+
+/** R17-7: een dienst die ook als host bestaat, linkt naar die host op Hosts. */
+test("services: link naar de host", async ({ page, request }) => {
+  const app = `r17h${Date.now().toString(36)}`;
+  const hostname = `${app}.example.be`;
+  const serviceId = await pushService(request, hostname);
+  const created = await request.post("/api/v1/hosts", {
+    data: { hostname, styles: ["alg-kern"], scripts: [], enabled: true, note: null },
+  });
+  expect(created.status()).toBe(201);
+  const host = (await created.json()) as { id: string };
+  try {
+    await page.goto(`/services?q=${app}`);
+    await page.getByRole("link", { name: "⇢ Op Hosts" }).click();
+    await expect(page).toHaveURL(new RegExp(`/hosts\\?q=${app}`));
+    await expect(page.getByText(hostname).first()).toBeVisible();
+  } finally {
+    await request.delete(`/api/v1/hosts/${host.id}`);
+    await request.delete(`/api/v1/services/${serviceId}`);
+  }
+});
