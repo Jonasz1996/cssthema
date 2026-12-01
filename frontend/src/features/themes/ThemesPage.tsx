@@ -7,11 +7,15 @@ import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
 import {
   exportAllThemes,
+  fetchTheme,
   useDeleteTheme,
+  useUpdateTheme,
   useThemes,
   useThemesInfinite,
 } from "@/api/queries/themes";
 import { tagCounts } from "./lib/tag-counts";
+import { withAddedTags } from "./lib/bulk-tag";
+import { parseTags } from "@/features/editor/lib/theme-settings";
 import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -21,6 +25,7 @@ import {
   Callout,
   ConfirmDialog,
   Empty,
+  Field,
   Input,
   Loading,
   PageHeader,
@@ -178,6 +183,7 @@ export function ThemesPage() {
   const [exportingAll, setExportingAll] = useState(false);
   const resultsRef = useRef<HTMLElement>(null);
   const resultsTitleId = useId();
+  const tagListId = useId();
   const newOpen = params.get("new") === "1";
   // R16-1: "Thema maken" vanuit Services opent dit venster voor die dienst.
   const serviceId = newOpen ? (params.get("dienst") ?? "") : "";
@@ -302,6 +308,34 @@ export function ThemesPage() {
     stopSelecting();
     if (done > 0) toast.ok(tc("themes.trashDone", done));
     if (failed.length > 0) toast.err(`${tc("themes.trashFailed", failed.length)}: ${failed[0]}`);
+  };
+
+  // R17-5: een tag toevoegen aan de hele selectie (verse toestand per thema, dan PATCH).
+  const [tagOpen, setTagOpen] = useState(false);
+  const [tagText, setTagText] = useState("");
+  const [tagging, setTagging] = useState(false);
+  const { mutateAsync: updateAsync } = useUpdateTheme();
+  const tagSelection = async () => {
+    setTagging(true);
+    let done = 0;
+    const failed: string[] = [];
+    for (const id of selection.keys()) {
+      try {
+        const theme = await fetchTheme(id);
+        const tags = withAddedTags(theme.tags, tagText);
+        if (!tags) continue;
+        await updateAsync({ themeId: id, lockVersion: theme.lock_version, patch: { tags } });
+        done += 1;
+      } catch (failure: unknown) {
+        failed.push(errorText(failure, i18n));
+      }
+    }
+    setTagging(false);
+    setTagOpen(false);
+    setTagText("");
+    stopSelecting();
+    if (failed.length === 0) toast.ok(tc("themes.tagDone", done));
+    else toast.err(`${tc("themes.tagFailed", failed.length)}: ${failed[0]}`);
   };
 
   const openBulkForSelection = () =>
@@ -503,6 +537,15 @@ export function ThemesPage() {
             <Button
               size="sm"
               variant="alt"
+              onClick={() => setTagOpen(true)}
+              disabled={selection.size === 0}
+            >
+              <span aria-hidden># </span>
+              {t("themes.tagSelected")}
+            </Button>
+            <Button
+              size="sm"
+              variant="alt"
               onClick={() => setTrashOpen(true)}
               disabled={selection.size === 0}
             >
@@ -628,6 +671,37 @@ export function ThemesPage() {
           if (bulkScope) stopSelecting();
         }}
       />
+
+      <ConfirmDialog
+        open={tagOpen}
+        command={`cssthema tag ${selection.size} thema's`}
+        title={tc("themes.tagTitle", selection.size)}
+        confirmLabel={t("themes.tagSelected")}
+        busy={tagging}
+        onConfirm={() => {
+          if (parseTags(tagText).length > 0) void tagSelection();
+        }}
+        onCancel={() => {
+          setTagOpen(false);
+          setTagText("");
+        }}
+      >
+        <Field label={t("themes.tagField")} hint={t("themes.tagHint")}>
+          <Input
+            value={tagText}
+            onChange={(event) => setTagText(event.target.value)}
+            list={`${tagListId}-tags`}
+            maxLength={200}
+            autoComplete="off"
+            disabled={tagging}
+          />
+        </Field>
+        <datalist id={`${tagListId}-tags`}>
+          {tags.map(([tag]) => (
+            <option key={tag} value={tag} />
+          ))}
+        </datalist>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={trashOpen}

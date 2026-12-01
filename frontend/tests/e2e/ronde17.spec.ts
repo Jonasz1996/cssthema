@@ -90,3 +90,26 @@ test("editor: waarschuwing bij te laag contrast", async ({ page, api }) => {
   await page.getByRole("button", { name: "1 waarschuwing" }).click();
   await expect(page.getByText(/Te laag contrast \(1,\d:1.*in \.grijs/)).toBeVisible();
 });
+
+/** R17-5: een tag toevoegen aan een selectie thema's. */
+test("thema's: tag toevoegen aan een selectie", async ({ page, api }) => {
+  const marker = uniqueSlug("r17tag");
+  const ids: string[] = [];
+  for (const suffix of ["a", "b"]) {
+    const theme = await api.createTheme({
+      name: `E2E ${marker} ${suffix}`,
+      slug: `${marker}-${suffix}`,
+    });
+    ids.push(theme.id);
+  }
+  await page.goto(`/themes?q=${marker}`);
+  await expect(page.locator("[data-theme-card]")).toHaveCount(2);
+  await page.getByRole("button", { name: "☑ Selecteren" }).click();
+  await page.getByRole("button", { name: "Alle zichtbare", exact: true }).click();
+  await page.getByRole("button", { name: "Tag toevoegen", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Tag toevoegen aan 2 thema's" });
+  await dialog.getByLabel("Tag").fill(`#${marker}`);
+  await dialog.getByRole("button", { name: "Tag toevoegen" }).click();
+  await expect(page.getByText("Tag toegevoegd aan 2 thema's")).toBeVisible();
+  for (const id of ids) expect((await api.theme(id)).tags).toEqual([marker]);
+});
