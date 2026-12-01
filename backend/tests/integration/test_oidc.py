@@ -621,7 +621,7 @@ async def test_failed_sso_attempts_never_create_or_change_accounts(
 async def test_system_page_says_whether_authentik_is_reachable(
     client: AsyncClient, authentik: FakeAuthentik
 ) -> None:
-    """R15-3: Instellingen › Systeem controleert Authentik vers (zonder cache)."""
+    """R15-3: Instellingen > Systeem controleert Authentik vers (zonder cache)."""
     await _login(client, authentik, ["cssthema-admins"])
     up = (await client.get("/api/v1/system")).json()
     assert up["sso_enabled"] is True and up["sso_reachable"] is True

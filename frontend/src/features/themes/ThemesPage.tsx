@@ -123,7 +123,8 @@ export function ThemesPage() {
 
   // Wanneer ClusterForge de app-pagina van de dienst van een thema het laatst zag veranderen
   // (gekoppeld, of geraden uit de slug zoals in de editor).
-  const serviceList = listOf(useServices().data);
+  const servicesQuery = useServices();
+  const serviceList = listOf(servicesQuery.data);
   const pageChangedOf = (theme: Theme) => {
     const service = serviceOfTheme(theme, serviceList);
     return service ? lastPageChange(service) : null;
@@ -177,6 +178,11 @@ export function ThemesPage() {
   const resultsRef = useRef<HTMLElement>(null);
   const resultsTitleId = useId();
   const newOpen = params.get("new") === "1";
+  // R16-1: "Thema maken" vanuit Services opent dit venster voor die dienst.
+  const serviceId = newOpen ? (params.get("dienst") ?? "") : "";
+  const forService = serviceId
+    ? (serviceList.find((service) => service.id === serviceId) ?? null)
+    : null;
 
   useShellCommand(shellCommand(filters, paletteById.get(filters.palette)?.slug));
 
@@ -192,7 +198,10 @@ export function ThemesPage() {
       (previous) => {
         const next = new URLSearchParams(previous);
         if (open) next.set("new", "1");
-        else next.delete("new");
+        else {
+          next.delete("new");
+          next.delete("dienst");
+        }
         return next;
       },
       { replace: true },
@@ -580,7 +589,9 @@ export function ThemesPage() {
       </section>
 
       <NewThemeDialog
-        open={newOpen}
+        key={forService?.id ?? "nieuw"}
+        open={newOpen && (!serviceId || !servicesQuery.isPending)}
+        service={forService}
         initialPaletteId={filters.palette}
         onClose={() => setNewOpen(false)}
         onCreated={(theme) => {

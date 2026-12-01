@@ -1,0 +1,55 @@
+import { makeZip } from "../../src/features/import/testing";
+import { waitForEditor } from "./support/editor";
+import { expect, test } from "./support/fixtures";
+
+/** Een dienst aanleveren zoals de ClusterForge-agent het doet. */
+async function pushService(
+  request: import("@playwright/test").APIRequestContext,
+  hostname: string,
+): Promise<string> {
+  const zip = Buffer.from(
+    await makeZip([{ name: "index.html", data: "<!DOCTYPE html><title>x</title><p>x</p>" }]),
+  );
+  const response = await request.post("/api/v1/agent-snapshots", {
+    multipart: {
+      file: { name: "index.zip", mimeType: "application/zip", buffer: zip },
+      hostname,
+      app: "e2e",
+      app_version: "1",
+      node: "node1",
+    },
+  });
+  expect(response.status(), await response.text()).toBe(200);
+  const services = (await (await request.get("/api/v1/services")).json()) as {
+    id: string;
+    hostname: string;
+  }[];
+  return services.find((service) => service.hostname === hostname)!.id;
+}
+
+/** R16-1: vanuit Services een thema voor de dienst maken, daarna staat het op de kaart. */
+test("thema maken vanuit Services", async ({ page, request, api }) => {
+  const stamp = Date.now().toString(36);
+  const hostname = `e2e-dienst-${stamp}.example.be`;
+  const serviceId = await pushService(request, hostname);
+  let themeId: string | undefined;
+  try {
+    await page.goto(`/services?q=${stamp}`);
+    const card = page.getByRole("article").filter({ hasText: hostname });
+    await card.getByTestId("service-new-theme").click();
+    const dialog = page.getByRole("dialog", { name: "Nieuw thema" });
+    await expect(dialog.getByTestId("new-theme-service")).toBeVisible();
+    await expect(dialog.getByLabel("Naam")).not.toHaveValue("");
+    await dialog.getByRole("button", { name: "Aanmaken" }).click();
+    await waitForEditor(page);
+    themeId = page.url().split("/editor/")[1]?.split(/[/?]/)[0];
+    expect((await api.theme(themeId!)).service_id).toBe(serviceId);
+
+    await page.goto(`/services?q=${stamp}`);
+    await card.getByTestId("service-theme").click();
+    await expect(page).toHaveURL(new RegExp(`/editor/${themeId}`));
+  } finally {
+    if (themeId) await api.hardDelete(themeId);
+    await request.delete(`/api/v1/services/${serviceId}`);
+  }
+});

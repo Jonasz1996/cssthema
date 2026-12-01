@@ -289,6 +289,7 @@ export function makeServiceSummary(overrides: Partial<ServiceSummary> = {}): Ser
     hostname,
     base_url: `https://${hostname}/`,
     snapshots: [makeSnapshotSummary({ url: `https://${hostname}/` })],
+    themes: [],
     ...overrides,
   };
 }

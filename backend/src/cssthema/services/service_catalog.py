@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select
 from starlette.concurrency import run_in_threadpool
 
-from cssthema.db.models import Asset, DomSnapshot, Service
+from cssthema.db.models import Asset, DomSnapshot, Service, Theme
 from cssthema.db.models.enums import SnapshotOrigin
 from cssthema.domain import dom_analysis, fingerprints
 from cssthema.domain.css.diff import unified_diff
@@ -107,6 +107,20 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
     by_service: dict[uuid.UUID, list[schemas.SnapshotSummary]] = {}
     for snapshot in snapshots:
         by_service.setdefault(snapshot.service_id, []).append(_summary(snapshot))
+    themes = (
+        await ctx.session.execute(
+            select(Theme.service_id, Theme.id, Theme.slug, Theme.name)
+            .where(Theme.service_id.in_([s.id for s in services]), Theme.deleted_at.is_(None))
+            .order_by(Theme.name, Theme.id)
+        )
+    ).all()
+    themes_of: dict[uuid.UUID, list[schemas.ServiceTheme]] = {}
+    for service_id, theme_id, slug, name in themes:
+        if service_id is None:  # pragma: no cover - de query filtert erop
+            continue
+        themes_of.setdefault(service_id, []).append(
+            schemas.ServiceTheme(id=theme_id, slug=slug, name=name)
+        )
     return [
         schemas.ServiceSummary(
             id=s.id,
@@ -115,6 +129,7 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
             hostname=_hostname(s.base_url),
             base_url=s.base_url,
             snapshots=by_service.get(s.id, []),
+            themes=themes_of.get(s.id, []),
         )
         for s in services
     ]

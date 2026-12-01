@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { ServiceSummary, SnapshotSummary } from "@/api/types";
-import { Button, Code, Details, Tag, type TagTone, toast } from "@/components/ui";
+import { Button, ButtonLink, Code, Details, Tag, type TagTone, toast } from "@/components/ui";
 import { copyText } from "@/features/themes/lib/clipboard";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -214,7 +214,29 @@ export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCar
 
       {service.snapshots.length > 1 && <SnapshotList service={service} onZoom={onZoom} />}
 
-      <div className="mt-2 flex justify-end gap-1.5">
+      <div className="mt-2 flex flex-wrap justify-end gap-1.5">
+        {/* R16-1: naar het thema van deze dienst, of er meteen een maken. */}
+        {service.themes.map((theme) => (
+          <ButtonLink
+            key={theme.id}
+            variant="mini"
+            to={`/editor/${encodeURIComponent(theme.id)}`}
+            data-testid="service-theme"
+            title={t("services.openThemeHint", { slug: theme.slug })}
+          >
+            ✎ {t("services.openTheme", { name: theme.name })}
+          </ButtonLink>
+        ))}
+        {service.themes.length === 0 && (
+          <ButtonLink
+            variant="mini"
+            to={`/themes?new=1&dienst=${encodeURIComponent(service.id)}`}
+            data-testid="service-new-theme"
+            aria-label={t("services.newThemeNamed", { name: service.name })}
+          >
+            + {t("services.newTheme")}
+          </ButtonLink>
+        )}
         {latest && hasPrevious && onChanges && (
           <Button
             variant="mini"

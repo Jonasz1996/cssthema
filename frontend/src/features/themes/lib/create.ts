@@ -13,6 +13,8 @@ export interface NewThemeForm {
   start: StartKind;
   /** Thema-id bij `start: "copy"`. */
   copyFrom: string;
+  /** De dienst waarvoor het thema is (R16-1, vanuit Services). */
+  serviceId?: string;
 }
 
 /** Formulier → `POST /themes`-body. Lege optionele velden worden weggelaten of `null`. */
@@ -27,6 +29,7 @@ export function buildThemeCreate(
   };
   const slug = form.slug.trim();
   if (slug) body.slug = slug;
+  if (form.serviceId) body.service_id = form.serviceId;
   if (form.start === "copy" && form.copyFrom) {
     body.template = { kind: "theme", id: form.copyFrom };
   } else if (form.start === "template") {

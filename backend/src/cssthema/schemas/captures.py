@@ -77,6 +77,14 @@ class SnapshotSummary(BaseModel):
     )
 
 
+class ServiceTheme(BaseModel):
+    """Een (niet verwijderd) thema dat aan de dienst gekoppeld is (R16-1)."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+
+
 class ServiceSummary(BaseModel):
     id: uuid.UUID
     slug: str
@@ -84,6 +92,7 @@ class ServiceSummary(BaseModel):
     hostname: str
     base_url: str
     snapshots: list[SnapshotSummary] = Field(description="Nieuwste eerst.")
+    themes: list[ServiceTheme] = Field(description="Thema's voor deze dienst, op naam (R16-1).")
 
 
 class SnapshotDocument(BaseModel):

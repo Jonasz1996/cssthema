@@ -507,3 +507,21 @@ async def test_pages_of_one_import_are_listed_in_a_fixed_order(api: Api) -> None
     pages = [s["page"] for s in (await service_of(api, name))["snapshots"]]
     # Zelfde import: laatst vastgelegd eerst, bij gelijke tijd `start` voor de rest.
     assert pages == ["menu", "start", "aaa"]
+
+
+async def test_service_lists_its_themes(api: Api) -> None:
+    """R16-1: Services toont welk thema bij de dienst hoort (verwijderde niet)."""
+    name = host()
+    assert (await upload(api, capture_zip(name))).status_code == 200
+    service = await service_of(api, name)
+    assert service["themes"] == []
+    slug = f"svc-{uuid.uuid4().hex[:8]}"
+    created = await api.client.post(
+        "/api/v1/themes", json={"name": "Bij dienst", "slug": slug, "service_id": service["id"]}
+    )
+    assert created.status_code == 201, created.text
+    theme = created.json()
+    service = await service_of(api, name)
+    assert service["themes"] == [{"id": theme["id"], "slug": slug, "name": "Bij dienst"}]
+    assert (await api.client.delete(f"/api/v1/themes/{theme['id']}")).status_code == 204
+    assert (await service_of(api, name))["themes"] == []

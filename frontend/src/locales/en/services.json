@@ -185,5 +185,9 @@
   "csv": "CSV ({count})",
   "csvHint": "The list as shown (with search and filter) as CSV.",
   "appDetected": "Detected app (from the page)",
-  "sortStale": "Longest unchanged"
+  "sortStale": "Longest unchanged",
+  "openTheme": "Theme {name}",
+  "openThemeHint": "Open in the editor ({slug})",
+  "newTheme": "Create theme",
+  "newThemeNamed": "Create theme for {name}"
 }
