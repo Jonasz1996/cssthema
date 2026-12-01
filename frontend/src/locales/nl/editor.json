@@ -414,5 +414,11 @@
   "colorsEmpty": "Er staan nog geen kleuren in dit thema.",
   "colorsJump": "Spring naar regel {line}",
   "colorsCount_one": "{count}×",
-  "colorsCount_other": "{count}×"
+  "colorsCount_other": "{count}×",
+  "lines_one": "{count} regel",
+  "lines_other": "{count} regels",
+  "rules_one": "{count} stijlregel",
+  "rules_other": "{count} stijlregels",
+  "selectors_one": "{count} selector",
+  "selectors_other": "{count} selectors"
 }

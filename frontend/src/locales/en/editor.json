@@ -414,5 +414,11 @@
   "colorsEmpty": "This theme has no colours yet.",
   "colorsJump": "Jump to line {line}",
   "colorsCount_one": "{count}×",
-  "colorsCount_other": "{count}×"
+  "colorsCount_other": "{count}×",
+  "lines_one": "{count} line",
+  "lines_other": "{count} lines",
+  "rules_one": "{count} rule",
+  "rules_other": "{count} rules",
+  "selectors_one": "{count} selector",
+  "selectors_other": "{count} selectors"
 }
