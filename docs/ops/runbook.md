@@ -104,7 +104,7 @@ AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
 
 1. 🔐 Beheer → API-keys → **Intrekken** bij die key. Vanaf dat moment geeft hij 401.
 2. Beheer → Logboek: zoek rijen met *via API-key* om te zien wat er met de key gebeurde. Het
-   zoekveld filtert op actie (`apikey.`, `theme.`); de link (`/settings?audit=apikey.`) kan je delen.
+   zoekveld filtert op actie (`api_key.`, `theme.`, `account.`) of met de knoppen *Aanmeldingen*, *Thema's* en *API-keys*; de link (`/settings?audit=api_key.`) kan je delen.
 3. Maak een nieuwe key en zet die waar de oude stond (Uptime Kuma, `/etc/zabbix/cssthema-api.header`).
 
 Voorkomen: keys met *90 d ongebruikt* in de lijst heeft niets meer nodig; trek ze in.

@@ -120,3 +120,25 @@ test("services sorteren op langst niet bijgewerkt", async ({ page }) => {
       await page.request.delete(`/api/v1/services/${service.id}`);
   }
 });
+
+/** R15-9: snelfilter "Aanmeldingen" in het logboek zet `?audit=account.`. */
+test("logboek: snelfilter Aanmeldingen", async ({ page }) => {
+  await page.goto("/settings?audit=theme.");
+  const quick = page.getByRole("group", { name: "Snelfilters" });
+  await expect(quick.getByRole("button", { name: "Thema's" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await quick.getByRole("button", { name: "Aanmeldingen" }).click();
+  await expect(page).toHaveURL(/audit=account\./);
+  await expect(page.getByRole("searchbox", { name: "Audit log filteren op actie" })).toHaveValue(
+    "account.",
+  );
+  const table = page.getByRole("table", { name: "Logboek" });
+  // Alleen account.*-acties (op een verse database kan de lijst ook leeg zijn).
+  await expect(table).not.toContainText("theme.");
+  for (const cell of await table.locator("td code").allTextContents())
+    expect(cell.startsWith("account.")).toBe(true);
+  await quick.getByRole("button", { name: "Aanmeldingen" }).click();
+  await expect(page).not.toHaveURL(/audit=account/);
+});

@@ -338,7 +338,7 @@ Genormaliseerde uitsplitsing van classes/IDs/variabelen voor snelle autocomplete
 
 ### 4.13 `audit_logs`
 - Append-only: een trigger weigert `UPDATE` en `DELETE` (werkt ook als de applicatie als eigenaar van de tabel verbindt, waar grants niet helpen). Alleen een migratie kan dit tijdelijk opheffen met `SET LOCAL cssthema.allow_mutation = 'on'` (bv. voor retentie).
-- `action` als `<entity>.<werkwoord>`: `theme.create`, `theme.publish`, `theme.rollback`, `apikey.create`, `auth.login`, `settings.update`, …
+- `action` als `<entity>.<werkwoord>`: `theme.create`, `theme.publish`, `theme.rollback`, `api_key.create`, `account.login`, `settings.update`, …
 - `changes` JSONB: `{ "field": [oud, nieuw] }` — nooit geheimen of volledige CSS (alleen hashes/lengtes).
 - Partitionering per maand (declaratieve range partitioning op `at`) vanaf productiefase; retentie standaard 2 jaar.
 

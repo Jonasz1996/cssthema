@@ -100,5 +100,9 @@
   "renameSave": "Save",
   "renameCancel": "Cancel",
   "renamed": "Key is now called {name}.",
-  "exportCsvHint": "The audit log with the filters above (action, period, who) as CSV, oldest first."
+  "exportCsvHint": "The audit log with the filters above (action, period, who) as CSV, oldest first.",
+  "auditQuick": "Quick filters",
+  "auditQuickLogins": "Sign-ins",
+  "auditQuickThemes": "Themes",
+  "auditQuickKeys": "API keys"
 }
