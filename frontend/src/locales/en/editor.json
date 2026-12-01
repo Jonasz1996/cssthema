@@ -434,5 +434,9 @@
   "unknownTokensHint": "var(--ct-…) not in palette {palette} and not declared by the theme itself; often a typo.",
   "unknownTokensNoPalette": "This theme has no palette: every var(--ct-…) the theme does not declare itself is empty.",
   "unknownTokensNone": "All palette variables exist.",
-  "toggleComment": "Toggle comment"
+  "toggleComment": "Toggle comment",
+  "emptyRules": "Remove empty rules",
+  "emptyRulesNone": "No empty rules.",
+  "emptyRulesDone_one": "{count} empty rule removed. Ctrl+Z undoes it.",
+  "emptyRulesDone_other": "{count} empty rules removed. Ctrl+Z undoes it."
 }
