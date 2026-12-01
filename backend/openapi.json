@@ -5920,6 +5920,80 @@
         }
       }
     },
+    "/api/v1/users/{user_id}/sso-unlink": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Sso Unlink User",
+        "description": "Authentik ontkoppelen voor een ander lokaal account (R16-5).\n\nVoor als iemand zijn Authentik-account kwijt is of het gelekt is. Het lokale wachtwoord en\nMFA blijven; de sessies van het account worden ongeldig. Auditregel `account.sso_unlinked`\nmet de admin als actor.",
+        "operationId": "users_sso_unlink",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gebruiker niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Je eigen account, of niet gekoppeld",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/logins": {
       "get": {
         "tags": [

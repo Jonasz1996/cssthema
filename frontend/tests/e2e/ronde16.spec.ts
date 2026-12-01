@@ -129,3 +129,44 @@ test("vaste kleuren naar palet-tokens", async ({ page, request, api }) => {
   await expect(page.locator(".monaco-editor .view-lines")).toContainText("var(--ct-bg)");
   await expect(page.locator(".monaco-editor .view-lines")).toContainText("#123456");
 });
+
+/** R16-5: een admin ontkoppelt Authentik voor een ander account (na bevestiging). */
+test("gebruikers: Authentik ontkoppelen voor een ander", async ({ page }) => {
+  type Row = {
+    id: string;
+    display_name: string;
+    source: string;
+    sso_linked: boolean;
+    is_me: boolean;
+  };
+  let linked: Row | undefined;
+  await page.route("**/api/v1/users", async (route) => {
+    const response = await route.fetch();
+    const list = (await response.json()) as Row[];
+    const base = list.find((user) => !user.is_me) ?? list[0]!;
+    linked ??= {
+      ...base,
+      id: "e2e-gekoppeld",
+      display_name: "E2E Gekoppeld",
+      is_me: false,
+      source: "lokaal",
+      sso_linked: true,
+    };
+    await route.fulfill({ response, json: [...list, linked] });
+  });
+  let called = "";
+  await page.route("**/api/v1/users/*/sso-unlink", async (route) => {
+    called = route.request().url();
+    linked = { ...linked!, sso_linked: false };
+    await route.fulfill({ json: linked });
+  });
+  await page.goto("/users");
+  await page.getByRole("button", { name: "Authentik ontkoppelen voor E2E Gekoppeld" }).click();
+  const dialog = page.getByRole("dialog", { name: "Authentik ontkoppelen voor E2E Gekoppeld?" });
+  await dialog.getByRole("button", { name: "Authentik ontkoppelen" }).click();
+  await expect(page.getByText("Authentik ontkoppeld voor E2E Gekoppeld.")).toBeVisible();
+  expect(called).toContain("/api/v1/users/e2e-gekoppeld/sso-unlink");
+  await expect(
+    page.getByRole("button", { name: "Authentik ontkoppelen voor E2E Gekoppeld" }),
+  ).toBeHidden();
+});

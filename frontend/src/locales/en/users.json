@@ -35,5 +35,11 @@
   "sortLabel": "Sort",
   "sort_naam": "By name",
   "sort_rol": "By role",
-  "sort_aangemeld": "Last sign-in"
+  "sort_aangemeld": "Last sign-in",
+  "ssoUnlink": "Unlink Authentik",
+  "ssoUnlinkNamed": "Unlink Authentik for {name}",
+  "ssoUnlinkHint": "E.g. when this Authentik account is lost or leaked. The local password and MFA stay.",
+  "ssoUnlinkTitle": "Unlink Authentik for {name}?",
+  "ssoUnlinkText": "Signing in via Authentik then no longer works for this account; the local password and MFA stay. Anyone signed in now must sign in again. The user links again in Settings.",
+  "ssoUnlinked": "Authentik unlinked for {name}."
 }

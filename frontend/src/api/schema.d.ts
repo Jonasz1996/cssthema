@@ -1475,6 +1475,30 @@ export interface paths {
         patch: operations["users_update"];
         trace?: never;
     };
+    "/api/v1/users/{user_id}/sso-unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sso Unlink User
+         * @description Authentik ontkoppelen voor een ander lokaal account (R16-5).
+         *
+         *     Voor als iemand zijn Authentik-account kwijt is of het gelekt is. Het lokale wachtwoord en
+         *     MFA blijven; de sessies van het account worden ongeldig. Auditregel `account.sso_unlinked`
+         *     met de admin als actor.
+         */
+        post: operations["users_sso_unlink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/logins": {
         parameters: {
             query?: never;
@@ -8808,6 +8832,64 @@ export interface operations {
                 };
             };
             /** @description Je eigen account of een ongeldige combinatie */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_sso_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Gebruiker niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Je eigen account, of niet gekoppeld */
             409: {
                 headers: {
                     [name: string]: unknown;

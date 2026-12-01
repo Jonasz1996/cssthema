@@ -147,6 +147,8 @@ Heb je al een lokaal account (bijvoorbeeld `admin@cssthema`), dan maakt een Auth
 
 Daarna kom je met "Aanmelden met Authentik" binnen in **datzelfde** account: rol, naam en e-mail blijven zoals in cssthema ingesteld, de Authentik-groepen veranderen er niets aan. Lokaal aanmelden blijft gewoon werken. Koppelen raakt alleen het account dat aangemeld is; hoort die Authentik-gebruiker al bij een ander account, dan weigert cssthema (`sso_fout=al_gekoppeld`). **Ontkoppelen** kan op dezelfde plek, ook na wachtwoord en MFA-code. In de auditlog: `account.sso_linked`, `account.sso_unlinked`, `account.sso_denied`.
 
+Is iemands Authentik-account kwijt of gelekt? Een **admin** haalt de koppeling weg bij 👥 Gebruikers › *Authentik ontkoppelen* (naast de bron "Lokaal + Authentik"). Het lokale wachtwoord en MFA blijven, de sessies van dat account vervallen, en in de auditlog staat `account.sso_unlinked` met de admin als actor en `door: admin`. Je eigen koppeling haal je weg in Instellingen.
+
 ## Een Authentik-account ook lokaal laten aanmelden
 
 Een account dat via Authentik ontstond, heeft eerst geen eigen wachtwoord. Ligt Authentik plat, dan kom je er niet in. Zo los je dat op, één keer per account:

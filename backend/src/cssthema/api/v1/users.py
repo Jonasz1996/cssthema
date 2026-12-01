@@ -18,7 +18,7 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import oidc
-from cssthema.services import accounts
+from cssthema.services import accounts, oidc_login
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -162,6 +162,45 @@ async def update_user(
             )
         )
         await session.commit()
+    return _out(user, me)
+
+
+@router.post(
+    "/{user_id}/sso-unlink",
+    response_model=UserOut,
+    operation_id="users_sso_unlink",
+    responses={
+        404: {"model": Problem, "description": "Gebruiker niet gevonden"},
+        409: {"model": Problem, "description": "Je eigen account, of niet gekoppeld"},
+    },
+)
+async def sso_unlink_user(
+    user_id: uuid.UUID, request: Request, session: DbSession, me: Admin
+) -> UserOut:
+    """Authentik ontkoppelen voor een ander lokaal account (R16-5).
+
+    Voor als iemand zijn Authentik-account kwijt is of het gelekt is. Het lokale wachtwoord en
+    MFA blijven; de sessies van het account worden ongeldig. Auditregel `account.sso_unlinked`
+    met de admin als actor.
+    """
+    user = await session.get(User, user_id)
+    if user is None:
+        raise ProblemError(404, "not_found", "Gebruiker niet gevonden")
+    if user.id == me.id:
+        raise ProblemError(
+            409,
+            "own_account",
+            "Je eigen koppeling haal je weg in Instellingen",
+            detail="Daar vraagt cssthema je wachtwoord en MFA-code.",
+        )
+    if _source(user) != "lokaal" or user.sso_subject is None:
+        raise ProblemError(
+            409,
+            "not_linked",
+            "Dit account is niet aan Authentik gekoppeld",
+            detail="Alleen een lokaal account met een Authentik-koppeling kan ontkoppeld worden.",
+        )
+    await oidc_login.unlink(session, user, ip=client_ip(request), by=me)
     return _out(user, me)
 
 
