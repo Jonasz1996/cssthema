@@ -36,3 +36,17 @@ export function useUpdateUser() {
     onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
   });
 }
+
+/** Authentik ontkoppelen voor een ander lokaal account (R16-5, Admin). */
+export function useSsoUnlinkUser() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (
+        await send(
+          api.POST("/api/v1/users/{user_id}/sso-unlink", { params: { path: { user_id: id } } }),
+        )
+      ).data,
+    onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+}

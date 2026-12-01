@@ -6,6 +6,7 @@ import {
   Button,
   Callout,
   Checkbox,
+  ConfirmDialog,
   Input,
   Loading,
   PageHeader,
@@ -25,7 +26,15 @@ import {
   type UserSort,
   usersToCsv,
 } from "./filter";
-import { type LoginEvent, type UserRow, useLoginEvents, useUpdateUser, useUsers } from "./queries";
+import { useState } from "react";
+import {
+  type LoginEvent,
+  type UserRow,
+  useLoginEvents,
+  useSsoUnlinkUser,
+  useUpdateUser,
+  useUsers,
+} from "./queries";
 
 const ROLES = ["admin", "editor", "viewer"] as const;
 
@@ -67,6 +76,8 @@ export function UsersPage() {
   const [queryText, setQueryText] = useUrlText(query, (value) => setParam("q", value));
   const logins = useLoginEvents();
   const update = useUpdateUser();
+  const unlink = useSsoUnlinkUser();
+  const [unlinking, setUnlinking] = useState<UserRow | null>(null);
 
   function save(user: UserRow, body: Parameters<typeof update.mutate>[0]["body"]) {
     update.mutate(
@@ -102,6 +113,18 @@ export function UsersPage() {
             <Tag tone="warn" className="ml-1.5">
               {t("users.noMfa")}
             </Tag>
+          )}
+          {user.sso_linked && !user.is_me && (
+            <Button
+              variant="mini"
+              className="ml-1.5"
+              aria-label={t("users.ssoUnlinkNamed", { name: user.display_name })}
+              title={t("users.ssoUnlinkHint")}
+              disabled={unlink.isPending}
+              onClick={() => setUnlinking(user)}
+            >
+              ⛓ {t("users.ssoUnlink")}
+            </Button>
           )}
         </>
       ),
@@ -262,6 +285,27 @@ export function UsersPage() {
           scroll
         />
       )}
+      <ConfirmDialog
+        open={unlinking !== null}
+        title={t("users.ssoUnlinkTitle", { name: unlinking?.display_name ?? "" })}
+        confirmLabel={t("users.ssoUnlink")}
+        tone="danger"
+        busy={unlink.isPending}
+        onCancel={() => setUnlinking(null)}
+        onConfirm={() => {
+          const user = unlinking;
+          if (!user) return;
+          unlink.mutate(user.id, {
+            onSuccess: () => {
+              setUnlinking(null);
+              toast.ok(t("users.ssoUnlinked", { name: user.display_name }));
+            },
+            onError: (error) => toast.err(errorText(error, i18n)),
+          });
+        }}
+      >
+        {t("users.ssoUnlinkText")}
+      </ConfirmDialog>
     </>
   );
 }

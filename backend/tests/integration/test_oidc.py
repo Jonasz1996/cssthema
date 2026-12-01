@@ -629,3 +629,48 @@ async def test_system_page_says_whether_authentik_is_reachable(
     authentik.down = True
     down = (await client.get("/api/v1/system")).json()
     assert down["sso_reachable"] is False and "plat" in down["sso_error"]
+
+
+async def test_admin_unlinks_authentik_for_another_account(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    """R16-5: een admin haalt de koppeling van een ander weg; die moet opnieuw aanmelden."""
+    linked_email, linked_secret = await _ready_local(engine, mfa=False)
+    await _local_login(client, engine, linked_email, linked_secret)
+    sub = uuid.uuid4().hex
+    authentik.claims = {"sub": sub, "email": "kwijt@example.be", "groups": []}
+    await _link(client, engine, linked_email, linked_secret, sub)
+    other = AsyncClient(transport=client._transport, base_url=str(client.base_url))
+    other.cookies.update(client.cookies)  # tweede sessie van het gekoppelde account
+    await client.post("/api/v1/auth/logout")
+
+    admin_email, admin_secret = await _ready_local(engine, mfa=True)
+    await _local_login(client, engine, admin_email, admin_secret)
+    listed = await client.get("/api/v1/users")
+    assert listed.status_code == 200, listed.text
+    users = listed.json()
+    me = next(u["id"] for u in users if u["is_me"])
+    linked_id = next(u["id"] for u in users if u["email"] == linked_email)
+    own = await client.post(f"/api/v1/users/{me}/sso-unlink")
+    assert own.status_code == 409 and own.json()["code"] == "own_account"
+    missing = await client.post(f"/api/v1/users/{uuid.uuid4()}/sso-unlink")
+    assert missing.status_code == 404
+
+    done = await client.post(f"/api/v1/users/{linked_id}/sso-unlink")
+    assert done.status_code == 200, done.text
+    assert done.json()["sso_linked"] is False
+    again = await client.post(f"/api/v1/users/{linked_id}/sso-unlink")
+    assert again.status_code == 409 and again.json()["code"] == "not_linked"
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        entry = (
+            await session.scalars(
+                select(AuditLog)
+                .where(AuditLog.action == "account.sso_unlinked")
+                .where(AuditLog.entity_id == uuid.UUID(linked_id))
+            )
+        ).one()
+        assert str(entry.actor_user_id) == me and entry.changes is not None
+        assert entry.changes["door"] == "admin" and entry.changes["sub"].endswith(sub)
+    # De oude sessie van het ontkoppelde account geldt niet meer.
+    assert (await other.get("/api/v1/auth/me")).json()["user"] is None
+    await other.aclose()

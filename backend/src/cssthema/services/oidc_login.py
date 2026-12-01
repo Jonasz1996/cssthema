@@ -288,11 +288,31 @@ async def link(
     await session.commit()
 
 
-async def unlink(session: AsyncSession, user: User, *, ip: str | None) -> None:
-    """De koppeling met Authentik weghalen; lokaal aanmelden blijft zoals het was."""
+async def unlink(
+    session: AsyncSession, user: User, *, ip: str | None, by: User | None = None
+) -> None:
+    """De koppeling met Authentik weghalen; lokaal aanmelden blijft zoals het was.
+
+    Doet een admin het voor een ander (`by`, R16-5), dan staat die als actor in het logboek en
+    worden de sessies van het account ongeldig: wie via Authentik binnen was, moet opnieuw
+    aanmelden.
+    """
     previous = user.sso_subject
     user.sso_subject = None
-    _audit(session, "account.sso_unlinked", user, ip, {"sub": previous})
+    if by is None or by.id == user.id:
+        _audit(session, "account.sso_unlinked", user, ip, {"sub": previous})
+    else:
+        user.session_version = (user.session_version or 0) + 1
+        session.add(
+            AuditLog(
+                actor_user_id=by.id,
+                action="account.sso_unlinked",
+                entity_type="user",
+                entity_id=user.id,
+                ip=ip,
+                changes={"sub": previous, "door": "admin"},
+            )
+        )
     await session.commit()
 
 

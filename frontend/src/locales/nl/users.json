@@ -35,5 +35,11 @@
   "sortLabel": "Sorteren",
   "sort_naam": "Op naam",
   "sort_rol": "Op rol",
-  "sort_aangemeld": "Laatst aangemeld"
+  "sort_aangemeld": "Laatst aangemeld",
+  "ssoUnlink": "Authentik ontkoppelen",
+  "ssoUnlinkNamed": "Authentik ontkoppelen voor {name}",
+  "ssoUnlinkHint": "Bv. als dit Authentik-account kwijt of gelekt is. Het lokale wachtwoord en MFA blijven.",
+  "ssoUnlinkTitle": "Authentik ontkoppelen voor {name}?",
+  "ssoUnlinkText": "Aanmelden via Authentik werkt dan niet meer voor dit account; het lokale wachtwoord en MFA blijven. Wie nu aangemeld is, moet opnieuw aanmelden. Opnieuw koppelen doet de gebruiker zelf in Instellingen.",
+  "ssoUnlinked": "Authentik ontkoppeld voor {name}."
 }
