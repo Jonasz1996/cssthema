@@ -85,6 +85,8 @@ export function HostsPage() {
   const onlyProblems = params.get("problemen") === "1";
   // R12-4: alleen hosts zonder stijlen (?zonder=1): die krijgen niets van cssthema.
   const onlyBare = params.get("zonder") === "1";
+  // R16-3: alleen uitgeschakelde hosts (?uit=1).
+  const onlyOff = params.get("uit") === "1";
   const setParam = (key: string, value: string | null) =>
     setParams(
       (current) => {
@@ -98,6 +100,7 @@ export function HostsPage() {
   const [queryText, setQuery] = useUrlText(query, (value) => setParam("q", value || null));
   const setOnlyProblems = (on: boolean) => setParam("problemen", on ? "1" : null);
   const setOnlyBare = (on: boolean) => setParam("zonder", on ? "1" : null);
+  const setOnlyOff = (on: boolean) => setParam("uit", on ? "1" : null);
   const [dialog, setDialog] = useState<HostDialogTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<HostBinding | null>(null);
@@ -123,10 +126,12 @@ export function HostsPage() {
   );
   const problems = list.filter((host) => hasProblem(healthByHost.get(host.hostname))).length;
   const bare = list.filter(isBareHost).length;
+  const off = list.filter((host) => !host.enabled).length;
   const visible = filterHosts(list, query, defaultLabel).filter(
     (host) =>
       (!onlyProblems || hasProblem(healthByHost.get(host.hostname))) &&
-      (!onlyBare || isBareHost(host)),
+      (!onlyBare || isBareHost(host)) &&
+      (!onlyOff || !host.enabled),
   );
   const copyableNames = visible.filter((host) => !isDefaultHost(host.hostname));
   const hasDefault = list.some((host) => isDefaultHost(host.hostname));
@@ -537,7 +542,7 @@ export function HostsPage() {
           </h2>
           {hosts.isSuccess && (
             <p role="status" className="m-0 text-[12px] text-muted">
-              {query.trim() || onlyProblems || onlyBare
+              {query.trim() || onlyProblems || onlyBare || onlyOff
                 ? t("hosts.filtered", { shown: visible.length, total: list.length })
                 : tc("hosts.summary", list.length)}
             </p>
@@ -570,6 +575,15 @@ export function HostsPage() {
             className={cn(onlyBare && "border-white/40 bg-white/16")}
           >
             ∅ {t("hosts.onlyBare", { count: bare })}
+          </Button>
+          <Button
+            variant="mini"
+            aria-pressed={onlyOff}
+            onClick={() => setOnlyOff(!onlyOff)}
+            title={t("hosts.onlyOffHint")}
+            className={cn(onlyOff && "border-white/40 bg-white/16")}
+          >
+            ⏻ {t("hosts.onlyOff", { count: off })}
           </Button>
           <Button
             variant="mini"
@@ -659,11 +673,13 @@ export function HostsPage() {
           </Callout>
         ) : visible.length === 0 ? (
           <Empty>
-            {onlyBare && !onlyProblems && !query.trim()
-              ? t("hosts.noBare")
-              : onlyProblems && !query.trim()
-                ? t("hosts.noProblems")
-                : t("hosts.noMatch", { q: query.trim() })}
+            {onlyOff && !onlyBare && !onlyProblems && !query.trim()
+              ? t("hosts.noOff")
+              : onlyBare && !onlyProblems && !query.trim()
+                ? t("hosts.noBare")
+                : onlyProblems && !query.trim()
+                  ? t("hosts.noProblems")
+                  : t("hosts.noMatch", { q: query.trim() })}
           </Empty>
         ) : (
           <Table

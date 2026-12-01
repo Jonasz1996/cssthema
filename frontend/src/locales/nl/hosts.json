@@ -327,5 +327,8 @@
   "onlyBare": "Zonder thema ({count})",
   "onlyBareHint": "Hosts zonder stijlen: die krijgen niets van cssthema.",
   "noBare": "Elke host heeft minstens één thema.",
-  "kpiBare": "Hosts zonder thema"
+  "kpiBare": "Hosts zonder thema",
+  "onlyOff": "Uitgeschakeld ({count})",
+  "onlyOffHint": "Hosts met de schakelaar Aan uit: die krijgen een lege bundel.",
+  "noOff": "Geen enkele host staat uit."
 }

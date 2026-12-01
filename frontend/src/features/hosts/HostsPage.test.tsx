@@ -952,6 +952,19 @@ describe("HostsPage", () => {
     expect(within(table).queryByText("proxmox.example")).toBeNull();
   });
 
+  it("filtert op uitgeschakelde hosts, in de adresbalk (R16-3)", async () => {
+    const off = makeHost({ id: testId(8), hostname: "uit.example", enabled: false });
+    const { router } = renderPage(<HostsPage />, {
+      path: "/hosts",
+      server: server([fallback, proxmox, off]),
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Uitgeschakeld \(1\)/ }));
+    await waitFor(() => expect(currentUrl(router)).toBe("/hosts?uit=1"));
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("uit.example")).toBeInTheDocument();
+    expect(within(table).queryByText("proxmox.example")).toBeNull();
+  });
+
   it("sorteert op aantal thema's (R13-4)", async () => {
     renderPage(<HostsPage />, { path: "/hosts", server: server() });
     await screen.findByRole("table", { name: "Host-koppelingen" });
