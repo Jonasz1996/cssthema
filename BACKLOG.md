@@ -2,7 +2,7 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder wat alleen Jonas kan doen. Laatst bijgewerkt: 1 december 2026 (ronde 14 toegevoegd).
+daaronder wat alleen Jonas kan doen. Laatst bijgewerkt: 1 december 2026 (ronde 14 en SSO-principe S1–S7 toegevoegd).
 
 Stand 1 december 2026: alles tot en met ronde 13 zit in `main` (#67 en #69 tot #248, plus de
 stapels van de andere werkstromen). Vanaf ronde 14 is elke PR gebaseerd op `main` en wordt hij
@@ -31,6 +31,35 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## SSO-principe (1 december 2026)
+
+Principe van Jonas (1/12, voor alle projecten): Authentik/LDAP is een **toevoeging**, geen
+omzetting. Lokale aanmelding (gebruiker + wachtwoord + MFA) blijft altijd werken, ook voor
+extensies/API-clients en als Authentik of nginx plat ligt. Een SSO-login maakt nooit een nieuw
+leeg account voor iemand die al bestaat; koppelen gebeurt expliciet in de eigen instellingen,
+met bevestiging. Deze punten gaan vóór de rest van ronde 14, in deze volgorde.
+
+Doorlichting van main (2a74da8):
+- ✅ Met `AUTH_MODE=oidc` blijft `POST /auth/login` (wachtwoord + verplichte MFA) werken, API-keys
+  werken in elke modus, de installer maakt ook in oidc-modus `admin@cssthema` aan, en een
+  onbereikbare Authentik raakt alleen `/auth/oidc/*`.
+- ❌ Een Authentik-login zoekt alleen op `sub`. Bestaat er al een (lokaal) account met hetzelfde
+  e-mailadres, dan maakt cssthema er stil een **tweede** account bij (rol uit de groepen).
+- ❌ Een account dat via Authentik ontstond heeft geen wachtwoord: ligt Authentik plat, dan kan die
+  gebruiker niet binnen. Er is geen manier om een lokaal account aan Authentik te koppelen.
+- ❌ `AUTH_MODE=oidc` klinkt als een omschakeling; docs, installer en UI noemen lokaal inloggen een
+  "noodweg" en het loginscherm verstopt het achter een link.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| S1 | **Geen tweede account bij SSO**: vindt een Authentik-login geen gekoppeld account maar wel een gebruiker met hetzelfde e-mailadres (hoofdletterongevoelig), dan weigert cssthema met `?oidc_fout=account_bestaat` ("meld je lokaal aan en koppel Authentik in Instellingen"), auditregel `account.oidc_denied` met reden. Nooit automatisch koppelen. | security / SSO | 🔨 | SSO-thread |
+| S2 | **Docs en teksten: SSO is een toevoeging**: authentik-login.md, accounts.md, runbook.md, install.sh-meldingen, loginscherm en Gebruikers-pagina ("Lokaal (noodweg)" → "Lokaal") beschrijven Authentik als extra aanmeldweg naast lokaal, niet als vervanging. | docs / UX | 🔨 | SSO-thread |
+| S3 | **Loginscherm: beide wegen even zichtbaar** met `AUTH_MODE=oidc`: het lokale formulier (e-mail, wachtwoord, MFA) staat meteen open, met daarboven de knop "Aanmelden met Authentik"; geen verborgen link meer. e2e: lokaal inloggen met oidc-modus zonder klik op een link. | UX | ⏳ | |
+| S4 | **Authentik koppelen in Instellingen** (expliciet, met bevestiging): migratie met kolom `users.sso_subject` (nullable, uniek); knop *Authentik koppelen* in de eigen instellingen vraagt wachtwoord + MFA-code, start de OIDC-flow met `link=1` en de callback zet `sso_subject` op het **aangemelde** account (nooit op een ander). *Ontkoppelen* idem. Een Authentik-login zoekt eerst op `sso_subject`, dan op het oude `oidc_subject`. Audit `account.sso_linked` / `account.sso_unlinked`. | feature / SSO | ⏳ | |
+| S5 | **Lokaal wachtwoord + MFA voor SSO-accounts**: een account dat via Authentik ontstond kan in Instellingen een wachtwoord en MFA instellen (eerst bevestigen met een verse Authentik-login), zodat het ook binnen kan als Authentik plat ligt. `cssthema-account` kan dat ook voor een admin. Het account blijft gekoppeld. | feature / SSO | ⏳ | |
+| S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ⏳ | |
+| S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ⏳ | |
 
 ## Ronde 14
 
