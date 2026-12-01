@@ -153,3 +153,18 @@ test("services: link naar de host", async ({ page, request }) => {
     await request.delete(`/api/v1/services/${serviceId}`);
   }
 });
+
+/** R17-8: snelkeuze 30, 90 of 365 dagen vult de vervaldatum van een nieuwe API-key in. */
+test("API-keys: snelkeuze voor de vervaldatum", async ({ page }) => {
+  await page.goto("/settings");
+  const field = page.getByLabel("Vervalt op (optioneel)");
+  await page.getByRole("button", { name: "90 dagen" }).click();
+  const value = await field.inputValue();
+  const days = Math.round((new Date(`${value}T12:00:00`).getTime() - Date.now()) / 86_400_000);
+  expect(days).toBeGreaterThanOrEqual(89);
+  expect(days).toBeLessThanOrEqual(90);
+  await expect(page.getByRole("button", { name: "90 dagen" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

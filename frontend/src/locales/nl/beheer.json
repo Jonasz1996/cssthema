@@ -8,6 +8,8 @@
   "name": "Naam",
   "scopes": "Scopes",
   "expires": "Vervalt op (optioneel)",
+  "expiresPresets": "Snelkeuze vervaldatum",
+  "expiresInDays": "{days} dagen",
   "create": "Key maken",
   "created": "Kopieer deze key nu; je ziet hem maar één keer:",
   "prefix": "Key",
