@@ -71,7 +71,7 @@ de app, beheer van gekoppelde accounts, en wat bij een bugmelding helpt.
 | R16-1 | Services: per dienst "Thema {naam}" (opent de editor) of "Thema maken" (nieuw thema voor die dienst, naam vooraf ingevuld); `ServiceSummary.themes`. | feature | ✅ | #281 |
 | R16-2 | Dashboard: tegel "Hosts zonder thema" (aantal) met link naar `/hosts?zonder=1`. | UX | ✅ | #282 |
 | R16-3 | Hosts: filter "Uitgeschakeld" (`/hosts?uit=1`). | UX | ✅ | #283 |
-| R16-4 | Editor: Ctrl+K "Vaste kleuren → palet-tokens": kleuren die exact een token van het gekoppelde palet zijn, vervangen door `var(--ct-…)` (met aantal; Ctrl+Z maakt ongedaan). | editor | ✅ | #PRNR |
+| R16-4 | Editor: Ctrl+K "Vaste kleuren → palet-tokens": kleuren die exact een token van het gekoppelde palet zijn, vervangen door `var(--ct-…)` (met aantal; Ctrl+Z maakt ongedaan). | editor | ✅ | #284 |
 | R16-5 | Gebruikers (Admin): Authentik ontkoppelen voor een ander account, met audit. | SSO / beheer | ⏳ | |
 | R16-6 | `cssthema-account ontkoppel <e-mail>`. | SSO / ops | ⏳ | |
 | R16-7 | Logboek: klik op een regel toont de details (`changes`) als JSON. | UX | ⏳ | |
