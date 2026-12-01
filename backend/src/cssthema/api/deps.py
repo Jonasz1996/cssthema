@@ -105,7 +105,7 @@ def api_key_scopes(request: Request) -> list[str] | None:
 def _may_log_in(user: User, settings: Settings) -> bool:
     if accounts.is_local(user):
         return True
-    return settings.auth_mode == "oidc" and user.oidc_subject.startswith(oidc.SUBJECT_PREFIX)
+    return settings.sso_enabled and user.oidc_subject.startswith(oidc.SUBJECT_PREFIX)
 
 
 SessionUser = Annotated[User, Depends(get_session_user)]

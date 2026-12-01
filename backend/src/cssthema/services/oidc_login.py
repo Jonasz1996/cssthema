@@ -82,7 +82,7 @@ async def logout_url(settings: Settings, http: httpx.AsyncClient) -> str | None:
     None als dat uit staat of de provider geen end-session-endpoint heeft. Mislukt de
     configuratie ophalen, dan ook None: afmelden bij cssthema mag daar nooit op wachten.
     """
-    if settings.auth_mode != "oidc" or not settings.oidc_logout_at_provider:
+    if not settings.sso_enabled or not settings.oidc_logout_at_provider:
         return None
     try:
         return (await provider(settings, http)).end_session_endpoint

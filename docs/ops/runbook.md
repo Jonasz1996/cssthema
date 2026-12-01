@@ -87,7 +87,7 @@ cssthema-account reset "$MIJN_ADRES"
 ```
 
 Je krijgt een tijdelijk wachtwoord; MFA stel je opnieuw in. Ligt Authentik plat, gebruik dan
-op de loginpagina *Lokaal inloggen*. Lukt ook dat niet, zet aanmelden tijdelijk uit (alleen het
+op de loginpagina het lokale formulier onder de Authentik-knop. Lukt ook dat niet, zet aanmelden tijdelijk uit (alleen het
 LAN in `TRUSTED_PROXIES` kan dan nog bij het dashboard) en daarna terug aan:
 
 ```bash
@@ -95,10 +95,10 @@ AUTH_MODE=geen bash /opt/cssthema/deploy/debian/install.sh
 ```
 
 ```bash
-AUTH_MODE=oidc bash /opt/cssthema/deploy/debian/install.sh
+AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh
 ```
 
-(Gebruikte je lokale accounts, zet dan `AUTH_MODE=lokaal` in plaats van `oidc`.)
+(Authentik komt vanzelf weer mee: de OIDC-waarden staan nog in de configuratie.)
 
 ## 5. Een API-key is uitgelekt
 

@@ -56,3 +56,26 @@ def test_oidc_mode_needs_issuer_client_and_secret() -> None:
         _env_file=None,
     )
     assert ok.oidc_admin_groups == ["Beheer", "cssthema-admins"] and ok.login_required
+
+
+def test_local_mode_plus_oidc_values_adds_sso() -> None:
+    """S6: AUTH_MODE=lokaal + de drie OIDC-waarden = Authentik erbij; oidc blijft een alias."""
+    import pytest
+    from pydantic import ValidationError
+
+    from cssthema.config import Settings
+
+    full = {
+        "oidc_issuer": "https://auth.example.be/application/o/cssthema/",
+        "oidc_client_id": "id",
+        "oidc_client_secret": "geheim",
+    }
+    base = {"secret_key": "x" * 32, "_env_file": None}
+    assert Settings(auth_mode="lokaal", **base, **full).sso_enabled  # type: ignore[arg-type]
+    assert Settings(auth_mode="oidc", **base, **full).sso_enabled  # type: ignore[arg-type]
+    partial = Settings(auth_mode="lokaal", oidc_issuer=full["oidc_issuer"], **base)  # type: ignore[arg-type]
+    assert not partial.sso_enabled and partial.login_required
+    assert not Settings(auth_mode="lokaal", **base).sso_enabled  # type: ignore[arg-type]
+    assert not Settings(auth_mode="geen", **base, **full).sso_enabled  # type: ignore[arg-type]
+    with pytest.raises(ValidationError, match="OIDC_ISSUER moet een volledige URL"):
+        Settings(auth_mode="lokaal", **base, **{**full, "oidc_issuer": "auth.example.be"})  # type: ignore[arg-type]

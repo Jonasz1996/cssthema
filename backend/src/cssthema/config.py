@@ -44,8 +44,10 @@ class Settings(BaseSettings):
 
     # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
     # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
-    # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `oidc`: aanmelden via
-    # Authentik (of een andere OIDC-provider) erbij; de lokale accounts blijven altijd werken.
+    # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. Authentik (of een
+    # andere OIDC-provider) komt erbij zodra OIDC_ISSUER, OIDC_CLIENT_ID en OIDC_CLIENT_SECRET
+    # ingevuld zijn (S6); de lokale accounts blijven altijd werken. `oidc` is een alias van
+    # `lokaal` met Authentik erbij, en vraagt die drie dan ook verplicht.
     auth_mode: Literal["geen", "lokaal", "oidc"] = "geen"
     # OIDC (AUTH_MODE=oidc). OIDC_ISSUER is de "OpenID Configuration Issuer" van de provider in
     # Authentik, bv. https://auth.example.be/application/o/cssthema/
@@ -190,8 +192,8 @@ class Settings(BaseSettings):
             ]
             if missing:
                 raise ValueError(f"AUTH_MODE=oidc vraagt ook {', '.join(missing)}")
-            if urlsplit(self.oidc_issuer).scheme not in {"http", "https"}:
-                raise ValueError("OIDC_ISSUER moet een volledige URL zijn (https://...)")
+        if self.sso_enabled and urlsplit(self.oidc_issuer).scheme not in {"http", "https"}:
+            raise ValueError("OIDC_ISSUER moet een volledige URL zijn (https://...)")
         return self
 
     @model_validator(mode="after")
@@ -212,6 +214,18 @@ class Settings(BaseSettings):
     def login_required(self) -> bool:
         """Moet je je aanmelden op het dashboard (AUTH_MODE lokaal of oidc)?"""
         return self.auth_mode != "geen"
+
+    @property
+    def sso_enabled(self) -> bool:
+        """Staat Authentik aan als extra aanmeldweg naast de lokale accounts (S6)?
+
+        Met `oidc` altijd; met `lokaal` zodra issuer, client ID en secret ingevuld zijn.
+        """
+        if self.auth_mode == "oidc":
+            return True
+        return self.auth_mode == "lokaal" and all(
+            (self.oidc_issuer, self.oidc_client_id, self.oidc_client_secret.get_secret_value())
+        )
 
     @property
     def is_development(self) -> bool:

@@ -15,7 +15,10 @@ PARAM publieke_url string https://cssthema.jbogaert.be   # het CSS-domein in NPM
 PARAM vertrouwd string 192.168.0.0/16 # wie de api mag gebruiken: je LAN en NPM (TRUSTED_PROXIES)
 # Hosts die nooit een thema krijgen (Authentik en de NPM-beheerpagina's), komma-gescheiden.
 PARAM nooit_thema string authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be
-PARAM aanmelden string lokaal         # lokaal, oidc of geen (AUTH_MODE); geen = open, afgeraden
+# Aanmelden (AUTH_MODE): lokaal of geen (open, afgeraden). Authentik komt erbij, naast de lokale
+# accounts, zodra OIDC_ISSUER, OIDC_CLIENT_ID en OIDC_CLIENT_SECRET in /etc/cssthema/cssthema.env
+# staan (het secret blijft zo buiten ClusterForge). oidc werkt nog als alias van lokaal + Authentik.
+PARAM aanmelden string lokaal
 
 APT git ca-certificates curl
 
