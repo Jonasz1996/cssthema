@@ -1,6 +1,6 @@
 // Zabbix-thema testen: schermafdrukken + contrastcheck op de belangrijkste pagina's.
 //
-//   docker compose -f scripts/themes/zabbix/compose.yml up -d     (Zabbix 7.0 op :8089)
+//   docker compose -f scripts/themes/zabbix/compose.yml up -d     (Zabbix 8.0 op :8089; 7.0/7.4: tag in compose.yml aanpassen)
 //   python3 scripts/themes/zabbix/demo.py                          (hosts + problemen van elke ernst)
 //   node scripts/themes/zabbix/testen.cjs <label> <blue|dark> themes/modules/alg-kern.css,themes/apps/alg-zabbix.css,themes/algemeen.js
 //
@@ -86,7 +86,13 @@ fs.mkdirSync('zabbix-test', { recursive: true });
     await p.goto(BASE + pages[k]);
     await p.waitForLoadState('networkidle').catch(()=>{});
     await p.waitForTimeout(2500);
-    await p.screenshot({ path: `zabbix-test/${label}-${k}.png`, fullPage: false });
+    await p.screenshot({ path: `zabbix-test/${label}-${k}.png` });
+    // onderkant met de paginering (lange lijsten zoals templates en latest data)
+    const paging = await p.$('.table-paging, .datatable-footer, .paging-btn-container');
+    if (paging) {
+      await paging.scrollIntoViewIfNeeded();
+      await p.screenshot({ path: `zabbix-test/${label}-${k}-onder.png` });
+    }
     const slecht = await p.evaluate(CONTRAST);
     rapport.push(`${k}: ${slecht.n} tekstelementen, ${slecht.fout.length} onder 4.5:1` + slecht.fout.slice(0,6).map(f=>'\n   '+f).join(''));
   }

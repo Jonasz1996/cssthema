@@ -1,5 +1,5 @@
 /* ==========================================================================
-   alg-zabbix.css - Zabbix 7.x (eigen frontend; thema Blue, Dark of standaard)
+   alg-zabbix.css - Zabbix 7.0 tot 8.0 (eigen frontend; thema Blue, Dark of standaard)
    Host: zabbix.jbogaert.be
    Laadt NA alg-kern.css (of algemeen.css, of huisstijl.css).
 
@@ -22,7 +22,7 @@
    Trigger displaying options). Kaarten (Geomap) blijven licht: de tegels zijn
    afbeeldingen van de kaartserver.
 
-   Getest op Zabbix 7.0.32 en 7.4.16 (Blue en Dark): dashboard, Problems, Hosts, Latest
+   Getest op Zabbix 7.0.32, 7.4.16 en 8.0.0 (Blue en Dark): dashboard, Problems, Hosts, Latest
    data, Data collection > Hosts/Items/Triggers/Templates, Alerts > Media
    types, loginpagina. Testopstelling en contrastcheck: docs/ops/zabbix-thema.md.
    CSP: alleen frame-ancestors, de thema-domein-stylesheet laadt gewoon.
@@ -166,6 +166,7 @@ output {
 header {
   background: #2b2b2b;
   border-bottom: 1px solid #303030;
+  box-shadow: 0 -6px 6px 4px rgba(0, 0, 0, 0.5);
 }
 
 header a.link-action h1::after {
@@ -512,7 +513,7 @@ button[disabled],
 }
 
 .dashboard-grid-widget-header {
-  border: 1px solid #303030;
+  border: solid #303030;
   background-color: #2b2b2b;
 }
 
@@ -732,7 +733,7 @@ button[disabled],
 }
 
 .list-table tbody tr.row-selected {
-  background-color: #2f280a;
+  background-color: #252525;
 }
 
 .list-table tbody th.table-info,
@@ -1161,6 +1162,7 @@ section .list-table tbody tr:last-child td {
 
 .service-info {
   border-left: 4px solid #59db8f;
+  --service-info-severity-color: #59db8f;
 }
 
 .service-info .service-status {
@@ -1283,6 +1285,13 @@ section .list-table tbody tr:last-child td {
 
 .svg-pie-chart-legend .svg-pie-chart-legend-no-data {
   color: #a3a3a3;
+}
+
+.svg-honeycomb .svg-honeycomb-container {
+  --color: #eeeeee;
+  --fill: #4b4b4b;
+  --no-data-color: #eeeeee;
+  --no-data-fill: #383838;
 }
 
 .filter-container.tabfilter-container .tabfilter-content-container {
@@ -1496,6 +1505,12 @@ form.dashboard-widget-gauge .fields-group.fields-group-needle hr,
 form.dashboard-widget-gauge .fields-group.fields-group-scale hr,
 form.dashboard-widget-gauge .fields-group.fields-group-thresholds hr {
   border: solid #383838;
+}
+
+div.dashboard-widget-geomap {
+  --hover-fill: #3a3a3a;
+  --selected-fill: #4a4a4a;
+  --selected-stroke: #383838;
 }
 
 div.dashboard-widget-geomap .geomap-filter {
@@ -2233,7 +2248,7 @@ select[readonly]::placeholder,
 }
 
 .debug-output {
-  background-color: #2f280a;
+  background-color: #252525;
   border: 1px solid #303030;
 }
 
@@ -3029,8 +3044,17 @@ div.dashboard-widget-tophosts .btn-thumbnail:not(.btn-link):not(.is-loading) {
   border-bottom: 4px var(--progress-type-style, solid) var(--pregress-step-color, #3d3d3d);
 }
 
+.modal-popup-host-wizard .progress .progress-step.progress-step-complete {
+  --pregress-step-color: #7b7b7b;
+}
+
 .modal-popup-host-wizard .progress .progress-step.progress-step-current {
+  --pregress-step-color: #4f4f4f;
   color: #f2f2f2;
+}
+
+.modal-popup-host-wizard .progress .progress-step.progress-step-error {
+  --pregress-step-color: #e45959;
 }
 
 .modal-popup-host-wizard .fields-group {
@@ -3250,6 +3274,739 @@ select::-webkit-scrollbar-thumb,
   border-color: #e45959;
 }
 
+body > z-split-view .side-drawer {
+  background-color: #2b2b2b;
+}
+
+button:hover,
+.btn:hover,
+button:hover:link,
+.btn:hover:link,
+button:hover:visited,
+.btn:hover:visited {
+  color: #f2f2f2;
+  background-color: #5e5e5e;
+  border-color: #5e5e5e;
+}
+
+button:active,
+.btn:active,
+button:active:link,
+.btn:active:link,
+button:active:visited,
+.btn:active:visited,
+button:focus,
+.btn:focus,
+button:focus:link,
+.btn:focus:link,
+button:focus:visited,
+.btn:focus:visited {
+  color: #f2f2f2;
+  background-color: #5e5e5e;
+  border-color: #5e5e5e;
+}
+
+.btn-grey,
+.btn-grey-icon,
+.btn-debug,
+.btn-plus-more {
+  color: #f2f2f2;
+  background-color: #383838;
+  border-color: #4f4f4f;
+}
+
+.btn-grey:hover,
+.btn-grey-icon:hover,
+.btn-debug:hover,
+.btn-plus-more:hover {
+  color: #f2f2f2;
+  background-color: #414141;
+  border-color: #4f4f4f;
+}
+
+.btn-grey:active,
+.btn-grey-icon:active,
+.btn-debug:active,
+.btn-plus-more:active,
+.btn-grey:focus,
+.btn-grey-icon:focus,
+.btn-debug:focus,
+.btn-plus-more:focus {
+  color: #f2f2f2;
+  background-color: #414141;
+  border-color: #7a7a7a;
+}
+
+button[disabled],
+[disabled].btn,
+[disabled].btn-alt,
+[disabled].btn-grey,
+[disabled].btn-grey-icon,
+[disabled].btn-plus-more {
+  color: #757575;
+  background-color: transparent;
+  border-color: #3d3d3d;
+}
+
+.btn-alt:link,
+.btn-alt:visited {
+  color: #7a7a7a;
+}
+
+.btn-plus-more {
+  color: #f2f2f2;
+  background-color: #383838;
+  border-color: #4f4f4f;
+}
+
+.datatable {
+  border: 1px solid #303030;
+}
+
+.datatable.is-loading::before {
+  background-color: rgba(43, 43, 43, 0.5);
+}
+
+.datatable.has-highlighted-rows .datatable-body .datatable-row:not(.datatable-row-disabled):not(.row-selected):not(:hover) .btn-icon,
+.datatable.has-highlighted-rows .datatable-body .datatable-row:not(.datatable-row-disabled):not(.row-selected):not(:hover) .icon {
+  background-color: #2b2b2b;
+}
+
+.datatable.has-highlighted-rows .datatable-body .datatable-row:not(.datatable-row-disabled):not(.row-selected):hover .datatable-cell.datatable-cell-data:not(.datatable-cell-bg) {
+  border-bottom-color: #303030;
+  background-color: #383838;
+}
+
+.datatable .datatable-options .datatable-options-header {
+  color: #f2f2f2;
+}
+
+.datatable .datatable-options .datatable-options-list .datatable-options-list-item:hover {
+  background-color: #383838;
+}
+
+.datatable .datatable-options-popup {
+  border: 1px solid #303030;
+  background-color: #2b2b2b;
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
+}
+
+.datatable .datatable-header {
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-header .datatable-options-link {
+  color: #a3a3a3;
+}
+
+.datatable .datatable-header .datatable-options-link:hover,
+.datatable .datatable-header .datatable-options-link:focus,
+.datatable .datatable-header .datatable-options-link.datatable-options-link-opened {
+  border-color: #7a7a7a;
+  background-color: #383838;
+  color: #a3a3a3;
+}
+
+.datatable .datatable-header .datatable-options-button {
+  background-color: #2b2b2b;
+  color: #f2f2f2;
+}
+
+.datatable .datatable-header .datatable-options-button .datatable-options-link:not(:hover):not(:focus):not(.datatable-options-link-opened) {
+  border-left-color: #303030;
+}
+
+.datatable .datatable-body {
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-body .datatable-row:not(.row-selected):not(.datatable-row-disabled):hover .datatable-row-spacer,
+.datatable .datatable-body .datatable-row:not(.row-selected):not(.datatable-row-disabled):hover .datatable-cell.datatable-cell-data:not(.datatable-cell-bg) {
+  background-color: #383838;
+}
+
+.datatable .datatable-body .datatable-row.nested:not(.row-selected) .datatable-row-spacer,
+.datatable .datatable-body .datatable-row.nested:not(.row-selected) .datatable-cell.datatable-cell-data:not(.datatable-cell-bg):not(.datatable-cell-bg-hover) {
+  background-color: #1e1e1e;
+}
+
+.datatable .datatable-body .datatable-row.row-selected .datatable-row-spacer,
+.datatable .datatable-body .datatable-row.row-selected .datatable-cell:not(.datatable-cell-bg) {
+  border-bottom-color: #303030;
+  background-color: #252525;
+}
+
+.datatable .datatable-scrollbar {
+  border-top: 1px solid #303030;
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-scrollbar::-webkit-scrollbar-track {
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-footer {
+  border-top: 1px solid #303030;
+  background-color: #2b2b2b;
+  color: #a3a3a3;
+}
+
+.datatable .datatable-footer.pager {
+  border: solid #303030;
+}
+
+.datatable .datatable-cell {
+  border-bottom: 1px solid #303030;
+}
+
+.datatable .datatable-cell:not(.datatable-cell-bg) {
+  color: #f2f2f2;
+}
+
+.datatable .datatable-cell.datatable-cell-header {
+  border-right: 1px solid #303030;
+  background-color: #2b2b2b;
+  color: #a3a3a3;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link {
+  color: #c4c4c4;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link:hover,
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link:focus {
+  background-color: #383838;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link .arrow-up {
+  border-bottom-color: #737373;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link .arrow-down {
+  border-top-color: #737373;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link.header-link-sorted .arrow-up {
+  border-bottom-color: #737373;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-header-link .header-link.header-link-sorted .arrow-down {
+  border-top-color: #737373;
+}
+
+.datatable .datatable-cell.datatable-cell-header.datatable-cell-sticky:first-child {
+  border-right: 1px solid #303030;
+}
+
+.datatable .datatable-cell.datatable-cell-header .header-resizer:hover::after {
+  border-color: #6a6a6a;
+}
+
+.datatable .datatable-cell.datatable-cell-data.datatable-cell-sticky:not(.datatable-cell-bg-hover) {
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-cell.datatable-cell-data.datatable-cell-error {
+  color: #e45959;
+}
+
+.datatable .datatable-cell.datatable-cell-data .timeline-dot::after {
+  border: 2px solid #2b2b2b;
+  background-color: #6a6a6a;
+}
+
+.datatable .datatable-cell.datatable-cell-data .timeline-dot-big::after {
+  border: 2px solid #6a6a6a;
+  background-color: #2b2b2b;
+}
+
+.datatable .datatable-row-spacer {
+  border-bottom: 1px solid #303030;
+  background-color: #2b2b2b;
+}
+
+.datatable .no-data-message {
+  background-color: #2b2b2b;
+}
+
+#datatable-traces .datatable-row:not(.row-selected):hover .datatable-cell,
+#datatable-metrics .datatable-row:not(.row-selected):hover .datatable-cell,
+#datatable-logs .datatable-row:not(.row-selected):hover .datatable-cell {
+  background-color: #383838;
+}
+
+#datatable-traces .datatable-row:focus,
+#datatable-metrics .datatable-row:focus,
+#datatable-logs .datatable-row:focus {
+  background-color: #383838;
+}
+
+#datatable-traces .span-count {
+  color: #a3a3a3;
+}
+
+#datatable-traces .error-count {
+  background-color: #e45959;
+}
+
+#datatable-traces .duration .duration-bar {
+  background-color: #4f4f4f;
+}
+
+.details-panel {
+  --details-panel-border-color: #303030;
+  --details-panel-background-color: #2b2b2b;
+}
+
+.filter-forms.table {
+  border-bottom: 1px solid #383838;
+}
+
+z-select.has-error button.focusable:active,
+z-select.has-error button.focusable:hover,
+z-select.has-error button.focusable,
+z-textarea-flexible.has-error textarea,
+input[type="text"].has-error,
+input[type="password"].has-error,
+input[type="search"].has-error,
+input[type="number"].has-error,
+input[type="email"].has-error,
+input[type="time"].has-error,
+input[type="file"].has-error,
+textarea.has-error {
+  border: 1px solid #ff5555;
+}
+
+z-select.has-error button.focusable:active:focus,
+z-select.has-error button.focusable:hover:focus,
+z-select.has-error button.focusable:focus,
+z-textarea-flexible.has-error textarea:focus,
+input[type="text"].has-error:focus,
+input[type="password"].has-error:focus,
+input[type="search"].has-error:focus,
+input[type="number"].has-error:focus,
+input[type="email"].has-error:focus,
+input[type="time"].has-error:focus,
+input[type="file"].has-error:focus,
+textarea.has-error:focus {
+  border-color: #ff9b9b;
+}
+
+div[data-field-type="array"].has-error input[type="checkbox"]:not([readonly]) + label span {
+  border: 1px solid #ff5555;
+}
+
+div[data-field-type="array"].has-error input[type="checkbox"]:not([readonly]):checked + label span::after {
+  border-left-color: #ff5555;
+  border-bottom-color: #ff5555;
+}
+
+.checkbox-list.has-error [type="checkbox"] + label span {
+  border: 1px solid #ff5555;
+}
+
+.checkbox-list.has-error [type="checkbox"]:checked + label span::after {
+  border-left-color: #ff5555;
+  border-bottom-color: #ff5555;
+}
+
+.macro-input-group .has-error + .btn-undo,
+.macro-input-group .has-error:focus + .btn-undo,
+.macro-input-group .has-error:focus-within + .btn-undo,
+.macro-input-group .has-error + .btn-undo:focus {
+  border-color: #ff5555;
+}
+
+z-color-picker.has-error .color-picker-box {
+  border: 1px solid #ff5555;
+}
+
+.overlay-dialogue .pager {
+  border-top: 1px solid #383838;
+}
+
+.pager {
+  background-color: #2b2b2b;
+  border: 1px solid #303030;
+  border-top-color: #383838;
+}
+
+.pager a {
+  background-color: #383838;
+  border: 1px solid #4f4f4f !important;
+  color: #f2f2f2;
+}
+
+.pager a:hover {
+  color: #f2f2f2;
+  background-color: #414141;
+}
+
+.pager a:focus {
+  color: #f2f2f2;
+  background-color: #5e5e5e;
+  border-color: #5e5e5e;
+}
+
+.pager a:active {
+  color: #f2f2f2;
+  background-color: #414141;
+}
+
+.pager a.selected {
+  color: #f2f2f2;
+  background-color: #4f4f4f;
+}
+
+.pager a.selected:hover {
+  background-color: #454545;
+}
+
+.pager a.selected:focus {
+  color: #f2f2f2;
+  background-color: #5e5e5e;
+  border-color: #5e5e5e;
+}
+
+.pager a.selected:active {
+  background-color: #454545;
+}
+
+.pager a:focus .arrow-right {
+  border-left-color: #f2f2f2;
+}
+
+.pager a:focus .arrow-left {
+  border-right-color: #f2f2f2;
+}
+
+.table-forms .table-forms-td-right .form-fields-hint {
+  color: #a3a3a3;
+}
+
+.tag-inherited-title {
+  color: #a3a3a3;
+}
+
+.trace-view {
+  --trace-border-color: #303030;
+  --trace-grid-line-color: #383838;
+  --trace-bg-color: #2b2b2b;
+  --trace-muted-color: #737373;
+  --trace-time-tick-label-bg-color: #2b2b2b;
+  color: #f2f2f2;
+}
+
+.trace-view .trace-view-header .trace-view-header-error {
+  color: #e45959;
+}
+
+.trace-view .trace-view-header .trace-view-header-error .icon {
+  color: #e45959;
+}
+
+.trace-view .trace-view-container .trace-scroll .trace-tree z-navigation-tree .trace-tree-title-content .icon {
+  color: #e45959;
+}
+
+.trace-view .trace-event-marker {
+  background: var(--trace-marker-bg-color, #2b2b2b);
+}
+
+z-navigation-tree {
+  --navigation-tree-hover-bg-color: #383838;
+  --navigation-tree-border-color: #303030;
+  --navigation-tree-selected-bg-color: #252525;
+  --navigation-tree-muted-color: #f2f2f2;
+}
+
+z-navigation-tree .z-navigation-tree-row:not([selected]):focus {
+  background-color: #383838;
+}
+
+z-split-view {
+  --split-view-divider-color: #303030;
+  --split-view-divider-bg-color: #2b2b2b;
+}
+
+z-textarea-flexible textarea[readonly]:focus {
+  border-color: #7a7a7a;
+}
+
+z-timeline-range-slider {
+  --timeline-range-slider-scale-border-color: #303030;
+  --timeline-range-slider-label-color: #f2f2f2;
+  --timeline-range-slider-tick-color: #303030;
+}
+
+form.dashboard-widget-scatterplot .scatter-plot-widget-config-tabs > .tabs-nav {
+  border-top: 1px solid #303030;
+}
+
+form.dashboard-widget-scatterplot .scatter-plot-widget-config-tabs .ui-tabs-nav {
+  background: #2b2b2b;
+}
+
+form.dashboard-widget-scatterplot .table-forms-container,
+form.dashboard-widget-scatterplot .browser-warning-container {
+  border: 1px solid #303030;
+}
+
+form.dashboard-widget-scatterplot .dataset-body .form-grid .marker-config .radio-list-control .icon::before {
+  color: #f2f2f2;
+}
+
+form.dashboard-widget-scatterplot .list-accordion-item.list-accordion-item-opened::before {
+  background: #303030;
+}
+
+form.dashboard-widget-scatterplot .single-item-table .reference-hint::before {
+  color: #c4c4c4;
+}
+
+form.dashboard-widget-scatterplot .single-item-table .unavailable-widget .reference-hint::before {
+  color: #757575;
+}
+
+form.dashboard-widget-scatterplot .single-item-table .unavailable-widget a {
+  color: #757575;
+}
+
+form.dashboard-widget-scatterplot .no-items-message {
+  color: #a3a3a3;
+}
+
+.multiselect,
+.z-select .focusable,
+z-select .focusable,
+.z-select .list,
+z-select .list,
+z-textarea-flexible textarea,
+input[type="text"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="email"],
+input[type="time"],
+input[type="file"],
+textarea,
+select {
+  background-color: #383838;
+  border: 1px solid #4f4f4f;
+  color: #f2f2f2;
+}
+
+.multiselect[aria-readonly],
+.z-select[readonly] .focusable,
+z-select[readonly] .focusable,
+z-textarea-flexible textarea[readonly],
+input[readonly],
+textarea[readonly] {
+  color: #f2f2f2;
+  background-color: #2b2b2b;
+  border-color: #3d3d3d;
+}
+
+.checkbox-radio[readonly] span,
+.checkbox-radio[readonly] + label span,
+.checkbox-radio[disabled] + label span,
+.multiselect[aria-disabled],
+.radio-list-control input[type="radio"][readonly] + label,
+.radio-list-control input[type="radio"][disabled] + label,
+.z-select[disabled] .focusable,
+z-select[disabled] .focusable,
+z-textarea-flexible textarea[disabled],
+input[disabled],
+textarea[disabled],
+select option[disabled],
+select[disabled],
+select[readonly] {
+  color: #757575;
+  background-color: #2b2b2b;
+  border-color: #3d3d3d;
+}
+
+.checkbox-radio[readonly] span::placeholder,
+.checkbox-radio[readonly] + label span::placeholder,
+.checkbox-radio[disabled] + label span::placeholder,
+.multiselect[aria-disabled]::placeholder,
+.radio-list-control input[type="radio"][readonly] + label::placeholder,
+.radio-list-control input[type="radio"][disabled] + label::placeholder,
+.z-select[disabled] .focusable::placeholder,
+z-select[disabled] .focusable::placeholder,
+input[disabled]::placeholder,
+textarea[disabled]::placeholder,
+select option[disabled]::placeholder,
+select[disabled]::placeholder,
+select[readonly]::placeholder {
+  color: #404040;
+}
+
+.svg-graph-hintbox .has-broadcast-data:hover {
+  background-color: #454545;
+}
+
+.navigation-tree .navigation-tree-node-is-selected > .navigation-tree-node-info,
+.navigation-tree .navigation-tree-node-is-selected > .navigation-tree-node-info:hover,
+div.dashboard-widget-itemhistory .list-table tr.selected td,
+div.dashboard-widget-itemhistory .list-table td.selected,
+div.dashboard-widget-itemhistory .list-table tr.selected td:hover,
+div.dashboard-widget-itemhistory .list-table td.selected:hover,
+div.dashboard-widget-navtree .navtree .tree .tree-item.selected > .tree-row,
+div.dashboard-widget-navtree .navtree .tree .tree-item.selected > .tree-row:hover,
+.svg-graph-hintbox .has-broadcast-data.selected,
+.svg-graph-hintbox .has-broadcast-data.selected:hover {
+  background-color: #252525;
+}
+
+.dashboard-grid-widget-contents::-webkit-scrollbar-track,
+output .msg-details ul::-webkit-scrollbar-track,
+.multiselect-available::-webkit-scrollbar-track,
+.overlay-dialogue .hintbox-wrap::-webkit-scrollbar-track,
+.overlay-dialogue .hintbox-wrap-horizontal::-webkit-scrollbar-track,
+.overlay-dialogue.modal .overlay-dialogue-body::-webkit-scrollbar-track,
+.overlay-dialogue.hintbox .hintbox-container::-webkit-scrollbar-track,
+.z-select .focusable::-webkit-scrollbar-track,
+z-select .focusable::-webkit-scrollbar-track,
+.z-select .list::-webkit-scrollbar-track,
+z-select .list::-webkit-scrollbar-track,
+div.dashboard-widget-item .dashboard-grid-widget-body a::-webkit-scrollbar-track,
+.modal-popup-host-wizard .templates-card-list .template-info::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track,
+select::-webkit-scrollbar-track,
+.setup-right-body::-webkit-scrollbar-track,
+.menu-popup::-webkit-scrollbar-track,
+.notif-body::-webkit-scrollbar-track,
+.debug-output::-webkit-scrollbar-track,
+.overlay-descr::-webkit-scrollbar-track,
+.import-compare .toc::-webkit-scrollbar-track,
+.import-compare .diff::-webkit-scrollbar-track {
+  background-color: #1f1f1f;
+}
+
+.dashboard-grid-widget-contents::-webkit-scrollbar-thumb,
+output .msg-details ul::-webkit-scrollbar-thumb,
+.multiselect-available::-webkit-scrollbar-thumb,
+.overlay-dialogue .hintbox-wrap::-webkit-scrollbar-thumb,
+.overlay-dialogue .hintbox-wrap-horizontal::-webkit-scrollbar-thumb,
+.overlay-dialogue.modal .overlay-dialogue-body::-webkit-scrollbar-thumb,
+.overlay-dialogue.hintbox .hintbox-container::-webkit-scrollbar-thumb,
+.z-select .focusable::-webkit-scrollbar-thumb,
+z-select .focusable::-webkit-scrollbar-thumb,
+.z-select .list::-webkit-scrollbar-thumb,
+z-select .list::-webkit-scrollbar-thumb,
+div.dashboard-widget-item .dashboard-grid-widget-body a::-webkit-scrollbar-thumb,
+.modal-popup-host-wizard .templates-card-list .template-info::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb,
+select::-webkit-scrollbar-thumb,
+.setup-right-body::-webkit-scrollbar-thumb,
+.menu-popup::-webkit-scrollbar-thumb,
+.notif-body::-webkit-scrollbar-thumb,
+.debug-output::-webkit-scrollbar-thumb,
+.overlay-descr::-webkit-scrollbar-thumb,
+.import-compare .toc::-webkit-scrollbar-thumb,
+.import-compare .diff::-webkit-scrollbar-thumb {
+  background-color: #383838;
+  border: 1px solid #2b2b2b;
+}
+
+.macro-input-group z-textarea-flexible textarea:focus + .btn-undo {
+  border-color: #7a7a7a;
+}
+
+.rules-status-title {
+  color: #a3a3a3;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.na-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.info-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.warning-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.average-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.high-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.disaster-bg a.link-action {
+  color: #f2f2f2;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.na-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.info-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.warning-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.average-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.high-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row.row-selected .cell.cell-data.disaster-bg a.link-action:hover {
+  color: #c4c4c4;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data {
+  color: #000000;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data a {
+  color: #000000;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.na-bg,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.info-bg,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.warning-bg,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.average-bg,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.high-bg,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.disaster-bg {
+  color: #000000;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.na-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.info-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.warning-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.average-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.high-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected) .cell.cell-data.disaster-bg a.link-action {
+  color: #000000;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data a {
+  color: #f2f2f2;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data a:hover {
+  color: #c4c4c4;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data .timeline-date a {
+  color: #c4c4c4;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.na-bg:not(.cell-bg),
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.info-bg:not(.cell-bg),
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.warning-bg:not(.cell-bg),
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.average-bg:not(.cell-bg),
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.high-bg:not(.cell-bg),
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.disaster-bg:not(.cell-bg) {
+  color: #f2f2f2;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.na-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.info-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.warning-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.average-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.high-bg a.link-action,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.disaster-bg a.link-action {
+  color: #f2f2f2;
+}
+
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.na-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.info-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.warning-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.average-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.high-bg a.link-action:hover,
+.datatable.has-highlighted-rows .datatable-body .row:not(.row-disabled):not(.row-selected):hover .cell.cell-data.disaster-bg a.link-action:hover {
+  color: #c4c4c4;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+.datatable .datatable-scrollbar {
+  scrollbar-color: #c2c2c2 #2b2b2b;
+}
+
+}
 /* <<< zabbix_donker.py <<< */
 
 /* ==========================================================================
@@ -3553,6 +4310,7 @@ body .problem-icon-list-item:is(.status-na-bg, .status-info-bg, .status-warning-
 /* probleemlijst: alleen de ernstcel gekleurd (Zabbix' kleur), tekst donker
    en vet; de rest van de rij blijft donker. Knippert een nieuw probleem
    (.blink-hidden: zonder vlak), dan blijft de tekst licht. */
+body .datatable-cell-bg:is(.na-bg, .info-bg, .warning-bg, .average-bg, .high-bg, .disaster-bg):not(.blink-hidden),
 body .list-table td:is(.na-bg, .info-bg, .warning-bg, .average-bg, .high-bg, .disaster-bg):not(.blink-hidden),
 body .list-table td:is(.na-bg, .info-bg, .warning-bg, .average-bg, .high-bg, .disaster-bg):not(.blink-hidden) :is(a, span) {
   color: #111;
@@ -3570,6 +4328,35 @@ body .list-table tr[class*="flh-"] > td:first-child {
 }
 
 body .list-table tr[class*="flh-"] > td :is(a, span:not(.tag)) {
+  color: #fff;
+}
+
+/* ---------- Zabbix 8.0: nieuwe datatable --------------------------------- */
+/* Monitoring > Hosts, Problems, Templates ... zijn in 8.0 een datatable (divs
+   in plaats van een tabel). Het kleurenblok maakt ze al donker; dit is de
+   hotfix van 1/12 (witte achtergrond, hostnamen #f2f2f2 onleesbaar) als
+   vangnet, zodat ze in de kaart opgaan. Paginering hoort erbij. */
+body :is(.datatable-body, .datatable-header, .datatable-cell-header, .datatable-row-spacer, .datatable-footer) {
+  background-color: transparent;
+  color: var(--zbx-tekst);
+}
+
+body .datatable-cell-header :is(.header-name, .header-link, .header-link .name) {
+  color: var(--zbx-gedempt);
+}
+
+body .datatable-options-button,
+body .pager,
+body .pager a {
+  background-color: rgba(255, 255, 255, .06);
+  border-color: var(--alg-rand-sterk);
+  color: var(--zbx-tekst);
+}
+
+body .pager a:is(:hover, :focus, :active),
+body .pager .paging-selected {
+  background-color: rgba(255, 255, 255, .16);
+  border-color: var(--alg-rand-hover);
   color: #fff;
 }
 

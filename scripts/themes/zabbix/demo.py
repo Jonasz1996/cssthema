@@ -35,12 +35,11 @@ def call(method: str, params: dict, token: str | None = None):
 
 def main() -> None:
     token = call("user.login", {"username": "Admin", "password": "zabbix"})
-    iface = call("hostinterface.get", {"hostids": "10084"}, token)[0]
-    call(
-        "hostinterface.update",
-        {"interfaceid": iface["interfaceid"], "useip": 0, "dns": "zabbix-agent"},
-        token,
-    )
+    # host.update met interfaces werkt op 7.0 tot 8.0 (8.0 heeft geen hostinterface.update)
+    host = call("host.get", {"hostids": "10084", "selectInterfaces": "extend"}, token)[0]
+    agent = {**host["interfaces"][0], "useip": 0, "dns": "zabbix-agent"}
+    agent = {k: agent[k] for k in ("interfaceid", "type", "main", "useip", "ip", "dns", "port")}
+    call("host.update", {"hostid": "10084", "interfaces": [agent]}, token)
     groep = call("hostgroup.get", {"filter": {"name": ["Linux servers"]}}, token)[0]["groupid"]
     for naam, rol in (("web01.lab", "web"), ("db01.lab", "db"), ("nas.lab", "opslag")):
         tags = [{"tag": "omgeving", "value": "lab"}, {"tag": "rol", "value": rol}]
