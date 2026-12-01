@@ -16,7 +16,7 @@ import { useExportTheme, useTheme } from "@/api/queries/themes";
 import type { LintIssue } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import { Button, ButtonLink, Callout, CardTitle, Loading, Tag, toast } from "@/components/ui";
-import { t as translate, useI18n } from "@/lib/i18n";
+import { intlLocale, t as translate, useI18n } from "@/lib/i18n";
 import { useDocumentTitle } from "@/lib/use-document-title";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/features/themes/lib/clipboard";
@@ -69,6 +69,7 @@ import {
   ruleAtCursor,
   ruleForPick,
 } from "./lib/rule-at-cursor";
+import { lowContrastRules, withContrastWarnings } from "./lib/contrast-lint";
 import { selectorDocument, unmatchedSelectors, withSelectorWarnings } from "./lib/selector-match";
 import { collectSnapshotSymbols } from "./lib/snapshot-symbols";
 import { themeStatusTags } from "./lib/theme-status";
@@ -153,12 +154,25 @@ export function EditorPage() {
   const snapshotName = snapshotCompletions
     ? `${snapshotCompletions.hostname} · ${snapshotCompletions.page}`
     : "";
+  // Te laag contrast tussen color en achtergrond in één regel (R17-4).
+  const lowContrast = useMemo(
+    () => (lintCss !== undefined ? lowContrastRules(lintCss) : []),
+    [lintCss],
+  );
   const lintResult = useMemo(
     () =>
-      withSelectorWarnings(lint.data, unmatched, (selector) =>
-        t("editor.selectorUnmatched", { selector, snapshot: snapshotName }),
+      withContrastWarnings(
+        withSelectorWarnings(lint.data, unmatched, (selector) =>
+          t("editor.selectorUnmatched", { selector, snapshot: snapshotName }),
+        ),
+        lowContrast,
+        (item) =>
+          t("editor.lowContrast", {
+            ratio: item.ratio.toLocaleString(intlLocale(i18n.locale)),
+            selector: item.selector,
+          }),
       ),
-    [lint.data, unmatched, t, snapshotName],
+    [lint.data, unmatched, t, snapshotName, lowContrast, i18n.locale],
   );
 
   const tabs = useEditorStore((state) => state.tabs);
