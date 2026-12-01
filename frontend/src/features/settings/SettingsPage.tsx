@@ -47,7 +47,7 @@ import {
 import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
-import { isStaleKey, STALE_DAYS } from "./api-keys";
+import { dateInDays, EXPIRY_PRESETS, isStaleKey, STALE_DAYS } from "./api-keys";
 import { AuthentikSection } from "./AuthentikSection";
 import { systemInfoText } from "./system-text";
 import { copyText } from "@/features/themes/lib/clipboard";
@@ -232,6 +232,20 @@ function ApiKeysSection() {
           <Field label={t("beheer.expires")}>
             <Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
           </Field>
+          {/* R17-8: snelkeuze voor de vervaldatum. */}
+          <div role="group" aria-label={t("beheer.expiresPresets")} className="flex gap-1 pb-1">
+            {EXPIRY_PRESETS.map((days) => (
+              <Button
+                key={days}
+                type="button"
+                variant="mini"
+                aria-pressed={expires === dateInDays(days)}
+                onClick={() => setExpires(dateInDays(days))}
+              >
+                {t("beheer.expiresInDays", { days })}
+              </Button>
+            ))}
+          </div>
           <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0">
             <legend className="sr-only">{t("beheer.scopes")}</legend>
             {API_KEY_SCOPES.map((scope) => (

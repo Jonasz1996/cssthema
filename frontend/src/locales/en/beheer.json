@@ -8,6 +8,8 @@
   "name": "Name",
   "scopes": "Scopes",
   "expires": "Expires (optional)",
+  "expiresPresets": "Expiry shortcuts",
+  "expiresInDays": "{days} days",
   "create": "Create key",
   "created": "Copy this key now; it is shown only once:",
   "prefix": "Key",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStaleKey } from "./api-keys";
+import { dateInDays, isStaleKey } from "./api-keys";
 
 const now = new Date("2026-12-01T12:00:00Z");
 const key = (overrides: Record<string, string | null>) => ({
@@ -26,5 +26,14 @@ describe("isStaleKey (R6-4)", () => {
     const old = { created_at: "2025-01-01T00:00:00Z" };
     expect(isStaleKey(key({ ...old, revoked_at: "2026-01-01T00:00:00Z" }), now)).toBe(false);
     expect(isStaleKey(key({ ...old, expires_at: "2026-06-01T00:00:00Z" }), now)).toBe(false);
+  });
+});
+
+describe("dateInDays", () => {
+  it("telt dagen bij de lokale datum, over maand- en jaargrenzen", () => {
+    const now = new Date(2026, 11, 1, 23, 30);
+    expect(dateInDays(30, now)).toBe("2026-12-31");
+    expect(dateInDays(90, now)).toBe("2027-03-01");
+    expect(dateInDays(365, now)).toBe("2027-12-01");
   });
 });
