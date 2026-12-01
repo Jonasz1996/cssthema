@@ -169,6 +169,24 @@ async def reset_local(session: AsyncSession, email: str, *, hours: int) -> tuple
     return user, temp
 
 
+async def unlink_sso(session: AsyncSession, email: str) -> User:
+    """`cssthema-account ontkoppel` (R16-6): de Authentik-koppeling van een lokaal account weg.
+
+    Wachtwoord en MFA blijven; alle sessies van het account vervallen.
+    """
+    email = normalize_email(email)
+    user = await find_local(session, email)
+    if user is None:
+        raise NotFoundError(f"Geen lokaal account met e-mailadres {email}")
+    if user.sso_subject is None:
+        raise StateConflictError(f"{email} is niet aan Authentik gekoppeld")
+    previous = user.sso_subject
+    user.sso_subject = None
+    user.session_version = (user.session_version or 0) + 1
+    _audit(session, "account.sso_unlinked", user, None, changes={"sub": previous, "via": "cli"})
+    return user
+
+
 async def set_active(session: AsyncSession, email: str, active: bool) -> User:
     user = await find_local(session, normalize_email(email))
     if user is None:

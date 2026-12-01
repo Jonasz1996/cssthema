@@ -19,6 +19,7 @@ from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import passwords, totp
 from cssthema.main import create_app
 from cssthema.services import accounts, oidc_login
+from cssthema.services.errors import NotFoundError, StateConflictError
 
 ISSUER = "https://auth.example.be/application/o/cssthema/"
 END_SESSION = "https://auth.example.be/application/o/cssthema/end-session/"
@@ -674,3 +675,30 @@ async def test_admin_unlinks_authentik_for_another_account(
     # De oude sessie van het ontkoppelde account geldt niet meer.
     assert (await other.get("/api/v1/auth/me")).json()["user"] is None
     await other.aclose()
+
+
+async def test_cli_unlinks_authentik_from_a_local_account(engine: AsyncEngine) -> None:
+    """R16-6: `cssthema-account ontkoppel <e-mail>`."""
+    email, _ = await _ready_local(engine, mfa=True)
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        with pytest.raises(StateConflictError):
+            await accounts.unlink_sso(session, email)
+        with pytest.raises(NotFoundError):
+            await accounts.unlink_sso(session, "niemand@example.be")
+        user = await accounts.find_local(session, email)
+        assert user is not None
+        user.sso_subject = "oidc:" + uuid.uuid4().hex
+        version = user.session_version
+        await session.commit()
+        done = await accounts.unlink_sso(session, email.upper())
+        await session.commit()
+        assert done.sso_subject is None and done.session_version == version + 1
+        assert done.totp_secret is not None and done.password_hash
+        entry = (
+            await session.scalars(
+                select(AuditLog)
+                .where(AuditLog.action == "account.sso_unlinked")
+                .where(AuditLog.entity_id == done.id)
+            )
+        ).one()
+        assert entry.changes is not None and entry.changes["via"] == "cli"
