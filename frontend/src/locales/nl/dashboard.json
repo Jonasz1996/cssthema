@@ -47,5 +47,6 @@
   "kpiClusterforge": "Van ClusterForge",
   "kpiClusterforgeSub": "pagina's bij Services",
   "kpiClusterforgeChanged": "{n} veranderd na publicatie",
-  "lastOpened": "Laatst geopend"
+  "lastOpened": "Laatst geopend",
+  "lastOpenedClear": "Laatst geopend wissen"
 }

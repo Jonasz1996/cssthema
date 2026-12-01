@@ -47,6 +47,10 @@ describe("DashboardPage", () => {
         "href",
         "/editor/t9",
       );
+      fireEvent.click(within(nav).getByRole("button", { name: "Laatst geopend wissen" }));
+      await waitFor(() =>
+        expect(screen.queryByRole("navigation", { name: "Laatst geopend" })).toBeNull(),
+      );
     } finally {
       useEditorStore.setState({ recent: [] });
     }
