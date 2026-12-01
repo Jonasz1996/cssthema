@@ -18,6 +18,8 @@ export interface ThemeCommands {
   copyUrl: (theme: CommandTheme) => Promise<boolean>;
   /** `<link rel="stylesheet" href="…">` naar het klembord (R8-4). */
   copyLinkTag: (theme: CommandTheme) => Promise<boolean>;
+  /** De slug naar het klembord (R15-6). */
+  copySlug: (theme: CommandTheme) => Promise<boolean>;
   /** Soft delete (of `hard`), met bliksem op `card`; bij soft delete een toast met "ongedaan maken". */
   remove: (
     theme: CommandTheme,
@@ -99,6 +101,16 @@ export function useThemeCommands(): ThemeCommands {
     [t],
   );
 
+  const copySlug = useCallback<ThemeCommands["copySlug"]>(
+    async (theme) => {
+      const ok = await copyText(theme.slug);
+      if (ok) toast.ok(t("themes.slugCopied", { slug: theme.slug }));
+      else toast.err(t("themes.copyFailed", { url: theme.slug }));
+      return ok;
+    },
+    [t],
+  );
+
   const restore = useCallback<ThemeCommands["restore"]>(
     async (theme, card) => {
       try {
@@ -152,5 +164,5 @@ export function useThemeCommands(): ThemeCommands {
     [deleteAsync, i18n, restore, t, track],
   );
 
-  return { busyIds, exportTheme, copyUrl, copyLinkTag, remove, restore };
+  return { busyIds, exportTheme, copyUrl, copyLinkTag, copySlug, remove, restore };
 }

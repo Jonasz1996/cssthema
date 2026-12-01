@@ -5,6 +5,7 @@ export type ThemeAction =
   | "export-bundle"
   | "copy-url"
   | "copy-link"
+  | "copy-slug"
   | "delete"
   | "restore"
   | "purge";

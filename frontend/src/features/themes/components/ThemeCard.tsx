@@ -170,6 +170,7 @@ export function ThemeCard({
           label: `</> ${t("themes.actionCopyLink")}`,
           onSelect: run("copy-link"),
         },
+        { id: "copy-slug", label: `# ${t("themes.actionCopySlug")}`, onSelect: run("copy-slug") },
         {
           id: "delete",
           label: `⚡ ${t("themes.actionDelete")}`,

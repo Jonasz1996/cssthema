@@ -73,7 +73,7 @@ het SSO-principe zichtbaar maakt voor de beheerder, dan kleine gemakken.
 | R15-3 | Instellingen › Systeem: is Authentik bereikbaar (discovery, met tijd in ms)? | SSO / ops | ✅ | #271 |
 | R15-4 | Editor: Ctrl+K "Naar selector…" kiest een stijlregel uit de lijst en springt erheen. | editor | ✅ | #272 |
 | R15-5 | Editor-statusbalk: "live vN, … geleden" met link naar Versies. | editor | ✅ | #273 |
-| R15-6 | Themakaart ⋯: slug kopiëren. | UX | ⏳ | |
+| R15-6 | Themakaart ⋯: slug kopiëren. | UX | ✅ | #274 |
 | R15-7 | Paletten: tokens kopiëren als `:root { --ct-…: …; }`. | UX | ⏳ | |
 | R15-8 | Services: sorteren op laatste snapshot (nieuwste of oudste eerst). | UX | ⏳ | |
 | R15-9 | Logboek: snelfilter "Aanmeldingen" (alle `account.*`-acties). | UX | ⏳ | |

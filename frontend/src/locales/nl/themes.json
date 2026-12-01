@@ -206,5 +206,7 @@
   "mine": "Door mij gewijzigd",
   "mineHint": "Alleen thema's waarvan jij de draft het laatst wijzigde.",
   "filterTag": "Filter op tag",
-  "allTags": "Alle tags"
+  "allTags": "Alle tags",
+  "actionCopySlug": "Slug kopiëren",
+  "slugCopied": "Slug gekopieerd: {slug}"
 }
