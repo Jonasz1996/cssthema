@@ -16,7 +16,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.config import Settings
@@ -149,7 +149,11 @@ async def fetch_claims(
 async def login(
     session: AsyncSession, settings: Settings, claims: dict[str, Any], *, ip: str | None
 ) -> User:
-    """Gebruiker aanmaken of bijwerken; rol uit de groepen (tenzij role_override)."""
+    """Gebruiker aanmaken of bijwerken; rol uit de groepen (tenzij role_override).
+
+    Bestaat er al een account met hetzelfde e-mailadres maar zonder deze Authentik-`sub`, dan
+    weigert de login (`account_bestaat`): geen tweede account, en ook geen stille koppeling.
+    """
     subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
     groups = oidc.groups_from_claims(claims)
     role = oidc.role_for_groups(
@@ -171,6 +175,22 @@ async def login(
     )[:120]
     created = user is None
     if user is None:
+        existing = await _user_with_email(session, email)
+        if existing is not None:
+            # SSO is een toevoeging, geen omzetting: nooit stil een tweede account maken voor
+            # iemand die al bestaat, en ook nooit automatisch koppelen (SSO-principe, S1).
+            _audit(
+                session,
+                "account.oidc_denied",
+                existing,
+                ip,
+                {"sub": subject, "reden": "account_bestaat"},
+            )
+            await session.commit()
+            raise OidcError(
+                "account_bestaat",
+                f"Er bestaat al een account met {email}; Authentik maakt er geen tweede bij",
+            )
         if role is None:
             _audit(session, "account.oidc_denied", None, ip, {"sub": subject, "groups": groups})
             await session.commit()
@@ -208,6 +228,16 @@ async def login(
     )
     await session.commit()
     return user
+
+
+async def _user_with_email(session: AsyncSession, email: str | None) -> User | None:
+    """Een bestaand account met dit e-mailadres (hoofdletterongevoelig), of None."""
+    if not email or not email.strip():
+        return None
+    result = await session.execute(
+        select(User).where(func.lower(User.email) == email.strip().lower()).limit(1)
+    )
+    return result.scalar_one_or_none()
 
 
 def _audit(

@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
     # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
     # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `oidc`: aanmelden via
-    # Authentik (of een andere OIDC-provider); de lokale accounts blijven werken als noodweg.
+    # Authentik (of een andere OIDC-provider) erbij; de lokale accounts blijven altijd werken.
     auth_mode: Literal["geen", "lokaal", "oidc"] = "geen"
     # OIDC (AUTH_MODE=oidc). OIDC_ISSUER is de "OpenID Configuration Issuer" van de provider in
     # Authentik, bv. https://auth.example.be/application/o/cssthema/

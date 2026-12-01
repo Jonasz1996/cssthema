@@ -24,7 +24,7 @@
 # Aanmelden op het dashboard is verplicht (AUTH_MODE=lokaal, ook op het LAN). Zonder account
 # maakt dit script een admin-account (ADMIN_EMAIL, standaard admin@cssthema) en toont het
 # tijdelijke wachtwoord. Open dashboard zonder login (afgeraden): AUTH_MODE=geen bash install.sh
-# Via Authentik (OIDC), met de lokale accounts als noodweg (docs/ops/authentik-login.md):
+# Authentik (OIDC) erbij; de lokale accounts blijven gewoon werken (docs/ops/authentik-login.md):
 #   AUTH_MODE=oidc OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 set -euo pipefail
 
@@ -164,7 +164,7 @@ SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
 # Aanmelden op het dashboard: lokaal (eigen accounts met wachtwoord en MFA; beheren met
-# cssthema-account, zie docs/ops/accounts.md), oidc (via Authentik, lokale accounts als noodweg;
+# cssthema-account, zie docs/ops/accounts.md), oidc (lokale accounts plus Authentik erbij;
 # zie docs/ops/authentik-login.md) of geen (open: iedereen in TRUSTED_PROXIES mag alles).
 AUTH_MODE=lokaal
 OIDC_ISSUER=
@@ -542,11 +542,11 @@ if [ "${AUTH_MODE:-geen}" = geen ]; then
     printf '\033[1;31mthema'"'"'s en scripts wijzigen die in al je apps draaien. Login aanzetten:\033[0m\n'
     echo "  AUTH_MODE=lokaal bash $APP_DIR/deploy/debian/install.sh"
 else
-    # Zonder lokaal account kan niemand binnen (lokaal) of is er geen noodweg (oidc): maak er één.
+    # Zonder lokaal account kan niemand binnen (lokaal) of alleen via Authentik (oidc): maak er één.
     accounts=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM users WHERE oidc_subject LIKE 'lokaal:%'" 2>/dev/null || echo "?")
     if [ "$accounts" = 0 ]; then
         echo
-        printf '\033[1;33mEerste admin-account (lokaal, ook de noodweg naast Authentik):\033[0m\n'
+        printf '\033[1;33mEerste admin-account (lokaal; werkt ook naast Authentik):\033[0m\n'
         if ! /usr/local/sbin/cssthema-account nieuw "$ARG_ADMIN_EMAIL" --rol admin; then
             echo "Account maken lukte niet. Probeer zelf: cssthema-account nieuw $ARG_ADMIN_EMAIL --rol admin"
         fi

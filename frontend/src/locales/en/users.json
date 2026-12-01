@@ -5,7 +5,7 @@
   "me": "you",
   "source": "Source",
   "source_oidc": "Authentik",
-  "source_lokaal": "Local (fallback)",
+  "source_lokaal": "Local",
   "source_systeem": "System",
   "noMfa": "MFA not set up yet",
   "role": "Role",

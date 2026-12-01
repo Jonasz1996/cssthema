@@ -10,9 +10,11 @@ import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from cssthema.config import Settings
+from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import UserRole
 from cssthema.main import create_app
 from cssthema.services import accounts, oidc_login
@@ -82,9 +84,10 @@ async def client(settings: Settings, authentik: FakeAuthentik) -> AsyncIterator[
 async def _login(
     client: AsyncClient, authentik: FakeAuthentik, groups: list[str]
 ) -> httpx.Response:
+    sub = uuid.uuid4().hex
     authentik.claims = {
-        "sub": uuid.uuid4().hex,
-        "email": "jonas@example.be",
+        "sub": sub,
+        "email": f"jonas-{sub[:8]}@example.be",
         "name": "Jonas",
         "groups": groups,
     }
@@ -160,6 +163,44 @@ async def test_local_account_still_works_as_fallback(
     assert login.status_code == 200
     state = login.json()
     assert state["mode"] == "oidc" and state["must_change_password"] is True
+
+
+async def test_sso_never_adds_a_second_account_for_an_existing_email(
+    client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
+) -> None:
+    """SSO-principe: bestaat de gebruiker al (lokaal), dan geen nieuw leeg account en geen
+    automatische koppeling; lokaal aanmelden blijft gewoon werken."""
+    email = f"Bestaat-{uuid.uuid4().hex[:8]}@Example.be"
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        _, temp = await accounts.create_local(
+            session, email.lower(), role=UserRole.ADMIN, display_name=None, hours=24
+        )
+        await session.commit()
+        before = await session.scalar(select(func.count()).select_from(User))
+    authentik.claims = {
+        "sub": uuid.uuid4().hex,
+        "email": email,
+        "name": "Dubbel",
+        "groups": ["cssthema-admins"],
+    }
+    start = await client.get("/api/v1/auth/oidc/start")
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    done = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": state}
+    )
+    assert done.status_code == 303 and done.headers["location"] == "/?oidc_fout=account_bestaat"
+    assert (await client.get("/api/v1/auth/me")).json()["user"] is None
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        assert await session.scalar(select(func.count()).select_from(User)) == before
+        denied = await session.scalar(
+            select(AuditLog)
+            .where(AuditLog.action == "account.oidc_denied")
+            .order_by(AuditLog.id.desc())
+            .limit(1)
+        )
+        assert denied is not None and denied.changes["reden"] == "account_bestaat"
+    login = await client.post("/api/v1/auth/login", json={"email": email.lower(), "password": temp})
+    assert login.status_code == 200
 
 
 async def test_admin_manages_users_and_sees_logins(

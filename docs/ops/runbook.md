@@ -72,7 +72,7 @@ Zegt het daarna *Data teruggezet, niet gestart*, voer dan het `git -C /opt/cssth
 
 ## 4. Niemand kan nog inloggen
 
-Met lokale accounts (`AUTH_MODE=lokaal`, of de noodweg bij `oidc`):
+Met lokale accounts (die werken met `AUTH_MODE=lokaal` én met `oidc`, waar Authentik er alleen bij komt):
 
 ```bash
 cssthema-account lijst

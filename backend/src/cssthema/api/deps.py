@@ -45,7 +45,7 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
 
     AUTH_MODE=geen: geen login, elke request is de geseede ontwikkelgebruiker (admin).
     AUTH_MODE=lokaal: de gebruiker uit de sessiecookie (services/accounts.py).
-    AUTH_MODE=oidc: idem, een Authentik-gebruiker of (noodweg) een lokaal account.
+    AUTH_MODE=oidc: idem, een Authentik-gebruiker of een lokaal account (beide altijd).
     Met `Authorization: Bearer ct_…` (elke modus): de eigenaar van die API-key.
     """
     authorization = request.headers.get("authorization")
