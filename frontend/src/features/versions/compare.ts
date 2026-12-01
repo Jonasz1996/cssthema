@@ -85,3 +85,23 @@ export function stepRef(
   const next = index < 0 ? (delta > 0 ? 0 : order.length - 1) : index + delta;
   return next >= 0 && next < order.length && next !== index ? order[next]! : null;
 }
+
+/**
+ * Versies zoeken (R16-9): op bericht, op nummer (`12` of `v12`) en op wie ze maakte,
+ * hoofdletterongevoelig. Een lege zoekterm geeft alles terug.
+ */
+export function filterVersions<
+  T extends Pick<VersionSummary, "version_number" | "message"> & {
+    created_by?: { display_name?: string | null } | null;
+  },
+>(versions: readonly T[], query: string): T[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [...versions];
+  const number = /^v?(\d+)$/.exec(q)?.[1];
+  return versions.filter(
+    (version) =>
+      (number !== undefined && String(version.version_number) === number) ||
+      (version.message ?? "").toLowerCase().includes(q) ||
+      (version.created_by?.display_name ?? "").toLowerCase().includes(q),
+  );
+}

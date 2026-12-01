@@ -51,5 +51,8 @@
   "resetText": "De draft krijgt de CSS van v{n}. Niet-gepubliceerde wijzigingen in de draft gaan verloren; er wordt niets gepubliceerd.",
   "resetConfirm": "Draft vervangen",
   "draftReset": "Draft teruggezet naar v{n}.",
-  "changedMeanwhile": "Het thema is intussen gewijzigd. Opnieuw geladen; probeer het nog eens."
+  "changedMeanwhile": "Het thema is intussen gewijzigd. Opnieuw geladen; probeer het nog eens.",
+  "search": "Versies zoeken",
+  "searchPlaceholder": "Zoek op bericht, v12 of naam",
+  "searchNone": "Geen versie met “{q}” (bij de geladen versies)."
 }
