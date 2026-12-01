@@ -172,7 +172,25 @@ describe("DashboardPage", () => {
 
   it("toont '—' zolang de cijfers er niet zijn", () => {
     renderPage(<DashboardPage />);
-    expect(screen.getAllByText("—")).toHaveLength(6);
+    expect(screen.getAllByText("—")).toHaveLength(7);
+  });
+
+  it("toont hoeveel diensten geen thema hebben (R17-2)", async () => {
+    const server = createServer().on("GET", "/api/v1/services", () =>
+      json([
+        makeServiceSummary({ hostname: "a.example" }),
+        makeServiceSummary({
+          hostname: "b.example",
+          themes: [{ id: testId(), slug: "b", name: "B", by_name: false }],
+        }),
+      ]),
+    );
+    renderPage(<DashboardPage />, { server });
+    await waitFor(() => expect(kpi("Diensten zonder thema").getByText("1")).toBeInTheDocument());
+    expect(kpi("Diensten zonder thema").getByRole("link")).toHaveAttribute(
+      "href",
+      "/services?filter=notheme",
+    );
   });
 
   it("toont hoeveel hosts geen thema hebben, met een link naar het filter (R16-2)", async () => {
