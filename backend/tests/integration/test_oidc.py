@@ -75,6 +75,7 @@ async def client(settings: Settings, authentik: FakeAuthentik) -> AsyncIterator[
                 "oidc_issuer": ISSUER,
                 "oidc_client_id": "cssthema",
                 "oidc_client_secret": SecretStr("s3cret"),
+                "oidc_auto_create": True,
             }
         )
     )
@@ -499,6 +500,7 @@ async def local_plus_sso(
                 "oidc_issuer": ISSUER,
                 "oidc_client_id": "cssthema",
                 "oidc_client_secret": SecretStr("s3cret"),
+                "oidc_auto_create": True,
             }
         )
     )

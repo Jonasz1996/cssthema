@@ -16,6 +16,8 @@ export type ApiKeyScope = components["schemas"]["ApiKeyScope"];
 export type AuditEntry = components["schemas"]["AuditEntry"];
 export type MetaInfo = components["schemas"]["MetaInfo"];
 export type SystemInfo = components["schemas"]["SystemInfo"];
+export type SsoSettings = components["schemas"]["SsoSettings"];
+export type SsoSettingsUpdate = components["schemas"]["SsoSettingsUpdate"];
 
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "themes:read",
@@ -32,6 +34,7 @@ export const securityKeys = {
   apiKeys: ["api-keys"] as const,
   audit: ["audit"] as const,
   system: ["system"] as const,
+  sso: ["settings", "sso"] as const,
 };
 
 export function useMeta() {
@@ -179,4 +182,33 @@ export async function downloadAuditCsv(filter: AuditExportFilter): Promise<void>
     "cssthema-audit.csv",
   );
   saveBlob(file.blob, file.filename);
+}
+
+/** Beheer > Authentik: wat er ingesteld is (403 voor wie geen Admin is). Het secret komt nooit mee. */
+export function useSsoSettings() {
+  return useQuery({
+    queryKey: securityKeys.sso,
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/settings/sso", { signal }))).data,
+    retry: shouldRetry,
+  });
+}
+
+export function useSaveSsoSettings() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: SsoSettingsUpdate) =>
+      (await send(api.PUT("/api/v1/settings/sso", { body }))).data,
+    onSuccess: (data) => {
+      client.setQueryData(securityKeys.sso, data);
+      return Promise.all([
+        client.invalidateQueries({ queryKey: ["auth"] }),
+        client.invalidateQueries({ queryKey: securityKeys.system }),
+        client.invalidateQueries({ queryKey: securityKeys.audit }),
+      ]);
+    },
+  });
+}
+
+export async function testSsoIssuer(issuer: string) {
+  return (await send(api.POST("/api/v1/settings/sso/test", { body: { issuer } }))).data;
 }

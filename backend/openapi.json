@@ -6054,6 +6054,150 @@
         }
       }
     },
+    "/api/v1/settings/sso": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Sso Settings",
+        "description": "Hoe Authentik nu ingesteld is. Het client secret zelf komt nooit terug.",
+        "operationId": "sso_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Sso Settings",
+        "description": "Bewaren. Staan OIDC_* in de env, dan wint die en kan het hier niet (409).",
+        "operationId": "sso_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/sso/test": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Test Sso Settings",
+        "description": "Is `<issuer>/.well-known/openid-configuration` bereikbaar vanaf deze server?",
+        "operationId": "sso_settings_test",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoTest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoTestResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/host/{hostname}.css": {
       "get": {
         "tags": [
@@ -11601,6 +11745,245 @@
           "redirect_to"
         ],
         "title": "SsoLinkStart"
+      },
+      "SsoSettings": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "uit"
+            ],
+            "title": "Source",
+            "description": "omgeving: OIDC_* in de env (alleen-lezen hier); dashboard: wat hier bewaard is staat aan; uit: Authentik staat niet aan."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Staat Authentik nu aan als extra aanmeldweg?"
+          },
+          "auth_mode": {
+            "type": "string",
+            "title": "Auth Mode"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "secret_set": {
+            "type": "boolean",
+            "title": "Secret Set",
+            "description": "Er is een client secret bewaard (nooit zelf getoond)."
+          },
+          "secret_ok": {
+            "type": "boolean",
+            "title": "Secret Ok",
+            "description": "Het bewaarde secret is leesbaar met de huidige sleutel."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "title": "Redirect Uri",
+            "description": "Vaste redirect-URI; leeg = afgeleid van het adres."
+          },
+          "redirect_uri_default": {
+            "type": "string",
+            "title": "Redirect Uri Default",
+            "description": "De redirect-URI voor dit adres."
+          },
+          "admin_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Admin Groups"
+          },
+          "editor_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Editor Groups"
+          },
+          "viewer_groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Viewer Groups"
+          },
+          "logout_at_provider": {
+            "type": "boolean",
+            "title": "Logout At Provider"
+          },
+          "auto_create": {
+            "type": "boolean",
+            "title": "Auto Create"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "active",
+          "auth_mode",
+          "enabled",
+          "issuer",
+          "client_id",
+          "secret_set",
+          "secret_ok",
+          "redirect_uri",
+          "redirect_uri_default",
+          "admin_groups",
+          "editor_groups",
+          "viewer_groups",
+          "logout_at_provider",
+          "auto_create"
+        ],
+        "title": "SsoSettings"
+      },
+      "SsoSettingsUpdate": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Issuer",
+            "default": ""
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Client Id",
+            "default": ""
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret",
+            "description": "Leeg of weggelaten: het bewaarde secret blijft staan."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Redirect Uri",
+            "default": ""
+          },
+          "admin_groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Admin Groups"
+          },
+          "editor_groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Editor Groups"
+          },
+          "viewer_groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Viewer Groups"
+          },
+          "logout_at_provider": {
+            "type": "boolean",
+            "title": "Logout At Provider",
+            "default": true
+          },
+          "auto_create": {
+            "type": "boolean",
+            "title": "Auto Create",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "SsoSettingsUpdate"
+      },
+      "SsoTest": {
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Issuer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issuer"
+        ],
+        "title": "SsoTest"
+      },
+      "SsoTestResult": {
+        "properties": {
+          "reachable": {
+            "type": "boolean",
+            "title": "Reachable"
+          },
+          "ms": {
+            "type": "integer",
+            "title": "Ms"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reachable",
+          "ms"
+        ],
+        "title": "SsoTestResult"
       },
       "StackPart": {
         "properties": {

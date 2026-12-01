@@ -2,7 +2,21 @@
 
 Vul je `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` in, dan komt er een aanmeldweg **bij**: via Authentik (OpenID Connect, authorization code met PKCE). `AUTH_MODE` blijft gewoon `lokaal`; het is een toevoeging, geen omzetting (`AUTH_MODE=oidc` werkt nog als alias). De lokale accounts uit [accounts.md](accounts.md) (e-mail, wachtwoord en MFA) blijven gewoon werken, naast Authentik: op de loginpagina staat onder "Aanmelden met Authentik" meteen het lokale formulier, en API-keys werken in elke modus. Zo kom je ook binnen als Authentik of nginx plat ligt. De rol van een Authentik-gebruiker (Admin, Editor of Viewer) komt uit zijn Authentik-groepen.
 
-**Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan. Een Authentik-login koppelen aan een bestaand account in je eigen instellingen, met bevestiging, staat op de backlog (S4).
+**Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan en koppel Authentik in **Beheer › Mijn account › Authentik koppelen** (vraagt je wachtwoord en MFA-code).
+
+**Standaard geen nieuwe accounts.** Heeft een Authentik-gebruiker nog geen (gekoppeld) cssthema-account, dan weigert de login met "Je Authentik-account is nog niet gekoppeld" (`?oidc_fout=geen_account`). Een admin maakt het account (`cssthema-account` of Gebruikers), de gebruiker meldt zich lokaal aan en koppelt Authentik zelf. Wil je toch dat iedereen in een cssthema-groep automatisch een account krijgt: vink dat aan in Beheer › Authentik, of zet `OIDC_AUTO_CREATE=true`.
+
+## Instellen in het dashboard (zonder env-variabelen)
+
+**Beheer › Authentik (aanmelden via SSO)**, alleen voor een Admin die met wachtwoord + MFA aangemeld is (niet met een API-key):
+
+1. Vink **Authentik aanzetten** aan.
+2. **Issuer**: de *OpenID Configuration Issuer* uit Authentik › Applications › Providers › cssthema (met slash op het eind). **Verbinding testen** kijkt of de server die kan bereiken.
+3. **Client-ID** (`cssthema` met de blueprint) en **Client secret**. Het secret wordt versleuteld in de databank bewaard (AES-GCM, sleutel afgeleid van `ENCRYPTION_KEY` of anders `SECRET_KEY`) en nooit meer getoond; leeg laten bij een volgende keer bewaren houdt het bestaande.
+4. De **redirect-URI** die je in Authentik zet, staat eronder met een kopieerknop (op het cluster: `http://192.168.114.160/api/v1/auth/oidc/callback`).
+5. **Bewaren**. Op de andere nodes van het cluster geldt het binnen 5 seconden; er is geen herstart nodig.
+
+Voorwaarden: `AUTH_MODE=lokaal` (of in ClusterForge *Aanmelden* = `lokaal`), en **geen** `OIDC_*` in de env. Staan die er wel (of `AUTH_MODE=oidc`), dan wint de env en is het scherm alleen-lezen. Wordt het secret onleesbaar (andere `SECRET_KEY`), dan staat Authentik uit tot je het opnieuw plakt; lokaal aanmelden blijft werken.
 
 Zonder die drie waarden is het alleen lokaal: aanmelden met een lokaal account (zie [accounts.md](accounts.md)). De CSS- en JS-bestanden voor je apps zijn altijd zonder login bereikbaar.
 

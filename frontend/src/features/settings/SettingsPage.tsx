@@ -48,6 +48,7 @@ import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { isStaleKey, STALE_DAYS } from "./api-keys";
+import { AuthentikSection } from "./AuthentikSection";
 import { systemInfoText } from "./system-text";
 import { copyText } from "@/features/themes/lib/clipboard";
 import { cn } from "@/lib/utils";
@@ -84,6 +85,7 @@ export function SettingsPage() {
       </Category>
       <AccountSection />
       <SystemSection />
+      <AuthentikSection />
       <ApiKeysSection />
       <AuditSection />
     </section>

@@ -1519,6 +1519,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/sso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sso Settings
+         * @description Hoe Authentik nu ingesteld is. Het client secret zelf komt nooit terug.
+         */
+        get: operations["sso_settings_get"];
+        /**
+         * Put Sso Settings
+         * @description Bewaren. Staan OIDC_* in de env, dan wint die en kan het hier niet (409).
+         */
+        put: operations["sso_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/sso/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Sso Settings
+         * @description Is `<issuer>/.well-known/openid-configuration` bereikbaar vanaf deze server?
+         */
+        post: operations["sso_settings_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/{hostname}.css": {
         parameters: {
             query?: never;
@@ -3942,6 +3986,115 @@ export interface components {
              * @description Stuur de browser hierheen (Authentik).
              */
             redirect_to: string;
+        };
+        /** SsoSettings */
+        SsoSettings: {
+            /**
+             * Source
+             * @description omgeving: OIDC_* in de env (alleen-lezen hier); dashboard: wat hier bewaard is staat aan; uit: Authentik staat niet aan.
+             * @enum {string}
+             */
+            source: "omgeving" | "dashboard" | "uit";
+            /**
+             * Active
+             * @description Staat Authentik nu aan als extra aanmeldweg?
+             */
+            active: boolean;
+            /** Auth Mode */
+            auth_mode: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Issuer */
+            issuer: string;
+            /** Client Id */
+            client_id: string;
+            /**
+             * Secret Set
+             * @description Er is een client secret bewaard (nooit zelf getoond).
+             */
+            secret_set: boolean;
+            /**
+             * Secret Ok
+             * @description Het bewaarde secret is leesbaar met de huidige sleutel.
+             */
+            secret_ok: boolean;
+            /**
+             * Redirect Uri
+             * @description Vaste redirect-URI; leeg = afgeleid van het adres.
+             */
+            redirect_uri: string;
+            /**
+             * Redirect Uri Default
+             * @description De redirect-URI voor dit adres.
+             */
+            redirect_uri_default: string;
+            /** Admin Groups */
+            admin_groups: string[];
+            /** Editor Groups */
+            editor_groups: string[];
+            /** Viewer Groups */
+            viewer_groups: string[];
+            /** Logout At Provider */
+            logout_at_provider: boolean;
+            /** Auto Create */
+            auto_create: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** SsoSettingsUpdate */
+        SsoSettingsUpdate: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Issuer
+             * @default
+             */
+            issuer: string;
+            /**
+             * Client Id
+             * @default
+             */
+            client_id: string;
+            /**
+             * Client Secret
+             * @description Leeg of weggelaten: het bewaarde secret blijft staan.
+             */
+            client_secret?: string | null;
+            /**
+             * Redirect Uri
+             * @default
+             */
+            redirect_uri: string;
+            /** Admin Groups */
+            admin_groups?: string[];
+            /** Editor Groups */
+            editor_groups?: string[];
+            /** Viewer Groups */
+            viewer_groups?: string[];
+            /**
+             * Logout At Provider
+             * @default true
+             */
+            logout_at_provider: boolean;
+            /**
+             * Auto Create
+             * @default false
+             */
+            auto_create: boolean;
+        };
+        /** SsoTest */
+        SsoTest: {
+            /** Issuer */
+            issuer: string;
+        };
+        /** SsoTestResult */
+        SsoTestResult: {
+            /** Reachable */
+            reachable: boolean;
+            /** Ms */
+            ms: number;
+            /** Error */
+            error?: string | null;
         };
         /** StackPart */
         StackPart: {
@@ -8950,6 +9103,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sso_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoSettings"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sso_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoSettings"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sso_settings_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoTest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoTestResult"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
