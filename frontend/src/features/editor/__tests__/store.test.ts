@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createIdbBuffer, createMemoryBuffer } from "../autosave/buffer";
 import {
   DEFAULT_LAYOUT,
+  FONT_SIZE,
   MAX_TABS,
+  nextFontSize,
   normalizeLayout,
   useEditorStore,
   VIEWPORTS,
@@ -73,6 +75,15 @@ describe("editor store (tabs + layout, persisted)", () => {
     expect(DEFAULT_LAYOUT.minimap).toBe(true);
     expect(normalizeLayout({}).minimap).toBe(true);
     expect(normalizeLayout({ minimap: false }).minimap).toBe(false);
+  });
+
+  it("keeps the font size within bounds and steps it (R10-8)", () => {
+    expect(normalizeLayout({}).fontSize).toBe(FONT_SIZE.default);
+    expect(normalizeLayout({ fontSize: 99 }).fontSize).toBe(FONT_SIZE.max);
+    expect(normalizeLayout({ fontSize: "x" as never }).fontSize).toBe(FONT_SIZE.min);
+    expect(nextFontSize(14, "bigger")).toBe(15);
+    expect(nextFontSize(FONT_SIZE.min, "smaller")).toBe(FONT_SIZE.min);
+    expect(nextFontSize(20, "reset")).toBe(FONT_SIZE.default);
   });
 
   it("clamps layout values (also from a tampered localStorage)", () => {

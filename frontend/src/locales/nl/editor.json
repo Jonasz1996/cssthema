@@ -401,6 +401,9 @@
   "previewSourceChanged": "{label} · veranderd na publicatie",
   "minimapOn": "Minimap tonen",
   "minimapOff": "Minimap verbergen",
+  "fontBigger": "Letters groter ({size} px)",
+  "fontSmaller": "Letters kleiner ({size} px)",
+  "fontReset": "Lettergrootte standaard",
   "showPrevious": "◐ Vorige versie van de pagina",
   "showCurrent": "↺ Terug naar de huidige versie",
   "viewingPrevious": "Je bekijkt de vorige versie van de pagina (vóór de app-update)."

@@ -401,6 +401,9 @@
   "previewSourceChanged": "{label} · changed after publish",
   "minimapOn": "Show minimap",
   "minimapOff": "Hide minimap",
+  "fontBigger": "Larger text ({size} px)",
+  "fontSmaller": "Smaller text ({size} px)",
+  "fontReset": "Default text size",
   "showPrevious": "◐ Previous version of the page",
   "showCurrent": "↺ Back to the current version",
   "viewingPrevious": "You are viewing the previous version of the page (before the app update)."

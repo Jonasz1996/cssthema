@@ -49,9 +49,14 @@ export interface EditorLayout {
   wordWrap: boolean;
   /** Minimap rechts in de editor (R10-2); op een smal scherm staat ze altijd uit. */
   minimap: boolean;
+  /** Lettergrootte in px (R10-8), binnen `FONT_SIZE`. */
+  fontSize: number;
   viewport: ViewportPreset;
   customViewport: ViewportSize;
 }
+
+/** Lettergrootte van de editor in px (R10-8); standaard die van het thema (13,5). */
+export const FONT_SIZE = { min: 10, max: 22, default: 13.5, step: 1 } as const;
 
 export const DEFAULT_LAYOUT: EditorLayout = {
   explorerOpen: true,
@@ -62,6 +67,7 @@ export const DEFAULT_LAYOUT: EditorLayout = {
   problemsOpen: false,
   wordWrap: false,
   minimap: true,
+  fontSize: FONT_SIZE.default,
   viewport: "desktop",
   customViewport: { width: 1024, height: 768 },
 };
@@ -105,6 +111,7 @@ export function normalizeLayout(layout: Partial<EditorLayout> | undefined): Edit
     problemsOpen: Boolean(merged.problemsOpen),
     wordWrap: Boolean(merged.wordWrap),
     minimap: merged.minimap !== false,
+    fontSize: clamp(Number(merged.fontSize), FONT_SIZE.min, FONT_SIZE.max),
     viewport: (["desktop", "tablet", "mobile", "custom"] as const).includes(merged.viewport)
       ? merged.viewport
       : "desktop",
@@ -197,3 +204,10 @@ export const useEditorStore = create<EditorState>()(
     },
   ),
 );
+
+/** Volgende lettergrootte: één stap groter of kleiner, of terug naar de standaard. */
+export function nextFontSize(current: number, change: "bigger" | "smaller" | "reset"): number {
+  if (change === "reset") return FONT_SIZE.default;
+  const step = change === "bigger" ? FONT_SIZE.step : -FONT_SIZE.step;
+  return clamp(Math.round(current + step), FONT_SIZE.min, FONT_SIZE.max);
+}
