@@ -41,6 +41,11 @@ def _parser() -> argparse.ArgumentParser:
         help="een Authentik-account ook lokaal laten aanmelden (tijdelijk wachtwoord, dan MFA)",
     )
     local.add_argument("email")
+    unlink = sub.add_parser(
+        "ontkoppel",
+        help="de Authentik-koppeling van een lokaal account weghalen (wachtwoord en MFA blijven)",
+    )
+    unlink.add_argument("email")
     sub.add_parser("lijst", help="alle lokale accounts")
     off = sub.add_parser("uitschakelen", help="account blokkeren (meldt ook af)")
     off.add_argument("email")
@@ -114,6 +119,13 @@ async def _run(args: argparse.Namespace) -> int:
                 user, temp = await accounts.enable_local_temporary(session, args.email, hours=hours)
                 await session.commit()
                 _print_temp(user, temp, hours, "Lokaal aanmelden aangezet (blijft aan Authentik)")
+            elif args.command == "ontkoppel":
+                user = await accounts.unlink_sso(session, args.email)
+                await session.commit()
+                print(
+                    f"{user.email}: Authentik ontkoppeld. Lokaal aanmelden werkt nog; "
+                    "alle sessies zijn afgemeld."
+                )
             elif args.command == "lijst":
                 for line in listing(
                     await accounts.list_local(session), await accounts.list_sso_only(session)

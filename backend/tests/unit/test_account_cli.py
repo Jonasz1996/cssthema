@@ -1,6 +1,6 @@
 """`cssthema-account lijst` (R15-2): lokaal, gekoppeld en alleen-via-Authentik."""
 
-from cssthema.account_cli import listing
+from cssthema.account_cli import _parser, listing
 from cssthema.db.models import User
 from cssthema.db.models.enums import UserRole
 
@@ -34,3 +34,9 @@ def test_listing_without_accounts() -> None:
     assert listing([], []) == [
         "Nog geen lokale accounts. Maak er een met: cssthema-account nieuw <e-mail>"
     ]
+
+
+def test_parser_knows_ontkoppel() -> None:
+    """R16-6: `cssthema-account ontkoppel <e-mail>`."""
+    args = _parser().parse_args(["ontkoppel", "jonas@example.be"])
+    assert args.command == "ontkoppel" and args.email == "jonas@example.be"
