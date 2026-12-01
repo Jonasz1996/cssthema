@@ -97,13 +97,6 @@ export function ThemesPage() {
   const themes = useThemesInfinite(apiFilters);
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
-  // Wanneer ClusterForge de app-pagina van de dienst van een thema het laatst zag veranderen
-  // (gekoppeld, of geraden uit de slug zoals in de editor).
-  const serviceList = listOf(useServices().data);
-  const pageChangedOf = (theme: Theme) => {
-    const service = serviceOfTheme(theme, serviceList);
-    return service ? lastPageChange(service) : null;
-  };
   // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.
   const hostList = useHosts().data;
   const hostsBySlug = new Map<string, string[]>();
@@ -116,6 +109,13 @@ export function ThemesPage() {
 
   const usedSlugs = hostList ? new Set(hostsBySlug.keys()) : null;
 
+  // Wanneer ClusterForge de app-pagina van de dienst van een thema het laatst zag veranderen
+  // (gekoppeld, of geraden uit de slug zoals in de editor).
+  const serviceList = listOf(useServices().data);
+  const pageChangedOf = (theme: Theme) => {
+    const service = serviceOfTheme(theme, serviceList);
+    return service ? lastPageChange(service) : null;
+  };
   // Voor/na (D5): de nieuwste snapshot met screenshots van de gekoppelde dienst.
   const shotsByService = new Map<string, ThemeShots>();
   for (const service of serviceList) {

@@ -9,7 +9,6 @@ import {
   useUpdateHost,
 } from "@/api/queries/hosts";
 import { useUrlText } from "@/lib/use-url-text";
-import { saveBlob } from "@/api/client";
 import { useServices } from "@/api/queries/services";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {

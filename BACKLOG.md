@@ -47,6 +47,7 @@ projecten samen). Elke PR is lokaal getest; de CI moet nog lopen.
 | R9-8 | Editor: "Ga naar regel" (Ctrl+G) in het commandopalet en het sneltoetsenoverzicht. | editor | ✅ | #182 |
 | R9-8b | Bug (gevonden bij de e2e van R9-9): snel typen in een zoekveld dat in de adresbalk staat (Hosts, Thema's, Services, Gebruikers, auditlog) verloor letters. | bug | ✅ | #187 |
 | R9-9 | Tests: e2e voor `/`, CSV van thema's en gebruikers, en paletten zoeken. | tests | ✅ | #189 |
+| R9-9b | Tussendoor: de ClusterForge-PR's tot #179 via #67 in de keten opnemen. | release | ✅ | #195 |
 | R9-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 9. | docs | ⏳ | |
 
 ## Ronde 8
