@@ -3,7 +3,7 @@
 Wat fase 4 (docs/07 § 7) aan cssthema toevoegde, hoe je bijwerkt naar 1.0.0 en hoe een volgende
 versie uitkomt. Monitoring (Zabbix, Uptime Kuma) staat in [monitoring.md](monitoring.md). Installeren via ClusterForge staat in [deploy/clusterforge](../../deploy/clusterforge/README.md). Als er iets misgaat: [runbook.md](runbook.md).
 
-## Bijwerken naar 1.0.0 (je LXC 192.168.114.154)
+## Bijwerken naar 1.0.0 (je LXC 192.168.114.160)
 
 Als root op de LXC, nadat de PR's gemerged zijn:
 
@@ -53,7 +53,7 @@ Voorbeeld voor Uptime Kuma of een script (vervang de key door die uit Beheer):
 ```bash
 # De key uit Beheer → API-keys (begint met ct_)
 CSSTHEMA_KEY=ct_0123abcd_plak-hier-de-rest
-curl -fsS -H "Authorization: Bearer $CSSTHEMA_KEY" http://192.168.114.154/api/v1/hosts/drift
+curl -fsS -H "Authorization: Bearer $CSSTHEMA_KEY" http://192.168.114.160/api/v1/hosts/drift
 ```
 
 ### Back-ups

@@ -1,6 +1,6 @@
 # Runbook: huisstijl uitrollen, controleren en terugdraaien
 
-Voor de LXC van cssthema (dashboard op `http://192.168.114.154/`). Uitleg over de thema's zelf:
+Voor de LXC van cssthema (dashboard op `http://192.168.114.160/`). Uitleg over de thema's zelf:
 [themes/huisstijl/README.md](../../themes/huisstijl/README.md).
 
 ## 1. Uitrollen

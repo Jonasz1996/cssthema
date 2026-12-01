@@ -2,9 +2,13 @@
 
 Eén overzicht van wat er nog moet gebeuren en wat er al klaarstaat. Bovenaan de nieuwe
 backlog (elk punt = één eigen PR met groene CI en een testlijst van max. 5 stappen),
-daaronder de stand van de PR's die al openstaan. Laatst bijgewerkt: 30 november 2026 (ronde 11 toegevoegd).
+daaronder wat alleen Jonas kan doen. Laatst bijgewerkt: 1 december 2026 (ronde 14 toegevoegd).
 
-Legende: ✅ klaar (PR open, groen) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
+Stand 1 december 2026: alles tot en met ronde 13 zit in `main` (#67 en #69 tot #248, plus de
+stapels van de andere werkstromen). Vanaf ronde 14 is elke PR gebaseerd op `main` en wordt hij
+na een volledige lokale testrun meteen gemerged.
+
+Legende: ✅ klaar (gemerged) · 🔨 bezig · ⏳ nog niet begonnen · 🟰 bestond al
 
 ## Nieuwe backlog
 
@@ -27,6 +31,23 @@ kan worden. De basis is de integratie-PR (B0) met alle open stapels samen.
 | B11 | Tests: e2e voor drafts in bulk publiceren (#61, op een selectie) en alle thema's exporteren (B13). De verplichte login (#60) kreeg zijn e2e in R2-7. | tests | ✅ | #84 |
 | B12 | Integratie-PR #67 bijwerken met de PR's die andere werkstromen intussen openden (#62 t/m #66, #68), zodat één merge nog altijd alles is. | release | ✅ | #67 (bijgewerkt 30/11) |
 | B13 | Alle thema's in één keer exporteren en terugzetten vanuit het dashboard (nu kan dat per thema of met `cssthema-backup` op de server). | feature | ✅ | #76 |
+
+## Ronde 14
+
+Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| R14-1 | BACKLOG ronde 14; docs: dashboard op het VIP 192.168.114.160 en de instellingen in `/opt/cf-cssthema/files/.cf/cssthema.env` als cssthema via ClusterForge draait. | docs | ✅ | #250 |
+| R14-2 | Thema's: "Gebruikt door 3 hosts" op de kaart opent Hosts, gefilterd op dat thema. | UX | ⏳ | |
+| R14-3 | Editor: Ctrl+K "Kopieer selector" kopieert de selector van de regel onder de cursor. | editor | ⏳ | |
+| R14-4 | Dashboard: melding als drafts al 7 dagen of langer niet gepubliceerd zijn, met link naar die drafts. | UX | ⏳ | |
+| R14-5 | Versies: "Kopieer CSS" naast Download bij een versie. | UX | ⏳ | |
+| R14-6 | Hosts: "Kopieer hostnamen" kopieert alle hostnamen in de (gefilterde) lijst, één per regel. | UX | ⏳ | |
+| R14-7 | Editor: klik op de !important-teller in de statusbalk springt naar het volgende `!important`. | editor | ⏳ | |
+| R14-8 | Services: knop om het adres van een dienst te kopiëren. | UX | ⏳ | |
+| R14-9 | Tests: e2e voor ronde 14. | tests | ⏳ | |
+| R14-10 | Docs: `docs/functies.md` en CHANGELOG bij met ronde 14. | docs | ⏳ | |
 
 ## Ronde 13
 
@@ -250,23 +271,8 @@ De eerste backlog is af. Volgende punten, op dezelfde manier: elk een eigen PR, 
 | R2-9 | UX: op de Hosts-pagina per host in één klik licht/donker kiezen, zonder het huisstijlvenster. | UX | ✅ | #96 |
 | R2-10 | Authentik: de blueprint bindt ook het themapakket (brand met Custom CSS), zodat het loginscherm meteen de huisstijl heeft. | SSO | ✅ | #98 |
 
-## Stand van de PR's die al openstaan
-
-Merge-volgorde per stapel staat in de PR-beschrijvingen; B0 bevat ze allemaal.
-
-| Stapel | PR's (basis eerst) | Wat | Status |
-|---|---|---|---|
-| Hardening en release | #37 → #38 → #39 → #47 → #49 | API-keys, audit log, rate limit, back-upcontrole, Beheer-pagina, release 1.0.0, monitoring, runbook | ✅ open |
-| Login | #37 → #35 → #60 | Gebruikersbeheer; login verplicht, ook op het LAN | ✅ open |
-| ClusterForge-snapshots | #37 → #44 (+ ClusterForge #191) | Agents leveren de app-pagina aan | ✅ open |
-| Importer en editor | #34 → #36 → #53 → #54 → #55 → #56 → #57 → #61 | App-herkenning, AI-voorstellen, live editor, paletten, voor/na, runbook, bulk-drafts | ✅ open |
-| Huisstijl | #41 → #48 → #52 → #58 | Huisstijl per app, NPM-hosts lezen, weghalen, e2e | ✅ open |
-| NPM-config per app | #51 → #59 | Vast NPM-blok per host, ontbrekende thema's melden | ✅ open |
-| Thema-controle | #40 → #42 → #43 → #46 | Single-page apps, geschiedenis, webhook, sneller | ✅ open |
-
 ## Wat alleen Jonas kan doen
 
-- Mergen (B0 in één keer, of per stapel in de volgorde hierboven). Daarna de server bijwerken volgens [docs/ops/na-de-merge.md](docs/ops/na-de-merge.md).
-- Op de server: `git -C /opt/cssthema checkout main && git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh`.
+- `main` uitrollen op de drie cssthema-nodes via ClusterForge (uitrolstappen en testlijst in PR #249).
 - In GitHub › Settings › General de standaardbranch op `main` zetten.
-- Authentik: de blueprint van B5 importeren (of de stappen in docs/ops/authentik-login.md).
+- Authentik: de blueprint importeren (`deploy/authentik/cssthema-blueprint.yaml`, of de stappen in docs/ops/authentik-login.md).

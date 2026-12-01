@@ -2,7 +2,15 @@
 
 cssthema draait als gewone services op één Debian 13-machine: nginx, de api (FastAPI in een Python-venv), een worker, PostgreSQL en Redis. Eén script installeert alles en werkt het later ook bij. Nginx Proxy Manager (NPM) staat op een andere machine en stuurt je publieke CSS-domein (zonder login) naar deze container. Het dashboard open je rechtstreeks op het LAN, of via een tweede domein in NPM achter Authentik.
 
-> **Stand van zaken.** In het dashboard maak, bewerk en publiceer je thema's, met versies en terugzetten. Op **Hosts** kies je per proxy host welke thema's en scripts hij krijgt, met één regel in NPM voor alle hosts (§ 4). Op **Services** staan de vastgelegde pagina's van je apps, voor de preview in de editor. De CSS-bestanden die je nu met de hand maakt, blijven werken en kan je importeren (§ 3). De eigen login komt in fase 3. Tot dan heeft het dashboard **geen login**: open het alleen op het LAN, of zet het in NPM achter Authentik (§ 2 en § 4). De CSS-bestanden zelf blijven publiek, want je apps laden ze ook op hun loginpagina.
+> **Via ClusterForge (HA, sinds 1 december 2026).** Draait cssthema op de drie nodes van de
+> ClusterForge-template *cssthema (HA)*, dan open je het dashboard op het virtuele IP
+> `http://192.168.114.160/` en staan de instellingen in `/opt/cf-cssthema/files/.cf/cssthema.env`
+> (niet in `/etc/cssthema/cssthema.env`). Bijwerken doe je dan in ClusterForge met een nieuwe
+> versie, niet met `install.sh`. Deze pagina beschrijft de installatie op één eigen Debian-machine.
+>
+> Het dashboard vraagt altijd een login (lokale accounts of Authentik, zie
+> [accounts.md](accounts.md) en [authentik-login.md](authentik-login.md)). De CSS-bestanden zelf
+> blijven publiek, want je apps laden ze ook op hun loginpagina.
 
 > **Overstappen van een oude CSS-server of een oudere versie?** Volg [uitrol.md](uitrol.md): één lijst in de juiste volgorde, met per stap een controle en een weg terug.
 
@@ -329,7 +337,7 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
 
   Meldingen buiten het dashboard:
   - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
-  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.154/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
+  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.160/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
   - **Webhook.** Kopieer de webhook-URL uit Discord, Gotify, ntfy of n8n en zet hem in de eerste regel hieronder, tussen de enkele aanhalingstekens, op de plaats van `plak-hier-je-url`. Draai dan beide regels. Laat je `plak-hier-je-url` staan, dan stopt install.sh met een foutmelding en verandert er niets.
 
     ```
