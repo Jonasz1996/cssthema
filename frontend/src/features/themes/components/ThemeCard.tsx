@@ -67,7 +67,17 @@ function Shot({ url, label, name }: { url: string | undefined; label: string; na
 type I18n = ReturnType<typeof useI18n>;
 
 /** "Gebruikt door 3 hosts" (titel = de namen), of "Op geen enkele host" (R4-4). */
-function UsedBy({ hosts, t, tc }: { hosts: readonly string[]; t: I18n["t"]; tc: I18n["tc"] }) {
+function UsedBy({
+  hosts,
+  slug,
+  t,
+  tc,
+}: {
+  hosts: readonly string[];
+  slug: string;
+  t: I18n["t"];
+  tc: I18n["tc"];
+}) {
   const everywhere = hosts.includes("*");
   const named = hosts.filter((host) => host !== "*");
   const label = everywhere
@@ -82,8 +92,19 @@ function UsedBy({ hosts, t, tc }: { hosts: readonly string[]; t: I18n["t"]; tc: 
       title={named.length > 0 ? named.join(", ") : undefined}
     >
       <span aria-hidden>🌐 </span>
-      {label}
-      {everywhere && named.length > 0 && ` (+${tc("themes.usedBy", named.length)})`}
+      {hosts.length > 0 ? (
+        // R14-2: naar Hosts, gefilterd op dit thema (de zoekterm zoekt ook in themanamen).
+        <Link
+          to={`/hosts?q=${encodeURIComponent(slug)}`}
+          className="text-muted underline-offset-2 hover:text-fg hover:underline"
+          aria-label={t("themes.usedByOpen", { slug })}
+        >
+          {label}
+          {everywhere && named.length > 0 && ` (+${tc("themes.usedBy", named.length)})`}
+        </Link>
+      ) : (
+        label
+      )}
     </p>
   );
 }
@@ -254,7 +275,7 @@ export function ThemeCard({
         </span>
       </p>
 
-      {usedBy && !deleted && <UsedBy hosts={usedBy} t={t} tc={tc} />}
+      {usedBy && !deleted && <UsedBy hosts={usedBy} slug={theme.slug} t={t} tc={tc} />}
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11.5px] text-dim">
         <span className="min-w-0 truncate">
