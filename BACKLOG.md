@@ -41,7 +41,7 @@ Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lop
 | R14-1 | BACKLOG ronde 14; docs: dashboard op het VIP 192.168.114.160 en de instellingen in `/opt/cf-cssthema/files/.cf/cssthema.env` als cssthema via ClusterForge draait. | docs | ✅ | #250 |
 | R14-2 | Thema's: "Gebruikt door 3 hosts" op de kaart opent Hosts, gefilterd op dat thema. | UX | ✅ | #252 |
 | R14-3 | Editor: Ctrl+K "Kopieer selector" kopieert de selector van de regel onder de cursor. | editor | ✅ | #254 |
-| R14-4 | Dashboard: melding als drafts al 7 dagen of langer niet gepubliceerd zijn, met link naar die drafts. | UX | ✅ | #PRNR |
+| R14-4 | Dashboard: melding als drafts al 7 dagen of langer niet gepubliceerd zijn, met link naar die drafts. | UX | ✅ | #255 |
 | R14-5 | Versies: "Kopieer CSS" naast Download bij een versie. | UX | ⏳ | |
 | R14-6 | Hosts: "Kopieer hostnamen" kopieert alle hostnamen in de (gefilterde) lijst, één per regel. | UX | ⏳ | |
 | R14-7 | Editor: klik op de !important-teller in de statusbalk springt naar het volgende `!important`. | editor | ⏳ | |
