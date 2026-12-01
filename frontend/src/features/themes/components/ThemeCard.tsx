@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useNavigate, Link } from "react-router";
 import type { Palette, Theme } from "@/api/types";
 import { Button, ButtonLink, Tag } from "@/components/ui";
@@ -10,6 +10,7 @@ import { editorPath, type ThemeAction } from "../lib/actions";
 import { formatBytes, formatDateTime, formatRelativeTime } from "../lib/format";
 import { isLargeTheme } from "../lib/size";
 import { isDeleted, themeSeverity } from "../lib/status";
+import { useFavorites } from "../favorites";
 import { ActionMenu, type ActionMenuItem } from "./ActionMenu";
 import { ThemeStatusTags } from "./ThemeStatusTags";
 
@@ -215,6 +216,7 @@ export function ThemeCard({
             /{theme.slug}.css
           </p>
         </div>
+        {!deleted && <FavoriteStar theme={theme} />}
         <ActionMenu
           label={t("themes.actionsFor", { name: theme.name })}
           items={items}
@@ -326,5 +328,36 @@ export function ThemeCard({
         )}
       </div>
     </article>
+  );
+}
+
+/** Ster: thema als favoriet in deze browser (R16-10). */
+function FavoriteStar({ theme }: { theme: Pick<Theme, "id" | "name" | "slug"> }) {
+  const { t } = useI18n();
+  const on = useFavorites((state) => state.favorites.some((item) => item.id === theme.id));
+  const toggle = useFavorites((state) => state.toggle);
+  const sync = useFavorites((state) => state.sync);
+  // Hernoemd thema: de link in de favorietenbalk volgt.
+  useEffect(() => {
+    if (on) sync({ id: theme.id, name: theme.name, slug: theme.slug });
+  }, [on, sync, theme.id, theme.name, theme.slug]);
+  const label = on
+    ? t("themes.favoriteOff", { name: theme.name })
+    : t("themes.favoriteOn", { name: theme.name });
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      onClick={() => toggle(theme)}
+      className={cn(
+        "cursor-pointer rounded border-0 bg-transparent px-1 text-[15px] leading-none",
+        "focus-visible:outline-2 focus-visible:outline-white",
+        on ? "text-mid" : "text-dim hover:text-heading",
+      )}
+    >
+      {on ? "★" : "☆"}
+    </button>
   );
 }

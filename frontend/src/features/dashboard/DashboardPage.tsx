@@ -28,6 +28,7 @@ import {
   fromClusterforge,
   lastPublishByService,
 } from "@/features/services/lib/services";
+import { FavoritesBar } from "@/features/themes/components/FavoritesBar";
 import { ThemeStatusTags } from "@/features/themes/components/ThemeStatusTags";
 import { editorPath } from "@/features/themes/lib/actions";
 import { errorText } from "@/features/themes/lib/errors";
@@ -342,6 +343,7 @@ export function DashboardPage() {
       />
 
       <LastOpened />
+      <FavoritesBar />
       <DiskWarning />
       <BackupWarning />
 

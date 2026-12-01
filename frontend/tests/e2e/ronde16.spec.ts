@@ -209,3 +209,21 @@ test("versies zoeken op bericht", async ({ page, api }) => {
   await page.getByRole("searchbox", { name: "Versies zoeken" }).fill("bestaat niet");
   await expect(page.getByText(/Geen versie met “bestaat niet”/)).toBeVisible();
 });
+
+/** R16-10: een thema als favoriet; de balk op Thema's en het dashboard blijft na herladen. */
+test("thema's als favoriet", async ({ page, api }) => {
+  const slug = `r16fav-${Date.now().toString(36)}`;
+  const name = `E2E favoriet ${slug.slice(-6)}`;
+  const theme = await api.createTheme({ name, slug });
+  await page.goto(`/themes?q=${slug}`);
+  const card = page.locator(`[data-theme-card="${slug}"]`);
+  await card.getByRole("button", { name: `${name} als favoriet` }).click();
+  await expect(
+    card.getByRole("button", { name: `${name} niet meer als favoriet` }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const bar = page.getByTestId("favorites");
+  await expect(bar.getByRole("link", { name })).toBeVisible();
+  await page.goto("/");
+  await page.getByTestId("favorites").getByRole("link", { name }).click();
+  await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}`));
+});
