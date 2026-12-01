@@ -1,6 +1,7 @@
 import type { ServiceSummary, SnapshotSummary } from "@/api/types";
 import type { TagTone } from "@/components/ui";
 import type { ErrorKeys } from "@/features/themes/lib/errors";
+import { toCsv } from "@/lib/csv";
 import type { MessageKey } from "@/lib/i18n";
 
 /** Engelse teksten voor de foutcodes van dit scherm (in het Nederlands: de servertekst). */
@@ -341,4 +342,29 @@ export function captureProblem(file: File): CaptureProblem | null {
 /** Sleutel om hetzelfde bestand niet twee keer in de lijst te zetten. */
 export function captureFileKey(file: File): string {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}`;
+}
+
+/** De (gefilterde) dienstenlijst als CSV (R10-4), in de volgorde van `services`. */
+export function servicesToCsv(services: readonly ServiceSummary[]): string {
+  const header = [
+    "naam",
+    "slug",
+    "hostnaam",
+    "adres",
+    "paginas",
+    "van_clusterforge",
+    "app",
+    "pagina_veranderd",
+  ];
+  const rows = services.map((service) => [
+    service.name,
+    service.slug,
+    service.hostname,
+    service.base_url,
+    String(service.snapshots.length),
+    fromClusterforge(service) ? "ja" : "nee",
+    [...new Set(service.snapshots.map((snapshot) => snapshot.app).filter(Boolean))].join(" "),
+    lastPageChange(service) ?? "",
+  ]);
+  return toCsv(header, rows);
 }

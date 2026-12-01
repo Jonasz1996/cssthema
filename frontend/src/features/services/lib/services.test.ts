@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeServiceSummary, makeSnapshotSummary } from "@/api/testing/fixtures";
 import {
+  servicesToCsv,
   agentQuietSince,
   CAPTURE_MAX_BYTES,
   captureProblem,
@@ -241,5 +242,21 @@ describe("sortServices", () => {
     expect(parseServiceSort("changed")).toBe("changed");
     expect(parseServiceSort("x")).toBe("address");
     expect(parseServiceSort(null)).toBe("address");
+  });
+});
+
+describe("servicesToCsv (R10-4)", () => {
+  it("geeft een kop en één regel per dienst", () => {
+    const csv = servicesToCsv([
+      makeServiceSummary({
+        name: "Proxmox; cluster",
+        slug: "pve",
+        hostname: "pve.example",
+        snapshots: [],
+      }),
+    ]);
+    const lines = csv.trimEnd().split("\r\n");
+    expect(lines[0]).toBe("naam;slug;hostnaam;adres;paginas;van_clusterforge;app;pagina_veranderd");
+    expect(lines[1]).toMatch(/^"Proxmox; cluster";pve;pve\.example;[^;]*;0;nee;;$/);
   });
 });
