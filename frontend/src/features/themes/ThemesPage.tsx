@@ -5,7 +5,13 @@ import { useUrlText } from "@/lib/use-url-text";
 import { usePalettes } from "@/api/queries/palettes";
 import { useHosts } from "@/api/queries/hosts";
 import { useServices } from "@/api/queries/services";
-import { exportAllThemes, useDeleteTheme, useThemesInfinite } from "@/api/queries/themes";
+import {
+  exportAllThemes,
+  useDeleteTheme,
+  useThemes,
+  useThemesInfinite,
+} from "@/api/queries/themes";
+import { tagCounts } from "./lib/tag-counts";
 import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -98,6 +104,8 @@ export function ThemesPage() {
   const apiFilters = toApiFilters({ ...filters, q: debouncedQ });
 
   const themes = useThemesInfinite(apiFilters);
+  // R13-3: tags met aantal, uit de eerste 200 thema's (zelfde bron als de tagvoorstellen).
+  const tags = tagCounts(useThemes({ limit: 200 }).data?.items ?? []);
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
   // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.
@@ -383,6 +391,23 @@ export function ThemesPage() {
         >
           👤 {t("themes.mine")}
         </Button>
+        {tags.length > 0 && (
+          <Select
+            value={filters.tag}
+            onChange={(event) => update({ tag: event.target.value })}
+            aria-label={t("themes.filterTag")}
+          >
+            <option value="">{t("themes.allTags")}</option>
+            {tags.map(([tag, count]) => (
+              <option key={tag} value={tag}>
+                #{tag} ({count})
+              </option>
+            ))}
+            {filters.tag && !tags.some(([tag]) => tag === filters.tag) && (
+              <option value={filters.tag}>#{filters.tag}</option>
+            )}
+          </Select>
+        )}
         {filters.tag && (
           <Button
             variant="mini"
