@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix}
+  server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    environment: {DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix}
+    depends_on: [db]
+  agent:
+    image: zabbix/zabbix-agent2:alpine-7.0-latest
+    hostname: zabbix-agent
+    environment: {ZBX_SERVER_HOST: server, ZBX_HOSTNAME: "Zabbix server"}
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    environment: {DB_SERVER_HOST: db, POSTGRES_USER: zabbix, POSTGRES_PASSWORD: zabbix, POSTGRES_DB: zabbix, ZBX_SERVER_HOST: server, PHP_TZ: Europe/Brussels}
+    ports: ["8089:8080"]
+    depends_on: [db, server]

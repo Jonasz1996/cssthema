@@ -25,3 +25,4 @@ backups/
 .vscode/
 .DS_Store
 dump.rdb
+zabbix-test/
