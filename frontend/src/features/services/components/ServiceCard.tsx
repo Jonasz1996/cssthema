@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ServiceSummary, SnapshotSummary } from "@/api/types";
-import { Button, Code, Details, Tag, type TagTone } from "@/components/ui";
+import { Button, Code, Details, Tag, type TagTone, toast } from "@/components/ui";
+import { copyText } from "@/features/themes/lib/clipboard";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -90,6 +91,23 @@ export function ServiceCard({ service, onZoom, onDelete, onChanges }: ServiceCar
           ) : (
             <span className="text-[12px] break-all text-muted">{service.hostname}</span>
           )}
+          <button
+            type="button"
+            data-testid="service-copy"
+            aria-label={t("services.copyAddressNamed", { name: service.name })}
+            title={t("services.copyAddress")}
+            className="ml-1 cursor-pointer rounded border-0 bg-transparent px-1 text-[12px] text-dim hover:text-heading focus-visible:outline-2 focus-visible:outline-white"
+            onClick={() => {
+              const address = link ?? service.hostname;
+              void copyText(address).then((ok) =>
+                ok
+                  ? toast.ok(t("services.addressCopied", { address }))
+                  : toast.err(t("services.copyFailed")),
+              );
+            }}
+          >
+            ⧉
+          </button>
 
           <div className="mt-2 flex flex-wrap items-center gap-1">
             {latest ? (
