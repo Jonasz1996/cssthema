@@ -168,3 +168,40 @@ test("versies doorlopen met j en k", async ({ page, api }) => {
   await expect(row("draft")).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/to=draft/);
 });
+
+/** R15-1: een lokaal account dat aan Authentik gekoppeld is, toont de bron "Lokaal + Authentik". */
+test("gebruikers: bron Lokaal + Authentik", async ({ page }) => {
+  await page.route("**/api/v1/users", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as unknown;
+    const list = (Array.isArray(body) ? body : (body as { items: unknown[] }).items) as {
+      source: string;
+      sso_linked?: boolean;
+    }[];
+    const local = list.find((user) => user.source === "lokaal");
+    if (local) local.sso_linked = true;
+    // Op een verse database staat er misschien nog geen lokaal account: maak er één bij.
+    else if (list[0])
+      list.push({ ...list[0], id: "e2e-lokaal", source: "lokaal", sso_linked: true } as never);
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/users");
+  await expect(page.getByRole("table").getByText("Lokaal + Authentik").first()).toBeVisible();
+});
+
+/** R15-3: Beheer › Systeem zegt of Authentik bereikbaar is. */
+test("systeem: Authentik niet bereikbaar", async ({ page }) => {
+  await page.route("**/api/v1/system", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: { ...body, sso_enabled: true, sso_reachable: false, sso_ms: null, sso_error: "timeout" },
+    });
+  });
+  await page.goto("/settings");
+  await page.locator("summary", { hasText: "Systeem" }).click();
+  await expect(page.getByTestId("system-sso")).toHaveText(
+    "niet bereikbaar (timeout); lokaal aanmelden werkt gewoon",
+  );
+});
