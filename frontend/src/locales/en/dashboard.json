@@ -52,5 +52,7 @@
   "kpiClusterforgeSub": "pages in Services",
   "kpiClusterforgeChanged": "{n} changed after publish",
   "lastOpened": "Last opened",
-  "lastOpenedClear": "Clear last opened"
+  "lastOpenedClear": "Clear last opened",
+  "kpiServicesNoTheme": "Services without a theme",
+  "toServices": "To Services"
 }

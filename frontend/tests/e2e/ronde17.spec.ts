@@ -43,3 +43,18 @@ test("services: filter zonder thema", async ({ page, request, api }) => {
     await request.delete(`/api/v1/services/${serviceId}`);
   }
 });
+
+/** R17-2: het dashboard telt de diensten zonder thema en linkt naar het filter. */
+test("dashboard: diensten zonder thema", async ({ page, request }) => {
+  const app = `r17d${Date.now().toString(36)}`;
+  const serviceId = await pushService(request, `${app}.example.be`);
+  try {
+    await page.goto("/");
+    const link = page.getByTestId("kpi-services-no-theme");
+    await expect(link).toHaveAttribute("href", "/services?filter=notheme");
+    await link.click();
+    await expect(page).toHaveURL(/filter=notheme/);
+  } finally {
+    await request.delete(`/api/v1/services/${serviceId}`);
+  }
+});

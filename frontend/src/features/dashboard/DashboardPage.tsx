@@ -206,6 +206,35 @@ function BareHostsKpi() {
   );
 }
 
+/** KPI "Diensten zonder thema" (R17-2): apps met een pagina maar nog geen thema. */
+function ServicesWithoutThemeKpi() {
+  const { t, locale } = useI18n();
+  const services = useServices();
+  const list = listOf(services.data);
+  if (services.isSuccess && list.length === 0) return null;
+  const count = services.isSuccess
+    ? list.filter((service) => service.themes.length === 0).length
+    : null;
+  return (
+    <Kpi
+      label={t("dashboard.kpiServicesNoTheme")}
+      value={kpiValue(count, intlLocale(locale))}
+      tone={count ? "mid" : "default"}
+      sub={
+        count !== null ? (
+          <Link
+            to={count ? "/services?filter=notheme" : "/services"}
+            className="text-muted hover:text-white"
+            data-testid="kpi-services-no-theme"
+          >
+            {t("dashboard.toServices")} →
+          </Link>
+        ) : undefined
+      }
+    />
+  );
+}
+
 /**
  * KPI "Van ClusterForge": diensten waarvan ClusterForge de pagina aanlevert, met hoeveel er
  * veranderden na de publicatie van hun thema. Zonder ClusterForge geen tegel.
@@ -453,6 +482,7 @@ export function DashboardPage() {
         />
         <HostErrorsKpi />
         <BareHostsKpi />
+        <ServicesWithoutThemeKpi />
         <ClusterforgeKpi />
       </KpiGrid>
 

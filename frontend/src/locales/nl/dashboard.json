@@ -52,5 +52,7 @@
   "kpiClusterforgeSub": "pagina's bij Services",
   "kpiClusterforgeChanged": "{n} veranderd na publicatie",
   "lastOpened": "Laatst geopend",
-  "lastOpenedClear": "Laatst geopend wissen"
+  "lastOpenedClear": "Laatst geopend wissen",
+  "kpiServicesNoTheme": "Diensten zonder thema",
+  "toServices": "Naar Services"
 }
