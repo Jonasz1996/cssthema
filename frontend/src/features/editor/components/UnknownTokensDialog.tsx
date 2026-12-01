@@ -38,6 +38,19 @@ export function UnknownTokensDialog({
                 onClick={() => onPick(token)}
               >
                 <code className="flex-1 truncate font-mono text-[12px]">{token.variable}</code>
+                {token.fallback && (
+                  <span
+                    className="flex items-center gap-1 text-[12px] text-white/60"
+                    title={t("editor.unknownTokensFallback", { value: token.fallback })}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 rounded border border-white/30"
+                      style={{ background: token.fallback }}
+                    />
+                    <code className="max-w-[16ch] truncate font-mono">{token.fallback}</code>
+                  </span>
+                )}
                 <span className="text-white/60">
                   {tc("editor.colorsCount", token.count)} ·{" "}
                   {t("editor.duplicatesLine", { line: token.line })}

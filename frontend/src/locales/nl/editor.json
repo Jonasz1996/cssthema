@@ -438,5 +438,6 @@
   "emptyRules": "Lege stijlregels opruimen",
   "emptyRulesNone": "Geen lege stijlregels.",
   "emptyRulesDone_one": "{count} lege stijlregel weg. Ctrl+Z maakt het ongedaan.",
-  "emptyRulesDone_other": "{count} lege stijlregels weg. Ctrl+Z maakt het ongedaan."
+  "emptyRulesDone_other": "{count} lege stijlregels weg. Ctrl+Z maakt het ongedaan.",
+  "unknownTokensFallback": "Valt terug op {value}"
 }
