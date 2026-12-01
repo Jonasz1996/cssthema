@@ -70,36 +70,39 @@ const OIDC_ERRORS = [
   "account_bestaat",
 ] as const;
 
+/**
+ * Het loginscherm. Met Authentik erbij (S3) staan beide wegen even zichtbaar: bovenaan de knop
+ * "Aanmelden met Authentik", daaronder meteen het lokale formulier (e-mail, wachtwoord, MFA).
+ */
 export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {
   const { t } = useI18n();
   const [oidcError] = useState(takeOidcError);
-  const [local, setLocal] = useState(mode === "lokaal");
-  if (!local) {
-    const known = OIDC_ERRORS.find((code) => code === oidcError);
-    return (
-      <AuthFrame command="login --authentik">
-        <PageHeader title={t("auth.loginTitle")} hint={t("auth.oidcHint")} />
-        {oidcError && (
-          <Callout tone="err" role="alert" className="mb-4">
-            {known ? t(`auth.oidcError_${known}`) : t("auth.oidcError_other")}
-          </Callout>
-        )}
-        <Button onClick={() => window.location.assign("/api/v1/auth/oidc/start")}>
-          {t("auth.oidcLogin")}
-        </Button>
-        <div className="mt-6">
-          <Button variant="alt" size="sm" onClick={() => setLocal(true)}>
-            {t("auth.localLogin")}
+  if (mode === "lokaal") return <LocalLogin />;
+  const known = OIDC_ERRORS.find((code) => code === oidcError);
+  return (
+    <LocalLogin
+      sso={
+        <section aria-label={t("auth.ssoSection")} className="mb-5">
+          {oidcError && (
+            <Callout tone="err" role="alert" className="mb-4">
+              {known ? t(`auth.oidcError_${known}`) : t("auth.oidcError_other")}
+            </Callout>
+          )}
+          <Button onClick={() => window.location.assign("/api/v1/auth/oidc/start")}>
+            {t("auth.oidcLogin")}
           </Button>
-        </div>
-      </AuthFrame>
-    );
-  }
-  return <LocalLogin onAuthentik={mode === "oidc" ? () => setLocal(false) : undefined} />;
+          <p className="mt-2 mb-0 text-[12px] text-muted">{t("auth.oidcHint")}</p>
+          <p className="mt-5 mb-0 border-t border-line pt-4 text-[12px] font-semibold text-muted">
+            {t("auth.orLocal")}
+          </p>
+        </section>
+      }
+    />
+  );
 }
 
 /** Aanmelden met een lokaal account; werkt ook met AUTH_MODE=oidc (SSO is een toevoeging). */
-function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
+function LocalLogin({ sso }: { sso?: ReactNode }) {
   const { t } = useI18n();
   const setState = useSetAuthState();
   const [email, setEmail] = useState("");
@@ -144,7 +147,8 @@ function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
   return (
     <AuthFrame command="login">
       <PageHeader title={t("auth.loginTitle")} hint={t("auth.loginHint")} />
-      <form onSubmit={submit} noValidate>
+      {sso}
+      <form onSubmit={submit} noValidate aria-label={t("auth.localForm")}>
         <Field label={t("auth.email")}>
           <Input
             type="email"
@@ -190,11 +194,6 @@ function LocalLogin({ onAuthentik }: { onAuthentik?: () => void }) {
           <Button variant="alt" size="sm" onClick={() => setRecover(true)}>
             {t("auth.cannotLogin")}
           </Button>
-          {onAuthentik && (
-            <Button variant="alt" size="sm" onClick={onAuthentik}>
-              {t("auth.backToAuthentik")}
-            </Button>
-          )}
         </div>
       </form>
     </AuthFrame>
