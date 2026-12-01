@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { isApiError } from "@/api/client";
 import {
@@ -34,6 +34,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { fx } from "@/lib/fx";
 import { type I18n, useI18n } from "@/lib/i18n";
 import { useDocumentTitle } from "@/lib/use-document-title";
+import { isEditable } from "@/lib/slash-search";
 import { cn } from "@/lib/utils";
 import type { SessionSnapshot } from "@/features/editor/autosave/draft-session";
 import { peekSession, useSessionValue } from "@/features/editor/autosave/sessions";
@@ -49,6 +50,7 @@ import {
   defaultFrom,
   refLabel,
   resolveComparison,
+  stepRef,
 } from "./compare";
 
 /** CSS-bron van één kant van de vergelijking (versie, draft of leeg). */
@@ -87,6 +89,8 @@ function VersionRow({ version, selected, onSelect }: VersionRowProps) {
       <button
         type="button"
         aria-pressed={selected}
+        aria-keyshortcuts="j k"
+        data-version-ref={version.version_number}
         onClick={onSelect}
         className={cn(
           "w-full rounded-lg border-l-[3px] px-3 py-2 text-left text-[12.5px] outline-none",
@@ -181,6 +185,27 @@ export function VersionsPage() {
     const from = defaultFrom(to, { liveVersion, latestVersion });
     setSearchParams(comparisonSearch({ from, to }), { replace: true });
   };
+
+  // R15-10: `j`/`k` kiezen de volgende/vorige versie in de lijst (niet in een veld of dialoog).
+  const step = useEffectEvent((delta: 1 | -1) => {
+    const order: CompareRef[] = ["draft", ...versions.map((version) => version.version_number)];
+    const next = stepRef(order, comparison.to, delta);
+    if (next === null) return;
+    select(next);
+    const label = next === "draft" ? "draft" : String(next);
+    document.querySelector<HTMLElement>(`[data-version-ref="${label}"]`)?.focus();
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "j" && event.key !== "k") return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if (isEditable(event.target) || document.querySelector('[role="dialog"]')) return;
+      event.preventDefault();
+      step(event.key === "j" ? 1 : -1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const setFrom = (value: string) => {
     const from: CompareRef | null =
@@ -356,6 +381,8 @@ export function VersionsPage() {
               <button
                 type="button"
                 aria-pressed={comparison.to === "draft"}
+                aria-keyshortcuts="j k"
+                data-version-ref="draft"
                 onClick={() => select("draft")}
                 className={cn(
                   "w-full rounded-lg border-l-[3px] px-3 py-2 text-left text-[12.5px] outline-none",

@@ -71,3 +71,17 @@ export function refLabel(ref: CompareRef | null, draftLabel: string, emptyLabel:
 export function liveVersionOf(versions: readonly VersionSummary[]): VersionSummary | null {
   return versions.find((version) => version.is_live) ?? null;
 }
+
+/**
+ * `j`/`k` in de lijst (R15-10): de volgende (`+1`, naar beneden) of vorige (`-1`) ref in `order`
+ * (draft bovenaan, dan de versies van nieuw naar oud). Aan de rand blijft het staan (`null`).
+ */
+export function stepRef(
+  order: readonly CompareRef[],
+  current: CompareRef,
+  delta: 1 | -1,
+): CompareRef | null {
+  const index = order.indexOf(current);
+  const next = index < 0 ? (delta > 0 ? 0 : order.length - 1) : index + delta;
+  return next >= 0 && next < order.length && next !== index ? order[next]! : null;
+}

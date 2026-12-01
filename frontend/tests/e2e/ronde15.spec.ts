@@ -142,3 +142,29 @@ test("logboek: snelfilter Aanmeldingen", async ({ page }) => {
   await quick.getByRole("button", { name: "Aanmeldingen" }).click();
   await expect(page).not.toHaveURL(/audit=account/);
 });
+
+/** R15-10: `j`/`k` kiezen in Versies de volgende/vorige versie. */
+test("versies doorlopen met j en k", async ({ page, api }) => {
+  const slug = uniqueSlug("r15jk");
+  const theme = await api.createTheme({
+    name: `E2E jk ${slug.slice(-6)}`,
+    slug,
+    css: ".v1 { color: red; }\n",
+  });
+  await api.publish(theme.id);
+  await api.putDraft(theme.id, ".v2 { color: blue; }\n");
+  await api.publish(theme.id);
+  await page.goto(`/editor/${theme.id}/versions`);
+  const row = (ref: string) => page.locator(`[data-version-ref="${ref}"]`);
+  await expect(row("2")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("j");
+  await expect(row("1")).toHaveAttribute("aria-pressed", "true");
+  await expect(row("1")).toBeFocused();
+  await page.keyboard.press("j");
+  await expect(row("1")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("k");
+  await expect(row("2")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("k");
+  await expect(row("draft")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/to=draft/);
+});
