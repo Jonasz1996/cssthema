@@ -61,6 +61,21 @@ Doorlichting van main (2a74da8):
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
 
+## Ronde 18: waarom een thema slecht uitpakt zonder dat iets het merkt
+
+Punten uit de thread "Zabbix-thema verbeteren" (#297). Elke PR op `main`, lokaal volledig
+getest en daarna gemerged; de CI moet nog lopen.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| Z1 | Contrastcheck per app: Playwright rendert de vastgelegde (ingelogde) pagina's met de stapel van de host en meldt tekst onder 4,5:1; resultaat op Hosts en in de drift-check. Basis: `scripts/themes/zabbix/testen.cjs` (functie `CONTRAST`). | kwaliteit | ⏳ | |
+| Z2 | Schermafdruk voor/na bij publiceren van een app-thema, op de snapshot van die app, naast elkaar vóór het publiceren. | UX | ⏳ | |
+| Z3 | "Getest op"-status per app-thema: `alg-<app>.css` met kopcommentaar "NIET getest" (alleen loginpagina) als waarschuwing op het dashboard. | kwaliteit | ⏳ | |
+| Z4 | Repo-thema nieuwer dan de versie op de server: melden en met één klik als nieuwe versie publiceren (nu blijft een bestaand thema staan). | feature | ⏳ | |
+| Z5 | Lint op de volledige bundel per host: verboden patronen (scanlijnen via `repeating-linear-gradient`, `body::after`-overlays, het oude algemeen-concept) en dubbele basisthema's (`algemeen` + `alg-kern`) melden. | kwaliteit | ⏳ | |
+| Z6 | Rekening houden met de eigen licht/donker-keuze van een app (Zabbix Blue/Dark, Grafana licht): per app-thema testen in beide. | kwaliteit | ⏳ | |
+| Z7 | Geomap-tip in de docs: OSM-tegels geven 403 door `Referrer-Policy: no-referrer`; Referrer-Policy per host of tegelbron CARTO `dark_all` (staat al in `docs/ops/zabbix-thema.md`, ook in de runbook vermelden). | docs | ⏳ | |
+
 ## Ronde 17
 
 Elke PR op `main`, lokaal volledig getest en daarna gemerged; de CI moet nog lopen. Welke apps

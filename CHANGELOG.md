@@ -181,6 +181,9 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   `cssthema-account ontkoppel <e-mail>`); wachtwoord en MFA blijven, de sessies vervallen
   (#285, #286).
 
+### Gewijzigd
+- Zabbix-thema herschreven: donker en leesbaar op Blue en Dark, getest op 7.0 en 7.4 (#297).
+
 ### Opgelost
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
 - E2E: een losse Monaco-fout bij het sluiten van de editor liet tests soms falen (#251).
