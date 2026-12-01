@@ -79,7 +79,7 @@ het SSO-principe zichtbaar maakt voor de beheerder, dan kleine gemakken.
 | R15-9 | Logboek: snelfilter "Aanmeldingen" (alle `account.*`-acties). | UX | ✅ | #277 |
 | R15-10 | Versies: `j`/`k` voor de volgende/vorige versie in de lijst. | UX | ✅ | #278 |
 | R15-11 | e2e ronde 15. | tests | ✅ | #279 |
-| R15-12 | `docs/functies.md` en CHANGELOG bij met ronde 15. | docs | ✅ | #PRNR |
+| R15-12 | `docs/functies.md` en CHANGELOG bij met ronde 15. | docs | ✅ | #280 |
 
 ## Ronde 14
 
