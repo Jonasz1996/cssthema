@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterUsers, usersToCsv } from "./filter";
+import { filterUsers, sortUsers, usersToCsv } from "./filter";
 import type { UserRow } from "./queries";
 
 const user = (over: Partial<UserRow>): UserRow =>
@@ -49,5 +49,25 @@ describe("usersToCsv (R9-4)", () => {
     const lines = csv.trimEnd().split("\r\n");
     expect(lines[0]).toBe("naam;email;rol;bron;rol_uit_groepen;actief;mfa;laatst_aangemeld");
     expect(lines[1]).toBe('"Jan; de beheerder";jan@example.be;admin;lokaal;nee;ja;ja;');
+  });
+});
+
+describe("sortUsers (R10-5)", () => {
+  const list = [
+    user({ id: "1", display_name: "Bert", role: "viewer", last_login_at: null }),
+    user({ id: "2", display_name: "anna", role: "editor", last_login_at: "2026-11-01T10:00:00Z" }),
+    user({ id: "3", display_name: "Carl", role: "admin", last_login_at: "2026-11-30T10:00:00Z" }),
+  ];
+
+  it("sorteert op naam zonder op hoofdletters te letten", () => {
+    expect(sortUsers(list, "naam").map((u) => u.id)).toEqual(["2", "1", "3"]);
+  });
+
+  it("sorteert op rol: admin, editor, viewer", () => {
+    expect(sortUsers(list, "rol").map((u) => u.id)).toEqual(["3", "2", "1"]);
+  });
+
+  it("zet de recentste aanmelding bovenaan en nooit aangemeld onderaan", () => {
+    expect(sortUsers(list, "aangemeld").map((u) => u.id)).toEqual(["3", "2", "1"]);
   });
 });

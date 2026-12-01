@@ -30,5 +30,9 @@
   "allRoles": "Alle rollen",
   "noMatch": "Geen gebruikers die passen bij de zoekterm of rol.",
   "csv": "CSV ({count})",
-  "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en rol) als CSV."
+  "csvHint": "De lijst zoals je ze nu ziet (met zoekterm en rol) als CSV.",
+  "sortLabel": "Sorteren",
+  "sort_naam": "Op naam",
+  "sort_rol": "Op rol",
+  "sort_aangemeld": "Laatst aangemeld"
 }

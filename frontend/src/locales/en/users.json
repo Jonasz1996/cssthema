@@ -30,5 +30,9 @@
   "allRoles": "All roles",
   "noMatch": "No users match the search or role.",
   "csv": "CSV ({count})",
-  "csvHint": "The list as shown (with search and role) as CSV."
+  "csvHint": "The list as shown (with search and role) as CSV.",
+  "sortLabel": "Sort",
+  "sort_naam": "By name",
+  "sort_rol": "By role",
+  "sort_aangemeld": "Last sign-in"
 }
