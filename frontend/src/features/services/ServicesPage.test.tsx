@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { json, noContent, problem } from "@/api/testing/fetch-mock";
 import { serviceKeys } from "@/api/queries/keys";
 import {
@@ -481,6 +481,24 @@ describe("ServicesPage", () => {
     const row = uploadRow("vastgelegd-deel1.zip");
     expect(row.querySelector("[data-capture-counts]")).not.toHaveTextContent("behouden");
     expect(row.querySelector('[data-group="kept"]')).toBeNull();
+  });
+
+  it("kopieert het adres van een dienst (R14-8)", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const api = createServer().on("GET", "/api/v1/services", () =>
+      json([{ ...proxmox, base_url: "https://proxmox.example/" }]),
+    );
+    renderPage(<ServicesPage />, { path: "/services", server: api });
+    await screen.findByRole("article", { name: "Proxmox" });
+    fireEvent.click(card("Proxmox").getByRole("button", { name: "Adres van Proxmox kopiëren" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("https://proxmox.example/"));
+    await waitFor(() =>
+      expect(toastTexts()).toContainEqual({
+        tone: "ok",
+        text: "https://proxmox.example/ gekopieerd",
+      }),
+    );
   });
 
   it("verwijdert een service na bevestiging", async () => {

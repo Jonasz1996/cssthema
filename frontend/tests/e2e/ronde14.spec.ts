@@ -25,3 +25,23 @@ test("selector van de regel onder de cursor kopiëren", async ({ page, api, cont
   await expect(page.getByText(".kaart > h2 gekopieerd", { exact: false })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(".kaart > h2");
 });
+
+/** R14-7: klik op de !important-teller springt naar de volgende `!important`. */
+test("!important-teller springt naar de volgende", async ({ page, api }) => {
+  const slug = uniqueSlug("r14imp");
+  const theme = await api.createTheme({
+    name: `E2E important ${slug.slice(-6)}`,
+    slug,
+    css: "a {\n  color: red !important;\n}\nb {\n  top: 0 !important;\n}\n",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+
+  const counter = page.getByRole("button", { name: /2 × !important/ });
+  await counter.click();
+  await expect(page.getByText("Rg 2, Kol 14")).toBeVisible();
+  await counter.click();
+  await expect(page.getByText("Rg 5, Kol 10")).toBeVisible();
+  await counter.click();
+  await expect(page.getByText("Rg 2, Kol 14")).toBeVisible();
+});
