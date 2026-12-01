@@ -443,5 +443,8 @@
   "copyCss": "Copy CSS",
   "copyCssDone_one": "CSS copied ({count} line).",
   "copyCssDone_other": "CSS copied ({count} lines).",
+  "copySelector": "Copy selector",
+  "copySelectorDone": "{selector} copied.",
+  "copySelectorNone": "Put the cursor in a style rule to copy its selector.",
   "copyCssFailed": "Copy failed; use Ctrl+A and Ctrl+C in the editor."
 }

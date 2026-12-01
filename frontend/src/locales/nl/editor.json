@@ -443,5 +443,8 @@
   "copyCss": "CSS kopiëren",
   "copyCssDone_one": "CSS gekopieerd ({count} regel).",
   "copyCssDone_other": "CSS gekopieerd ({count} regels).",
+  "copySelector": "Selector kopiëren",
+  "copySelectorDone": "{selector} gekopieerd.",
+  "copySelectorNone": "Zet de cursor in een stijlregel om de selector te kopiëren.",
   "copyCssFailed": "Kopiëren lukte niet; gebruik Ctrl+A en Ctrl+C in de editor."
 }
