@@ -100,5 +100,9 @@
   "renameSave": "Bewaren",
   "renameCancel": "Annuleren",
   "renamed": "Key heet nu {name}.",
-  "exportCsvHint": "De audit-log met de filters hierboven (actie, periode, wie) als CSV, oudste eerst."
+  "exportCsvHint": "De audit-log met de filters hierboven (actie, periode, wie) als CSV, oudste eerst.",
+  "auditQuick": "Snelfilters",
+  "auditQuickLogins": "Aanmeldingen",
+  "auditQuickThemes": "Thema's",
+  "auditQuickKeys": "API-keys"
 }

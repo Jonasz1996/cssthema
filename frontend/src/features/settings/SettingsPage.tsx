@@ -681,6 +681,13 @@ function AuditExport(filter: { action: string; actor: string; since: string; unt
   );
 }
 
+/** Snelfilters boven het logboek (R15-9): een klik zet het actievoorvoegsel, nog een klik wist het. */
+const AUDIT_QUICK = [
+  { prefix: "account.", key: "beheer.auditQuickLogins" },
+  { prefix: "theme.", key: "beheer.auditQuickThemes" },
+  { prefix: "api_key.", key: "beheer.auditQuickKeys" },
+] as const;
+
 function AuditSection() {
   const { t } = useI18n();
   // De filter staat in de adresbalk (R7-8): `/settings?audit=theme.` is te delen en blijft na F5.
@@ -753,6 +760,24 @@ function AuditSection() {
               aria-label={t("beheer.auditFilter")}
               className="max-w-[360px]"
             />
+            <span
+              role="group"
+              aria-label={t("beheer.auditQuick")}
+              className="flex flex-wrap gap-1.5 self-center"
+            >
+              {AUDIT_QUICK.map(({ prefix, key }) => (
+                <Button
+                  key={prefix}
+                  variant="mini"
+                  aria-pressed={filter === prefix}
+                  className={filter === prefix ? "text-heading" : undefined}
+                  title={prefix}
+                  onClick={() => setFilter(filter === prefix ? "" : prefix)}
+                >
+                  {t(key)}
+                </Button>
+              ))}
+            </span>
             <Field label={t("beheer.exportSince")} className="m-0">
               <Input
                 type="date"
