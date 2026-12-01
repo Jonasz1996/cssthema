@@ -61,6 +61,25 @@ Doorlichting van main (2a74da8):
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
 
+## Ronde V: versiedetectie per app (hoge prioriteit)
+
+Idee van Jonas (1/12): krijgt een app een nieuwe versie (bv. Zabbix 7 naar 8), dan merkt
+cssthema dat zelf, meldt nieuwe of verdwenen klassen en past het thema automatisch aan, zodat er
+na een update niets wit blijft. Principe: wat met de hand gefixt wordt, moet automatisch gebeuren.
+De basis bestaat al: de ClusterForge-agent stuurt `app_versie` en de stylesheets mee, en
+"Wat veranderde" (`snapshot_changes`) vergelijkt een pagina met `<pagina>-vorige`. Wat ontbreekt
+is dat het vanzelf gebeurt en dat het thema volgt.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| V1 | Versiewissel herkennen: komt er een agent-snapshot binnen met een andere `app_versie` dan de vorige van die pagina, dan bewaart cssthema een versiewissel (dienst, van, naar, wanneer) met auditregel `service.version_changed`. | feature | ⏳ | |
+| V2 | Analyse per versiewissel (puur, getest): klassen/id's uit het thema die in de nieuwe versie weg zijn, en **ongedekte nieuwe regels**: regels uit de CSS van de app die nieuw zijn in deze versie, een lichte achtergrond (of donkere tekst) zetten en waarvan het thema de klassen niet kent. Dat is precies de witte datatable van Zabbix 8. | feature | ⏳ | |
+| V3 | Automatisch voorstel: voor de ongedekte regels schrijft cssthema een blok `/* cssthema: automatisch na <app> <versie> */` met palet-tokens (achtergrond, tekst, rand) in de draft van het thema van die app. Per thema een instelling "Na een app-update automatisch publiceren" (standaard uit: dan staat het voorstel klaar als draft). | feature | ⏳ | |
+| V4 | Dit loopt vanzelf in de worker na elke agent-snapshot (en opnieuw te starten per dienst). | feature | ⏳ | |
+| V5 | Zichtbaar: melding op Dashboard en Services ("Zabbix 7.4 → 8.0: 2 klassen weg, 5 nieuwe lichte regels, voorstel in de draft") met link naar de editor en het verschil draft ⟷ live. | UX | ⏳ | |
+| V6 | ClusterForge-kant nakijken: stuurt de agent bij elke push de versie en alle stylesheets van de app mee (ook wat pas later laadt)? Zo niet: PR op ClusterForge vanaf een eigen branch. | ClusterForge | ⏳ | |
+| V7 | e2e van de hele keten (snapshot v1, snapshot v2 met nieuwe witte tabel → melding en voorstel in de draft), docs en CHANGELOG. | tests/docs | ⏳ | |
+
 ## Ronde 18: waarom een thema slecht uitpakt zonder dat iets het merkt
 
 Punten uit de thread "Zabbix-thema verbeteren" (#297). Elke PR op `main`, lokaal volledig
