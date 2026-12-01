@@ -247,6 +247,16 @@ describe("VersionsPage", () => {
     expect(call.url.searchParams.get("version")).toBe("2");
   });
 
+  it("copies the CSS of the selected version (R14-5)", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    setup();
+    await diffView("Verschil v1 → v2");
+    fireEvent.click(await screen.findByRole("button", { name: "⧉ CSS van v2 kopiëren" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("a{color:blue}"));
+    await waitFor(() => expect(toasts()).toContain("CSS van v2 gekopieerd."));
+  });
+
   it("a never-published draft is 'not published yet', not 'differs from live'", async () => {
     setup((mock) =>
       mock

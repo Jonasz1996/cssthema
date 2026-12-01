@@ -29,6 +29,7 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
+import { copyText } from "@/features/themes/lib/clipboard";
 import { errorText } from "@/features/themes/lib/errors";
 import { fx } from "@/lib/fx";
 import { type I18n, useI18n } from "@/lib/i18n";
@@ -218,6 +219,14 @@ export function VersionsPage() {
     exportTheme.mutate(
       { themeId, format: "css", version, fallbackName: `${theme.slug}@${version}.css` },
       { onError: (error) => toast.err(errorText(error, i18n)) },
+    );
+
+  /** De CSS van de gekozen versie (rechterkant van de vergelijking) naar het klembord (R14-5). */
+  const copyVersion = (version: number) =>
+    void copyText(modified.css).then((ok) =>
+      ok
+        ? toast.ok(t("versions.copyCssDone", { n: version }))
+        : toast.err(t("versions.copyCssFailed")),
     );
 
   /**
@@ -509,6 +518,14 @@ export function VersionsPage() {
               <>
                 <Button variant="alt" size="sm" onClick={() => download(comparison.to as number)}>
                   ⤓ {t("versions.download", { n: comparison.to })}
+                </Button>
+                <Button
+                  variant="alt"
+                  size="sm"
+                  disabled={modified.pending || Boolean(modified.error)}
+                  onClick={() => copyVersion(comparison.to as number)}
+                >
+                  ⧉ {t("versions.copyCss", { n: comparison.to })}
                 </Button>
                 <Button
                   variant="alt"
