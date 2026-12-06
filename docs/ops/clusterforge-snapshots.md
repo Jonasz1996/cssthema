@@ -126,6 +126,28 @@ erbij alleen de diensten waarvan de agent op die node draait (hoofdletters telle
 Op Services zoekt het zoekveld ook op node, cluster en app: tik de naam van een node in om
 alle diensten te zien die daarop draaien. De filterknoppen tonen hoeveel diensten ze tonen.
 
+## Nieuwe app-versie: voorstel in de draft (V1–V6)
+
+Meldt de agent een andere `app_versie` dan de vorige keer (bv. Zabbix 7.4.2 → 8.0.0), dan
+doet cssthema bij diezelfde push alles wat je anders met de hand deed:
+
+1. **Analyse**: welke klassen uit je thema verdwenen uit de pagina, en welke **nieuwe regels**
+   van de app een lichte achtergrond of donkere tekst zetten op klassen die je thema niet
+   kent (de witte tabel van Zabbix 8). Te zien in **± Wat veranderde**.
+2. **Voorstel**: voor die regels komt achteraan in de **draft** van het thema van de dienst
+   een blok `/* cssthema: automatisch na <app> <versie> */` met de kleuren van het palet
+   (`--alg-vlak`, `--alg-tekst`). Een volgende versie vervangt dat blok; je eigen CSS blijft
+   staan. Er wordt **niets gepubliceerd**.
+3. **Melding**: Dashboard en Services tonen 14 dagen "Zabbix 7.4.2 → 8.0.0" met een link
+   **voorstel in … openen**; de dienstkaart krijgt het label **update 7.4.2 → 8.0.0**.
+4. **Nakijken en publiceren**: open het voorstel, kijk de preview na, verplaats wat je wilt
+   houden naar je eigen CSS (anders vervangt de volgende versie het) en klik **Publiceren**:
+   daar zie je draft en live naast elkaar.
+
+Opnieuw berekenen voor één dienst: `POST /api/v1/snapshots/<snapshot-id>/version-proposal`.
+De agent neemt sinds ClusterForge #658 ook CSS mee die de app pas later laadt (routes,
+dialogen) en `<link rel="preload" as="style">`, zodat de analyse die regels ook ziet.
+
 ## Problemen oplossen
 
 | Wat ClusterForge toont | Oorzaak | Oplossing |

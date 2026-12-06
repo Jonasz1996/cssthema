@@ -43,7 +43,12 @@ export class Api {
     this.created.add(id);
   }
 
-  async createTheme(body: { name: string; slug: string; css?: string }): Promise<ThemeJson> {
+  async createTheme(body: {
+    name: string;
+    slug: string;
+    css?: string;
+    service_id?: string;
+  }): Promise<ThemeJson> {
     const response = await this.request.post("/api/v1/themes", { data: body });
     await expectStatus(response, 201);
     const theme = (await response.json()) as ThemeJson;
