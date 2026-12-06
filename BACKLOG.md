@@ -93,7 +93,7 @@ getest en daarna gemerged; de CI moet nog lopen.
 | Z4 | Repo-thema nieuwer dan de versie op de server: melden en met één klik als nieuwe versie publiceren (nu blijft een bestaand thema staan). | feature | ⏳ | |
 | Z5 | Lint op de volledige bundel per host: verboden patronen (scanlijnen via `repeating-linear-gradient`, `body::after`-overlays, het oude algemeen-concept) en dubbele basisthema's (`algemeen` + `alg-kern`) melden. | kwaliteit | ⏳ | |
 | Z6 | Rekening houden met de eigen licht/donker-keuze van een app (Zabbix Blue/Dark, Grafana licht): per app-thema testen in beide. | kwaliteit | ⏳ | |
-| Z7 | Geomap-tip in de docs: OSM-tegels geven 403 door `Referrer-Policy: no-referrer`; Referrer-Policy per host of tegelbron CARTO `dark_all` (staat al in `docs/ops/zabbix-thema.md`, ook in de runbook vermelden). | docs | ⏳ | |
+| Z7 | Geomap-tip in de docs: OSM-tegels geven 403 door `Referrer-Policy: no-referrer`; Referrer-Policy per host of tegelbron CARTO `dark_all` (staat al in `docs/ops/zabbix-thema.md`, ook in de runbook vermelden). | docs | ✅ | #328 |
 
 ## Ronde 17
 
