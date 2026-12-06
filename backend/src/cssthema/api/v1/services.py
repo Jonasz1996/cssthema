@@ -33,6 +33,7 @@ from cssthema.services import (
     service_catalog,
     url_import,
 )
+from cssthema.services.errors import NotFoundError
 
 router = APIRouter(tags=["services"])
 
@@ -194,6 +195,18 @@ async def push_agent_snapshot(
         # meteen draaien in plaats van op de volgende ronde te wachten (B9, #91). Loopt er al
         # een, dan neemt die het mee.
         result.host_check_started = await _start_drift_check(request, ctx)
+    if result.version_changed and result.snapshot_id is not None:
+        # V4: na een app-update staat het voorstel meteen klaar in de draft (nooit gepubliceerd).
+        # Een fout hier mag de push zelf niet doen mislukken: de snapshot staat al.
+        try:
+            result.version_proposal = await service_catalog.version_proposal(
+                ctx, result.snapshot_id
+            )
+        except NotFoundError:
+            await ctx.session.rollback()
+        except Exception:
+            await ctx.session.rollback()
+            log.exception("version_proposal_failed", snapshot=str(result.snapshot_id))
     return result
 
 

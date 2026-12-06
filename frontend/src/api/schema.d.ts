@@ -1813,6 +1813,14 @@ export interface components {
              * @default false
              */
             host_check_started: boolean;
+            /**
+             * Version Changed
+             * @description V1: de agent meldde een andere app-versie dan de vorige keer.
+             * @default false
+             */
+            version_changed: boolean;
+            /** @description V4: bij een versiewissel schreef cssthema meteen het automatische blok in de draft van de thema's van deze dienst (niets gepubliceerd). Leeg als er geen vorige versie was om mee te vergelijken. */
+            version_proposal?: components["schemas"]["VersionProposal"] | null;
         };
         /**
          * AgentSource

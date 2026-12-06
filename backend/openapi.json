@@ -6837,6 +6837,23 @@
             "title": "Host Check Started",
             "description": "De pagina veranderde (bv. na een app-update): de thema-controle van alle hosts is meteen gestart, in plaats van pas bij de volgende ronde. False als er niets veranderde of er al een controle liep.",
             "default": false
+          },
+          "version_changed": {
+            "type": "boolean",
+            "title": "Version Changed",
+            "description": "V1: de agent meldde een andere app-versie dan de vorige keer.",
+            "default": false
+          },
+          "version_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "V4: bij een versiewissel schreef cssthema meteen het automatische blok in de draft van de thema's van deze dienst (niets gepubliceerd). Leeg als er geen vorige versie was om mee te vergelijken."
           }
         },
         "type": "object",
