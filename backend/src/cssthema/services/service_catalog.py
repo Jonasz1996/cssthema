@@ -20,7 +20,7 @@ from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import NotFoundError
-from cssthema.services.page_upload import AGENT_FIELDS
+from cssthema.services.page_upload import AGENT_FIELDS, VERSION_CHANGE_KEY
 
 # Te groot voor de preview wordt het nooit (vastleggen.py kapt af), maar begrens toch.
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
@@ -63,6 +63,18 @@ def _summary(snapshot: DomSnapshot) -> schemas.SnapshotSummary:
         imported_at=snapshot.created_at,
         refetchable=snapshot.origin == SnapshotOrigin.URL_IMPORT and bool(info.get("url")),
         agent=_agent(info),
+        version_change=_version_change(info),
+    )
+
+
+def _version_change(info: dict[str, Any]) -> schemas.VersionChange | None:
+    change = info.get(VERSION_CHANGE_KEY)
+    if not isinstance(change, dict) or not change.get("van") or not change.get("naar"):
+        return None
+    return schemas.VersionChange(
+        from_version=str(change["van"]),
+        to_version=str(change["naar"]),
+        changed_at=_moment(change.get("op")),
     )
 
 

@@ -23,6 +23,7 @@ import re
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from sqlalchemy import delete, func, insert, literal, select
@@ -120,6 +121,29 @@ AGENT_SOURCE = "clusterforge"
 # Zoveel pagina's mag een agent per dienst aanleveren (start, extra paden, paden per host).
 MAX_AGENT_PAGES = 20
 AGENT_FIELDS = ("app", "app_versie", "node", "cluster", "pad")
+
+
+VERSION_CHANGE_KEY = "versiewissel"
+
+
+def version_change(
+    previous_info: dict[str, Any], agent: dict[str, str], moment: datetime
+) -> tuple[dict[str, Any] | None, bool]:
+    """De versiewissel (V1) die bij de nieuwe agent-snapshot van een pagina hoort, of None.
+
+    Meldt de agent een andere `app_versie` dan de vorige snapshot van die pagina, dan is dat een
+    nieuwe wissel (`van`, `naar`, `op`; tweede waarde True). Blijft de versie gelijk, dan loopt
+    een eerdere wissel naar die versie gewoon door (zichtbaar tot een volgende wissel).
+    """
+    old_agent = previous_info.get("agent")
+    old = str(old_agent.get("app_versie") or "") if isinstance(old_agent, dict) else ""
+    new = _text(agent.get("app_versie") or "")[:120]
+    if old and new and old != new:
+        return {"van": old, "naar": new, "op": moment.isoformat(timespec="seconds")}, True
+    earlier = previous_info.get(VERSION_CHANGE_KEY)
+    if isinstance(earlier, dict) and new and earlier.get("naar") == new:
+        return dict(earlier), False
+    return None, False
 
 
 def _agent_info(agent: dict[str, str]) -> dict[str, str]:
@@ -599,12 +623,15 @@ async def store_page(
                 detected_url=source_url,
                 unchanged=True,
             )
+        change: dict[str, Any] | None = None
+        new_change = False
         if (
             agent is not None
             and snapshot is not None
             and snapshot.document_asset_id is not None
             and (snapshot.capture_info or {}).get("bron") == AGENT_SOURCE
         ):
+            change, new_change = version_change(snapshot.capture_info or {}, agent, imported_at)
             await _keep_previous(ctx, service, name, snapshot)
         if snapshot is None:
             snapshot = DomSnapshot(service_id=service.id)
@@ -645,6 +672,8 @@ async def store_page(
                 "bron": AGENT_SOURCE,
                 "agent": {**_agent_info(agent), "gecontroleerd": moment, "gewijzigd": moment},
             }
+            if change is not None:
+                snapshot.capture_info = {**snapshot.capture_info, VERSION_CHANGE_KEY: change}
             snapshot.origin = SnapshotOrigin.CRAWLER
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
@@ -660,6 +689,15 @@ async def store_page(
             entity_id=service.id,
             changes={"file": filename, "page": name, "stylesheets": len(stylesheets)},
         )
+        if change is not None and new_change:
+            # V1: de app kreeg een nieuwe versie (bv. Zabbix 7.4 → 8.0).
+            audit.record(
+                ctx,
+                "service.version_changed",
+                entity_type="service",
+                entity_id=service.id,
+                changes={"page": name, "from": change["van"], "to": change["naar"]},
+            )
         removed = await storage.delete_unreferenced(ctx.session)
     except BaseException:
         storage.discard(created)
