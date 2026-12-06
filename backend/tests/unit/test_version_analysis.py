@@ -56,3 +56,9 @@ def test_proposal_block_replaces_the_previous_one() -> None:
     again = merge_block(draft, proposal_block("zabbix-web", "8.0.1", rules[:1]))
     assert again.count("automatisch na") == 1 and "8.0.1" in again
     assert merge_block(again, "") == ".eigen { color: red }\n"
+
+
+def test_an_empty_proposal_leaves_a_draft_without_block_untouched() -> None:
+    from cssthema.domain.version_analysis import merge_block
+
+    assert merge_block(".a{color:red}  ", "") == ".a{color:red}  "
