@@ -3,7 +3,7 @@
 Een plugin is een stuk functionaliteit bovenop de kern (thema's, hosts, scripts, aanmelden):
 de huisstijl, de NPM-koppeling, de hostcontrole, AI-voorstellen, de ClusterForge-koppeling,
 de importer, paletten en lokale bestanden, en sinds 6/12 elke nieuwe functie (versiedetectie,
-stapelcontrole, "NIET getest"-markering): nieuwe functies worden altijd als plugin gebouwd.
+stapelcontrole, contrastcheck, "NIET getest"-markering): nieuwe functies zijn altijd een plugin.
 Elke plugin noemt de API-routes (operation-id's) en worker-jobs die bij hem horen.
 Staat een plugin uit, dan antwoorden zijn routes 404 (`plugin_uit`), slaat de worker zijn jobs
 over, slaat de kern de stappen van de plugin over (`enabled`) en verbergt het dashboard zijn
@@ -124,6 +124,12 @@ PLUGINS: tuple[Plugin, ...] = (
         "Stapelcontrole",
         "Waarschuwt op Hosts voor scanlijnen, een tweede overlay of twee basisthema's in de "
         "themastapel van een host.",
+    ),
+    Plugin(
+        "contrastcheck",
+        "Contrastcheck",
+        "Meet in de editor-preview welke tekst onder 4,5:1 contrast zit (WCAG AA), met de "
+        "stapel van de host en de draft.",
     ),
     Plugin(
         "ongetest",

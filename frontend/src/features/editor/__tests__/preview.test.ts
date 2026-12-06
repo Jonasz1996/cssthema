@@ -329,6 +329,23 @@ describe("PreviewChannel", () => {
       max: 9,
     });
     expect(parseBridgeMessage({ type: "cssthema:too-large", kind: "html" })).toBeNull();
+    // Plugin contrastcheck: kapotte regels vallen weg, de rest blijft.
+    expect(
+      parseBridgeMessage({
+        type: "cssthema:contrast",
+        checked: 12,
+        low: [
+          { selector: ".a", ratio: 2.1, text: "Hallo", color: "rgb(1, 1, 1)", background: "x" },
+          { selector: 5, ratio: 1 },
+          "rommel",
+        ],
+      }),
+    ).toEqual({
+      type: "cssthema:contrast",
+      checked: 12,
+      low: [{ selector: ".a", ratio: 2.1, text: "Hallo", color: "rgb(1, 1, 1)", background: "x" }],
+    });
+    expect(parseBridgeMessage({ type: "cssthema:contrast", checked: "x" })).toBeNull();
     expect(parseBridgeMessage({ type: "other" })).toBeNull();
     expect(parseBridgeMessage("cssthema:ready")).toBeNull();
   });

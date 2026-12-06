@@ -16,7 +16,8 @@ export type PluginKey =
   | "lokale-bestanden"
   | "versiedetectie"
   | "stapelcontrole"
-  | "ongetest";
+  | "ongetest"
+  | "contrastcheck";
 
 export const pluginKeys = {
   all: ["plugins"] as const,

@@ -459,5 +459,15 @@
   "colorsToTokensNoPalette": "Koppel eerst een palet (Instellingen van het thema).",
   "colorsToTokensNone": "Geen vaste kleuren die precies in {name} staan.",
   "colorsToTokensDone_one": "{count} kleur vervangen door {tokens}. Ctrl+Z maakt het ongedaan.",
-  "colorsToTokensDone_other": "{count} kleuren vervangen door {tokens}. Ctrl+Z maakt het ongedaan."
+  "colorsToTokensDone_other": "{count} kleuren vervangen door {tokens}. Ctrl+Z maakt het ongedaan.",
+  "contrast": "Contrast",
+  "contrastHint": "Meet het tekstcontrast in de preview (WCAG AA, 4,5:1) met de stapel en de draft zoals ze nu staan",
+  "contrastTitle": "Contrast in de preview",
+  "contrastOk": "Alle tekst haalt 4,5:1",
+  "contrastChecked_one": "{count} tekstelement gemeten",
+  "contrastChecked_other": "{count} tekstelementen gemeten",
+  "contrastLow_one": "{count} element onder 4,5:1",
+  "contrastLow_other": "{count} elementen onder 4,5:1",
+  "contrastShow": "Toon",
+  "contrastNote": "Alleen wat de preview nu toont; tekst op een afbeelding wordt overgeslagen. Wissel van pagina of kleurmodus en meet opnieuw."
 }
