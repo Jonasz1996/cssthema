@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import plugins
 from cssthema.db.models import Asset, DomSnapshot, Service, Theme
 from cssthema.db.models.enums import SnapshotOrigin
 from cssthema.domain import dom_analysis, fingerprints, version_analysis
@@ -482,7 +483,9 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         unified = unified[:MAX_CHANGES_CHARS].rsplit("\n", 1)[0] + "\n"
 
     old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
-    themes = await _service_themes(ctx, snapshot.service_id)
+    # V2 hoort bij de plugin versiedetectie: staat die uit, dan alleen het CSS-verschil.
+    on = await plugins.enabled(ctx.session, ctx.settings, "versiedetectie")
+    themes = await _service_themes(ctx, snapshot.service_id) if on else []
     found = await run_in_threadpool(
         version_analysis.analyse,
         # Het automatische blok (V3) telt niet mee: die regels blijven "nieuw" tot iemand ze

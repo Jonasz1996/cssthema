@@ -8,6 +8,7 @@ from typing import Any
 
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import plugins
 from cssthema.config import Settings
 from cssthema.db.models import Theme as ThemeModel
 from cssthema.db.models import ThemeVersion
@@ -69,10 +70,17 @@ async def theme_views(ctx: ServiceContext, rows: Sequence[ThemeRow]) -> list[The
     shadowed = await run_in_threadpool(
         shadowing_files, ctx.settings.css_files_dir, [row.theme.slug for row in rows]
     )
-    return [_theme_view(ctx.settings, row, names, row.theme.slug in shadowed) for row in rows]
+    # De markering "NIET getest" (Z3) is de plugin ongetest: uit = nooit gemarkeerd.
+    untested_on = await plugins.enabled(ctx.session, ctx.settings, "ongetest")
+    return [
+        _theme_view(ctx.settings, row, names, row.theme.slug in shadowed, untested=untested_on)
+        for row in rows
+    ]
 
 
-def _theme_view(settings: Settings, row: ThemeRow, names: Names, shadowed: bool) -> Theme:
+def _theme_view(
+    settings: Settings, row: ThemeRow, names: Names, shadowed: bool, *, untested: bool = True
+) -> Theme:
     theme = row.theme
     published = (
         version_summary(
@@ -95,7 +103,7 @@ def _theme_view(settings: Settings, row: ThemeRow, names: Names, shadowed: bool)
         lock_version=theme.lock_version,
         draft_dirty=row.draft_dirty,
         draft_size_bytes=row.draft_size_bytes,
-        untested=row.untested,
+        untested=untested and row.untested,
         draft_updated_at=theme.draft_updated_at,
         draft_updated_by=user_ref(names, theme.draft_updated_by),
         public_url=public_url(settings, theme.slug),

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { usePluginOn } from "@/api/queries/plugins";
 import type { ServiceSummary, SnapshotSummary } from "@/api/types";
 import { Button, ButtonLink, Code, Details, Tag, type TagTone, toast } from "@/components/ui";
 import { copyText } from "@/features/themes/lib/clipboard";
@@ -56,6 +57,7 @@ export function ServiceCard({
 }: ServiceCardProps) {
   const { t, tc, locale } = useI18n();
   const titleId = useId();
+  const versionOn = usePluginOn("versiedetectie");
   const latest = service.snapshots[0];
   const hasPrevious =
     latest !== undefined &&
@@ -143,7 +145,7 @@ export function ServiceCard({
                 {latest.agent.app_version ? ` ${latest.agent.app_version}` : ""}
               </Tag>
             )}
-            {latest?.version_change && (
+            {versionOn && latest?.version_change && (
               <Tag
                 tone="mid"
                 data-testid="version-change-tag"

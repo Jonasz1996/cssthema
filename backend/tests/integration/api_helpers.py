@@ -1,6 +1,8 @@
 """Hulpjes voor de API-integratietests (de fixture `api` staat in conftest.py)."""
 
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -80,3 +82,15 @@ async def audit_actions(engine: AsyncEngine, theme_id: str) -> list[tuple[str, d
             {"id": theme_id},
         )
         return [(row[0], row[1]) for row in result.all()]
+
+
+@asynccontextmanager
+async def plugin_off(api: Api, key: str) -> AsyncIterator[None]:
+    """Zet een plugin uit (Beheer > Plugins) voor de duur van het blok."""
+    off = await api.client.put(f"/api/v1/plugins/{key}", json={"enabled": False})
+    assert off.status_code == 200, off.text
+    try:
+        yield
+    finally:
+        on = await api.client.put(f"/api/v1/plugins/{key}", json={"enabled": True})
+        assert on.status_code == 200, on.text

@@ -258,6 +258,18 @@ async def test_health_lints_the_stack_of_a_host(api: Api) -> None:
     assert entry(overview, clean["hostname"])["lint"] == []
 
 
+async def test_health_lint_is_off_with_its_plugin(api: Api) -> None:
+    """Plugin stapelcontrole uit: geen `lint` en geen waarschuwing daardoor."""
+    from tests.integration.api_helpers import plugin_off
+
+    (api.css_dir / "strepen.css").write_text(
+        "body::after{content:'';background:repeating-linear-gradient(0deg,#000 0 1px)}\n"
+    )
+    bad = await create(api, styles=["strepen"])
+    async with plugin_off(api, "stapelcontrole"):
+        assert entry(await health(api), bad["hostname"])["lint"] == []
+
+
 async def test_check_stores_results_per_bound_host(api: Api) -> None:
     good = await create(api, styles=["a"])
     bad = await create(api, styles=["a"])

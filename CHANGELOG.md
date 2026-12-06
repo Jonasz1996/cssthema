@@ -76,6 +76,9 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Plugins `versiedetectie`, `stapelcontrole` en `ongetest` in Beheer › Plugins: de nieuwe
+  app-versie (V1–V7), de lint op de themastapel (Z5) en de markering "NIET getest" (Z3) zijn
+  uit te zetten; uit doet de kern er niets mee.
 - Dashboard: thema's uit de repo (`themes/`) die anders zijn dan hun live versie, met "Alles
   bijwerken" of per thema; elk wordt een nieuwe versie (`/hosts/huisstijl/updates`) (#331).
 - Hosts: lint op de stapel van elke host (scanlijnen, een laag over de hele pagina, twee

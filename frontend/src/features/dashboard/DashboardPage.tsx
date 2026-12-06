@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { HealthError } from "@/api/client";
 import { useDashboard } from "@/api/queries/dashboard";
 import { useHealth } from "@/api/queries/health";
+import { usePluginOn } from "@/api/queries/plugins";
 import { useHostHealth, useHosts } from "@/api/queries/hosts";
 import { useSystemInfo } from "@/api/queries/security";
 import type { Theme } from "@/api/types";
@@ -104,8 +105,9 @@ function HealthRow({
 function UntestedCallout() {
   const { t, tc } = useI18n();
   const themes = useThemes({ limit: 200 });
+  const on = usePluginOn("ongetest");
   const untested = (themes.data?.items ?? []).filter((theme) => theme.untested);
-  if (untested.length === 0) return null;
+  if (!on || untested.length === 0) return null;
   return (
     <Callout
       tone="mid"

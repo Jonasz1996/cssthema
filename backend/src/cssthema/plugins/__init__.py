@@ -2,9 +2,12 @@
 
 Een plugin is een stuk functionaliteit bovenop de kern (thema's, hosts, scripts, aanmelden):
 de huisstijl, de NPM-koppeling, de hostcontrole, AI-voorstellen, de ClusterForge-koppeling,
-de importer, paletten en lokale bestanden. Elke plugin noemt de API-routes (operation-id's) en
-worker-jobs die bij hem horen. Staat een plugin uit, dan antwoorden zijn routes 404
-(`plugin_uit`), slaat de worker zijn jobs over en verbergt het dashboard zijn knoppen.
+de importer, paletten en lokale bestanden, en sinds 6/12 elke nieuwe functie (versiedetectie,
+stapelcontrole, "NIET getest"-markering): nieuwe functies worden altijd als plugin gebouwd.
+Elke plugin noemt de API-routes (operation-id's) en worker-jobs die bij hem horen.
+Staat een plugin uit, dan antwoorden zijn routes 404 (`plugin_uit`), slaat de worker zijn jobs
+over, slaat de kern de stappen van de plugin over (`enabled`) en verbergt het dashboard zijn
+knoppen.
 
 Bron van de toestand, in deze volgorde:
 
@@ -109,6 +112,24 @@ PLUGINS: tuple[Plugin, ...] = (
         "Thema's importeren uit de map met CSS-bestanden op de server.",
         frozenset({"themes_list_local_files", "themes_import_local_files"}),
     ),
+    Plugin(
+        "versiedetectie",
+        "Nieuwe app-versie",
+        "Merkt een nieuwe app-versie in de agent-snapshots op, toont de nieuwe regels die het "
+        "thema nog niet dekt en zet een automatisch voorstel in de draft (nooit gepubliceerd).",
+        frozenset({"snapshots_version_proposal"}),
+    ),
+    Plugin(
+        "stapelcontrole",
+        "Stapelcontrole",
+        "Waarschuwt op Hosts voor scanlijnen, een tweede overlay of twee basisthema's in de "
+        "themastapel van een host.",
+    ),
+    Plugin(
+        "ongetest",
+        "Markering 'NIET getest'",
+        "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",
+    ),
 )
 
 BY_KEY = {plugin.key: plugin for plugin in PLUGINS}
@@ -150,6 +171,11 @@ async def disabled(session: AsyncSession, settings: Settings) -> frozenset[str]:
         return frozenset(forced_off(settings))
     _cache[id(settings)] = (time.monotonic() + CACHE_SECONDS, result)
     return result
+
+
+async def enabled(session: AsyncSession, settings: Settings, key: str) -> bool:
+    """Staat deze plugin aan? Voor kerncode die een plugin-stap overslaat als hij uit staat."""
+    return key not in await disabled(session, settings)
 
 
 async def job_allowed(

@@ -13,7 +13,10 @@ export type PluginKey =
   | "clusterforge"
   | "importer"
   | "paletten"
-  | "lokale-bestanden";
+  | "lokale-bestanden"
+  | "versiedetectie"
+  | "stapelcontrole"
+  | "ongetest";
 
 export const pluginKeys = {
   all: ["plugins"] as const,

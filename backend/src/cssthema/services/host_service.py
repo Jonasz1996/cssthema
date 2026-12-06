@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import plugins
 from cssthema.config import Settings
 from cssthema.db.models import HostBinding, Theme
 from cssthema.domain import hosts as domain
@@ -554,17 +555,23 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
     stale_before = datetime.now(UTC) - STALE_AFTER
     hosts: list[schemas.HostHealth] = []
     # Z5: de CSS per naam één keer laden, ook als veel hosts dezelfde stapel hebben.
+    # Hoort bij de plugin stapelcontrole: staat die uit, dan wordt er niets geladen of gemeld.
+    lint_on = await plugins.enabled(ctx.session, ctx.settings, "stapelcontrole")
     contents: dict[str, str | None] = {}
-    for binding in bindings:
+    for binding in bindings if lint_on else []:
         for name in binding.styles:
             if str(name) not in contents:
                 part = await _style_part(ctx.delivery, directory, str(name))
                 contents[str(name)] = part.content
     for binding in bindings:
-        lint = [
-            schemas.HostLint(code=f.code, style=f.style, detail=f.detail)
-            for f in lint_stack([str(n) for n in binding.styles], contents)
-        ]
+        lint = (
+            [
+                schemas.HostLint(code=f.code, style=f.style, detail=f.detail)
+                for f in lint_stack([str(n) for n in binding.styles], contents)
+            ]
+            if lint_on
+            else []
+        )
         missing_styles = [
             name
             for name in binding.styles

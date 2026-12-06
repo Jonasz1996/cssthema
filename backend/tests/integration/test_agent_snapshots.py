@@ -612,3 +612,29 @@ async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
     assert draft.startswith(".tabel{background:#111} .oud-menu{color:#eee}")
     assert "/* cssthema: automatisch na npm 8.0.0 */" in draft
     assert ".list-table { background-color: var(--alg-vlak" in draft
+
+
+async def test_version_detection_off_records_and_analyses_nothing(api: Api) -> None:
+    """Plugin versiedetectie uit: geen wissel, geen audit, geen voorstel, geen analyse."""
+    from tests.integration.api_helpers import plugin_off
+
+    name = host()
+    async with plugin_off(api, "versiedetectie"):
+        first = await push(api, name, agent_zip(), app_version="7.4.2")
+        await api.client.post(
+            "/api/v1/themes",
+            json={
+                "name": f"Uit {name[:8]}",
+                "slug": f"uit-{name[3:11]}",
+                "css": ".tabel{background:#111}",
+                "service_id": first["service_id"],
+            },
+        )
+        pushed = await push(api, name, agent_zip(".x{background-color:#fff}"), app_version="8.0.0")
+        assert pushed["version_changed"] is False and pushed["version_proposal"] is None
+        assert (await snapshot_of(api, name))["version_change"] is None
+        changes = await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")
+        assert changes.status_code == 200, changes.text
+        assert changes.json()["themes"] == [] and changes.json()["uncovered"] == []
+        gone = await api.client.post(f"/api/v1/snapshots/{first['snapshot_id']}/version-proposal")
+        assert gone.status_code == 404 and gone.json()["code"] == "plugin_uit"
