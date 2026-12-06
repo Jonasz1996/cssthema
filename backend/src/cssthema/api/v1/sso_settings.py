@@ -142,7 +142,10 @@ async def get_sso_settings(request: Request, session: DbSession, _: AdminSession
     "",
     response_model=SsoSettings,
     operation_id="sso_settings_put",
-    responses={409: {"model": Problem}, 422: {"model": Problem}},
+    responses={
+        409: {"model": Problem},
+        422: {"model": Problem, "description": "Instellingen kloppen niet"},
+    },
 )
 async def put_sso_settings(
     body: SsoSettingsUpdate, request: Request, session: DbSession, user: AdminSession
@@ -187,7 +190,7 @@ async def put_sso_settings(
     "/test",
     response_model=SsoTestResult,
     operation_id="sso_settings_test",
-    responses={422: {"model": Problem}},
+    responses={422: {"model": Problem, "description": "Ongeldige issuer"}},
 )
 async def test_sso_settings(body: SsoTest, request: Request, _: AdminSession) -> SsoTestResult:
     """Is `<issuer>/.well-known/openid-configuration` bereikbaar vanaf deze server?"""

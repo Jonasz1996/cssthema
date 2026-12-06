@@ -9176,7 +9176,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Instellingen kloppen niet */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9218,7 +9218,7 @@ export interface operations {
                     "application/json": components["schemas"]["SsoTestResult"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Ongeldige issuer */
             422: {
                 headers: {
                     [name: string]: unknown;

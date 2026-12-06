@@ -196,7 +196,13 @@ test("systeem: Authentik niet bereikbaar", async ({ page }) => {
     const body = (await response.json()) as Record<string, unknown>;
     await route.fulfill({
       response,
-      json: { ...body, sso_enabled: true, sso_reachable: false, sso_ms: null, sso_error: "timeout" },
+      json: {
+        ...body,
+        sso_enabled: true,
+        sso_reachable: false,
+        sso_ms: null,
+        sso_error: "timeout",
+      },
     });
   });
   await page.goto("/settings");
