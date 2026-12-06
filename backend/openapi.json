@@ -11706,6 +11706,30 @@
             "type": "array",
             "title": "Classes Removed",
             "description": "Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch)."
+          },
+          "themes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Themes",
+            "description": "Slugs van de thema's van deze dienst waartegen geanalyseerd is (V2)."
+          },
+          "theme_missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Theme Missing",
+            "description": "Klassen/id's uit die thema's die in deze versie van de app weg zijn (V2)."
+          },
+          "uncovered": {
+            "items": {
+              "$ref": "#/components/schemas/UncoveredRule"
+            },
+            "type": "array",
+            "title": "Uncovered",
+            "description": "Nieuwe lichte regels van de app die de thema's niet dekken (V2, max. 100)."
           }
         },
         "type": "object",
@@ -12907,6 +12931,39 @@
           "bound"
         ],
         "title": "ThemeUsage"
+      },
+      "UncoveredRule": {
+        "properties": {
+          "selector": {
+            "type": "string",
+            "title": "Selector"
+          },
+          "property": {
+            "type": "string",
+            "title": "Property"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lichte_achtergrond",
+              "donkere_tekst"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "selector",
+          "property",
+          "value",
+          "kind"
+        ],
+        "title": "UncoveredRule",
+        "description": "Nieuwe regel van de app die licht kleurt en die het thema niet kent (V2)."
       },
       "UploadedTheme": {
         "properties": {

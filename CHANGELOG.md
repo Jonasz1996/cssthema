@@ -18,6 +18,10 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Analyse per versiewissel (V2): `GET /api/v1/snapshots/{id}/changes` noemt nu ook de klassen
+  van de thema's van die dienst die in de nieuwe versie weg zijn (`theme_missing`) en de nieuwe
+  regels van de app met een lichte achtergrond of donkere tekst die het thema niet dekt
+  (`uncovered`), zoals de witte tabel na Zabbix 8.
 - Eigen thema's voor eigen apps (`themes/eigen/`): `eigen-vaultx.css` en
   `eigen-clusterforge.css`, op zichzelf (zonder `algemeen.css`), met als JS-overlay het netwerk
   van `algemeen.js` en de nieuwe muisgloed `eigen-gloed.js`.

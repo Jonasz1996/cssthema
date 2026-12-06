@@ -3954,6 +3954,21 @@ export interface components {
              * @description Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch).
              */
             classes_removed?: string[];
+            /**
+             * Themes
+             * @description Slugs van de thema's van deze dienst waartegen geanalyseerd is (V2).
+             */
+            themes?: string[];
+            /**
+             * Theme Missing
+             * @description Klassen/id's uit die thema's die in deze versie van de app weg zijn (V2).
+             */
+            theme_missing?: string[];
+            /**
+             * Uncovered
+             * @description Nieuwe lichte regels van de app die de thema's niet dekken (V2, max. 100).
+             */
+            uncovered?: components["schemas"]["UncoveredRule"][];
         };
         /** SnapshotDocument */
         SnapshotDocument: {
@@ -4423,6 +4438,23 @@ export interface components {
              * @description Alle hosts met een eigen koppeling, en de hosts die nooit iets krijgen (dashboard, CSS-domein, EXCLUDED_HOSTS); die vallen nooit terug op `*`.
              */
             bound: string[];
+        };
+        /**
+         * UncoveredRule
+         * @description Nieuwe regel van de app die licht kleurt en die het thema niet kent (V2).
+         */
+        UncoveredRule: {
+            /** Selector */
+            selector: string;
+            /** Property */
+            property: string;
+            /** Value */
+            value: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "lichte_achtergrond" | "donkere_tekst";
         };
         /** UploadedTheme */
         UploadedTheme: {
