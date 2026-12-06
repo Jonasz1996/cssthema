@@ -147,5 +147,11 @@
   "authentikLaunch": "Startadres voor de tegel in Authentik (Launch URL):",
   "authentikLaunchHint": "Zet dit als Launch URL van de applicatie cssthema in Authentik: wie op de tegel klikt, is meteen aangemeld (als zijn account gekoppeld is).",
   "authentikLinkedNone": "Nog geen enkel account gekoppeld. Elke gebruiker koppelt zelf in Beheer › Mijn account › Koppel Authentik, na wachtwoord + MFA.",
-  "authentikLinkedCount": "{count} actieve account(s) kunnen via Authentik aanmelden."
+  "authentikLinkedCount": "{count} actieve account(s) kunnen via Authentik aanmelden.",
+  "plugins": "Plugins",
+  "pluginsCount": "{on} van {all} aan",
+  "pluginsHint": "Optionele onderdelen. Zet uit wat je niet gebruikt: hun knoppen verdwijnen en hun API-routes antwoorden 404. Thema's, hosts, scripts en aanmelden blijven altijd werken. Geldt op alle nodes binnen 5 seconden.",
+  "pluginOn": "{name} staat aan",
+  "pluginOff": "{name} staat uit",
+  "pluginFromEnv": "(Vast uit via PLUGINS_UIT in de env.)"
 }

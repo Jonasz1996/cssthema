@@ -9,6 +9,7 @@ from cssthema.api.v1 import (
     hosts,
     meta,
     palettes,
+    plugins,
     preview,
     scripts,
     security,
@@ -17,6 +18,7 @@ from cssthema.api.v1 import (
     themes,
     users,
 )
+from cssthema.plugins import require_enabled
 
 # Elke muterende call (POST/PUT/PATCH/DELETE) alleen vanaf het dashboard zelf (CSRF).
 router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_same_origin)])
@@ -24,7 +26,8 @@ router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_same_origin)]
 # /meta (naam, versie) ook: geen geheimen.
 router.include_router(auth.router)
 router.include_router(meta.router)
-_protected = APIRouter(dependencies=[Depends(require_login)])
+# Na de login: een route van een plugin die uit staat, antwoordt 404 (cssthema.plugins).
+_protected = APIRouter(dependencies=[Depends(require_login), Depends(require_enabled)])
 _protected.include_router(dashboard.router)
 _protected.include_router(themes.router)
 _protected.include_router(palettes.router)
@@ -35,4 +38,5 @@ _protected.include_router(preview.router)
 _protected.include_router(security.router)
 _protected.include_router(users.router)
 _protected.include_router(sso_settings.router)
+_protected.include_router(plugins.router)
 router.include_router(_protected)

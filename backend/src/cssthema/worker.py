@@ -9,7 +9,7 @@ from arq import cron
 from arq.connections import RedisSettings
 from redis.asyncio import Redis
 
-from cssthema import __version__
+from cssthema import __version__, plugins
 from cssthema.config import get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
@@ -25,7 +25,9 @@ async def ping(ctx: dict[str, Any]) -> str:
 
 async def check_hosts(ctx: dict[str, Any]) -> int:
     """Controle van alle hosts (stappenplan C3 + thema-drift), elke HOST_CHECK_INTERVAL_MINUTES;
-    ook via het dashboard te starten."""
+    ook via het dashboard te starten. Niet als de plugin hostcontrole uit staat."""
+    if not await plugins.job_allowed(ctx["sessionmaker"], ctx["settings"], "check_hosts"):
+        return 0
     return await host_health.run_check_if_due(
         ctx["sessionmaker"], ctx["app_redis"], ctx["settings"]
     )

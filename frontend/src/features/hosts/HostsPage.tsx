@@ -1,5 +1,6 @@
 import { copyText } from "@/features/themes/lib/clipboard";
 import { useId, useState } from "react";
+import { usePluginOn } from "@/api/queries/plugins";
 import { Link, useSearchParams } from "react-router";
 import {
   DEFAULT_HOST,
@@ -108,6 +109,9 @@ export function HostsPage() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
   const [npmConfigHost, setNpmConfigHost] = useState<string | null>(null);
+  const npmOn = usePluginOn("npm");
+  const huisstijlOn = usePluginOn("huisstijl");
+  const checkOn = usePluginOn("hostcontrole");
   const [huisstijlOpen, setHuisstijlOpen] = useState(false);
   const [huisstijlExtra, setHuisstijlExtra] = useState<string[] | undefined>(undefined);
   const [npmOpen, setNpmOpen] = useState(false);
@@ -441,7 +445,7 @@ export function HostsPage() {
           >
             JS ↗
           </a>
-          {!isDefaultHost(host.hostname) && (
+          {npmOn && !isDefaultHost(host.hostname) && (
             <Button
               variant="mini"
               aria-label={t("hosts.npmConfigNamed", { host: nameOf(host) })}
@@ -477,20 +481,24 @@ export function HostsPage() {
         <span aria-hidden>📥</span>
         {t("hosts.import")}
       </Button>
-      <Button variant="alt" onClick={() => setNpmOpen(true)}>
-        <span aria-hidden>🔌</span>
-        {t("hosts.npm")}
-      </Button>
-      <Button
-        variant="alt"
-        onClick={() => {
-          setHuisstijlExtra(undefined);
-          setHuisstijlOpen(true);
-        }}
-      >
-        <span aria-hidden>🎨</span>
-        {t("hosts.huisstijl")}
-      </Button>
+      {npmOn && (
+        <Button variant="alt" onClick={() => setNpmOpen(true)}>
+          <span aria-hidden>🔌</span>
+          {t("hosts.npm")}
+        </Button>
+      )}
+      {huisstijlOn && (
+        <Button
+          variant="alt"
+          onClick={() => {
+            setHuisstijlExtra(undefined);
+            setHuisstijlOpen(true);
+          }}
+        >
+          <span aria-hidden>🎨</span>
+          {t("hosts.huisstijl")}
+        </Button>
+      )}
       <Button
         variant="alt"
         disabled={exporting}
@@ -533,7 +541,7 @@ export function HostsPage() {
         </Callout>
       )}
 
-      <HostCheckBar />
+      {checkOn && <HostCheckBar />}
 
       <section aria-labelledby={listTitleId} aria-busy={hosts.isFetching || undefined}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
