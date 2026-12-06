@@ -1,0 +1,212 @@
+/* ==========================================================================
+   eigen-clusterforge.css - eigen thema voor ClusterForge (Jonas' eigen app)
+   Host: clusterforge.<domein>, of het adres waarop je ClusterForge opent
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-clusterforge
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen.
+
+   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de repo Jonasz1996/ClusterForge):
+   elke kleur is een CSS-variabele (--color-slate-900, --color-brand-600 ...). Dit bestand zet
+   die om naar de grijzen van aiverslag. Het donkere thema van ClusterForge hoort aan te staan
+   (knop rechtsboven of Instellingen: "Donker"; "Systeem" volstaat op een donker toestel); in
+   het lichte thema maakt dit bestand de pagina ook donker, maar blijven sommige vlakken licht.
+   Gebouwd op de broncode van ClusterForge (web/src), niet in beeld getest.
+   ========================================================================== */
+
+/* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */
+:root {
+  color-scheme: dark;
+  --eigen-achtergrond: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #141414;
+  --eigen-glas: rgba(16, 16, 16, .78);
+  --eigen-glas-sterk: rgba(20, 20, 20, .94);
+  --eigen-paneel: rgba(255, 255, 255, .04);
+  --eigen-rij-hover: rgba(255, 255, 255, .09);
+  --eigen-rij-actief: rgba(255, 255, 255, .14);
+  --eigen-veld: rgba(8, 8, 8, .82);
+  --eigen-overlay: rgba(0, 0, 0, .6);
+  --eigen-rand: rgba(255, 255, 255, .08);
+  --eigen-rand-sterk: rgba(255, 255, 255, .14);
+  --eigen-tekst: #ddd;
+  --eigen-tekst-sterk: #fff;
+  --eigen-gedempt: #999;
+  --eigen-link: #b5b5b5;
+  --eigen-knop: #6a6a6a;
+  --eigen-knop-hover: #767676;
+  --eigen-knop-zacht: rgba(255, 255, 255, .06);
+  --eigen-knop-zacht-hover: rgba(255, 255, 255, .12);
+  --eigen-pre: rgba(0, 0, 0, .45);
+  --eigen-ok: #8fd6a4;
+  --eigen-fout: #e58b8b;
+  --eigen-waarschuwing: #e6b56b;
+  --eigen-info: #9cc9ff;
+  --eigen-ok-tint: rgba(143, 214, 164, .12);
+  --eigen-fout-tint: rgba(229, 139, 139, .12);
+  --eigen-waarschuwing-tint: rgba(230, 181, 107, .12);
+  --eigen-info-tint: rgba(156, 201, 255, .12);
+  --eigen-fout-rand: rgba(229, 139, 139, .35);
+  --eigen-radius: 10px;
+  --eigen-radius-groot: 16px;
+  --eigen-blur: blur(10px) saturate(120%);
+  --eigen-schaduw: 0 18px 50px rgba(0, 0, 0, .55);
+  --eigen-schaduw-klein: 0 4px 14px rgba(0, 0, 0, .35);
+  --eigen-gloed-knop: 0 0 22px rgba(255, 255, 255, .22);
+  /* muisgloed (eigen-gloed.js): kleur en grootte */
+  --eigen-gloed-kleur: rgba(255, 255, 255, .07);
+  --eigen-gloed-maat: 260px;
+}
+
+/* Achtergrond: het verloop op html, de rest doorzichtig zodat het netwerk van algemeen.js
+   (canvas op z-index -1) overal zichtbaar is. Geen scanlijnen. */
+html {
+  background: var(--eigen-achtergrond);
+  background-color: var(--eigen-achtergrond-kleur);
+}
+
+body {
+  background: transparent !important;
+}
+
+/* De muisgloed: een zachte vlek onder de muis, boven de achtergrond van het element. */
+[data-eigen-gloed] {
+  background-image: radial-gradient(var(--eigen-gloed-maat) circle at var(--eigen-mx, -999px) var(--eigen-my, -999px),
+      var(--eigen-gloed-kleur), transparent 70%) !important;
+}
+
+::selection {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+/* ---------- Tailwind-kleuren naar de grijzen van aiverslag --------------- */
+:root {
+  --eigen-gloed: "section.rounded-lg, aside nav a, button.bg-brand-600, a.bg-brand-600";
+  --color-slate-50: #f4f4f4;
+  --color-slate-100: #e5e5e5;
+  --color-slate-200: #cfcfcf;
+  --color-slate-300: #b5b5b5;
+  --color-slate-400: #9a9a9a;
+  --color-slate-500: #7d7d7d;
+  --color-slate-600: #5f5f5f;
+  --color-slate-700: #444;
+  --color-slate-800: #2f2f2f;
+  --color-slate-900: #242424;
+  --color-slate-950: #141414;
+  --color-brand-50: rgba(255, 255, 255, .06);
+  --color-brand-100: rgba(255, 255, 255, .1);
+  --color-brand-500: #9a9ea1;
+  --color-brand-600: #6a6a6a;
+  --color-brand-700: #767676;
+}
+
+/* Ook in het lichte thema van ClusterForge een donkere basis. */
+html[data-theme="light"] {
+  color-scheme: dark;
+}
+
+body.min-h-screen {
+  color: var(--eigen-tekst) !important;
+}
+
+/* ---------- Zijbalk en kopbalk ------------------------------------------- */
+aside {
+  background: var(--eigen-glas) !important;
+  border-color: var(--eigen-rand) !important;
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+header.sticky {
+  background: var(--eigen-glas) !important;
+  border-color: var(--eigen-rand) !important;
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+nav[aria-label="Hoofdmenu"] a[aria-current="page"] {
+  background-color: var(--eigen-rij-actief) !important;
+  color: var(--eigen-tekst-sterk) !important;
+  border-radius: 8px;
+}
+
+nav[aria-label="Hoofdmenu"] a:hover {
+  background-color: var(--eigen-rij-hover) !important;
+}
+
+/* ---------- Kaarten ------------------------------------------------------ */
+section.rounded-lg.border,
+div.rounded-lg.border {
+  background-color: var(--eigen-glas) !important;
+  border-color: var(--eigen-rand) !important;
+  border-radius: var(--eigen-radius-groot) !important;
+  box-shadow: var(--eigen-schaduw-klein) !important;
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+section.rounded-lg.border > h2,
+section > h2.mb-3 {
+  color: var(--eigen-gedempt) !important;
+  font-weight: 600 !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: .8rem;
+}
+
+main h1 {
+  color: var(--eigen-tekst-sterk) !important;
+  text-shadow: 0 0 18px rgba(255, 255, 255, .18);
+}
+
+/* ---------- Velden ------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--eigen-veld) !important;
+  color: var(--eigen-tekst) !important;
+  border-color: var(--eigen-rand-sterk) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 4px rgba(170, 170, 170, .14) !important;
+  outline: none !important;
+}
+
+/* ---------- Knoppen ------------------------------------------------------ */
+button.bg-brand-600,
+a.bg-brand-600 {
+  color: #fff !important;
+}
+
+button.bg-brand-600:hover,
+a.bg-brand-600:hover {
+  box-shadow: var(--eigen-gloed-knop) !important;
+}
+
+/* ---------- Tabellen en code --------------------------------------------- */
+table thead th {
+  color: var(--eigen-gedempt) !important;
+}
+
+table tbody tr:hover > * {
+  background-color: var(--eigen-rij-hover) !important;
+}
+
+pre,
+code.block {
+  background-color: var(--eigen-pre) !important;
+}
+
+/* ---------- Dialogen ----------------------------------------------------- */
+[role="dialog"] {
+  background-color: var(--eigen-glas-sterk) !important;
+  color: var(--eigen-tekst) !important;
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw) !important;
+}

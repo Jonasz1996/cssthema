@@ -18,6 +18,9 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Eigen thema's voor eigen apps (`themes/eigen/`): `eigen-vaultx.css` en
+  `eigen-clusterforge.css`, op zichzelf (zonder `algemeen.css`), met als JS-overlay het netwerk
+  van `algemeen.js` en de nieuwe muisgloed `eigen-gloed.js`.
 - Versiewissel herkennen (V1): levert een ClusterForge-agent een pagina met een andere
   `app_versie` dan de vorige, dan bewaart cssthema de wissel (van, naar, wanneer) op de snapshot
   (`version_change` in de API) met auditregel `service.version_changed`.
