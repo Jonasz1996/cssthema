@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Hosts: een thema in de stapel van een host linkt naar zijn editor; losse bestanden blijven
+  een label (#326).
 - e2e van de hele keten van een app-update (melding en voorstel in de draft) en uitleg in
   docs/ops/clusterforge-snapshots.md; een leeg voorstel laat de draft ongemoeid (#325).
 - Dashboard en Services melden "Zabbix 7.4.2 → 8.0.0" met een link naar het voorstel in de

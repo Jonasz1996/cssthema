@@ -7,6 +7,7 @@ import {
   makeHostHealth,
   makeHostHealthOverview,
   makeHostOptions,
+  makeTheme,
   makeServiceSummary,
   makeSnapshotSummary,
   testId,
@@ -77,6 +78,19 @@ describe("HostsPage", () => {
     const tag = await screen.findByTestId("host-clusterforge");
     expect(tag).toHaveAttribute("href", "/services?q=proxmox.example&filter=clusterforge");
     expect(screen.getAllByTestId("host-clusterforge")).toHaveLength(1);
+  });
+
+  it("linkt een thema in de stapel naar zijn editor, een los bestand niet (R17-10)", async () => {
+    const nord = makeTheme({ id: testId(42), slug: "nord", name: "Nord" });
+    renderPage(<HostsPage />, {
+      path: "/hosts",
+      server: server().on("GET", "/api/v1/themes", () =>
+        json({ items: [nord], next_cursor: null }),
+      ),
+    });
+    const links = await screen.findAllByTestId("host-theme-link");
+    expect(links.every((link) => link.getAttribute("href") === `/editor/${testId(42)}`)).toBe(true);
+    expect(links[0]).toHaveTextContent("nord");
   });
 
   it("toont de regel voor NPM en de koppelingen, met * als Standaard", async () => {

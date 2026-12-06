@@ -330,5 +330,6 @@
   "kpiBare": "Hosts zonder thema",
   "onlyOff": "Uitgeschakeld ({count})",
   "onlyOffHint": "Hosts met de schakelaar Aan uit: die krijgen een lege bundel.",
-  "noOff": "Geen enkele host staat uit."
+  "noOff": "Geen enkele host staat uit.",
+  "openThemeEditor": "Thema {name} openen in de editor"
 }

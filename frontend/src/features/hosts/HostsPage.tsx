@@ -12,6 +12,7 @@ import {
 } from "@/api/queries/hosts";
 import { useUrlText } from "@/lib/use-url-text";
 import { useServices } from "@/api/queries/services";
+import { useThemes } from "@/api/queries/themes";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
   Button,
@@ -75,6 +76,14 @@ export function HostsPage() {
   const hosts = useHosts();
   const health = useHostHealth();
   const services = useServices();
+  // R17-10: een naam in de stapel die een thema is, linkt naar zijn editor.
+  const themes = useThemes({ limit: 200 });
+  const editorLinks = new Map(
+    (themes.data?.items ?? []).map((theme) => [
+      theme.slug,
+      `/editor/${encodeURIComponent(theme.id)}`,
+    ]),
+  );
   const { mutate: updateHost } = useUpdateHost();
   const remove = useDeleteHost();
   const listTitleId = useId();
@@ -344,7 +353,15 @@ export function HostsPage() {
       header: t("hosts.colStyles"),
       // R13-4: sorteren op aantal stijlen (meeste of minste eerst).
       sortValue: (host) => (host.styles ?? []).length,
-      cell: (host) => <NameTags names={host.styles ?? []} empty={t("hosts.noStyles")} ordered />,
+      cell: (host) => (
+        <NameTags
+          names={host.styles ?? []}
+          empty={t("hosts.noStyles")}
+          ordered
+          links={editorLinks}
+          linkTitle={(name) => t("hosts.openThemeEditor", { name })}
+        />
+      ),
     },
     {
       key: "scripts",
@@ -768,23 +785,45 @@ function NameTags({
   names,
   empty,
   ordered = false,
+  links,
+  linkTitle,
 }: {
   names: readonly string[];
   empty: string;
   ordered?: boolean;
+  /** Naam → adres van de editor; namen zonder thema (losse bestanden) blijven een label. */
+  links?: ReadonlyMap<string, string>;
+  linkTitle?: (name: string) => string;
 }) {
   if (!names.length) return <span className="text-[12px] text-dim">{empty}</span>;
   const Tagged = ordered ? "ol" : "ul";
   return (
     <Tagged className="m-0 flex list-none flex-wrap gap-1 p-0">
-      {names.map((name, index) => (
-        <li key={name}>
+      {names.map((name, index) => {
+        const tag = (
           <Tag>
             {ordered && <span className="text-dim">{index + 1}.</span>}
             {name}
           </Tag>
-        </li>
-      ))}
+        );
+        const to = links?.get(name);
+        return (
+          <li key={name}>
+            {to ? (
+              <Link
+                to={to}
+                data-testid="host-theme-link"
+                title={linkTitle?.(name)}
+                className="no-underline hover:underline focus-visible:outline-2 focus-visible:outline-white"
+              >
+                {tag}
+              </Link>
+            ) : (
+              tag
+            )}
+          </li>
+        );
+      })}
     </Tagged>
   );
 }
