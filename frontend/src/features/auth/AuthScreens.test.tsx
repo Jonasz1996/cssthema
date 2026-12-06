@@ -27,4 +27,13 @@ describe("LoginScreen (S3: SSO is een toevoeging)", () => {
     expect(screen.getByRole("form", { name: "Lokaal aanmelden" })).toBeInTheDocument();
     expect(window.location.search).toBe("");
   });
+
+  it("toont 'nog niet gekoppeld' ook zonder Authentik-knop, nooit stil terug naar login", () => {
+    window.history.replaceState(null, "", "/?oidc_fout=geen_account");
+    renderPage(<LoginScreen mode="lokaal" />);
+    expect(screen.getByTestId("oidc-error")).toHaveTextContent(
+      "Authentik-account nog niet gekoppeld",
+    );
+    expect(screen.getByRole("form", { name: "Lokaal aanmelden" })).toBeInTheDocument();
+  });
 });

@@ -286,6 +286,15 @@ describe("SettingsPage (Beheer)", () => {
         .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
         .on("GET", "/api/v1/auth/logins", () => json([]));
 
+    it("toont 'Koppel Authentik' ook als Authentik nog uit staat, met de reden", async () => {
+      const server = serverFor(meWith({ mode: "lokaal", sso_available: false }));
+      renderPage(<SettingsPage />, { server, path: "/settings" });
+      expect(await screen.findByTestId("sso-link")).toHaveTextContent(
+        "Authentik staat nog niet aan",
+      );
+      expect(screen.getByRole("button", { name: "Koppel Authentik" })).toBeDisabled();
+    });
+
     it("koppelt pas na wachtwoord en code, en stuurt dan naar Authentik", async () => {
       const assign = vi.fn();
       vi.stubGlobal("location", { ...window.location, assign });
@@ -294,13 +303,13 @@ describe("SettingsPage (Beheer)", () => {
       );
       renderPage(<SettingsPage />, { server, path: "/settings" });
       expect(await screen.findByTestId("sso-link")).toHaveTextContent("Niet gekoppeld");
-      fireEvent.click(screen.getByRole("button", { name: "Authentik koppelen" }));
-      const dialog = await screen.findByRole("dialog", { name: "Authentik koppelen" });
+      fireEvent.click(screen.getByRole("button", { name: "Koppel Authentik" }));
+      const dialog = await screen.findByRole("dialog", { name: "Koppel Authentik" });
       fireEvent.change(within(dialog).getByLabelText("Wachtwoord"), {
         target: { value: "geheim" },
       });
       fireEvent.change(within(dialog).getByLabelText("MFA-code"), { target: { value: "123456" } });
-      fireEvent.click(within(dialog).getByRole("button", { name: "Authentik koppelen" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Koppel Authentik" }));
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith("https://auth.example.be/authorize?x=1"),
       );
@@ -343,7 +352,7 @@ describe("SettingsPage (Beheer)", () => {
       );
       renderPage(<SettingsPage />, { server, path: "/settings" });
       expect(await screen.findByTestId("sso-link")).toHaveTextContent("nog geen eigen wachtwoord");
-      expect(screen.queryByRole("button", { name: "Authentik koppelen" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Koppel Authentik" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Lokaal wachtwoord instellen" }));
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith("https://auth.example.be/authorize?y=1"),
