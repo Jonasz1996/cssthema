@@ -375,7 +375,7 @@ jobs:
             curl -fsS -o /dev/null -w "%{content_type}" http://127.0.0.1/proxmox.css | grep -q "^text/css"
             curl -fsS -o /dev/null http://127.0.0.1/Home_Assistant.css
             # CSP alleen op het dashboard, niet op de publieke CSS (apps laden die cross-origin).
-            curl -fsSI http://127.0.0.1/ | grep -qi "^content-security-policy: .*frame-ancestors 'none'"
+            curl -fsSI http://127.0.0.1/ | grep -qi "^content-security-policy: .*frame-ancestors .none."
             test -z "$(curl -fsSI http://127.0.0.1/proxmox.css | grep -i '^content-security-policy')"
             test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/onbekend.css)" = 404
             test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/Bad_Slug.css)" = 404
