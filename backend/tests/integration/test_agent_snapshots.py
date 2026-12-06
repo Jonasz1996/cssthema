@@ -597,3 +597,16 @@ async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
     assert changes["theme_missing"] == [".oud-menu"]
     kinds = {(r["selector"], r["kind"]) for r in changes["uncovered"]}
     assert kinds == {(".list-table", "lichte_achtergrond"), (".list-table", "donkere_tekst")}
+    # V3: het voorstel komt als automatisch blok in de draft, opnieuw draaien verdubbelt niets.
+    url = f"/api/v1/snapshots/{first['snapshot_id']}/version-proposal"
+    proposal = await api.client.post(url)
+    assert proposal.status_code == 200, proposal.text
+    assert proposal.json()["version"] == "8.0.0"
+    assert proposal.json()["themes"][0]["rules"] == 2 and proposal.json()["themes"][0]["changed"]
+    theme_id = created.json()["id"]
+    draft = (await api.client.get(f"/api/v1/themes/{theme_id}/draft")).json()["css"]
+    assert draft.startswith(".tabel{background:#111} .oud-menu{color:#eee}")
+    assert "/* cssthema: automatisch na npm 8.0.0 */" in draft
+    assert ".list-table { background-color: var(--alg-vlak" in draft
+    again = (await api.client.post(url)).json()
+    assert again["themes"][0]["changed"] is False

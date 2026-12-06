@@ -1270,6 +1270,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/snapshots/{snapshot_id}/version-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Na een app-update: automatisch blok voor nieuwe lichte regels in de draft (V3)
+         * @description Per thema van de dienst een blok `/* cssthema: automatisch na <app> <versie> *\/` met palet-tokens in de draft; een vorig automatisch blok wordt vervangen. Publiceert niets.
+         */
+        post: operations["snapshots_version_proposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots/{snapshot_id}/analysis": {
         parameters: {
             query?: never;
@@ -4769,6 +4789,41 @@ export interface components {
             items: components["schemas"]["VersionSummary"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * VersionProposal
+         * @description Automatisch voorstel na een app-update (V3): een blok in de draft van elk thema.
+         */
+        VersionProposal: {
+            /**
+             * Snapshot Id
+             * Format: uuid
+             */
+            snapshot_id: string;
+            /** Version */
+            version: string | null;
+            /** Themes */
+            themes: components["schemas"]["VersionProposalTheme"][];
+        };
+        /** VersionProposalTheme */
+        VersionProposalTheme: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Rules
+             * @description Aantal regels in het automatische blok.
+             */
+            rules: number;
+            /**
+             * Changed
+             * @description De draft veranderde (anders stond hetzelfde er al).
+             */
+            changed: boolean;
         };
         /**
          * VersionSource
@@ -8567,6 +8622,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snapshots_version_proposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionProposal"];
+                };
             };
             /** @description Niet gevonden */
             404: {

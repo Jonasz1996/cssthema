@@ -24,6 +24,7 @@ from cssthema.schemas.captures import (
     SnapshotDocument,
     UrlImportRequest,
     UrlImportResult,
+    VersionProposal,
 )
 from cssthema.services import (
     capture_import,
@@ -317,6 +318,19 @@ async def snapshot_changes(snapshot_id: uuid.UUID, request: Request, ctx: Ctx) -
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     changes = await service_catalog.snapshot_changes(ctx, snapshot_id)
     return Response(changes.model_dump_json(), media_type="application/json", headers=headers)
+
+
+@router.post(
+    "/snapshots/{snapshot_id}/version-proposal",
+    response_model=VersionProposal,
+    operation_id="snapshots_version_proposal",
+    summary="Na een app-update: automatisch blok voor nieuwe lichte regels in de draft (V3)",
+    description="Per thema van de dienst een blok `/* cssthema: automatisch na <app> <versie> */` "
+    "met palet-tokens in de draft; een vorig automatisch blok wordt vervangen. Publiceert niets.",
+    responses=_NOT_FOUND,
+)
+async def version_proposal(snapshot_id: uuid.UUID, ctx: Ctx) -> VersionProposal:
+    return await service_catalog.version_proposal(ctx, snapshot_id)
 
 
 @router.get(

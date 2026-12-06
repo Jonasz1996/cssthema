@@ -182,3 +182,46 @@ def analyse(
         if len(uncovered) >= MAX_UNCOVERED:
             break
     return VersionAnalysis(theme_missing=missing[:MAX_MISSING], uncovered=uncovered)
+
+
+# --- V3: automatisch voorstel in de draft ---------------------------------------------------
+
+BLOCK_START = "/* cssthema: automatisch na "
+BLOCK_END = "/* /cssthema: automatisch */"
+_BLOCK_RE = re.compile(re.escape(BLOCK_START) + r".*?" + re.escape(BLOCK_END) + r"\n?", re.S)
+_SAFE_LABEL_RE = re.compile(r"[^A-Za-z0-9 ._+-]")
+
+# Palet-tokens van de thema's, met een vaste terugval als het thema ze niet heeft.
+FILL = {
+    "lichte_achtergrond": ("background-color", "var(--alg-vlak, var(--ct-surface, #181818))"),
+    "donkere_tekst": ("color", "var(--alg-tekst, var(--ct-text, #ddd))"),
+}
+
+
+def proposal_block(app: str, version: str, uncovered: Iterable[UncoveredRule]) -> str:
+    """Het blok voor de draft: per selector de tokens die de lichte regels overschrijven.
+
+    Leeg als er niets te dekken is. De selectors komen uit de CSS van de app; een `*/` erin kan
+    het commentaar niet sluiten (alleen in de kop staat tekst van buiten, en die is gefilterd).
+    """
+    per_selector: dict[str, dict[str, str]] = {}
+    for rule in uncovered:
+        prop, value = FILL[rule.kind]
+        per_selector.setdefault(rule.selector, {})[prop] = value
+    if not per_selector:
+        return ""
+    label = _SAFE_LABEL_RE.sub("", f"{app} {version}".strip())[:80] or "app-update"
+    lines = [f"{BLOCK_START}{label} */"]
+    for selector, decls in per_selector.items():
+        body = " ".join(f"{prop}: {value} !important;" for prop, value in decls.items())
+        lines.append(f"{selector} {{ {body} }}")
+    lines.append(BLOCK_END)
+    return "\n".join(lines) + "\n"
+
+
+def merge_block(draft_css: str, block: str) -> str:
+    """Het voorstel in de draft: een vorig automatisch blok vervangen, anders achteraan."""
+    rest = _BLOCK_RE.sub("", draft_css).rstrip()
+    if not block:
+        return f"{rest}\n" if rest else ""
+    return f"{rest}\n\n{block}" if rest else block

@@ -76,6 +76,9 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Versiewissel: `POST /api/v1/snapshots/{id}/version-proposal` schrijft voor de ongedekte
+  lichte regels van een nieuwe app-versie een blok `/* cssthema: automatisch na <app> <versie> */`
+  in de draft van het thema; een volgende versie vervangt dat blok (#322).
 - Licht/donker volgens de systeeminstelling van het toestel, of altijd licht, voor het
   algemene thema en de huisstijl: keuze in "Huisstijl op alle hosts" (#69).
 - Publiceervenster: "Eerst naast elkaar bekijken" toont draft en live naast elkaar (#70).

@@ -163,6 +163,21 @@ class SnapshotChanges(BaseModel):
     )
 
 
+class VersionProposalTheme(BaseModel):
+    id: uuid.UUID
+    slug: str
+    rules: int = Field(description="Aantal regels in het automatische blok.")
+    changed: bool = Field(description="De draft veranderde (anders stond hetzelfde er al).")
+
+
+class VersionProposal(BaseModel):
+    """Automatisch voorstel na een app-update (V3): een blok in de draft van elk thema."""
+
+    snapshot_id: uuid.UUID
+    version: str | None
+    themes: list[VersionProposalTheme]
+
+
 class AgentCleanupRequest(BaseModel):
     days: int = Field(
         default=30, ge=7, le=3650, description="Niet meer gezien door ClusterForge sinds."
