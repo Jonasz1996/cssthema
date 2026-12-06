@@ -37,6 +37,12 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Adres van een dienst kopiëren | 📸 Services › ⧉ naast het adres | — | — |
 | Services sorteren op adres, naam, laatst veranderd of langst niet bijgewerkt (`?sort=stale`) | 📸 Services › Sorteren | — | — |
 | Thema van een dienst openen, of er een maken voor die dienst | 📸 Services › kaart | — | — |
+| Diensten zonder thema (filter `/services?filter=notheme`, tegel op het dashboard); een `alg-<app>` telt mee als de naam klopt | 📸 Services, 📊 Dashboard | — | — |
+| Themakaart toont de app (dienst) van het thema | 🎨 Thema's | — | — |
+| Waarschuwing bij te laag contrast tussen `color` en `background` in één regel | Editor › lint | — | — |
+| Tag toevoegen aan een selectie thema's | 🎨 Thema's › ☑ Selecteren | — | — |
+| Verschil tussen versies downloaden als `.diff` | Versies | — | — |
+| Dienst linkt naar zijn host; een thema in de stapel van een host linkt naar zijn editor | 📸 Services, 🌐 Hosts | — | — |
 | Hosts zonder thema tellen (tegel) en uitgeschakelde hosts filteren (`/hosts?uit=1`) | 📊 Dashboard, 🌐 Hosts | — | — |
 | Een kleur overal vervangen | Editor › Ctrl+K › Kleuren in dit thema › ✎ | — | — |
 | Dubbele selectors en onbekende `var(--ct-…)` vinden | Editor › Ctrl+K | — | — |
@@ -74,6 +80,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Pagina importeren via URL of upload, opnieuw ophalen | 🧩 Services | — | [preview-en-editor](ops/preview-en-editor.md) |
 | App herkennen, lijst URL's ontdekken | 🔎 Ontdekken, `cssthema-ontdek` | — | — |
 | ClusterForge-agents leveren de pagina van hun app aan | 🧩 Services (filter Van ClusterForge) | API-key met scope `snapshots:push` | [clusterforge-snapshots](ops/clusterforge-snapshots.md) |
+| Nieuwe app-versie: analyse (verdwenen klassen, nieuwe lichte regels), voorstel in de draft, melding op Dashboard en Services | 📸 Services › Wat veranderde, 📊 Dashboard | ClusterForge-agent | [clusterforge-snapshots](ops/clusterforge-snapshots.md) |
 
 ## Thema's bij je apps krijgen
 
@@ -86,6 +93,7 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Huisstijl (stijl van de homepage) op alle hosts, per app een eigen thema | Hosts › Huisstijl op alle hosts | — | [huisstijl](ops/huisstijl.md) |
 | Licht/donker volgens de systeeminstelling (of altijd licht) | Hosts › Huisstijl › Licht of donker, of per host de knop Licht/donker | — | [huisstijl](ops/huisstijl.md) |
 | Kleurvarianten Nord, Dracula, Catppuccin, Gruvbox, Oceaan | Hosts › kolom Kleur (of `alg-var-*` bij een host) | — | [themes/README](../themes/README.md) |
+| Eigen thema's voor eigen apps (Vault-X, ClusterForge): CSS + gloed-script | `themes/eigen/` | — | [themes/eigen](../themes/eigen/README.md) |
 | Themapakket voor Authentik-login, e-mails van Authentik en NPM (Stylus) | Hosts › Huisstijl › Pakket | — | [huisstijl](ops/huisstijl.md) |
 | Publieke CSS met ETag, cache en versies (`/<slug>.css`, `/<slug>@<n>.css`) | CSS-domein | `PUBLIC_BASE_URL` | [05-api-specificatie](05-api-specificatie.md) |
 
@@ -110,6 +118,8 @@ backlog in [BACKLOG.md](../BACKLOG.md)).
 | Mijn account: je laatste aanmeldingen (met IP) en Overal afmelden | 🔐 Beheer › Mijn account | aangemeld | [runbook § 5](ops/runbook.md) |
 | Systeem: versies, database, Redis, Authentik bereikbaar, vrije schijfruimte, laatste back-up; als tekst kopiëren voor een bugmelding; waarschuwing op het dashboard onder 10 % vrij of zonder back-up in 36 uur | 🔐 Beheer › Systeem | Admin | [runbook § 7](ops/runbook.md) |
 | API-keys met scopes (hernoemen; ongebruikt na 90 dagen gemarkeerd), auditlog (2 jaar, filter op actie via `/settings?audit=theme.` of de snelfilters Aanmeldingen, Thema's, API-keys, details per regel, periode of wie (klik op een naam), als CSV met dezelfde filters), versie | 🔐 Beheer | Admin | [runbook](ops/runbook.md) |
+| API-key met vervaldatum (snelkeuze 30, 90, 365 dagen); gebruikers zonder MFA filteren (`/users?mfa=nee`) | 🔐 Beheer › API-keys, 👥 Gebruikers | Admin | — |
+| Onderdelen (plugins) aan- of uitzetten | 🔐 Beheer › Plugins | Admin | [plugins](ops/plugins.md) |
 | Rate limit op login en API | nginx | — | — |
 | Content-Security-Policy op het dashboard | nginx | — | — |
 
