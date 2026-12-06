@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Hosts: lint op de stapel van elke host (scanlijnen, een laag over de hele pagina, twee
+  basisthema's): status "Stapel nakijken" met uitleg, `lint` in `/hosts/health` (#330).
 - Thema's waarvan de kop "NIET getest" zegt, krijgen het label "niet getest" en een melding op
   het dashboard (`untested` in de API) (#329).
 - docs/functies.md bij met ronde 17, versiewissel, eigen thema's en plugins; e2e voor R17-10

@@ -9378,6 +9378,14 @@
             "type": "boolean",
             "title": "Excluded",
             "description": "Krijgt nooit iets (DASHBOARD_HOST, het CSS-domein of EXCLUDED_HOSTS)."
+          },
+          "lint": {
+            "items": {
+              "$ref": "#/components/schemas/HostLint"
+            },
+            "type": "array",
+            "title": "Lint",
+            "description": "Z5: scanlijnen, overlays over de hele pagina of twee basisthema's in de stapel (niveau minstens `warn`)."
           }
         },
         "type": "object",
@@ -9519,6 +9527,36 @@
           "reason"
         ],
         "title": "HostImportSkipped"
+      },
+      "HostLint": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "scanlijnen",
+              "overlay",
+              "dubbele_basis"
+            ],
+            "title": "Code"
+          },
+          "style": {
+            "type": "string",
+            "title": "Style",
+            "description": "Naam in de stapel."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "style",
+          "detail"
+        ],
+        "title": "HostLint",
+        "description": "Z5: iets in de bundel van de host dat er niet thuishoort."
       },
       "HostNpmConfig": {
         "properties": {

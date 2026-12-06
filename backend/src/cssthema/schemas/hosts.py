@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from cssthema.domain import hosts as domain
+from cssthema.domain.host_lint import LintCode
 
 
 class HostBindingInput(BaseModel):
@@ -174,6 +175,14 @@ class HostCheck(BaseModel):
     )
 
 
+class HostLint(BaseModel):
+    """Z5: iets in de bundel van de host dat er niet thuishoort."""
+
+    code: LintCode
+    style: str = Field(description="Naam in de stapel.")
+    detail: str
+
+
 class HostHealth(BaseModel):
     hostname: str
     bound: bool = Field(description="Heeft een eigen koppeling (anders volgt de host `*`).")
@@ -198,6 +207,11 @@ class HostHealth(BaseModel):
     excluded: bool = Field(
         default_factory=bool,
         description="Krijgt nooit iets (DASHBOARD_HOST, het CSS-domein of EXCLUDED_HOSTS).",
+    )
+    lint: list[HostLint] = Field(
+        default_factory=list,
+        description="Z5: scanlijnen, overlays over de hele pagina of twee basisthema's in de "
+        "stapel (niveau minstens `warn`).",
     )
 
 

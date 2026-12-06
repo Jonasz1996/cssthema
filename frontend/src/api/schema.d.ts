@@ -2930,6 +2930,11 @@ export interface components {
              * @description Krijgt nooit iets (DASHBOARD_HOST, het CSS-domein of EXCLUDED_HOSTS).
              */
             excluded?: boolean;
+            /**
+             * Lint
+             * @description Z5: scanlijnen, overlays over de hele pagina of twee basisthema's in de stapel (niveau minstens `warn`).
+             */
+            lint?: components["schemas"]["HostLint"][];
         };
         /** HostHealthOverview */
         HostHealthOverview: {
@@ -2976,6 +2981,24 @@ export interface components {
             line: number;
             /** Reason */
             reason: string;
+        };
+        /**
+         * HostLint
+         * @description Z5: iets in de bundel van de host dat er niet thuishoort.
+         */
+        HostLint: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "scanlijnen" | "overlay" | "dubbele_basis";
+            /**
+             * Style
+             * @description Naam in de stapel.
+             */
+            style: string;
+            /** Detail */
+            detail: string;
         };
         /**
          * HostNpmConfig

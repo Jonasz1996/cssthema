@@ -126,6 +126,9 @@ export function healthLabelKey(health: HostHealth): MessageKey {
   if (health.check?.drift?.status === "updated") return "hosts.driftUpdated";
   if (health.check?.code === "per_app_rule" && health.check.level === "warn")
     return "hosts.checkPerAppOutdated";
+  // Z5: de controle is in orde, maar in de stapel zit iets dat er niet thuishoort.
+  if (health.lint?.length && (!health.check || health.check.level === "ok"))
+    return "hosts.levelLint";
   if (health.check) return CHECK_CODE_KEYS[health.check.code] ?? LEVEL_KEYS[health.check.level];
   if (health.missing_styles.length || health.missing_scripts.length) return "hosts.levelMissing";
   return LEVEL_KEYS[health.level];
