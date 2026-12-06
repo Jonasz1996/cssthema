@@ -143,5 +143,9 @@
   "authentikSaved": "Authentik settings saved",
   "authentikSavedOn": "Saved: Authentik is on next to local sign-in",
   "authentikIssuerRequired": "Fill in the issuer first: Authentik cannot be switched on without it.",
-  "ssoOff": "Authentik is not switched on yet. An admin switches it on in Admin › Authentik; then you link your account here. Local sign-in keeps working."
+  "ssoOff": "Authentik is not switched on yet. An admin switches it on in Admin › Authentik; then you link your account here. Local sign-in keeps working.",
+  "authentikLaunch": "Start address for the tile in Authentik (Launch URL):",
+  "authentikLaunchHint": "Set this as the Launch URL of the cssthema application in Authentik: clicking the tile signs you in straight away (if your account is linked).",
+  "authentikLinkedNone": "No account linked yet. Each user links it themselves in Admin › My account › Link Authentik, after password + MFA.",
+  "authentikLinkedCount": "{count} active account(s) can sign in through Authentik."
 }

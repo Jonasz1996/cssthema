@@ -18,6 +18,9 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Authentik afgewerkt: de tegel in Authentik meldt meteen aan (blueprint-*Launch URL*
+  `/api/v1/auth/oidc/start`), Beheer › Authentik toont dat startadres met kopieerknop en hoeveel
+  accounts gekoppeld zijn, en docs/ops/authentik-login.md heeft een stappenplan van nul.
 - Pagina Gebruikers (Admin): rollen vastzetten of uit Authentik-groepen laten komen, toegang
   uitschakelen, recente aanmeldingen per gebruiker.
 

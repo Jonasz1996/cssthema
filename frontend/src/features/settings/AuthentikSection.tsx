@@ -229,6 +229,29 @@ function AuthentikForm({ data }: { data: SsoSettings }) {
             ⧉
           </Button>
         </div>
+        <div className="text-[12.5px]">
+          <span className="text-muted">{t("beheer.authentikLaunch")}</span>{" "}
+          <Code data-testid="sso-launch">{data.launch_url}</Code>{" "}
+          <Button
+            type="button"
+            variant="mini"
+            onClick={() =>
+              void copyText(data.launch_url).then((ok) =>
+                ok
+                  ? toast.ok(t("beheer.authentikCopied"))
+                  : toast.err(t("beheer.systemCopyFailed")),
+              )
+            }
+          >
+            ⧉
+          </Button>
+          <div className="text-muted">{t("beheer.authentikLaunchHint")}</div>
+        </div>
+        <p className="m-0 text-[12.5px]" data-testid="sso-linked-count">
+          {data.linked_accounts === 0
+            ? t("beheer.authentikLinkedNone")
+            : t("beheer.authentikLinkedCount", { count: data.linked_accounts })}
+        </p>
         <Field label={t("beheer.authentikRedirectOverride")}>
           <Input
             value={form.redirect_uri}

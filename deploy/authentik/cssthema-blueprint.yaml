@@ -14,7 +14,8 @@ metadata:
     blueprints.goauthentik.io/description: "cssthema: OIDC-login met de groepen admins, editors en viewers"
 context:
   redirect_uri: http://192.168.114.160/api/v1/auth/oidc/callback
-  launch_url: http://192.168.114.160/
+  # Klik op de tegel in Authentik = meteen aangemeld in cssthema (als je account gekoppeld is).
+  launch_url: http://192.168.114.160/api/v1/auth/oidc/start
 entries:
   - model: authentik_core.group
     identifiers:
