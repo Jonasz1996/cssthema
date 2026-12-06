@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Dashboard en Services melden "Zabbix 7.4.2 → 8.0.0" met een link naar het voorstel in de
+  draft; de dienstkaart toont een label "update 7.4.2 → 8.0.0" (#324).
 - Na een app-update (agent meldt een nieuwe versie) staat het voorstel meteen in de draft;
   het antwoord van de push geeft `version_changed` en `version_proposal` (#323).
 - Versiewissel: `POST /api/v1/snapshots/{id}/version-proposal` schrijft voor de ongedekte

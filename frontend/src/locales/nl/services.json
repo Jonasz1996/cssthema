@@ -193,5 +193,14 @@
   "newTheme": "Thema maken",
   "newThemeNamed": "Thema maken voor {name}",
   "filterNoTheme": "Zonder thema",
-  "openThemeByNameHint": "Openen in de editor ({slug}); herkend aan de naam, niet gekoppeld"
+  "openThemeByNameHint": "Openen in de editor ({slug}); herkend aan de naam, niet gekoppeld",
+  "versionChangesTitle_one": "{count} app kreeg een nieuwe versie",
+  "versionChangesTitle_other": "{count} apps kregen een nieuwe versie",
+  "versionChangesText": "cssthema schreef voor de nieuwe lichte regels al een voorstel in de draft van het thema (niets gepubliceerd). Kijk het na en publiceer: Publiceren toont draft en live naast elkaar.",
+  "versionChangeOpen": "voorstel in {name} openen",
+  "versionChangeNoTheme": "nog geen thema: maak er een",
+  "versionChangesMore_one": "en nog {count} andere",
+  "versionChangesMore_other": "en nog {count} andere",
+  "versionChangeTag": "update {from} → {to}",
+  "versionChangeTagHint": "Nieuwe app-versie sinds {time}; het voorstel staat in de draft van het thema."
 }

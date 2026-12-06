@@ -23,6 +23,7 @@ import { healthSummary, isBareHost } from "@/features/hosts/lib/hosts";
 import { useServices } from "@/api/queries/services";
 import { useThemes } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
+import { VersionChangeCallout } from "@/features/services/components/VersionChangeCallout";
 import {
   changedAfterPublish,
   fromClusterforge,
@@ -408,6 +409,7 @@ export function DashboardPage() {
       )}
 
       <AgentQuietCallout link />
+      <VersionChangeCallout />
 
       {dashboard.isError && (
         <Callout

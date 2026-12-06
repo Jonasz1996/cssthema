@@ -143,6 +143,20 @@ export function ServiceCard({
                 {latest.agent.app_version ? ` ${latest.agent.app_version}` : ""}
               </Tag>
             )}
+            {latest?.version_change && (
+              <Tag
+                tone="mid"
+                data-testid="version-change-tag"
+                title={t("services.versionChangeTagHint", {
+                  time: formatDateTime(latest.version_change.changed_at ?? "", locale),
+                })}
+              >
+                {t("services.versionChangeTag", {
+                  from: latest.version_change.from_version,
+                  to: latest.version_change.to_version,
+                })}
+              </Tag>
+            )}
             {latest?.agent && agentStale(latest.agent.checked_at) && (
               <Tag tone="mid" data-testid="agent-stale" title={t("services.agentStaleHint")}>
                 {t("services.agentStale")}

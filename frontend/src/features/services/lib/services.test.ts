@@ -16,6 +16,7 @@ import {
   statusTone,
   parseServiceSort,
   sortServices,
+  recentVersionChanges,
 } from "./services";
 
 describe("services", () => {
@@ -268,5 +269,37 @@ describe("servicesToCsv (R10-4)", () => {
     const lines = csv.trimEnd().split("\r\n");
     expect(lines[0]).toBe("naam;slug;hostnaam;adres;paginas;van_clusterforge;app;pagina_veranderd");
     expect(lines[1]).toMatch(/^"Proxmox; cluster";pve;pve\.example;[^;]*;0;nee;;$/);
+  });
+});
+
+describe("recentVersionChanges (V5)", () => {
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  const change = (to: string, at: string) => ({
+    from_version: "7.4.2",
+    to_version: to,
+    changed_at: at,
+  });
+
+  it("geeft per dienst de jongste wissel van de laatste 14 dagen, nieuwste eerst", () => {
+    const zabbix = makeServiceSummary({
+      name: "Zabbix",
+      snapshots: [
+        makeSnapshotSummary({ version_change: change("8.0.0", "2026-12-05T10:00:00Z") }),
+        makeSnapshotSummary({ version_change: change("7.9.0", "2026-12-01T10:00:00Z") }),
+      ],
+    });
+    const proxmox = makeServiceSummary({
+      name: "Proxmox",
+      snapshots: [makeSnapshotSummary({ version_change: change("9.1", "2026-12-06T08:00:00Z") })],
+    });
+    const old = makeServiceSummary({
+      snapshots: [makeSnapshotSummary({ version_change: change("1.0", "2026-11-01T08:00:00Z") })],
+    });
+    const none = makeServiceSummary({ snapshots: [makeSnapshotSummary()] });
+    const found = recentVersionChanges([zabbix, proxmox, old, none], now);
+    expect(found.map((c) => [c.service.name, c.to])).toEqual([
+      ["Proxmox", "9.1"],
+      ["Zabbix", "8.0.0"],
+    ]);
   });
 });

@@ -193,6 +193,32 @@ describe("DashboardPage", () => {
     );
   });
 
+  it("meldt een nieuwe app-versie met een link naar het voorstel in de draft (V5)", async () => {
+    const server = createServer().on("GET", "/api/v1/services", () =>
+      json([
+        makeServiceSummary({
+          name: "Zabbix",
+          hostname: "zabbix.example",
+          themes: [{ id: testId(7), slug: "zabbix", name: "Zabbix-thema", by_name: false }],
+          snapshots: [
+            makeSnapshotSummary({
+              version_change: {
+                from_version: "7.4.2",
+                to_version: "8.0.0",
+                changed_at: new Date().toISOString(),
+              },
+            }),
+          ],
+        }),
+      ]),
+    );
+    renderPage(<DashboardPage />, { server });
+    const line = await screen.findByTestId("version-change");
+    expect(line).toHaveTextContent("Zabbix 7.4.2 → 8.0.0");
+    expect(within(line).getByRole("link")).toHaveAttribute("href", `/editor/${testId(7)}`);
+    expect(screen.getByText("1 app kreeg een nieuwe versie", { exact: false })).toBeInTheDocument();
+  });
+
   it("toont hoeveel hosts geen thema hebben, met een link naar het filter (R16-2)", async () => {
     const server = createServer().on("GET", "/api/v1/hosts", () =>
       json([
