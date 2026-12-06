@@ -385,3 +385,41 @@ export function servicesToCsv(services: readonly ServiceSummary[]): string {
   ]);
   return toCsv(header, rows);
 }
+
+// --- versiewissels (V5) ---------------------------------------------------------------------
+
+/** Hoe lang een versiewissel als melding op Dashboard en Services blijft staan. */
+export const VERSION_CHANGE_DAYS = 14;
+
+export interface RecentVersionChange {
+  service: ServiceSummary;
+  from: string;
+  to: string;
+  at: string;
+}
+
+/**
+ * Diensten waarvan de app de laatste {@link VERSION_CHANGE_DAYS} dagen een nieuwe versie kreeg
+ * (V1), nieuwste eerst. Per dienst één regel: de jongste wissel over al haar pagina's.
+ */
+export function recentVersionChanges(
+  services: ServiceSummary[],
+  now: number = Date.now(),
+  days: number = VERSION_CHANGE_DAYS,
+): RecentVersionChange[] {
+  const since = now - days * 24 * 3600 * 1000;
+  const out: RecentVersionChange[] = [];
+  for (const service of services) {
+    let best: RecentVersionChange | null = null;
+    for (const snapshot of service.snapshots) {
+      const change = snapshot.version_change;
+      const at = change?.changed_at;
+      if (!change || !at || Date.parse(at) < since) continue;
+      if (best === null || Date.parse(at) > Date.parse(best.at)) {
+        best = { service, from: change.from_version, to: change.to_version, at };
+      }
+    }
+    if (best) out.push(best);
+  }
+  return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}

@@ -193,5 +193,14 @@
   "newTheme": "Create theme",
   "newThemeNamed": "Create theme for {name}",
   "filterNoTheme": "Without theme",
-  "openThemeByNameHint": "Open in the editor ({slug}); recognised by name, not linked"
+  "openThemeByNameHint": "Open in the editor ({slug}); recognised by name, not linked",
+  "versionChangesTitle_one": "{count} app got a new version",
+  "versionChangesTitle_other": "{count} apps got a new version",
+  "versionChangesText": "cssthema already wrote a proposal for the new light rules into the theme draft (nothing published). Review it and publish: Publish shows draft and live side by side.",
+  "versionChangeOpen": "open the proposal in {name}",
+  "versionChangeNoTheme": "no theme yet: create one",
+  "versionChangesMore_one": "and {count} more",
+  "versionChangesMore_other": "and {count} more",
+  "versionChangeTag": "update {from} → {to}",
+  "versionChangeTagHint": "New app version since {time}; the proposal is in the theme draft."
 }

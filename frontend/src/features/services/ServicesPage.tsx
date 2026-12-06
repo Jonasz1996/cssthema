@@ -22,6 +22,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { AgentQuietCallout } from "./components/AgentQuietCallout";
+import { VersionChangeCallout } from "./components/VersionChangeCallout";
 import { CaptureHelp } from "./components/CaptureHelp";
 import { CaptureUpload } from "./components/CaptureUpload";
 import { PageUpload } from "./components/PageUpload";
@@ -146,6 +147,7 @@ export function ServicesPage() {
       <PageHeader title={t("services.title")} hint={t("services.hint")} />
       <Callout className="max-w-[90ch]">{t("services.intro")}</Callout>
       <AgentQuietCallout />
+      <VersionChangeCallout />
 
       <Category title={t("services.urlTitle")} storageKey="services.url" className="mb-4">
         <div className="px-1 pt-1 pb-1">
