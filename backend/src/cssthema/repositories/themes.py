@@ -46,6 +46,8 @@ class ThemeRow:
     published_source_number: int | None
     draft_dirty: bool
     draft_size_bytes: int
+    # Z3: de kop van de draft zegt "NIET getest" (bv. alleen de loginpagina vastgelegd).
+    untested: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +77,11 @@ class PublicCssRow:
     published_at: datetime
 
 
+# Z3: zo staat het in de kop van de app-thema's uit themes/apps ("... is NIET getest").
+UNTESTED_MARK = "NIET getest"
+UNTESTED_HEAD = 4000
+
+
 def draft_dirty_expression() -> ColumnElement[bool]:
     """Draft (of palet) wijkt af van de live versie; zonder live versie: draft niet leeg.
 
@@ -97,6 +104,7 @@ def _theme_rows() -> Select[Any]:
             _published_source.version_number,
             draft_dirty_expression(),
             func.octet_length(Theme.draft_css),
+            func.strpos(func.left(Theme.draft_css, UNTESTED_HEAD), UNTESTED_MARK) > 0,
         )
         .outerjoin(_published, _published.id == Theme.published_version_id)
         .outerjoin(_published_source, _published_source.id == _published.source_version_id)
@@ -109,13 +117,14 @@ def _theme_rows() -> Select[Any]:
 
 
 def _to_row(row: Any) -> ThemeRow:
-    theme, published, source_number, dirty, size = row
+    theme, published, source_number, dirty, size, untested = row
     return ThemeRow(
         theme=theme,
         published=published,
         published_source_number=source_number,
         draft_dirty=bool(dirty),
         draft_size_bytes=int(size or 0),
+        untested=bool(untested),
     )
 
 

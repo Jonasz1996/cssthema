@@ -193,6 +193,26 @@ describe("DashboardPage", () => {
     );
   });
 
+  it("meldt app-thema's die nog niet getest zijn (Z3)", async () => {
+    const server = createServer().on("GET", "/api/v1/themes", () =>
+      json({
+        items: [
+          makeTheme({ id: testId(5), slug: "alg-proxmox", untested: true }),
+          makeTheme({ id: testId(6), slug: "alg-zabbix" }),
+        ],
+        next_cursor: null,
+      }),
+    );
+    renderPage(<DashboardPage />, { server });
+    const callout = await screen.findByTestId("untested-themes");
+    expect(callout).toHaveTextContent("1 thema is nog niet getest");
+    expect(within(callout).getByRole("link", { name: "alg-proxmox" })).toHaveAttribute(
+      "href",
+      `/editor/${testId(5)}`,
+    );
+    expect(within(callout).queryByText("alg-zabbix")).toBeNull();
+  });
+
   it("meldt een nieuwe app-versie met een link naar het voorstel in de draft (V5)", async () => {
     const server = createServer().on("GET", "/api/v1/services", () =>
       json([

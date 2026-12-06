@@ -808,3 +808,13 @@ async def test_sort_by_size_largest_first_with_cursor(api: Api) -> None:
         if cursor is None:
             break
     assert seen == [t["id"] for t in reversed(themes)]
+
+
+async def test_a_draft_that_says_not_tested_is_marked_untested(api: Api) -> None:
+    """Z3: "NIET getest" in de kop van de draft maakt het thema `untested` (ook in de lijst)."""
+    untested = await api.create_theme(css="/* alleen de loginpagina; NIET getest */\na{}")
+    tested = await api.create_theme(css="/* getest op 8.0 */\na{}")
+    assert untested["untested"] is True and tested["untested"] is False
+    listed = (await api.client.get(THEMES, params={"limit": 200})).json()["items"]
+    by_id = {item["id"]: item["untested"] for item in listed}
+    assert by_id.get(untested["id"]) is True and by_id.get(tested["id"]) is False

@@ -82,6 +82,7 @@ export function makeTheme(overrides: Partial<Theme> = {}): Theme {
     lock_version: 1,
     draft_dirty: false,
     draft_size_bytes: 0,
+    untested: false,
     draft_updated_at: null,
     draft_updated_by: null,
     public_url: `http://localhost/${slug}.css`,

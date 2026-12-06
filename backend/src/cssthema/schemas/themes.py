@@ -93,6 +93,11 @@ class Theme(BaseModel):
         )
     )
     draft_size_bytes: int
+    untested: bool = Field(
+        default=False,
+        description='De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de '
+        "app was vastgelegd). Op het dashboard als waarschuwing.",
+    )
     draft_updated_at: datetime | None
     draft_updated_by: UserRef | None
     public_url: str = Field(examples=["https://cssthema.domain.be/proxmox.css"])

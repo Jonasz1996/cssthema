@@ -243,6 +243,11 @@ export function ThemeCard({
               {t("themes.pageChanged")}
             </Tag>
           )}
+        {theme.untested && (
+          <Tag tone="warn" data-testid="theme-untested" title={t("themes.untestedHint")}>
+            {t("themes.untested")}
+          </Tag>
+        )}
         {theme.tags.map((tag) => (
           <Link
             key={tag}

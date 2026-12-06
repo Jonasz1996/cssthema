@@ -96,6 +96,36 @@ function HealthRow({
   );
 }
 
+/**
+ * Z3: app-thema's waarvan de kop "NIET getest" zegt (bv. alleen de loginpagina vastgelegd).
+ * Ter info: zo weet je welke thema's je nog eens op een ingelogd scherm moet bekijken.
+ */
+function UntestedCallout() {
+  const { t, tc } = useI18n();
+  const themes = useThemes({ limit: 200 });
+  const untested = (themes.data?.items ?? []).filter((theme) => theme.untested);
+  if (untested.length === 0) return null;
+  return (
+    <Callout
+      tone="mid"
+      data-testid="untested-themes"
+      title={`🧪 ${tc("dashboard.untestedTitle", untested.length)}`}
+    >
+      <p className="m-0">{t("dashboard.untestedText")}</p>
+      <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
+        {untested.slice(0, 12).map((theme) => (
+          <li key={theme.id}>
+            <Link to={`/editor/${encodeURIComponent(theme.id)}`} className="underline">
+              {theme.slug}
+            </Link>
+          </li>
+        ))}
+        {untested.length > 12 && <li>…</li>}
+      </ul>
+    </Callout>
+  );
+}
+
 /** Waarschuwing "geen recente back-up" (R6-6); alleen voor een Admin, alleen zonder Docker. */
 function BackupWarning() {
   const { t, locale } = useI18n();
@@ -410,6 +440,7 @@ export function DashboardPage() {
 
       <AgentQuietCallout link />
       <VersionChangeCallout />
+      <UntestedCallout />
 
       {dashboard.isError && (
         <Callout
