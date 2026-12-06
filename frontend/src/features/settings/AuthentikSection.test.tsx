@@ -99,6 +99,24 @@ describe("AuthentikSection (Beheer)", () => {
     );
   });
 
+  it("weigert aanzetten met een lege issuer, zonder iets te bewaren", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/settings/sso", () => json(base))
+      .on("PUT", "/api/v1/settings/sso", () => json(base));
+    renderPage(<AuthentikSection />, { server });
+    await screen.findByTestId("sso-status");
+    open();
+    fireEvent.click(screen.getByTestId("sso-enabled"));
+    expect(screen.getByTestId("sso-issuer-required")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("sso-save"));
+    await waitFor(() =>
+      expect(toastTexts().map((item) => item.text)).toContain(
+        "Vul eerst de issuer in: zonder issuer kan Authentik niet aan.",
+      ),
+    );
+    expect(server.callsTo("PUT", "/api/v1/settings/sso")).toHaveLength(0);
+  });
+
   it("is alleen-lezen als Authentik uit de omgeving komt", async () => {
     const server = createServer().on("GET", "/api/v1/settings/sso", () =>
       json({ ...base, source: "omgeving", active: true, enabled: true, secret_set: true }),

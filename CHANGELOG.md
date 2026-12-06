@@ -185,6 +185,9 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Zabbix-thema herschreven: donker en leesbaar op Blue en Dark, getest op 7.0 en 7.4 (#297).
 
 ### Opgelost
+- Beheer › Authentik: uit- en weer aanvinken van "Authentik aanzetten" bewaarde issuer en
+  client-ID leeg. Uitzetten houdt de velden nu, aanzetten met een lege issuer wordt geweigerd,
+  en het formulier verliest getypte waarden niet meer als je even naar een ander venster gaat.
 - Snel typen in een zoekveld dat in de adresbalk staat, verloor letters (#187).
 - E2E: een losse Monaco-fout bij het sluiten van de editor liet tests soms falen (#251).
 - In de editor slikte Monaco na Ctrl+K de volgende toets in (#189).

@@ -267,6 +267,13 @@ async def save(
     new.editor_groups = _clean_groups(new.editor_groups)
     new.viewer_groups = _clean_groups(new.viewer_groups)
     row = await session.get(Setting, KEY)
+    before = Stored.from_value(row.value) if row else Stored()
+    if not new.enabled:
+        # Uitzetten wist niets: lege velden houden wat er al stond, zodat weer aanzetten
+        # meteen kan (bug 6/12: uit- en aanvinken bewaarde issuer en client-ID leeg).
+        new.issuer = new.issuer or before.issuer
+        new.client_id = new.client_id or before.client_id
+        new.redirect_uri = new.redirect_uri or before.redirect_uri
     secret_changed = bool(client_secret and client_secret.strip())
     blob = (
         encrypt(settings, client_secret.strip())
@@ -274,6 +281,10 @@ async def save(
         else (row.encrypted_value if row else None)
     )
     if new.enabled:
+        if not new.issuer:
+            raise InvalidSsoSettingsError(
+                "Vul eerst de issuer in; zonder issuer kan Authentik niet aan."
+            )
         missing = [
             label
             for label, value in (
@@ -295,7 +306,6 @@ async def save(
                     "Het bewaarde client secret is niet meer leesbaar (andere SECRET_KEY); "
                     "plak het opnieuw."
                 ) from exc
-    before = Stored.from_value(row.value) if row else Stored()
     if row is None:
         row = Setting(key=KEY, value=new.as_value(), encrypted_value=blob, updated_by=actor)
         session.add(row)

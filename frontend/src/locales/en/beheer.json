@@ -141,5 +141,6 @@
   "authentikAutoCreateHint": "Off by default: an admin creates the account (Users or cssthema-account) and the user links Authentik themselves, after password + MFA. An existing email address is never linked automatically.",
   "authentikSave": "Save",
   "authentikSaved": "Authentik settings saved",
-  "authentikSavedOn": "Saved: Authentik is on next to local sign-in"
+  "authentikSavedOn": "Saved: Authentik is on next to local sign-in",
+  "authentikIssuerRequired": "Fill in the issuer first: Authentik cannot be switched on without it."
 }

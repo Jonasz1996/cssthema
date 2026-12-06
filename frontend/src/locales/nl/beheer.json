@@ -141,5 +141,6 @@
   "authentikAutoCreateHint": "Standaard uit: een admin maakt het account (Gebruikers of cssthema-account) en de gebruiker koppelt Authentik zelf, na wachtwoord + MFA. Een bestaand e-mailadres wordt nooit automatisch gekoppeld.",
   "authentikSave": "Bewaren",
   "authentikSaved": "Authentik-instellingen bewaard",
-  "authentikSavedOn": "Bewaard: Authentik staat aan naast de lokale login"
+  "authentikSavedOn": "Bewaard: Authentik staat aan naast de lokale login",
+  "authentikIssuerRequired": "Vul eerst de issuer in: zonder issuer kan Authentik niet aan."
 }
