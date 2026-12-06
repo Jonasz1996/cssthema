@@ -516,6 +516,65 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
     )
 
 
+async def version_proposal(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schemas.VersionProposal:
+    """V3: per thema van de dienst een automatisch blok in de draft voor de nieuwe lichte regels.
+
+    Alleen de draft verandert; publiceren blijft een eigen stap (of V3b: automatisch publiceren).
+    Een vorig automatisch blok wordt vervangen, zodat opnieuw draaien niets verdubbelt.
+    """
+    pair = await _changes_pair(ctx, snapshot_id)
+    if pair is None:
+        raise NotFoundError(
+            "Geen vorige versie",
+            detail="Er is (nog) geen vorige versie van deze pagina om mee te vergelijken.",
+        )
+    snapshot, previous, page = pair
+    old = await snapshot_document(ctx, previous.id)
+    new = await snapshot_document(ctx, snapshot.id)
+    old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
+    agent = (snapshot.capture_info or {}).get("agent")
+    app = str(agent.get("app") or "") if isinstance(agent, dict) else ""
+    version = _agent_version(snapshot)
+    out: list[schemas.VersionProposalTheme] = []
+    for theme in await _service_themes(ctx, snapshot.service_id):
+        # Zonder het vorige automatische blok: dat dekt de regels al, maar is zelf het voorstel.
+        found = await run_in_threadpool(
+            version_analysis.analyse,
+            version_analysis.merge_block(theme.draft_css, ""),
+            old.stylesheets,
+            new.stylesheets,
+            old_classes,
+            new_classes,
+        )
+        block = version_analysis.proposal_block(app or page, version or "", found.uncovered)
+        css = version_analysis.merge_block(theme.draft_css, block)
+        changed = css != theme.draft_css
+        if changed and len(css.encode()) <= ctx.settings.css_max_bytes:
+            theme.draft_css = css
+            theme.draft_updated_at = utcnow()
+            theme.draft_updated_by = ctx.actor.user_id
+            audit.record(
+                ctx,
+                "theme.version_proposal",
+                entity_type="theme",
+                entity_id=theme.id,
+                changes={
+                    "snapshot": str(snapshot.id),
+                    "version": version,
+                    "rules": len(found.uncovered),
+                },
+            )
+        else:
+            changed = False
+        out.append(
+            schemas.VersionProposalTheme(
+                id=theme.id, slug=theme.slug, rules=len(found.uncovered), changed=changed
+            )
+        )
+    await ctx.session.commit()
+    return schemas.VersionProposal(snapshot_id=snapshot.id, version=version, themes=out)
+
+
 async def _service_themes(ctx: ServiceContext, service_id: uuid.UUID) -> list[Theme]:
     """De (niet verwijderde) thema's die aan deze dienst gekoppeld zijn, oudste eerst."""
     rows = await ctx.session.scalars(

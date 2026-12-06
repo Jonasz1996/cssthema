@@ -38,3 +38,27 @@ def test_colors() -> None:
     assert color("rgb(0 0 0 / 50%)") == (0, 0, 0, 0.5)
     assert color("var(--x)") is None
     assert luminance((255, 255, 255, 1)) > 0.99 and luminance((0, 0, 0, 1)) == 0
+
+
+def test_proposal_block_replaces_the_previous_one() -> None:
+    from cssthema.domain.version_analysis import UncoveredRule, merge_block, proposal_block
+
+    rules = [
+        UncoveredRule(".list-table", "background-color", "#fff", "lichte_achtergrond"),
+        UncoveredRule(".list-table", "color", "#1f2c33", "donkere_tekst"),
+    ]
+    block = proposal_block("zabbix-web", "8.0.0 */ x", rules)
+    assert block.startswith("/* cssthema: automatisch na zabbix-web 8.0.0  x */\n")
+    assert ".list-table { background-color: var(--alg-vlak" in block
+    assert "color: var(--alg-tekst" in block and block.endswith("/* /cssthema: automatisch */\n")
+    draft = merge_block(".eigen { color: red }", block)
+    assert draft.startswith(".eigen { color: red }\n\n/* cssthema: automatisch na")
+    again = merge_block(draft, proposal_block("zabbix-web", "8.0.1", rules[:1]))
+    assert again.count("automatisch na") == 1 and "8.0.1" in again
+    assert merge_block(again, "") == ".eigen { color: red }\n"
+
+
+def test_an_empty_proposal_leaves_a_draft_without_block_untouched() -> None:
+    from cssthema.domain.version_analysis import merge_block
+
+    assert merge_block(".a{color:red}  ", "") == ".a{color:red}  "

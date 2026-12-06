@@ -5032,6 +5032,70 @@
         }
       }
     },
+    "/api/v1/snapshots/{snapshot_id}/version-proposal": {
+      "post": {
+        "tags": [
+          "services"
+        ],
+        "summary": "Na een app-update: automatisch blok voor nieuwe lichte regels in de draft (V3)",
+        "description": "Per thema van de dienst een blok `/* cssthema: automatisch na <app> <versie> */` met palet-tokens in de draft; een vorig automatisch blok wordt vervangen. Publiceert niets.",
+        "operationId": "snapshots_version_proposal",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionProposal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/snapshots/{snapshot_id}/analysis": {
       "get": {
         "tags": [
@@ -13706,6 +13770,72 @@
           "items"
         ],
         "title": "VersionPage"
+      },
+      "VersionProposal": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/VersionProposalTheme"
+            },
+            "type": "array",
+            "title": "Themes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "version",
+          "themes"
+        ],
+        "title": "VersionProposal",
+        "description": "Automatisch voorstel na een app-update (V3): een blok in de draft van elk thema."
+      },
+      "VersionProposalTheme": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "rules": {
+            "type": "integer",
+            "title": "Rules",
+            "description": "Aantal regels in het automatische blok."
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed",
+            "description": "De draft veranderde (anders stond hetzelfde er al)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "rules",
+          "changed"
+        ],
+        "title": "VersionProposalTheme"
       },
       "VersionSource": {
         "type": "string",
