@@ -77,8 +77,8 @@ is dat het vanzelf gebeurt en dat het thema volgt.
 | V3 | Automatisch voorstel: voor de ongedekte regels schrijft cssthema een blok `/* cssthema: automatisch na <app> <versie> */` met palet-tokens (achtergrond, tekst, rand) in de draft van het thema van die app. Per thema een instelling "Na een app-update automatisch publiceren" (standaard uit: dan staat het voorstel klaar als draft). | feature | ✅ (voorstel; auto-publiceren volgt) | #322 |
 | V4 | Dit loopt vanzelf in de worker na elke agent-snapshot (en opnieuw te starten per dienst). | feature | ✅ (meteen bij de push; opnieuw via `POST /snapshots/{id}/version-proposal`) | #323 |
 | V5 | Zichtbaar: melding op Dashboard en Services ("Zabbix 7.4 → 8.0: 2 klassen weg, 5 nieuwe lichte regels, voorstel in de draft") met link naar de editor en het verschil draft ⟷ live. | UX | ✅ (versie en link naar het voorstel; aantallen staan in /changes) | #324 |
-| V6 | ClusterForge-kant nakijken: stuurt de agent bij elke push de versie en alle stylesheets van de app mee (ook wat pas later laadt)? Zo niet: PR op ClusterForge vanaf een eigen branch. | ClusterForge | ⏳ | |
-| V7 | e2e van de hele keten (snapshot v1, snapshot v2 met nieuwe witte tabel → melding en voorstel in de draft), docs en CHANGELOG. | tests/docs | ⏳ | |
+| V6 | ClusterForge-kant nakijken: stuurt de agent bij elke push de versie en alle stylesheets van de app mee (ook wat pas later laadt)? Zo niet: PR op ClusterForge vanaf een eigen branch. | ClusterForge | ✅ | CF #658 |
+| V7 | e2e van de hele keten (snapshot v1, snapshot v2 met nieuwe witte tabel → melding en voorstel in de draft), docs en CHANGELOG. | tests/docs | ✅ | #325 |
 
 ## Ronde 18: waarom een thema slecht uitpakt zonder dat iets het merkt
 
