@@ -28,6 +28,14 @@ class CaptureImportResult(BaseModel):
     skipped: list[CaptureSkipped]
 
 
+class VersionChange(BaseModel):
+    """De app van deze pagina kreeg een nieuwe versie (V1, gemeld door de agent)."""
+
+    from_version: str = Field(description="Versie van de vorige snapshot, bv. `7.4.2`.")
+    to_version: str = Field(description="Versie van deze snapshot, bv. `8.0.0`.")
+    changed_at: datetime | None = Field(description="Wanneer cssthema de wissel zag.")
+
+
 class AgentSource(BaseModel):
     """Waar een snapshot van een agent (ClusterForge) vandaan kwam."""
 
@@ -74,6 +82,10 @@ class SnapshotSummary(BaseModel):
     )
     agent: AgentSource | None = Field(
         default=None, description="Gezet als een agent (ClusterForge) de pagina aanlevert."
+    )
+    version_change: VersionChange | None = Field(
+        default=None,
+        description="De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet.",
     )
 
 
