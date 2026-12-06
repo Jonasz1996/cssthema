@@ -221,6 +221,8 @@ def proposal_block(app: str, version: str, uncovered: Iterable[UncoveredRule]) -
 
 def merge_block(draft_css: str, block: str) -> str:
     """Het voorstel in de draft: een vorig automatisch blok vervangen, anders achteraan."""
+    if not block and not _BLOCK_RE.search(draft_css):
+        return draft_css  # niets voor te stellen en geen vorig blok: de draft blijft zoals hij is
     rest = _BLOCK_RE.sub("", draft_css).rstrip()
     if not block:
         return f"{rest}\n" if rest else ""
