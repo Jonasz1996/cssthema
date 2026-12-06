@@ -30,13 +30,24 @@ export type BridgeInbound =
   /** De elementkiezer stopte (na een klik of Escape). */
   | { type: "cssthema:inspect"; on: false }
   /** Zoveel elementen kregen een kader (-1: ongeldige selector). */
-  | { type: "cssthema:highlighted"; selector: string; count: number };
+  | { type: "cssthema:highlighted"; selector: string; count: number }
+  /** Plugin contrastcheck (Z1): gemeten tekstelementen en die onder 4,5:1. */
+  | { type: "cssthema:contrast"; checked: number; low: LowContrast[] };
+
+export interface LowContrast {
+  selector: string;
+  ratio: number;
+  text: string;
+  color: string;
+  background: string;
+}
 
 export type BridgeOutbound =
   | { type: "css"; css: string; seq: number }
   | { type: "palette"; css: string }
   | { type: "inspect"; on: boolean }
-  | { type: "highlight"; selector: string | null };
+  | { type: "highlight"; selector: string | null }
+  | { type: "contrast" };
 
 const MAX_PICK_TEXT = 2000;
 
@@ -96,7 +107,29 @@ export function parseBridgeMessage(data: unknown): BridgeInbound | null {
   ) {
     return { type: "cssthema:highlighted", selector: message.selector, count: message.count };
   }
+  if (message.type === "cssthema:contrast" && typeof message.checked === "number") {
+    return { type: "cssthema:contrast", checked: message.checked, low: parseLow(message.low) };
+  }
   return null;
+}
+
+function parseLow(value: unknown): LowContrast[] {
+  if (!Array.isArray(value)) return [];
+  const out: LowContrast[] = [];
+  for (const raw of value.slice(0, 50)) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const item = raw as Record<string, unknown>;
+    const selector = shortText(item.selector);
+    if (!selector || typeof item.ratio !== "number") continue;
+    out.push({
+      selector,
+      ratio: item.ratio,
+      text: shortText(item.text) ?? "",
+      color: shortText(item.color) ?? "",
+      background: shortText(item.background) ?? "",
+    });
+  }
+  return out;
 }
 
 export interface PreviewChannelOptions {
@@ -119,6 +152,8 @@ export interface PreviewChannelOptions {
   onPicked?: (pick: PickedElement) => void;
   onInspectEnd?: () => void;
   onHighlighted?: (selector: string, count: number) => void;
+  /** Plugin contrastcheck: het resultaat van `contrast()`. */
+  onContrast?: (checked: number, low: LowContrast[]) => void;
 }
 
 export class PreviewChannel {
@@ -197,6 +232,8 @@ export class PreviewChannel {
       this.options.onInspectEnd?.();
     } else if (message.type === "cssthema:highlighted") {
       this.options.onHighlighted?.(message.selector, message.count);
+    } else if (message.type === "cssthema:contrast") {
+      this.options.onContrast?.(message.checked, message.low);
     } else {
       this.options.onApplied?.(message.seq);
     }
@@ -213,6 +250,12 @@ export class PreviewChannel {
   highlight(selector: string | null): void {
     const target = this.options.getTarget();
     if (this.ready && target) this.post(target, { type: "highlight", selector });
+  }
+
+  /** Plugin contrastcheck: laat de bridge het tekstcontrast nu meten. */
+  contrast(): void {
+    const target = this.options.getTarget();
+    if (this.ready && target) this.post(target, { type: "contrast" });
   }
 
   /** De iframe wordt opnieuw opgebouwd: wachten op een nieuw `ready`. */

@@ -29,6 +29,7 @@ import {
 import { useMeta } from "@/features/themes/hooks/use-meta";
 import { AiProposalDialog } from "./AiProposalDialog";
 import { AnalysisDialog } from "./AnalysisDialog";
+import { ContrastDialog, type ContrastResult } from "./ContrastDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
 import { formatBytes } from "../lib/format";
@@ -143,6 +144,8 @@ export function PreviewPane({
   const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const aiPluginOn = usePluginOn("ai");
+  const contrastOn = usePluginOn("contrastcheck");
+  const [contrast, setContrast] = useState<ContrastResult | null>(null);
   const aiEnabled = useMeta().data?.ai_enabled === true && aiPluginOn;
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
@@ -312,6 +315,7 @@ export function PreviewPane({
       onPicked: (pick) => onPickRef.current?.(pick),
       onInspectEnd: () => setInspectingKey(null),
       onHighlighted: (selector, count) => setMatches({ selector, count }),
+      onContrast: (checked, low) => setContrast({ checked, low }),
     });
     channelRef.current = channel;
     const onMessage = (event: MessageEvent) => channel.handleMessage(event);
@@ -583,6 +587,17 @@ export function PreviewPane({
           >
             {matchCount < 0 ? t("editor.matchInvalid") : tc("editor.matchCount", matchCount)}
           </span>
+        )}
+        {contrastOn && (
+          <Button
+            variant="mini"
+            disabled={!ready}
+            onClick={() => channelRef.current?.contrast()}
+            title={t("editor.contrastHint")}
+            data-testid="preview-contrast"
+          >
+            ◑ {t("editor.contrast")}
+          </Button>
         )}
         {theme && source.snapshotId && (
           <Button
@@ -968,6 +983,16 @@ export function PreviewPane({
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
       />
+      {contrastOn && (
+        <ContrastDialog
+          result={contrast}
+          onClose={() => setContrast(null)}
+          onShow={(selector) => {
+            setContrast(null);
+            channelRef.current?.highlight(selector);
+          }}
+        />
+      )}
       {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}
       {theme && onTemplate && source.snapshotId && (
         <AiProposalDialog

@@ -52,3 +52,25 @@ test("element kiezen in de preview en de regel onder de cursor oplichten", async
   const text = await editorText(page);
   expect(text.split("button.btn.btn-primary {").length).toBe(2);
 });
+
+test("contrast in de preview meten (plugin contrastcheck)", async ({ page, api }) => {
+  const slug = uniqueSlug("contrast");
+  const theme = await api.createTheme({
+    name: `E2E contrast ${slug.slice(-8)}`,
+    slug,
+    css: ".btn-primary { color: #bbb !important; background: #ccc !important; }\n",
+  });
+  await page.goto(`/editor/${theme.id}`);
+  await waitForEditor(page);
+
+  const button = page.getByTestId("preview-contrast");
+  await expect(button).toBeEnabled();
+  await button.click();
+  const result = page.getByTestId("contrast-result");
+  await expect(result).toBeVisible();
+  await expect(
+    result.getByTestId("contrast-item").filter({ hasText: "btn-primary" }).first(),
+  ).toBeVisible();
+  await result.getByRole("button", { name: "Toon" }).first().click();
+  await expect(result).toBeHidden();
+});

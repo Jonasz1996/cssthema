@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Plugin `contrastcheck`: knop *Contrast* in de editor-preview toont tekst onder 4,5:1
+  (WCAG AA) met selector, kleuren en een knop om het element op te lichten.
 - Plugins `versiedetectie`, `stapelcontrole` en `ongetest` in Beheer › Plugins: de nieuwe
   app-versie (V1–V7), de lint op de themastapel (Z5) en de markering "NIET getest" (Z3) zijn
   uit te zetten; uit doet de kern er niets mee.

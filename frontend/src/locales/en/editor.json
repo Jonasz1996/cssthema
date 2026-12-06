@@ -459,5 +459,15 @@
   "colorsToTokensNoPalette": "Link a palette first (theme settings).",
   "colorsToTokensNone": "No fixed colors that match {name} exactly.",
   "colorsToTokensDone_one": "{count} color replaced by {tokens}. Ctrl+Z undoes it.",
-  "colorsToTokensDone_other": "{count} colors replaced by {tokens}. Ctrl+Z undoes it."
+  "colorsToTokensDone_other": "{count} colors replaced by {tokens}. Ctrl+Z undoes it.",
+  "contrast": "Contrast",
+  "contrastHint": "Measure text contrast in the preview (WCAG AA, 4.5:1) with the stack and the draft as they are now",
+  "contrastTitle": "Contrast in the preview",
+  "contrastOk": "All text reaches 4.5:1",
+  "contrastChecked_one": "{count} text element measured",
+  "contrastChecked_other": "{count} text elements measured",
+  "contrastLow_one": "{count} element below 4.5:1",
+  "contrastLow_other": "{count} elements below 4.5:1",
+  "contrastShow": "Show",
+  "contrastNote": "Only what the preview shows now; text on an image is skipped. Switch page or colour mode and measure again."
 }

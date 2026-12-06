@@ -45,6 +45,11 @@
  *   { type: "cssthema:inspect", on: false }  the picker stopped (after a pick or Escape)
  *   { type: "cssthema:highlighted", selector, count } how many elements the selector matched
  *                                            (-1: invalid selector)
+ * Plugin contrastcheck (Z1), parent -> iframe:
+ *   { type: "contrast" }                      measure text contrast now (WCAG, 4.5:1)
+ * iframe -> parent:
+ *   { type: "cssthema:contrast", checked, low } number of text elements measured and the ones
+ *                                            under 4.5:1 (max 50: selector, ratio, text, colours)
  * The outlines live in one fixed element #ct-overlay with !important inline styles, so the
  * theme being edited cannot hide or restyle them; they never take pointer events.
  * Safety: only messages from the direct parent with the exact expected shape are accepted;
@@ -423,8 +428,101 @@
     }, HIGHLIGHT_MS);
   }
 
+  // Plugin contrastcheck (Z1): alleen op vraag van de editor, nooit vanzelf.
+  var MAX_CONTRAST_ITEMS = 50;
+  var MAX_CONTRAST_ELEMENTS = 5000;
+
+  function rgba(value) {
+    var m = /rgba?\(([^)]+)\)/.exec(value || "");
+    if (!m) return null;
+    var v = m[1]
+      .split(/[ ,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    if (v.length < 3 || v.some(isNaN)) return null;
+    return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1];
+  }
+
+  function luminance(c) {
+    function f(x) {
+      x /= 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+
+  function mix(top, bottom) {
+    return [0, 1, 2]
+      .map(function (i) {
+        return top[i] * top[3] + bottom[i] * (1 - top[3]);
+      })
+      .concat([1]);
+  }
+
+  // De achtergrond achter een element; null als er een afbeelding achter zit (niet te meten).
+  function backgroundOf(el) {
+    var layers = [];
+    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+      var cs = getComputedStyle(e);
+      if (cs.backgroundImage !== "none" && !/gradient/.test(cs.backgroundImage)) return null;
+      var c = rgba(cs.backgroundColor);
+      if (c && c[3] > 0) {
+        layers.push(c);
+        if (c[3] >= 0.99) break;
+      }
+    }
+    var base = [255, 255, 255, 1];
+    for (var i = layers.length - 1; i >= 0; i--) base = mix(layers[i], base);
+    return base;
+  }
+
+  function hasOwnText(el) {
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var node = el.childNodes[i];
+      if (node.nodeType === 3 && node.textContent.trim()) return true;
+    }
+    return false;
+  }
+
+  function contrast() {
+    var low = [];
+    var checked = 0;
+    var all = document.querySelectorAll("body *");
+    for (var i = 0; i < all.length && i < MAX_CONTRAST_ELEMENTS; i++) {
+      var el = all[i];
+      if (isOverlay(el) || el.closest("svg, canvas, script, style, noscript")) continue;
+      if (!hasOwnText(el)) continue;
+      var rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+      if (el.matches(":disabled, [disabled], [aria-disabled=true]")) continue;
+      var fg = rgba(cs.color);
+      var bg = backgroundOf(el);
+      if (!fg || !bg) continue;
+      checked++;
+      var l1 = luminance(mix(fg, bg));
+      var l2 = luminance(bg);
+      var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      if (ratio < 4.5 && low.length < MAX_CONTRAST_ITEMS) {
+        low.push({
+          selector: selectorFor(el),
+          ratio: Math.round(ratio * 10) / 10,
+          text: el.textContent.trim().slice(0, 60),
+          color: cs.color,
+          background: "rgb(" + bg.slice(0, 3).map(Math.round).join(", ") + ")",
+        });
+      }
+    }
+    reply({ type: "cssthema:contrast", checked: checked, low: low });
+  }
+
   function handleInspector(data) {
     if (data === null || typeof data !== "object") return false;
+    if (data.type === "contrast") {
+      contrast();
+      return true;
+    }
     if (data.type === "inspect" && typeof data.on === "boolean") {
       setInspect(data.on);
       return true;
