@@ -28,6 +28,7 @@ from urllib.parse import unquote, urlsplit
 
 from sqlalchemy import delete, func, insert, literal, select
 
+from cssthema import plugins
 from cssthema.db.models import Asset, DomSnapshot, Service, SnapshotSelector
 from cssthema.db.models.enums import PageKind, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
@@ -631,7 +632,8 @@ async def store_page(
             and snapshot.document_asset_id is not None
             and (snapshot.capture_info or {}).get("bron") == AGENT_SOURCE
         ):
-            change, new_change = version_change(snapshot.capture_info or {}, agent, imported_at)
+            if await plugins.enabled(ctx.session, ctx.settings, "versiedetectie"):
+                change, new_change = version_change(snapshot.capture_info or {}, agent, imported_at)
             await _keep_previous(ctx, service, name, snapshot)
         if snapshot is None:
             snapshot = DomSnapshot(service_id=service.id)

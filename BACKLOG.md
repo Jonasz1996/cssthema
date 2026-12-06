@@ -61,6 +61,15 @@ Doorlichting van main (2a74da8):
 | S6 | **Config: SSO aanzetten zonder lokale modus te verlaten**: `AUTH_MODE=lokaal` + ingevulde `OIDC_ISSUER/CLIENT_ID/SECRET` zet Authentik erbij (gelijk aan `oidc`, dat als alias blijft werken). Installer, ClusterForge-recept en docs gebruiken die vorm. `AUTH_MODE=lokaal` met lege OIDC-velden blijft puur lokaal. | config / SSO | ✅ | #265 |
 | S7 | **Tests voor het principe**: integratietests dat lokale login en API-keys werken terwijl de OIDC-provider onbereikbaar is (discovery faalt), dat SSO nooit een account bijmaakt bij een bestaand e-mailadres, en dat koppelen alleen het aangemelde account raakt. | tests | ✅ | #266 |
 
+## Plugin-regel (6 december 2026)
+
+Jonas: elke nieuwe functie wordt meteen als plugin gebouwd (aan/uit, eigen afhankelijkheden,
+niets in de kern als hij uit staat). De bestaande features opsplitsen start na de bugfixronde.
+
+| # | Punt | Soort | Status | PR |
+|---|---|---|---|---|
+| P1 | De functies die sinds 6/12 gemerged zijn als plugin: `versiedetectie` (V1–V7), `stapelcontrole` (Z5) en `ongetest` (Z3). Uit = geen wissel, analyse, voorstel, lint of markering, en geen meldingen in het dashboard. Z4 zat al in `huisstijl`. | plugins | ✅ | #332 |
+
 ## Ronde V: versiedetectie per app (hoge prioriteit)
 
 Idee van Jonas (1/12): krijgt een app een nieuwe versie (bv. Zabbix 7 naar 8), dan merkt

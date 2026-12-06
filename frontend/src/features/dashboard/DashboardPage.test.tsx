@@ -263,6 +263,39 @@ describe("DashboardPage", () => {
     expect(screen.getByText("1 app kreeg een nieuwe versie", { exact: false })).toBeInTheDocument();
   });
 
+  it("verbergt versiewissel en NIET getest als hun plugins uit staan", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/plugins/uit", () => json(["versiedetectie", "ongetest"]))
+      .on("GET", "/api/v1/themes", () =>
+        json({ items: [makeTheme({ id: testId(5), untested: true })], next_cursor: null }),
+      )
+      .on("GET", "/api/v1/services", () =>
+        json([
+          makeServiceSummary({
+            snapshots: [
+              makeSnapshotSummary({
+                version_change: {
+                  from_version: "7.4.2",
+                  to_version: "8.0.0",
+                  changed_at: new Date().toISOString(),
+                },
+              }),
+            ],
+          }),
+        ]),
+      );
+    renderPage(<DashboardPage />, { server });
+    await waitFor(() =>
+      expect(server.callsTo("GET", "/api/v1/plugins/uit").length).toBeGreaterThan(0),
+    );
+    await waitFor(() =>
+      expect(server.callsTo("GET", "/api/v1/services").length).toBeGreaterThan(0),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByTestId("version-changes")).toBeNull();
+    expect(screen.queryByTestId("untested-themes")).toBeNull();
+  });
+
   it("toont hoeveel hosts geen thema hebben, met een link naar het filter (R16-2)", async () => {
     const server = createServer().on("GET", "/api/v1/hosts", () =>
       json([

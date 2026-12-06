@@ -818,3 +818,12 @@ async def test_a_draft_that_says_not_tested_is_marked_untested(api: Api) -> None
     listed = (await api.client.get(THEMES, params={"limit": 200})).json()["items"]
     by_id = {item["id"]: item["untested"] for item in listed}
     assert by_id.get(untested["id"]) is True and by_id.get(tested["id"]) is False
+
+
+async def test_untested_mark_is_off_with_its_plugin(api: Api) -> None:
+    from tests.integration.api_helpers import plugin_off
+
+    theme = await api.create_theme(css="/* NIET getest */\na{}")
+    async with plugin_off(api, "ongetest"):
+        got = (await api.client.get(f"{THEMES}/{theme['id']}")).json()
+        assert got["untested"] is False

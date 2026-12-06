@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { usePluginOn } from "@/api/queries/plugins";
 import { useServices } from "@/api/queries/services";
 import { Callout } from "@/components/ui";
 import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format";
@@ -17,8 +18,10 @@ const MAX_LINES = 5;
  */
 export function VersionChangeCallout() {
   const { t, tc, locale } = useI18n();
+  // Hoort bij de plugin versiedetectie: staat die uit, dan geen melding.
+  const on = usePluginOn("versiedetectie");
   const changes = recentVersionChanges(listOf(useServices().data));
-  if (changes.length === 0) return null;
+  if (!on || changes.length === 0) return null;
   return (
     <Callout
       tone="mid"
