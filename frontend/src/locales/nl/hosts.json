@@ -335,5 +335,15 @@
   "levelLint": "Stapel nakijken",
   "lintScanlines": "{name} tekent scanlijnen (repeating-linear-gradient)",
   "lintOverlay": "{name} legt een laag over de hele pagina (body::after/::before)",
-  "lintDoubleBase": "Twee basisthema's in de stapel (algemeen en alg-kern): haal er één weg"
+  "lintDoubleBase": "Twee basisthema's in de stapel (algemeen en alg-kern): haal er één weg",
+  "repoUpdatesTitle_one": "{count} thema uit de repo is nieuwer dan live",
+  "repoUpdatesTitle_other": "{count} thema's uit de repo zijn nieuwer dan live",
+  "repoUpdatesText": "De nieuwe versie van cssthema bracht andere app-thema's mee, maar een bestaand thema blijft staan. Bijwerken publiceert de repo-versie als nieuwe versie (terug te zetten via Versies).",
+  "repoUpdatesLive": "live v{version}, repo {source}",
+  "repoUpdatesDraft": "je draft wordt overschreven",
+  "repoUpdatesAll": "Alles bijwerken",
+  "repoUpdatesOne": "Bijwerken",
+  "repoUpdatesOneNamed": "{slug} bijwerken",
+  "repoUpdatesDone_one": "{count} thema bijgewerkt",
+  "repoUpdatesDone_other": "{count} thema's bijgewerkt"
 }

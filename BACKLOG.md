@@ -90,7 +90,7 @@ getest en daarna gemerged; de CI moet nog lopen.
 | Z1 | Contrastcheck per app: Playwright rendert de vastgelegde (ingelogde) pagina's met de stapel van de host en meldt tekst onder 4,5:1; resultaat op Hosts en in de drift-check. Basis: `scripts/themes/zabbix/testen.cjs` (functie `CONTRAST`). | kwaliteit | ⏳ | |
 | Z2 | Schermafdruk voor/na bij publiceren van een app-thema, op de snapshot van die app, naast elkaar vóór het publiceren. | UX | ⏳ | |
 | Z3 | "Getest op"-status per app-thema: `alg-<app>.css` met kopcommentaar "NIET getest" (alleen loginpagina) als waarschuwing op het dashboard. | kwaliteit | ✅ | #329 |
-| Z4 | Repo-thema nieuwer dan de versie op de server: melden en met één klik als nieuwe versie publiceren (nu blijft een bestaand thema staan). | feature | ⏳ | |
+| Z4 | Repo-thema nieuwer dan de versie op de server: melden en met één klik als nieuwe versie publiceren (nu blijft een bestaand thema staan). | feature | ✅ | #331 |
 | Z5 | Lint op de volledige bundel per host: verboden patronen (scanlijnen via `repeating-linear-gradient`, `body::after`-overlays, het oude algemeen-concept) en dubbele basisthema's (`algemeen` + `alg-kern`) melden. | kwaliteit | ✅ | #330 |
 | Z6 | Rekening houden met de eigen licht/donker-keuze van een app (Zabbix Blue/Dark, Grafana licht): per app-thema testen in beide. | kwaliteit | ⏳ | |
 | Z7 | Geomap-tip in de docs: OSM-tegels geven 403 door `Referrer-Policy: no-referrer`; Referrer-Policy per host of tegelbron CARTO `dark_all` (staat al in `docs/ops/zabbix-thema.md`, ook in de runbook vermelden). | docs | ✅ | #328 |

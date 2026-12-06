@@ -378,3 +378,28 @@ export function useImportHosts() {
     onSuccess: () => refreshHosts(queryClient),
   });
 }
+
+/** Z4: thema's uit de repo die anders zijn dan hun live versie (na een update van cssthema). */
+export function useRepoThemeUpdates(enabled = true) {
+  return useQuery({
+    queryKey: hostKeys.repoUpdates(),
+    queryFn: ({ signal }) =>
+      send(api.GET("/api/v1/hosts/huisstijl/updates", { signal })).then((r) => r.data),
+    enabled,
+    retry: shouldRetry,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Z4: de repo-versie van deze thema's publiceren (nieuwe versie, terug te draaien). */
+export function useApplyRepoThemeUpdates() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (slugs: string[]) =>
+      send(api.POST("/api/v1/hosts/huisstijl/updates", { body: { slugs } })).then((r) => r.data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: hostKeys.repoUpdates() });
+      void queryClient.invalidateQueries({ queryKey: ["themes"] });
+    },
+  });
+}

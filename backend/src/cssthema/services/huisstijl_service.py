@@ -14,6 +14,7 @@ from cssthema.domain import hosts as host_domain
 from cssthema.domain import huisstijl as domain
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
+from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.services import audit, import_export, script_files
 from cssthema.services.context import ServiceContext
@@ -320,3 +321,71 @@ def email_previews(themes_dir: Path) -> list[schemas.EmailPreview]:
 
 async def emails(ctx: ServiceContext) -> list[schemas.EmailPreview]:
     return await run_in_threadpool(email_previews, ctx.settings.themes_dir)
+
+
+# --- Z4: repo-thema's die anders zijn dan live ------------------------------------------------
+
+
+def _normalise(css: str) -> str:
+    return "\n".join(line.rstrip() for line in css.lstrip("﻿").splitlines()).strip()
+
+
+def _repo_styles(themes_dir: Path) -> dict[str, tuple[str, str]]:
+    """Naam → (pad ten opzichte van themes/, inhoud) van de CSS-thema's in de repo."""
+    out: dict[str, tuple[str, str]] = {}
+    for sub in _STYLE_DIRS:
+        folder = themes_dir / sub
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.css")):
+            raw = _read(path)
+            if raw is not None and path.stem not in out:
+                out[path.stem] = (f"{sub}/{path.name}", raw.decode("utf-8", "replace"))
+    return out
+
+
+async def repo_updates(ctx: ServiceContext) -> list[schemas.RepoThemeUpdate]:
+    """Thema's uit de repo die op de server bestaan en een andere live versie hebben.
+
+    Een repo-thema dat nog niet op de server staat, komt via Huisstijl op alle hosts; dit gaat
+    alleen over thema's die al bestaan en daardoor bij een update van cssthema bleven staan.
+    """
+    repo = await run_in_threadpool(_repo_styles, ctx.settings.themes_dir)
+    live = await theme_repo.live_sources(ctx.session, list(repo))
+    out: list[schemas.RepoThemeUpdate] = []
+    for slug, (source, css) in sorted(repo.items()):
+        item = live.get(slug)
+        if item is None or _normalise(item.css_source) == _normalise(css):
+            continue
+        out.append(
+            schemas.RepoThemeUpdate(
+                slug=slug,
+                theme_id=item.theme_id,
+                live_version=item.version_number,
+                source=source,
+                draft_dirty=item.draft_dirty,
+            )
+        )
+    return out
+
+
+async def apply_repo_updates(
+    ctx: ServiceContext, slugs: list[str]
+) -> list[schemas.RepoThemeUpdate]:
+    """Publiceert de repo-versie van deze thema's als nieuwe versie (terug te draaien via
+    Versies). Namen die niet (meer) anders zijn, worden overgeslagen."""
+    wanted = set(slugs)
+    todo = [item for item in await repo_updates(ctx) if item.slug in wanted]
+    repo = await run_in_threadpool(_repo_styles, ctx.settings.themes_dir)
+    for item in todo:
+        source, css = repo[item.slug]
+        await import_export.import_upload(
+            ctx,
+            filename=f"{item.slug}.css",
+            data=css.encode(),
+            on_conflict="new_version",
+            publish=True,
+            name=item.slug,
+        )
+        log.info("repo_theme_updated", slug=item.slug, source=source)
+    return todo

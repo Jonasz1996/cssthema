@@ -457,6 +457,22 @@ class HuisstijlHost(BaseModel):
     reason: str | None = None
 
 
+class RepoThemeUpdate(BaseModel):
+    """Z4: een thema uit de repo (`themes/`) dat anders is dan zijn live versie."""
+
+    slug: str
+    theme_id: uuid.UUID
+    live_version: int = Field(description="Nummer van de live versie op de server.")
+    source: str = Field(description="Bestand in de repo, bv. `apps/alg-zabbix.css`.")
+    draft_dirty: bool = Field(
+        description="De draft wijkt af van live: bijwerken zet de repo-versie ook in de draft."
+    )
+
+
+class RepoThemeUpdateRequest(BaseModel):
+    slugs: list[str] = Field(min_length=1, max_length=200)
+
+
 class HuisstijlPlan(BaseModel):
     applied: bool = Field(description="True als de wijzigingen zijn doorgevoerd.")
     hosts: list[HuisstijlHost] = Field(description="`*` eerst, dan op naam.")
