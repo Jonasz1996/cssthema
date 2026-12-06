@@ -185,6 +185,9 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
 - Zabbix-thema herschreven: donker en leesbaar op Blue en Dark, getest op 7.0 en 7.4 (#297).
 
 ### Opgelost
+- Mijn account toont altijd **Koppel Authentik** (uitgegrijsd met de reden als Authentik nog uit
+  staat), en een Authentik-login van een niet-gekoppeld account toont op het loginscherm
+  "Authentik-account nog niet gekoppeld" in plaats van stil terug te gaan naar het loginscherm.
 - Beheer › Authentik: uit- en weer aanvinken van "Authentik aanzetten" bewaarde issuer en
   client-ID leeg. Uitzetten houdt de velden nu, aanzetten met een lege issuer wordt geweigerd,
   en het formulier verliest getypte waarden niet meer als je even naar een ander venster gaat.

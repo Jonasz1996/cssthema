@@ -142,5 +142,6 @@
   "authentikSave": "Save",
   "authentikSaved": "Authentik settings saved",
   "authentikSavedOn": "Saved: Authentik is on next to local sign-in",
-  "authentikIssuerRequired": "Fill in the issuer first: Authentik cannot be switched on without it."
+  "authentikIssuerRequired": "Fill in the issuer first: Authentik cannot be switched on without it.",
+  "ssoOff": "Authentik is not switched on yet. An admin switches it on in Admin › Authentik; then you link your account here. Local sign-in keeps working."
 }

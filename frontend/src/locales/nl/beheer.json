@@ -71,7 +71,7 @@
   "ssoLocalText": "Je bevestigde net via Authentik. Kies een wachtwoord; daarna stel je meteen MFA in. Je account blijft aan Authentik gekoppeld.",
   "ssoLocalSave": "Wachtwoord opslaan",
   "ssoError_ander_account": "Je meldde je bij Authentik aan als iemand anders dan dit account. Er is niets veranderd.",
-  "ssoLink": "Authentik koppelen",
+  "ssoLink": "Koppel Authentik",
   "ssoUnlink": "Ontkoppelen",
   "ssoConfirmLink": "Bevestig met je wachtwoord en MFA-code. Daarna ga je naar Authentik; na het aanmelden daar hoort die Authentik-gebruiker bij dit account.",
   "ssoConfirmUnlink": "Bevestig met je wachtwoord en MFA-code. Daarna kun je alleen nog lokaal aanmelden.",
@@ -142,5 +142,6 @@
   "authentikSave": "Bewaren",
   "authentikSaved": "Authentik-instellingen bewaard",
   "authentikSavedOn": "Bewaard: Authentik staat aan naast de lokale login",
-  "authentikIssuerRequired": "Vul eerst de issuer in: zonder issuer kan Authentik niet aan."
+  "authentikIssuerRequired": "Vul eerst de issuer in: zonder issuer kan Authentik niet aan.",
+  "ssoOff": "Authentik staat nog niet aan. Een admin zet het aan in Beheer › Authentik; daarna koppel je hier je account. Lokaal aanmelden blijft werken."
 }

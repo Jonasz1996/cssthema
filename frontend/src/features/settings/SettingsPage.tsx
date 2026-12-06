@@ -433,7 +433,20 @@ function SsoLink({ state }: { state: AuthState }) {
     setParams(next, { replace: true });
   }, [result, failure, params, setParams, t]);
 
-  if (!state.sso_available) return null;
+  if (!state.sso_available) {
+    // Altijd zichtbaar, zodat je ziet waarom er (nog) niet gekoppeld kan worden.
+    if (!state.local_login) return null;
+    return (
+      <div className="flex flex-wrap items-center gap-2.5 px-3.5 pb-3" data-testid="sso-link">
+        <span className="min-w-0 flex-1 text-[12.5px] text-muted">
+          <b className="text-heading">{t("beheer.ssoTitle")}:</b> {t("beheer.ssoOff")}
+        </span>
+        <Button variant="alt" size="sm" disabled data-testid="sso-link-button">
+          {t("beheer.ssoLink")}
+        </Button>
+      </div>
+    );
+  }
   const close = () => {
     setAction(null);
     setPassword("");
@@ -520,6 +533,7 @@ function SsoLink({ state }: { state: AuthState }) {
           variant="alt"
           size="sm"
           onClick={() => setAction(state.sso_linked ? "unlink" : "link")}
+          data-testid="sso-link-button"
         >
           {state.sso_linked ? t("beheer.ssoUnlink") : t("beheer.ssoLink")}
         </Button>

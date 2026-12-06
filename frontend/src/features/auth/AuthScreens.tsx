@@ -48,8 +48,29 @@ function errorText(error: unknown): string | null {
   return String(error);
 }
 
-/** Foutcode die de api meegeeft na een mislukte Authentik-aanmelding (`/?oidc_fout=...`). */
+/**
+ * Foutcode die de api meegeeft na een mislukte Authentik-aanmelding (`/?oidc_fout=...`).
+ *
+ * Al gelezen bij het laden van de module: tijdens het laden van /auth/me toont de AuthGate het
+ * dashboard al, en de router kan de query dan weghalen voor het loginscherm er is. Zo ging een
+ * fout als `geen_account` stil verloren (bug 6/12).
+ */
+const initialOidcError = typeof window === "undefined" ? null : readOidcError();
+
 function takeOidcError(): string | null {
+  return pendingOidcError.take() ?? readOidcError();
+}
+
+const pendingOidcError = {
+  value: initialOidcError,
+  take(): string | null {
+    const found = this.value;
+    this.value = null;
+    return found;
+  },
+};
+
+function readOidcError(): string | null {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("oidc_fout");
   if (!code) return null;
@@ -78,17 +99,19 @@ const OIDC_ERRORS = [
 export function LoginScreen({ mode }: { mode: "lokaal" | "oidc" }) {
   const { t } = useI18n();
   const [oidcError] = useState(takeOidcError);
-  if (mode === "lokaal") return <LocalLogin />;
   const known = OIDC_ERRORS.find((code) => code === oidcError);
+  // Ook zonder Authentik-knop (bv. net uitgezet): een fout van Authentik nooit stil inslikken.
+  const errorBox = oidcError ? (
+    <Callout tone="err" role="alert" className="mb-4" data-testid="oidc-error">
+      {known ? t(`auth.oidcError_${known}`) : t("auth.oidcError_other")}
+    </Callout>
+  ) : null;
+  if (mode === "lokaal") return <LocalLogin sso={errorBox} />;
   return (
     <LocalLogin
       sso={
         <section aria-label={t("auth.ssoSection")} className="mb-5">
-          {oidcError && (
-            <Callout tone="err" role="alert" className="mb-4">
-              {known ? t(`auth.oidcError_${known}`) : t("auth.oidcError_other")}
-            </Callout>
-          )}
+          {errorBox}
           <Button onClick={() => window.location.assign("/api/v1/auth/oidc/start")}>
             {t("auth.oidcLogin")}
           </Button>
