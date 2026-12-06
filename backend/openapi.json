@@ -11799,6 +11799,16 @@
             "title": "Redirect Uri Default",
             "description": "De redirect-URI voor dit adres."
           },
+          "launch_url": {
+            "type": "string",
+            "title": "Launch Url",
+            "description": "Startadres voor de tegel in Authentik: meldt meteen aan via Authentik."
+          },
+          "linked_accounts": {
+            "type": "integer",
+            "title": "Linked Accounts",
+            "description": "Aantal actieve accounts dat via Authentik kan aanmelden (gekoppeld)."
+          },
           "admin_groups": {
             "items": {
               "type": "string"
@@ -11853,6 +11863,8 @@
           "secret_ok",
           "redirect_uri",
           "redirect_uri_default",
+          "launch_url",
+          "linked_accounts",
           "admin_groups",
           "editor_groups",
           "viewer_groups",

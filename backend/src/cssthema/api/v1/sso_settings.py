@@ -5,9 +5,11 @@ Het client secret gaat er alleen in (versleuteld bewaard) en komt er nooit meer 
 
 from datetime import datetime
 from typing import Annotated, Literal
+from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import func, or_, select
 
 from cssthema.api.deps import DbSession, api_key_scopes, client_ip
 from cssthema.api.errors import Problem, ProblemError
@@ -50,6 +52,12 @@ class SsoSettings(BaseModel):
     secret_ok: bool = Field(description="Het bewaarde secret is leesbaar met de huidige sleutel.")
     redirect_uri: str = Field(description="Vaste redirect-URI; leeg = afgeleid van het adres.")
     redirect_uri_default: str = Field(description="De redirect-URI voor dit adres.")
+    launch_url: str = Field(
+        description="Startadres voor de tegel in Authentik: meldt meteen aan via Authentik."
+    )
+    linked_accounts: int = Field(
+        description="Aantal actieve accounts dat via Authentik kan aanmelden (gekoppeld)."
+    )
     admin_groups: list[str]
     editor_groups: list[str]
     viewer_groups: list[str]
@@ -89,6 +97,24 @@ def _default_redirect(request: Request) -> str:
     return str(request.url_for("auth_oidc_callback"))
 
 
+def _launch_url(redirect_uri: str) -> str:
+    """De start-URL naast de callback (zelfde host), zodat de Authentik-tegel meteen aanmeldt."""
+    parts = urlsplit(redirect_uri)
+    return urlunsplit((parts.scheme, parts.netloc, "/api/v1/auth/oidc/start", "", ""))
+
+
+async def _linked_accounts(session: DbSession) -> int:
+    count = await session.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(
+            User.is_active.is_(True),
+            or_(User.sso_subject.is_not(None), User.oidc_subject.startswith("oidc:")),
+        )
+    )
+    return int(count or 0)
+
+
 async def _view(request: Request, session: DbSession) -> SsoSettings:
     base: Settings = request.app.state.settings
     effective = await sso_settings.effective(session, base)
@@ -97,6 +123,8 @@ async def _view(request: Request, session: DbSession) -> SsoSettings:
         "active": effective.sso_enabled,
         "auth_mode": base.auth_mode,
         "redirect_uri_default": _default_redirect(request),
+        "launch_url": _launch_url(effective.oidc_redirect_uri or _default_redirect(request)),
+        "linked_accounts": await _linked_accounts(session),
     }
     if sso_settings.from_env(base):
         return SsoSettings(

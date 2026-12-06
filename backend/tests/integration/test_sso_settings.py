@@ -94,6 +94,7 @@ async def test_off_by_default_and_turn_on_from_dashboard(
     view = (await client.get("/api/v1/settings/sso")).json()
     assert view["source"] == "uit" and view["active"] is False and view["secret_set"] is False
     assert view["redirect_uri_default"] == "http://test/api/v1/auth/oidc/callback"
+    assert view["launch_url"] == "http://test/api/v1/auth/oidc/start"
     assert view["auto_create"] is False
 
     # Aanzetten zonder secret kan niet.
@@ -223,6 +224,7 @@ async def test_link_from_my_account_and_local_login_while_authentik_down(
     authentik.claims = {"sub": sub, "email": email, "groups": []}
     await _link(client, engine, email, secret, sub)
     assert (await client.get("/api/v1/auth/me")).json()["sso_linked"] is True
+    assert (await client.get("/api/v1/settings/sso")).json()["linked_accounts"] >= 1
     await client.post("/api/v1/auth/logout")
 
     # Een gekoppeld account komt via Authentik binnen, ook zonder automatisch aanmaken.

@@ -8,7 +8,7 @@ controleert en hoe je terug kan. Reken op een kwartier.
 
 | Wat | Gevolg voor jou |
 | --- | --- |
-| **Login verplicht, ook op het LAN** (#60) | Na de update vraagt het dashboard een aanmelding. Draaide je zonder login, dan maakt de installer een account `admin@cssthema` met een tijdelijk wachtwoord (onderaan zijn uitvoer). Met `AUTH_MODE=oidc` blijft Authentik de gewone weg. |
+| **Login verplicht, ook op het LAN** (#60) | Na de update vraagt het dashboard een aanmelding. Draaide je zonder login, dan maakt de installer een account `admin@cssthema` met een tijdelijk wachtwoord (onderaan zijn uitvoer). Authentik komt erbij via Beheer › Authentik; lokaal aanmelden blijft altijd werken. |
 | Een nieuwe databasemigratie (0006, scope `snapshots:push` voor ClusterForge) | Doet de installer zelf, na een back-up. |
 | Thema-controle elke 6 uur, met app-versie | Loopt vanzelf. Een webhook bij een gebroken thema is optioneel (`HOST_CHECK_WEBHOOK_URL`). |
 | Audit-log 2 jaar bewaard, elke nacht opgeruimd | Loopt vanzelf. |

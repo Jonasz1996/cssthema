@@ -15,6 +15,8 @@ const base = {
   secret_ok: false,
   redirect_uri: "",
   redirect_uri_default: "http://192.168.114.160/api/v1/auth/oidc/callback",
+  launch_url: "http://192.168.114.160/api/v1/auth/oidc/start",
+  linked_accounts: 0,
   admin_groups: ["cssthema-admins"],
   editor_groups: ["cssthema-editors"],
   viewer_groups: ["cssthema-viewers"],
@@ -51,6 +53,10 @@ describe("AuthentikSection (Beheer)", () => {
       "http://192.168.114.160/api/v1/auth/oidc/callback",
     );
     expect(screen.getByTestId("sso-auto-create")).not.toBeChecked();
+    expect(screen.getByTestId("sso-launch")).toHaveTextContent(
+      "http://192.168.114.160/api/v1/auth/oidc/start",
+    );
+    expect(screen.getByTestId("sso-linked-count")).toHaveTextContent("Nog geen enkel account");
     fireEvent.click(screen.getByTestId("sso-enabled"));
     fireEvent.change(screen.getByTestId("sso-issuer"), {
       target: { value: "https://authentik.jbogaert.be/application/o/cssthema/" },

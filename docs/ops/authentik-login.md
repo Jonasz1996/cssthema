@@ -2,9 +2,19 @@
 
 Vul je `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` in, dan komt er een aanmeldweg **bij**: via Authentik (OpenID Connect, authorization code met PKCE). `AUTH_MODE` blijft gewoon `lokaal`; het is een toevoeging, geen omzetting (`AUTH_MODE=oidc` werkt nog als alias). De lokale accounts uit [accounts.md](accounts.md) (e-mail, wachtwoord en MFA) blijven gewoon werken, naast Authentik: op de loginpagina staat onder "Aanmelden met Authentik" meteen het lokale formulier, en API-keys werken in elke modus. Zo kom je ook binnen als Authentik of nginx plat ligt. De rol van een Authentik-gebruiker (Admin, Editor of Viewer) komt uit zijn Authentik-groepen.
 
-**Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan en koppel Authentik in **Beheer › Mijn account › Authentik koppelen** (vraagt je wachtwoord en MFA-code).
+**Geen tweede account.** Bestaat er al een account met hetzelfde e-mailadres (bv. je lokale `admin@…`), dan weigert de Authentik-aanmelding met "Er bestaat al een cssthema-account met dit e-mailadres". cssthema maakt er geen tweede, leeg account bij en koppelt ook niet vanzelf. Meld je dan lokaal aan en koppel Authentik in **Beheer › Mijn account › Koppel Authentik** (vraagt je wachtwoord en MFA-code).
 
-**Standaard geen nieuwe accounts.** Heeft een Authentik-gebruiker nog geen (gekoppeld) cssthema-account, dan weigert de login met "Je Authentik-account is nog niet gekoppeld" (`?oidc_fout=geen_account`). Een admin maakt het account (`cssthema-account` of Gebruikers), de gebruiker meldt zich lokaal aan en koppelt Authentik zelf. Wil je toch dat iedereen in een cssthema-groep automatisch een account krijgt: vink dat aan in Beheer › Authentik, of zet `OIDC_AUTO_CREATE=true`.
+**Standaard geen nieuwe accounts.** Heeft een Authentik-gebruiker nog geen (gekoppeld) cssthema-account, dan weigert de login met "Authentik-account nog niet gekoppeld" (`?oidc_fout=geen_account`). Een admin maakt het account (`cssthema-account` of Gebruikers), de gebruiker meldt zich lokaal aan en koppelt Authentik zelf. Wil je toch dat iedereen in een cssthema-groep automatisch een account krijgt: vink dat aan in Beheer › Authentik, of zet `OIDC_AUTO_CREATE=true`.
+
+## Van nul tot aanmelden via Authentik (stappenplan)
+
+1. **Authentik**: laad de blueprint (zie *Snel: met de blueprint*) en zet jezelf in `cssthema-admins`. Noteer *OpenID Configuration Issuer* en *Client Secret* van de provider `cssthema`.
+2. **cssthema › Beheer › Authentik**: vul issuer, client-ID `cssthema` en secret in, **Verbinding testen** (groen), vink **Authentik aanzetten** aan, **Bewaren**.
+3. **cssthema › Beheer › Mijn account › Koppel Authentik**: wachtwoord + MFA-code, je gaat naar Authentik, meldt je daar aan en komt terug met "Authentik is gekoppeld aan je account".
+4. **Afmelden** en opnieuw aanmelden met **Aanmelden met Authentik**, of klik in Authentik op de tegel *cssthema*: de *Launch URL* `http://192.168.114.160/api/v1/auth/oidc/start` meldt je meteen aan.
+5. Lokaal aanmelden (wachtwoord + MFA) blijft altijd werken, ook als Authentik plat ligt.
+
+Beheer › Authentik toont ook hoeveel accounts al gekoppeld zijn en het startadres voor de tegel (met kopieerknop). Uit- en weer aanzetten wist niets: issuer, client-ID en secret blijven bewaard.
 
 ## Instellen in het dashboard (zonder env-variabelen)
 

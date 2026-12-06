@@ -143,5 +143,9 @@
   "authentikSaved": "Authentik-instellingen bewaard",
   "authentikSavedOn": "Bewaard: Authentik staat aan naast de lokale login",
   "authentikIssuerRequired": "Vul eerst de issuer in: zonder issuer kan Authentik niet aan.",
-  "ssoOff": "Authentik staat nog niet aan. Een admin zet het aan in Beheer › Authentik; daarna koppel je hier je account. Lokaal aanmelden blijft werken."
+  "ssoOff": "Authentik staat nog niet aan. Een admin zet het aan in Beheer › Authentik; daarna koppel je hier je account. Lokaal aanmelden blijft werken.",
+  "authentikLaunch": "Startadres voor de tegel in Authentik (Launch URL):",
+  "authentikLaunchHint": "Zet dit als Launch URL van de applicatie cssthema in Authentik: wie op de tegel klikt, is meteen aangemeld (als zijn account gekoppeld is).",
+  "authentikLinkedNone": "Nog geen enkel account gekoppeld. Elke gebruiker koppelt zelf in Beheer › Mijn account › Koppel Authentik, na wachtwoord + MFA.",
+  "authentikLinkedCount": "{count} actieve account(s) kunnen via Authentik aanmelden."
 }

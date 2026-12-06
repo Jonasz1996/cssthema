@@ -4028,6 +4028,16 @@ export interface components {
              * @description De redirect-URI voor dit adres.
              */
             redirect_uri_default: string;
+            /**
+             * Launch Url
+             * @description Startadres voor de tegel in Authentik: meldt meteen aan via Authentik.
+             */
+            launch_url: string;
+            /**
+             * Linked Accounts
+             * @description Aantal actieve accounts dat via Authentik kan aanmelden (gekoppeld).
+             */
+            linked_accounts: number;
             /** Admin Groups */
             admin_groups: string[];
             /** Editor Groups */
