@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Dashboard: thema's uit de repo (`themes/`) die anders zijn dan hun live versie, met "Alles
+  bijwerken" of per thema; elk wordt een nieuwe versie (`/hosts/huisstijl/updates`) (#331).
 - Hosts: lint op de stapel van elke host (scanlijnen, een laag over de hele pagina, twee
   basisthema's): status "Stapel nakijken" met uitleg, `lint` in `/hosts/health` (#330).
 - Thema's waarvan de kop "NIET getest" zegt, krijgen het label "niet getest" en een melding op

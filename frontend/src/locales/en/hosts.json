@@ -335,5 +335,15 @@
   "levelLint": "Check the stack",
   "lintScanlines": "{name} draws scanlines (repeating-linear-gradient)",
   "lintOverlay": "{name} puts a layer over the whole page (body::after/::before)",
-  "lintDoubleBase": "Two base themes in the stack (algemeen and alg-kern): remove one"
+  "lintDoubleBase": "Two base themes in the stack (algemeen and alg-kern): remove one",
+  "repoUpdatesTitle_one": "{count} theme in the repository is newer than live",
+  "repoUpdatesTitle_other": "{count} themes in the repository are newer than live",
+  "repoUpdatesText": "The new cssthema version brought changed app themes, but an existing theme is kept. Updating publishes the repository version as a new version (revert via Versions).",
+  "repoUpdatesLive": "live v{version}, repository {source}",
+  "repoUpdatesDraft": "your draft will be overwritten",
+  "repoUpdatesAll": "Update all",
+  "repoUpdatesOne": "Update",
+  "repoUpdatesOneNamed": "Update {slug}",
+  "repoUpdatesDone_one": "{count} theme updated",
+  "repoUpdatesDone_other": "{count} themes updated"
 }

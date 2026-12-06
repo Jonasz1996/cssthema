@@ -1008,6 +1008,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/huisstijl/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Thema's uit de repo die anders zijn dan hun live versie
+         * @description Na een update van cssthema kan `themes/` nieuwere app-thema's hebben dan de versie op de server (een bestaand thema blijft staan). Deze lijst toont ze; `POST` publiceert de repo-versie als nieuwe versie.
+         */
+        get: operations["hosts_huisstijl_updates"];
+        put?: never;
+        /** De repo-versie van deze thema's publiceren (nieuwe versie, terug te draaien) */
+        post: operations["hosts_huisstijl_updates_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hosts/huisstijl/pakket/emails": {
         parameters: {
             query?: never;
@@ -3822,6 +3843,39 @@ export interface components {
              * @description lock_version van de draft die je publiceert.
              */
             expected_lock_version: number;
+        };
+        /**
+         * RepoThemeUpdate
+         * @description Z4: een thema uit de repo (`themes/`) dat anders is dan zijn live versie.
+         */
+        RepoThemeUpdate: {
+            /** Slug */
+            slug: string;
+            /**
+             * Theme Id
+             * Format: uuid
+             */
+            theme_id: string;
+            /**
+             * Live Version
+             * @description Nummer van de live versie op de server.
+             */
+            live_version: number;
+            /**
+             * Source
+             * @description Bestand in de repo, bv. `apps/alg-zabbix.css`.
+             */
+            source: string;
+            /**
+             * Draft Dirty
+             * @description De draft wijkt af van live: bijwerken zet de repo-versie ook in de draft.
+             */
+            draft_dirty: boolean;
+        };
+        /** RepoThemeUpdateRequest */
+        RepoThemeUpdateRequest: {
+            /** Slugs */
+            slugs: string[];
         };
         /** RollbackRequest */
         RollbackRequest: {
@@ -7942,6 +7996,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HuisstijlPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_huisstijl_updates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepoThemeUpdate"][];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hosts_huisstijl_updates_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepoThemeUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepoThemeUpdate"][];
                 };
             };
             /** @description Validation Error */

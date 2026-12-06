@@ -193,6 +193,30 @@ describe("DashboardPage", () => {
     );
   });
 
+  it("meldt repo-thema's die nieuwer zijn dan live en werkt ze bij (Z4)", async () => {
+    const item = {
+      slug: "alg-zabbix",
+      theme_id: testId(8),
+      live_version: 3,
+      source: "apps/alg-zabbix.css",
+      draft_dirty: false,
+    };
+    const server = createServer()
+      .on("GET", "/api/v1/hosts/huisstijl/updates", () => json([item]))
+      .on("POST", "/api/v1/hosts/huisstijl/updates", () => json([item]));
+    renderPage(<DashboardPage />, { server });
+    const callout = await screen.findByTestId("repo-updates");
+    expect(callout).toHaveTextContent("1 thema uit de repo is nieuwer dan live");
+    expect(callout).toHaveTextContent("live v3, repo apps/alg-zabbix.css");
+    fireEvent.click(within(callout).getByRole("button", { name: "Alles bijwerken" }));
+    await waitFor(() =>
+      expect(server.callsTo("POST", "/api/v1/hosts/huisstijl/updates")).toHaveLength(1),
+    );
+    expect(server.callsTo("POST", "/api/v1/hosts/huisstijl/updates")[0]?.body).toEqual({
+      slugs: ["alg-zabbix"],
+    });
+  });
+
   it("meldt app-thema's die nog niet getest zijn (Z3)", async () => {
     const server = createServer().on("GET", "/api/v1/themes", () =>
       json({

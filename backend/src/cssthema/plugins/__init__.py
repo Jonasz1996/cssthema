@@ -48,7 +48,15 @@ PLUGINS: tuple[Plugin, ...] = (
         "huisstijl",
         "Huisstijl",
         "Eén huisstijl op alle hosts in één klik, het themapakket voor Authentik en de e-mails.",
-        frozenset({"hosts_huisstijl", "hosts_huisstijl_emails", "hosts_huisstijl_package"}),
+        frozenset(
+            {
+                "hosts_huisstijl",
+                "hosts_huisstijl_emails",
+                "hosts_huisstijl_package",
+                "hosts_huisstijl_updates",
+                "hosts_huisstijl_updates_apply",
+            }
+        ),
     ),
     Plugin(
         "npm",

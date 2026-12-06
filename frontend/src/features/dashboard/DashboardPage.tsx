@@ -24,6 +24,7 @@ import { useServices } from "@/api/queries/services";
 import { useThemes } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
 import { VersionChangeCallout } from "@/features/services/components/VersionChangeCallout";
+import { RepoUpdatesCallout } from "@/features/hosts/components/RepoUpdatesCallout";
 import {
   changedAfterPublish,
   fromClusterforge,
@@ -441,6 +442,7 @@ export function DashboardPage() {
       <AgentQuietCallout link />
       <VersionChangeCallout />
       <UntestedCallout />
+      <RepoUpdatesCallout />
 
       {dashboard.isError && (
         <Callout

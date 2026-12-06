@@ -36,6 +36,8 @@ from cssthema.schemas.hosts import (
     NpmFetchRequest,
     NpmFetchResult,
     NpmVariant,
+    RepoThemeUpdate,
+    RepoThemeUpdateRequest,
 )
 from cssthema.services import host_health, host_service, huisstijl_service, npm_service
 
@@ -212,6 +214,29 @@ async def npm_fetch(data: NpmFetchRequest, ctx: Ctx) -> NpmFetchResult:
 )
 async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
     return await huisstijl_service.run(ctx, data)
+
+
+@router.get(
+    "/huisstijl/updates",
+    response_model=list[RepoThemeUpdate],
+    operation_id="hosts_huisstijl_updates",
+    summary="Thema's uit de repo die anders zijn dan hun live versie",
+    description="Na een update van cssthema kan `themes/` nieuwere app-thema's hebben dan de "
+    "versie op de server (een bestaand thema blijft staan). Deze lijst toont ze; "
+    "`POST` publiceert de repo-versie als nieuwe versie.",
+)
+async def huisstijl_updates(ctx: Ctx) -> list[RepoThemeUpdate]:
+    return await huisstijl_service.repo_updates(ctx)
+
+
+@router.post(
+    "/huisstijl/updates",
+    response_model=list[RepoThemeUpdate],
+    operation_id="hosts_huisstijl_updates_apply",
+    summary="De repo-versie van deze thema's publiceren (nieuwe versie, terug te draaien)",
+)
+async def huisstijl_updates_apply(data: RepoThemeUpdateRequest, ctx: Ctx) -> list[RepoThemeUpdate]:
+    return await huisstijl_service.apply_repo_updates(ctx, data.slugs)
 
 
 @router.get(

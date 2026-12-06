@@ -466,3 +466,29 @@ async def draft_state_rows(
         )
         for row in result.all()
     ]
+
+
+@dataclass(frozen=True, slots=True)
+class LiveSource:
+    theme_id: uuid.UUID
+    version_number: int
+    css_source: str
+    draft_dirty: bool
+
+
+async def live_sources(session: AsyncSession, slugs: Sequence[str]) -> dict[str, LiveSource]:
+    """Z4: de bron-CSS van de live versie per slug (alleen gepubliceerde, niet verwijderde)."""
+    if not slugs:
+        return {}
+    result = await session.execute(
+        select(
+            Theme.slug,
+            Theme.id,
+            ThemeVersion.version_number,
+            ThemeVersion.css_source,
+            Theme.draft_css != ThemeVersion.css_source,
+        )
+        .join(ThemeVersion, Theme.published_version_id == ThemeVersion.id)
+        .where(Theme.slug.in_(list(slugs)), Theme.deleted_at.is_(None))
+    )
+    return {row[0]: LiveSource(row[1], row[2], row[3], bool(row[4])) for row in result.all()}

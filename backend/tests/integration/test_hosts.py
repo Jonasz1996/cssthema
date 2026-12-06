@@ -903,3 +903,32 @@ async def test_huisstijl_remove(api: Api) -> None:
     assert done.status_code == 200, done.text
     hosts = (await api.client.get(HOSTS)).json()
     assert next(h for h in hosts if h["hostname"] == name)["styles"] == ["alg-kern", "alg-proxmox"]
+
+
+async def test_repo_themes_that_differ_from_live_can_be_published(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Z4: een repo-thema dat anders is dan live wordt gemeld en met één klik gepubliceerd."""
+    from cssthema.services import huisstijl_service
+    from tests.integration.api_helpers import unique_slug
+
+    slug = unique_slug()
+    same = unique_slug()
+    for name, css in ((slug, "a{color:red}"), (same, "b{color:blue}")):
+        await api.publish(await api.create_theme(slug=name, css=css))
+    repo = {
+        slug: (f"apps/{slug}.css", "a{color:green}\n"),
+        same: (f"apps/{same}.css", "b{color:blue}  \n"),
+    }
+    monkeypatch.setattr(huisstijl_service, "_repo_styles", lambda _dir: repo)
+
+    listed = (await api.client.get(f"{HOSTS}/huisstijl/updates")).json()
+    assert [item["slug"] for item in listed] == [slug]
+    assert listed[0]["live_version"] == 1 and listed[0]["source"] == f"apps/{slug}.css"
+
+    done = await api.client.post(f"{HOSTS}/huisstijl/updates", json={"slugs": [slug, same]})
+    assert done.status_code == 200, done.text
+    assert [item["slug"] for item in done.json()] == [slug]
+    live = await api.client.get(f"https://css.example.be/{slug}.css")
+    assert "green" in live.text
+    assert (await api.client.get(f"{HOSTS}/huisstijl/updates")).json() == []

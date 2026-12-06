@@ -4098,6 +4098,95 @@
         }
       }
     },
+    "/api/v1/hosts/huisstijl/updates": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Thema's uit de repo die anders zijn dan hun live versie",
+        "description": "Na een update van cssthema kan `themes/` nieuwere app-thema's hebben dan de versie op de server (een bestaand thema blijft staan). Deze lijst toont ze; `POST` publiceert de repo-versie als nieuwe versie.",
+        "operationId": "hosts_huisstijl_updates",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RepoThemeUpdate"
+                  },
+                  "type": "array",
+                  "title": "Response Hosts Huisstijl Updates"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "De repo-versie van deze thema's publiceren (nieuwe versie, terug te draaien)",
+        "operationId": "hosts_huisstijl_updates_apply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepoThemeUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RepoThemeUpdate"
+                  },
+                  "type": "array",
+                  "title": "Response Hosts Huisstijl Updates Apply"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hosts/huisstijl/pakket/emails": {
       "get": {
         "tags": [
@@ -11471,6 +11560,62 @@
           "expected_lock_version"
         ],
         "title": "PublishRequest"
+      },
+      "RepoThemeUpdate": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "theme_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Theme Id"
+          },
+          "live_version": {
+            "type": "integer",
+            "title": "Live Version",
+            "description": "Nummer van de live versie op de server."
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Bestand in de repo, bv. `apps/alg-zabbix.css`."
+          },
+          "draft_dirty": {
+            "type": "boolean",
+            "title": "Draft Dirty",
+            "description": "De draft wijkt af van live: bijwerken zet de repo-versie ook in de draft."
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "theme_id",
+          "live_version",
+          "source",
+          "draft_dirty"
+        ],
+        "title": "RepoThemeUpdate",
+        "description": "Z4: een thema uit de repo (`themes/`) dat anders is dan zijn live versie."
+      },
+      "RepoThemeUpdateRequest": {
+        "properties": {
+          "slugs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Slugs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slugs"
+        ],
+        "title": "RepoThemeUpdateRequest"
       },
       "RollbackRequest": {
         "properties": {
