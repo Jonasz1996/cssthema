@@ -331,5 +331,9 @@
   "onlyOff": "Uitgeschakeld ({count})",
   "onlyOffHint": "Hosts met de schakelaar Aan uit: die krijgen een lege bundel.",
   "noOff": "Geen enkele host staat uit.",
-  "openThemeEditor": "Thema {name} openen in de editor"
+  "openThemeEditor": "Thema {name} openen in de editor",
+  "levelLint": "Stapel nakijken",
+  "lintScanlines": "{name} tekent scanlijnen (repeating-linear-gradient)",
+  "lintOverlay": "{name} legt een laag over de hele pagina (body::after/::before)",
+  "lintDoubleBase": "Twee basisthema's in de stapel (algemeen en alg-kern): haal er één weg"
 }

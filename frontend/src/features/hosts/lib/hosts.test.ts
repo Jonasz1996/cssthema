@@ -57,6 +57,15 @@ describe("healthLabelKey", () => {
     expect(healthLabelKey(makeHostHealth({ check: outdated }))).toBe("hosts.checkPerAppOutdated");
   });
 
+  it("een stapel met lint: nakijken, tenzij de controle zelf iets meldt (Z5)", () => {
+    const lint = [{ code: "scanlijnen" as const, style: "oud", detail: "" }];
+    const ok = makeHostCheck({ code: "ok", level: "ok" });
+    const bad = makeHostCheck({ code: "no_rule", level: "error" });
+    expect(healthLabelKey(makeHostHealth({ lint, check: ok }))).toBe("hosts.levelLint");
+    expect(healthLabelKey(makeHostHealth({ lint }))).toBe("hosts.levelLint");
+    expect(healthLabelKey(makeHostHealth({ lint, check: bad }))).not.toBe("hosts.levelLint");
+  });
+
   it("een app-update die het thema breekt gaat voor de code van de controle", () => {
     const drift = {
       status: "broken" as const,

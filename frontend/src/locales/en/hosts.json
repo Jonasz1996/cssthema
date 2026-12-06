@@ -331,5 +331,9 @@
   "onlyOff": "Disabled ({count})",
   "onlyOffHint": "Hosts switched off: they get an empty bundle.",
   "noOff": "No host is switched off.",
-  "openThemeEditor": "Open theme {name} in the editor"
+  "openThemeEditor": "Open theme {name} in the editor",
+  "levelLint": "Check the stack",
+  "lintScanlines": "{name} draws scanlines (repeating-linear-gradient)",
+  "lintOverlay": "{name} puts a layer over the whole page (body::after/::before)",
+  "lintDoubleBase": "Two base themes in the stack (algemeen and alg-kern): remove one"
 }

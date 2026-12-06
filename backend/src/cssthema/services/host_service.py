@@ -21,6 +21,7 @@ from cssthema.config import Settings
 from cssthema.db.models import HostBinding, Theme
 from cssthema.domain import hosts as domain
 from cssthema.domain.css.slugs import SLUG_PATTERN
+from cssthema.domain.host_lint import lint_stack
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.schemas import hosts as schemas
@@ -552,7 +553,18 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
     excluded = ctx.settings.never_inject_hosts
     stale_before = datetime.now(UTC) - STALE_AFTER
     hosts: list[schemas.HostHealth] = []
+    # Z5: de CSS per naam één keer laden, ook als veel hosts dezelfde stapel hebben.
+    contents: dict[str, str | None] = {}
     for binding in bindings:
+        for name in binding.styles:
+            if str(name) not in contents:
+                part = await _style_part(ctx.delivery, directory, str(name))
+                contents[str(name)] = part.content
+    for binding in bindings:
+        lint = [
+            schemas.HostLint(code=f.code, style=f.style, detail=f.detail)
+            for f in lint_stack([str(n) for n in binding.styles], contents)
+        ]
         missing_styles = [
             name
             for name in binding.styles
@@ -567,7 +579,7 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
         active = binding.enabled and not is_excluded
         check = _check_view(checks.get(binding.hostname)) if active else None
         level: HealthLevel = _with_drift(check.level, check) if check else "unknown"
-        if missing_styles or missing_scripts:
+        if missing_styles or missing_scripts or lint:
             level = _at_least(level, "warn")
         last_seen = seen_at.get(binding.hostname)
         # Het vaste blok laadt de losse bestanden, nooit /host/<host>.css: "laatst geladen"
@@ -595,6 +607,7 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
                 stale=stale,
                 service=binding.hostname in services,
                 excluded=is_excluded,
+                lint=lint,
             )
         )
     # Zonder eigen koppeling: wat de regel laadde, en de diensten die `*` volgen (die worden

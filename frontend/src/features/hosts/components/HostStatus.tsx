@@ -5,6 +5,13 @@ import { formatRelativeTime } from "@/features/themes/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { healthLabelKey, LEVEL_DOT, missingParts } from "../lib/hosts";
 
+/** Z5: tekst per soort bevinding in de bundel. */
+const LINT_KEYS = {
+  scanlijnen: "hosts.lintScanlines",
+  overlay: "hosts.lintOverlay",
+  dubbele_basis: "hosts.lintDoubleBase",
+} as const;
+
 export interface HostStatusProps {
   /** `undefined` zolang de gezondheid laadt (of niet te laden was). */
   health: HostHealth | undefined;
@@ -54,6 +61,9 @@ export function HostStatus({ health, enabled, name }: HostStatusProps) {
   const missing = missingParts(health);
   if (missing.length) lines.push(t("hosts.missing", { names: missing.join(", ") }));
   if (health.stale) lines.push(t("hosts.staleLine"));
+  for (const finding of health.lint ?? []) {
+    lines.push(t(LINT_KEYS[finding.code], { name: finding.style }));
+  }
   lines.push(
     health.last_seen
       ? t("hosts.lastSeen", { time: formatRelativeTime(health.last_seen, locale) })

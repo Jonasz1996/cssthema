@@ -238,6 +238,26 @@ async def test_health_lists_seen_hosts_and_missing_parts(api: Api) -> None:
     assert all(h["hostname"] != unbound for h in (await health(api))["hosts"])
 
 
+async def test_health_lints_the_stack_of_a_host(api: Api) -> None:
+    """Z5: scanlijnen en twee basisthema's in de stapel geven `lint` en niveau warn."""
+    (api.css_dir / "algemeen.css").write_text("body{}\n")
+    (api.css_dir / "alg-kern.css").write_text(":root{}\n")
+    (api.css_dir / "strepen.css").write_text(
+        "body::after{content:'';background:repeating-linear-gradient(0deg,#000 0 1px)}\n"
+    )
+    bad = await create(api, styles=["algemeen", "alg-kern", "strepen"])
+    clean = await create(api, styles=["alg-kern"])
+    overview = await health(api)
+    found = {(f["code"], f["style"]) for f in entry(overview, bad["hostname"])["lint"]}
+    assert found == {
+        ("dubbele_basis", "alg-kern"),
+        ("scanlijnen", "strepen"),
+        ("overlay", "strepen"),
+    }
+    assert entry(overview, bad["hostname"])["level"] in ("warn", "error")
+    assert entry(overview, clean["hostname"])["lint"] == []
+
+
 async def test_check_stores_results_per_bound_host(api: Api) -> None:
     good = await create(api, styles=["a"])
     bad = await create(api, styles=["a"])
