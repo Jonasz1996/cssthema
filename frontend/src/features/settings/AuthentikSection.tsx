@@ -89,7 +89,9 @@ export function AuthentikSection() {
         ) : !query.data ? (
           <p className="m-0 text-err">{errorText(query.error)}</p>
         ) : (
-          <AuthentikForm key={query.dataUpdatedAt} data={query.data} />
+          // Alleen na een bewaring opnieuw opbouwen, niet bij elke refetch (bv. terug naar dit
+          // venster): anders gingen getypte velden verloren en werd leeg bewaard (bug 6/12).
+          <AuthentikForm key={query.data.updated_at ?? "nieuw"} data={query.data} />
         )}
       </div>
     </Category>
@@ -106,8 +108,14 @@ function AuthentikForm({ data }: { data: SsoSettings }) {
     setForm((prev) => ({ ...prev, [key]: value }));
   const redirect = form.redirect_uri.trim() || data.redirect_uri_default;
 
+  const issuerMissing = form.enabled && !form.issuer.trim();
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (issuerMissing) {
+      toast.err(t("beheer.authentikIssuerRequired"));
+      return;
+    }
     save.mutate(
       {
         enabled: form.enabled,
@@ -165,6 +173,7 @@ function AuthentikForm({ data }: { data: SsoSettings }) {
               placeholder="https://authentik.jbogaert.be/application/o/cssthema/"
               onChange={(e) => set("issuer", e.target.value)}
               autoComplete="off"
+              aria-invalid={issuerMissing || undefined}
               data-testid="sso-issuer"
             />
             <Button
@@ -178,6 +187,11 @@ function AuthentikForm({ data }: { data: SsoSettings }) {
             </Button>
           </div>
         </Field>
+        {issuerMissing && !readOnly && (
+          <p className="m-0 text-[12.5px] text-err" role="alert" data-testid="sso-issuer-required">
+            {t("beheer.authentikIssuerRequired")}
+          </p>
+        )}
         <Field label={t("beheer.authentikClientId")}>
           <Input
             value={form.client_id}

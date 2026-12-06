@@ -138,6 +138,35 @@ async def test_off_by_default_and_turn_on_from_dashboard(
     assert (await client.get("/api/v1/auth/me")).json()["sso_available"] is False
 
 
+async def test_toggle_off_and_on_keeps_issuer_and_client_id(
+    client: AsyncClient, engine: AsyncEngine
+) -> None:
+    """Bug 6/12: uit- en weer aanvinken bewaarde issuer en client-ID leeg."""
+    await _admin(client, engine)
+    on = await client.put("/api/v1/settings/sso", json=_body(client_secret=SECRET))
+    assert on.status_code == 200 and on.json()["active"] is True
+
+    # Uitzetten met lege velden (zoals een formulier dat ze kwijt was) wist niets.
+    off = await client.put(
+        "/api/v1/settings/sso", json={"enabled": False, "issuer": "", "client_id": ""}
+    )
+    assert off.status_code == 200, off.text
+    assert off.json()["issuer"] == ISSUER and off.json()["client_id"] == "cssthema"
+    assert off.json()["active"] is False and off.json()["secret_set"] is True
+
+    # Weer aanzetten zonder iets opnieuw te typen werkt meteen.
+    again = await client.put(
+        "/api/v1/settings/sso", json=_body(issuer=ISSUER, client_id="cssthema")
+    )
+    assert again.status_code == 200 and again.json()["active"] is True
+
+    # Aanzetten met een lege issuer wordt geweigerd, en er verandert niets.
+    empty = await client.put("/api/v1/settings/sso", json=_body(issuer=""))
+    assert empty.status_code == 422 and "issuer" in empty.json()["detail"]
+    view = (await client.get("/api/v1/settings/sso")).json()
+    assert view["issuer"] == ISSUER and view["active"] is True
+
+
 async def test_no_account_is_created_by_default(
     client: AsyncClient, authentik: FakeAuthentik, engine: AsyncEngine
 ) -> None:

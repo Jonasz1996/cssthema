@@ -190,6 +190,8 @@ export function useSsoSettings() {
     queryKey: securityKeys.sso,
     queryFn: async ({ signal }) => (await send(api.GET("/api/v1/settings/sso", { signal }))).data,
     retry: shouldRetry,
+    // Een formulier: niet stil verversen terwijl de admin typt.
+    refetchOnWindowFocus: false,
   });
 }
 
