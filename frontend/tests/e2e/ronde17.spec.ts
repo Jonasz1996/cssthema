@@ -181,3 +181,19 @@ test("gebruikers: filter zonder MFA", async ({ page }) => {
   await expect(page).not.toHaveURL(/mfa=nee/);
   await expect(box).not.toBeChecked();
 });
+
+test("hosts: thema in de stapel linkt naar de editor (R17-10)", async ({ page, request, api }) => {
+  const theme = await api.createTheme({ name: "E2E R17-10", slug: uniqueSlug("r1710") });
+  const hostname = `${uniqueSlug("r1710")}.example.be`;
+  const created = await request.post("/api/v1/hosts", {
+    data: { hostname, styles: [theme.slug], scripts: [], enabled: true },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const host = (await created.json()) as { id: string };
+  await page.goto(`/hosts?q=${encodeURIComponent(hostname)}`);
+  const link = page.getByTestId("host-theme-link").filter({ hasText: theme.slug });
+  await expect(link).toHaveAttribute("href", `/editor/${theme.id}`);
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/editor/${theme.id}`));
+  expect((await request.delete(`/api/v1/hosts/${host.id}`)).status()).toBe(204);
+});
