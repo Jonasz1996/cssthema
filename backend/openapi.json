@@ -10072,6 +10072,12 @@
             "type": "integer",
             "title": "Draft Size Bytes"
           },
+          "untested": {
+            "type": "boolean",
+            "title": "Untested",
+            "description": "De kop van de draft meldt \"NIET getest\" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.",
+            "default": false
+          },
           "draft_updated_at": {
             "anyOf": [
               {
@@ -12631,6 +12637,12 @@
             "type": "integer",
             "title": "Draft Size Bytes"
           },
+          "untested": {
+            "type": "boolean",
+            "title": "Untested",
+            "description": "De kop van de draft meldt \"NIET getest\" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.",
+            "default": false
+          },
           "draft_updated_at": {
             "anyOf": [
               {
@@ -13133,6 +13145,12 @@
           "draft_size_bytes": {
             "type": "integer",
             "title": "Draft Size Bytes"
+          },
+          "untested": {
+            "type": "boolean",
+            "title": "Untested",
+            "description": "De kop van de draft meldt \"NIET getest\" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.",
+            "default": false
           },
           "draft_updated_at": {
             "anyOf": [

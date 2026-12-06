@@ -222,5 +222,7 @@
   "favorites": "Favorieten",
   "favoriteOn": "{name} als favoriet",
   "favoriteOff": "{name} niet meer als favoriet",
-  "serviceHint": "De app {host} op Services (pagina's, screenshots)"
+  "serviceHint": "De app {host} op Services (pagina's, screenshots)",
+  "untested": "niet getest",
+  "untestedHint": "De kop van dit thema zegt \"NIET getest\" (bv. alleen de loginpagina vastgelegd)."
 }

@@ -95,6 +95,7 @@ def _theme_view(settings: Settings, row: ThemeRow, names: Names, shadowed: bool)
         lock_version=theme.lock_version,
         draft_dirty=row.draft_dirty,
         draft_size_bytes=row.draft_size_bytes,
+        untested=row.untested,
         draft_updated_at=theme.draft_updated_at,
         draft_updated_by=user_ref(names, theme.draft_updated_by),
         public_url=public_url(settings, theme.slug),

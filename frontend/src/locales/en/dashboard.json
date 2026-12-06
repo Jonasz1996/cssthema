@@ -54,5 +54,8 @@
   "lastOpened": "Last opened",
   "lastOpenedClear": "Clear last opened",
   "kpiServicesNoTheme": "Services without a theme",
-  "toServices": "To Services"
+  "toServices": "To Services",
+  "untestedTitle_one": "{count} theme is not tested yet",
+  "untestedTitle_other": "{count} themes are not tested yet",
+  "untestedText": "Their header says \"NIET getest\" (not tested): usually only the login page was captured. Check them on a logged-in screen and update the header when they work."
 }

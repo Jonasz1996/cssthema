@@ -222,5 +222,7 @@
   "favorites": "Favourites",
   "favoriteOn": "Mark {name} as favourite",
   "favoriteOff": "Remove {name} from favourites",
-  "serviceHint": "The app {host} on Services (pages, screenshots)"
+  "serviceHint": "The app {host} on Services (pages, screenshots)",
+  "untested": "not tested",
+  "untestedHint": "This theme's header says \"NIET getest\" (for example only the login page was captured)."
 }

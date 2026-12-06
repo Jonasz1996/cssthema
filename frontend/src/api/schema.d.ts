@@ -3227,6 +3227,12 @@ export interface components {
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
+            /**
+             * Untested
+             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @default false
+             */
+            untested: boolean;
             /** Draft Updated At */
             draft_updated_at: string | null;
             draft_updated_by: components["schemas"]["UserRef"] | null;
@@ -4347,6 +4353,12 @@ export interface components {
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
+            /**
+             * Untested
+             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @default false
+             */
+            untested: boolean;
             /** Draft Updated At */
             draft_updated_at: string | null;
             draft_updated_by: components["schemas"]["UserRef"] | null;
@@ -4519,6 +4531,12 @@ export interface components {
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
+            /**
+             * Untested
+             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @default false
+             */
+            untested: boolean;
             /** Draft Updated At */
             draft_updated_at: string | null;
             draft_updated_by: components["schemas"]["UserRef"] | null;
