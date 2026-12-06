@@ -330,5 +330,6 @@
   "kpiBare": "Hosts without a theme",
   "onlyOff": "Disabled ({count})",
   "onlyOffHint": "Hosts switched off: they get an empty bundle.",
-  "noOff": "No host is switched off."
+  "noOff": "No host is switched off.",
+  "openThemeEditor": "Open theme {name} in the editor"
 }
