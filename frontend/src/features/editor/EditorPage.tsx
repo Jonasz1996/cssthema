@@ -516,10 +516,7 @@ export function EditorPage() {
               toast.err(t("editor.colorsToTokensNoPalette"));
               return;
             }
-            const result = colorsToTokens(
-              session.getSnapshot().css,
-              orderedTokens(palette.tokens),
-            );
+            const result = colorsToTokens(session.getSnapshot().css, orderedTokens(palette.tokens));
             if (result.count === 0) {
               toast(t("editor.colorsToTokensNone", { name: palette.name }));
               return;
