@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -120,6 +121,15 @@ class SnapshotDocument(BaseModel):
     stylesheets: list[str] = Field(description="De CSS van de app, in de volgorde van de pagina.")
 
 
+class UncoveredRule(BaseModel):
+    """Nieuwe regel van de app die licht kleurt en die het thema niet kent (V2)."""
+
+    selector: str
+    property: str
+    value: str
+    kind: Literal["lichte_achtergrond", "donkere_tekst"]
+
+
 class SnapshotChanges(BaseModel):
     """Wat veranderde aan de CSS tussen de vorige versie van een pagina en deze."""
 
@@ -138,6 +148,18 @@ class SnapshotChanges(BaseModel):
     classes_removed: list[str] = Field(
         default_factory=list,
         description="Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch).",
+    )
+    themes: list[str] = Field(
+        default_factory=list,
+        description="Slugs van de thema's van deze dienst waartegen geanalyseerd is (V2).",
+    )
+    theme_missing: list[str] = Field(
+        default_factory=list,
+        description="Klassen/id's uit die thema's die in deze versie van de app weg zijn (V2).",
+    )
+    uncovered: list[UncoveredRule] = Field(
+        default_factory=list,
+        description="Nieuwe lichte regels van de app die de thema's niet dekken (V2, max. 100).",
     )
 
 

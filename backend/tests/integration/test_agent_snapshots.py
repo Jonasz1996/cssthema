@@ -562,3 +562,38 @@ async def test_same_version_with_other_content_is_no_version_change(api: Api) ->
     await push(api, name, agent_zip())
     await push(api, name, agent_zip(".kaart{color:blue}"))
     assert (await snapshot_of(api, name))["version_change"] is None
+
+
+async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
+    """V2: klassen van het thema die weg zijn, en nieuwe lichte regels die het niet kent."""
+    name = host()
+    first = await push(
+        api,
+        name,
+        agent_zip(".tabel{background:#222}", body='<div class="tabel oud-menu">x</div>'),
+        app_version="7.4.2",
+    )
+    created = await api.client.post(
+        "/api/v1/themes",
+        json={
+            "name": f"V2 {name[:8]}",
+            "slug": f"v2-{name[3:11]}",
+            "css": ".tabel{background:#111} .oud-menu{color:#eee}",
+            "service_id": first["service_id"],
+        },
+    )
+    assert created.status_code == 201, created.text
+    await push(
+        api,
+        name,
+        agent_zip(
+            ".tabel{background:#222} .list-table{background-color:#fff;color:#1f2c33}",
+            body='<div class="tabel list-table">x</div>',
+        ),
+        app_version="8.0.0",
+    )
+    changes = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")).json()
+    assert changes["themes"] == [created.json()["slug"]]
+    assert changes["theme_missing"] == [".oud-menu"]
+    kinds = {(r["selector"], r["kind"]) for r in changes["uncovered"]}
+    assert kinds == {(".list-table", "lichte_achtergrond"), (".list-table", "donkere_tekst")}

@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service, Theme
 from cssthema.db.models.enums import SnapshotOrigin
-from cssthema.domain import dom_analysis, fingerprints
+from cssthema.domain import dom_analysis, fingerprints, version_analysis
 from cssthema.domain.css.diff import unified_diff
 from cssthema.schemas import captures as schemas
 from cssthema.services import audit, storage
@@ -399,7 +399,7 @@ def _html_classes(html: str) -> set[str]:
 
 
 # Verandert de vorm van het antwoord, dan dit getal ophogen (de ETag hangt ervan af).
-CHANGES_FORMAT = 2
+CHANGES_FORMAT = 3
 
 
 def _agent_version(item: DomSnapshot) -> str | None:
@@ -420,9 +420,11 @@ async def snapshot_changes_tag(ctx: ServiceContext, snapshot_id: uuid.UUID) -> s
     if pair is None:
         return None
     snapshot, previous, _ = pair
+    themes = await _service_themes(ctx, snapshot.service_id)
     key = json.dumps(
         [
             CHANGES_FORMAT,
+            [[str(t.id), str(t.draft_updated_at)] for t in themes],
             str(snapshot.id),
             str(previous.id),
             _content_key(snapshot),
@@ -480,6 +482,15 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         unified = unified[:MAX_CHANGES_CHARS].rsplit("\n", 1)[0] + "\n"
 
     old_classes, new_classes = _html_classes(old.html), _html_classes(new.html)
+    themes = await _service_themes(ctx, snapshot.service_id)
+    found = await run_in_threadpool(
+        version_analysis.analyse,
+        "\n".join(t.draft_css for t in themes),
+        old.stylesheets,
+        new.stylesheets,
+        old_classes,
+        new_classes,
+    )
 
     return schemas.SnapshotChanges(
         snapshot_id=snapshot.id,
@@ -492,4 +503,24 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
         truncated=truncated,
         classes_added=sorted(new_classes - old_classes)[:MAX_CLASS_CHANGES],
         classes_removed=sorted(old_classes - new_classes)[:MAX_CLASS_CHANGES],
+        themes=[t.slug for t in themes],
+        theme_missing=found.theme_missing if themes else [],
+        uncovered=[
+            schemas.UncoveredRule(
+                selector=r.selector, property=r.property, value=r.value, kind=r.kind
+            )
+            for r in found.uncovered
+        ]
+        if themes
+        else [],
     )
+
+
+async def _service_themes(ctx: ServiceContext, service_id: uuid.UUID) -> list[Theme]:
+    """De (niet verwijderde) thema's die aan deze dienst gekoppeld zijn, oudste eerst."""
+    rows = await ctx.session.scalars(
+        select(Theme)
+        .where(Theme.service_id == service_id, Theme.deleted_at.is_(None))
+        .order_by(Theme.created_at)
+    )
+    return list(rows)
