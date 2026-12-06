@@ -1,0 +1,225 @@
+/* ==========================================================================
+   eigen-vaultx.css - eigen thema voor Vault-X (Jonas' eigen app)
+   Host: vaultx.jbogaert.be
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-vaultx
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen.
+
+   Vault-X (React) kleurt alles via variabelen op :root (--bg, --surface, --text, --primary,
+   statusparen --good-bg/--good-fg ...); die krijgen hier onze waarden, zodat ook de delen die
+   niet vastgelegd zijn meekleuren. Klassen uit de stylesheet van Vault-X (login-card, card,
+   stat, sidebar, btn, modal).
+   CSP: style-src 'self' weigert css.jbogaert.be; via /alg-thema/ laden (zie alg-vaultx.css).
+   ========================================================================== */
+
+/* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */
+:root {
+  color-scheme: dark;
+  --eigen-achtergrond: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #141414;
+  --eigen-glas: rgba(16, 16, 16, .78);
+  --eigen-glas-sterk: rgba(20, 20, 20, .94);
+  --eigen-paneel: rgba(255, 255, 255, .04);
+  --eigen-rij-hover: rgba(255, 255, 255, .09);
+  --eigen-rij-actief: rgba(255, 255, 255, .14);
+  --eigen-veld: rgba(8, 8, 8, .82);
+  --eigen-overlay: rgba(0, 0, 0, .6);
+  --eigen-rand: rgba(255, 255, 255, .08);
+  --eigen-rand-sterk: rgba(255, 255, 255, .14);
+  --eigen-tekst: #ddd;
+  --eigen-tekst-sterk: #fff;
+  --eigen-gedempt: #999;
+  --eigen-link: #b5b5b5;
+  --eigen-knop: #6a6a6a;
+  --eigen-knop-hover: #767676;
+  --eigen-knop-zacht: rgba(255, 255, 255, .06);
+  --eigen-knop-zacht-hover: rgba(255, 255, 255, .12);
+  --eigen-pre: rgba(0, 0, 0, .45);
+  --eigen-ok: #8fd6a4;
+  --eigen-fout: #e58b8b;
+  --eigen-waarschuwing: #e6b56b;
+  --eigen-info: #9cc9ff;
+  --eigen-ok-tint: rgba(143, 214, 164, .12);
+  --eigen-fout-tint: rgba(229, 139, 139, .12);
+  --eigen-waarschuwing-tint: rgba(230, 181, 107, .12);
+  --eigen-info-tint: rgba(156, 201, 255, .12);
+  --eigen-fout-rand: rgba(229, 139, 139, .35);
+  --eigen-radius: 10px;
+  --eigen-radius-groot: 16px;
+  --eigen-blur: blur(10px) saturate(120%);
+  --eigen-schaduw: 0 18px 50px rgba(0, 0, 0, .55);
+  --eigen-schaduw-klein: 0 4px 14px rgba(0, 0, 0, .35);
+  --eigen-gloed-knop: 0 0 22px rgba(255, 255, 255, .22);
+  /* muisgloed (eigen-gloed.js): kleur en grootte */
+  --eigen-gloed-kleur: rgba(255, 255, 255, .07);
+  --eigen-gloed-maat: 260px;
+}
+
+/* Achtergrond: het verloop op html, de rest doorzichtig zodat het netwerk van algemeen.js
+   (canvas op z-index -1) overal zichtbaar is. Geen scanlijnen. */
+html {
+  background: var(--eigen-achtergrond);
+  background-color: var(--eigen-achtergrond-kleur);
+}
+
+body {
+  background: transparent !important;
+}
+
+/* De muisgloed: een zachte vlek onder de muis, boven de achtergrond van het element. */
+[data-eigen-gloed] {
+  background-image: radial-gradient(var(--eigen-gloed-maat) circle at var(--eigen-mx, -999px) var(--eigen-my, -999px),
+      var(--eigen-gloed-kleur), transparent 70%) !important;
+}
+
+::selection {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+/* ---------- Variabelen van Vault-X --------------------------------------- */
+:root {
+  --eigen-gloed: ".card, .stat, .login-card, .btn, .sidebar nav a";
+  --bg: transparent;
+  --surface: var(--eigen-glas);
+  --surface-2: var(--eigen-rij-hover);
+  --border: var(--eigen-rand-sterk);
+  --text: var(--eigen-tekst);
+  --muted: var(--eigen-gedempt);
+  --primary: var(--eigen-knop);
+  --primary-text: #fff;
+  --danger: var(--eigen-fout);
+  --good-bg: var(--eigen-ok-tint);
+  --good-fg: var(--eigen-ok);
+  --warn-bg: var(--eigen-waarschuwing-tint);
+  --warn-fg: var(--eigen-waarschuwing);
+  --bad-bg: var(--eigen-fout-tint);
+  --bad-fg: var(--eigen-fout);
+  --info-bg: var(--eigen-info-tint);
+  --info-fg: var(--eigen-info);
+  --neutral-bg: var(--eigen-knop-zacht);
+  --neutral-fg: var(--eigen-tekst);
+  --radius: var(--eigen-radius);
+  --shadow: var(--eigen-schaduw-klein);
+}
+
+body {
+  color: var(--eigen-tekst);
+}
+
+a {
+  color: var(--eigen-link);
+}
+
+a:hover {
+  color: var(--eigen-tekst-sterk);
+}
+
+/* ---------- Kaarten, loginvak, zijbalk: glas ---------------------------- */
+.login-card,
+.card,
+.stat,
+.sidebar {
+  background-color: var(--eigen-glas);
+  border: 1px solid var(--eigen-rand);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.login-card {
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw);
+}
+
+.login-card h1,
+.card h2,
+.card h3 {
+  color: var(--eigen-tekst-sterk);
+}
+
+.sidebar nav a.active {
+  background: var(--eigen-rij-actief);
+  color: var(--eigen-tekst-sterk);
+}
+
+.sidebar nav a:hover {
+  background-color: var(--eigen-rij-hover);
+}
+
+/* ---------- Velden ------------------------------------------------------ */
+input,
+select,
+textarea {
+  background: var(--eigen-veld);
+  color: var(--eigen-tekst);
+  border-color: var(--eigen-rand-sterk);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(170, 170, 170, .14);
+}
+
+/* ---------- Knoppen ----------------------------------------------------- */
+.btn {
+  background-color: var(--eigen-knop-zacht);
+  color: var(--eigen-tekst);
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--eigen-knop-zacht-hover);
+}
+
+.btn-primary {
+  background-color: var(--eigen-knop);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--eigen-knop-hover);
+  filter: none;
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+.btn-danger {
+  background-color: var(--eigen-fout-tint);
+  border-color: var(--eigen-fout-rand);
+  color: var(--eigen-fout);
+}
+
+.btn-ghost,
+.btn-icon {
+  background-color: transparent;
+}
+
+/* ---------- Details, statistiek, dialoog, code -------------------------- */
+details summary {
+  color: var(--eigen-link);
+}
+
+.stat-button.selected {
+  outline-color: #aaa;
+}
+
+.modal {
+  background: var(--eigen-glas-sterk);
+  color: var(--eigen-tekst);
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.modal::backdrop {
+  background: var(--eigen-overlay);
+}
+
+pre {
+  background: var(--eigen-pre);
+}
