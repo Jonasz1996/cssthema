@@ -22,7 +22,10 @@ const NAMED: Readonly<Record<string, string>> = { white: "#fff", black: "#000" }
 const COLOR_TOKEN = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
 
 function readColor(value: string): ReturnType<typeof parseColor> {
-  const v = value.replace(/!important/i, "").trim().toLowerCase();
+  const v = value
+    .replace(/!important/i, "")
+    .trim()
+    .toLowerCase();
   if (/var\(|transparent|currentcolor|inherit|initial|unset|gradient\(/.test(v)) return null;
   const direct = parseColor(NAMED[v] ?? v);
   if (direct) return direct;

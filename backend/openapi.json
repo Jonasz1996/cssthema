@@ -6134,7 +6134,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
+            "description": "Instellingen kloppen niet",
             "content": {
               "application/json": {
                 "schema": {
@@ -6186,7 +6186,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
+            "description": "Ongeldige issuer",
             "content": {
               "application/json": {
                 "schema": {
