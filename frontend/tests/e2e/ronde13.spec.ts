@@ -67,7 +67,13 @@ test("hosts sorteren, laatst geopend wissen en gebruikers", async ({ page, api, 
   await request.delete(`/api/v1/hosts/${hostId}`);
 
   await page.goto("/users");
-  await expect(page.getByRole("table", { name: "Gebruikers" }).locator("time").first()).toHaveText(
-    /geleden|zojuist|nu/,
-  );
+  const users = page.getByRole("table", { name: "Gebruikers" });
+  await expect(users).toBeVisible();
+  // Op een verse databank (CI) heeft nog niemand aangemeld: dan is er geen tijd om te tonen.
+  // Wel een aanmelding: relatief ("3 dagen geleden"), de volledige datum als tooltip.
+  const times = users.locator("time");
+  if ((await times.count()) > 0) {
+    await expect(times.first()).toHaveText(/geleden|zojuist|nu/);
+    await expect(times.first()).toHaveAttribute("title", /\d/);
+  }
 });

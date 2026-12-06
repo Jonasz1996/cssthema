@@ -122,6 +122,9 @@ export class Api {
 /** Meldingen in de console die bij een test horen (bv. de 412 bij een conflict). */
 const EXPECTED_CONSOLE = [
   /^Failed to load resource: the server responded with a status of (4\d\d)/,
+  // Nieuwere Chromium meldt het als Playwright zelf in een iframe met `sandbox=""` (zonder
+  // scripts, bv. het e-mailvoorbeeld) wil kijken: dat blokkeren is net de bedoeling.
+  /^Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/,
 ];
 
 export const test = base.extend<{ api: Api; consoleGuard: void }>({
