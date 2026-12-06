@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
+import { useDisabledPlugins } from "@/api/queries/plugins";
 import { ButtonLink, Card, CardBody, TerminalBar, Toaster } from "@/components/ui";
 import { SHAKE_TARGET_ID } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
@@ -20,11 +21,13 @@ function MainNav({ pathname }: { pathname: string }) {
   const { t } = useI18n();
   const { data: auth } = useAuthState();
   const admin = !!auth && auth.mode !== "geen" && auth.user?.role === "admin";
+  const off = useDisabledPlugins().data ?? [];
   return (
     <nav aria-label={t("nav.label")} className="min-w-0">
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
         {mainNav
           .filter((item) => admin || !item.adminOnly)
+          .filter((item) => !item.plugin || !off.includes(item.plugin))
           .map((item) => (
             <li key={item.to}>
               <ButtonLink to={item.to} active={isNavItemActive(item, pathname)}>

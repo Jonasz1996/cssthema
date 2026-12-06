@@ -18,6 +18,9 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- **Plugins** (Beheer › Plugins): huisstijl, NPM, hostcontrole, AI-voorstellen,
+  ClusterForge-koppeling, importer, paletten en lokale bestanden zijn plugins die je aan- of
+  uitzet; de kern blijft altijd werken. `PLUGINS_UIT` zet ze vast uit. Zie docs/ops/plugins.md.
 - Authentik afgewerkt: de tegel in Authentik meldt meteen aan (blueprint-*Launch URL*
   `/api/v1/auth/oidc/start`), Beheer › Authentik toont dat startadres met kopieerknop en hoeveel
   accounts gekoppeld zijn, en docs/ops/authentik-login.md heeft een stappenplan van nul.

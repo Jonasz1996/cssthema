@@ -123,6 +123,9 @@ class Settings(BaseSettings):
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""
+    # Plugins die vast uit staan (komma-gescheiden sleutels, bv. PLUGINS_UIT=ai,npm); de rest
+    # zet een admin aan of uit in Beheer > Plugins (cssthema.plugins).
+    plugins_uit: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod
@@ -142,6 +145,16 @@ class Settings(BaseSettings):
         if isinstance(value, list | tuple):
             hosts = (str(host).strip() for host in value)
             return list(dict.fromkeys(_hostname(host) for host in hosts if host))
+        return value
+
+    @field_validator("plugins_uit", mode="before")
+    @classmethod
+    def _split_plugins(cls, value: object) -> object:
+        if isinstance(value, str):
+            value = re.split(r"[\s,]+", value)
+        if isinstance(value, list | tuple):
+            keys = (str(key).strip().lower() for key in value)
+            return list(dict.fromkeys(key for key in keys if key))
         return value
 
     @field_validator("oidc_admin_groups", "oidc_editor_groups", "oidc_viewer_groups", mode="before")

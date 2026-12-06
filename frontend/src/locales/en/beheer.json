@@ -147,5 +147,11 @@
   "authentikLaunch": "Start address for the tile in Authentik (Launch URL):",
   "authentikLaunchHint": "Set this as the Launch URL of the cssthema application in Authentik: clicking the tile signs you in straight away (if your account is linked).",
   "authentikLinkedNone": "No account linked yet. Each user links it themselves in Admin › My account › Link Authentik, after password + MFA.",
-  "authentikLinkedCount": "{count} active account(s) can sign in through Authentik."
+  "authentikLinkedCount": "{count} active account(s) can sign in through Authentik.",
+  "plugins": "Plugins",
+  "pluginsCount": "{on} of {all} on",
+  "pluginsHint": "Optional parts. Switch off what you don't use: their buttons disappear and their API routes answer 404. Themes, hosts, scripts and sign-in always keep working. Applies on all nodes within 5 seconds.",
+  "pluginOn": "{name} is on",
+  "pluginOff": "{name} is off",
+  "pluginFromEnv": "(Forced off by PLUGINS_UIT in the env.)"
 }

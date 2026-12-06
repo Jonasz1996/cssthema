@@ -1,3 +1,4 @@
+import type { PluginKey } from "@/api/queries/plugins";
 import type { MessageKey } from "@/lib/i18n";
 
 export interface NavItem {
@@ -8,6 +9,8 @@ export interface NavItem {
   alsoActiveOn?: readonly string[];
   /** Alleen zichtbaar voor een aangemelde Admin (AUTH_MODE lokaal of oidc). */
   adminOnly?: boolean;
+  /** Verborgen als deze plugin uit staat (Beheer › Plugins). */
+  plugin?: PluginKey;
 }
 
 /**
@@ -17,10 +20,10 @@ export interface NavItem {
 export const mainNav: readonly NavItem[] = [
   { to: "/", emoji: "📊", labelKey: "nav.dashboard" },
   { to: "/themes", emoji: "🎨", labelKey: "nav.themes", alsoActiveOn: ["/editor"] },
-  { to: "/palettes", emoji: "🖌️", labelKey: "nav.palettes" },
+  { to: "/palettes", emoji: "🖌️", labelKey: "nav.palettes", plugin: "paletten" },
   { to: "/hosts", emoji: "🌐", labelKey: "nav.hosts" },
   { to: "/services", emoji: "📸", labelKey: "nav.services" },
-  { to: "/import", emoji: "📥", labelKey: "nav.import" },
+  { to: "/import", emoji: "📥", labelKey: "nav.import", plugin: "importer" },
   { to: "/settings", emoji: "🔐", labelKey: "nav.beheer" },
   { to: "/users", emoji: "👥", labelKey: "nav.users", adminOnly: true },
 ];

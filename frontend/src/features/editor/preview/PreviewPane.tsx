@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "@/api/client";
+import { usePluginOn } from "@/api/queries/plugins";
 import { usePreviewStack, useVersion } from "@/api/queries/editor";
 import { useRefetchSnapshot } from "@/api/queries/services";
 import { useUpdateTheme } from "@/api/queries/themes";
@@ -141,7 +142,8 @@ export function PreviewPane({
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [changes, setChanges] = useState<ChangesTarget | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
-  const aiEnabled = useMeta().data?.ai_enabled === true;
+  const aiPluginOn = usePluginOn("ai");
+  const aiEnabled = useMeta().data?.ai_enabled === true && aiPluginOn;
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
