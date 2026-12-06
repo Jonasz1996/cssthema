@@ -68,7 +68,7 @@ niets in de kern als hij uit staat). De bestaande features opsplitsen start na d
 
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
-| P1 | De functies die sinds 6/12 gemerged zijn als plugin: `versiedetectie` (V1–V7), `stapelcontrole` (Z5) en `ongetest` (Z3). Uit = geen wissel, analyse, voorstel, lint of markering, en geen meldingen in het dashboard. Z4 zat al in `huisstijl`. | plugins | ⏳ | volgt |
+| P1 | De functies die sinds 6/12 gemerged zijn als plugin: `versiedetectie` (V1–V7), `stapelcontrole` (Z5) en `ongetest` (Z3). Uit = geen wissel, analyse, voorstel, lint of markering, en geen meldingen in het dashboard. Z4 zat al in `huisstijl`. | plugins | ✅ | #332 |
 
 ## Ronde V: versiedetectie per app (hoge prioriteit)
 
