@@ -97,7 +97,7 @@ getest en daarna gemerged; de CI moet nog lopen.
 | # | Punt | Soort | Status | PR |
 |---|---|---|---|---|
 | Z1 | Contrastcheck per app: Playwright rendert de vastgelegde (ingelogde) pagina's met de stapel van de host en meldt tekst onder 4,5:1; resultaat op Hosts en in de drift-check. Basis: `scripts/themes/zabbix/testen.cjs` (functie `CONTRAST`). Eerste versie als plugin `contrastcheck`: knop *Contrast* in de editor-preview meet de snapshot met stapel en draft in de browser (geen Playwright op de server nodig). Resultaat op Hosts/drift-check volgt later. | kwaliteit | ✅ (deel 1) | #333 |
-| Z2 | Schermafdruk voor/na bij publiceren van een app-thema, op de snapshot van die app, naast elkaar vóór het publiceren. | UX | ⏳ | |
+| Z2 | Schermafdruk voor/na bij publiceren van een app-thema, op de snapshot van die app, naast elkaar vóór het publiceren. 🟰 Bestaat al sinds B2: het publiceervenster biedt *Eerst naast elkaar bekijken* (draft en live naast elkaar op de snapshot in de preview), en *Zonder thema* toont de pagina zonder thema. Niet opnieuw gebouwd. | UX | 🟰 | #70 (B2) |
 | Z3 | "Getest op"-status per app-thema: `alg-<app>.css` met kopcommentaar "NIET getest" (alleen loginpagina) als waarschuwing op het dashboard. | kwaliteit | ✅ | #329 |
 | Z4 | Repo-thema nieuwer dan de versie op de server: melden en met één klik als nieuwe versie publiceren (nu blijft een bestaand thema staan). | feature | ✅ | #331 |
 | Z5 | Lint op de volledige bundel per host: verboden patronen (scanlijnen via `repeating-linear-gradient`, `body::after`-overlays, het oude algemeen-concept) en dubbele basisthema's (`algemeen` + `alg-kern`) melden. | kwaliteit | ✅ | #330 |
