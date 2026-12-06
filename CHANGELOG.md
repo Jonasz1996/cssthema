@@ -76,6 +76,8 @@ Klaar in open PR's na 1.0.0 (backlog in `BACKLOG.md`); wordt versie 1.1.0 zodra 
 zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer zoals hierboven.
 
 ### Nieuw
+- Na een app-update (agent meldt een nieuwe versie) staat het voorstel meteen in de draft;
+  het antwoord van de push geeft `version_changed` en `version_proposal` (#323).
 - Versiewissel: `POST /api/v1/snapshots/{id}/version-proposal` schrijft voor de ongedekte
   lichte regels van een nieuwe app-versie een blok `/* cssthema: automatisch na <app> <versie> */`
   in de draft van het thema; een volgende versie vervangt dat blok (#322).

@@ -485,7 +485,9 @@ async def snapshot_changes(ctx: ServiceContext, snapshot_id: uuid.UUID) -> schem
     themes = await _service_themes(ctx, snapshot.service_id)
     found = await run_in_threadpool(
         version_analysis.analyse,
-        "\n".join(t.draft_css for t in themes),
+        # Het automatische blok (V3) telt niet mee: die regels blijven "nieuw" tot iemand ze
+        # met de hand overneemt, zodat de melding (V5) zegt wat er in het voorstel staat.
+        "\n".join(version_analysis.merge_block(t.draft_css, "") for t in themes),
         old.stylesheets,
         new.stylesheets,
         old_classes,

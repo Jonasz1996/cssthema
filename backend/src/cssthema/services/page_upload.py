@@ -716,4 +716,5 @@ async def store_page(
         inlined_files=len(found.inlined),
         missing_stylesheets=missing[:50],
         detected_url=source_url,
+        version_changed=change is not None and new_change,
     )

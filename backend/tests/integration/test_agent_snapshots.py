@@ -583,7 +583,7 @@ async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
         },
     )
     assert created.status_code == 201, created.text
-    await push(
+    pushed = await push(
         api,
         name,
         agent_zip(
@@ -592,6 +592,9 @@ async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
         ),
         app_version="8.0.0",
     )
+    # V4: de push zelf schreef het voorstel al in de draft.
+    assert pushed["version_changed"] is True
+    assert pushed["version_proposal"]["themes"][0]["changed"] is True
     changes = (await api.client.get(f"/api/v1/snapshots/{first['snapshot_id']}/changes")).json()
     assert changes["themes"] == [created.json()["slug"]]
     assert changes["theme_missing"] == [".oud-menu"]
@@ -602,11 +605,10 @@ async def test_changes_analyse_the_theme_of_the_service(api: Api) -> None:
     proposal = await api.client.post(url)
     assert proposal.status_code == 200, proposal.text
     assert proposal.json()["version"] == "8.0.0"
-    assert proposal.json()["themes"][0]["rules"] == 2 and proposal.json()["themes"][0]["changed"]
+    assert proposal.json()["themes"][0]["rules"] == 2
+    assert proposal.json()["themes"][0]["changed"] is False  # stond er na de push al
     theme_id = created.json()["id"]
     draft = (await api.client.get(f"/api/v1/themes/{theme_id}/draft")).json()["css"]
     assert draft.startswith(".tabel{background:#111} .oud-menu{color:#eee}")
     assert "/* cssthema: automatisch na npm 8.0.0 */" in draft
     assert ".list-table { background-color: var(--alg-vlak" in draft
-    again = (await api.client.post(url)).json()
-    assert again["themes"][0]["changed"] is False

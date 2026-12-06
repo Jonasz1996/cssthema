@@ -217,6 +217,16 @@ class AgentSnapshotResult(PageUploadResult):
         "hosts is meteen gestart, in plaats van pas bij de volgende ronde. False als er niets "
         "veranderde of er al een controle liep.",
     )
+    version_changed: bool = Field(
+        default=False,
+        description="V1: de agent meldde een andere app-versie dan de vorige keer.",
+    )
+    version_proposal: VersionProposal | None = Field(
+        default=None,
+        description="V4: bij een versiewissel schreef cssthema meteen het automatische blok in de "
+        "draft van de thema's van deze dienst (niets gepubliceerd). Leeg als er geen vorige "
+        "versie was om mee te vergelijken.",
+    )
 
 
 class UrlImportRequest(BaseModel):
