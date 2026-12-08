@@ -6439,7 +6439,7 @@
           "settings"
         ],
         "summary": "Test Ntfy",
-        "description": "Een testmelding sturen met de bewaarde instellingen (priority default, geen ontdubbelen).\n\nIs er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.",
+        "description": "Een testmelding sturen met de bewaarde instellingen (prioriteit 2 = info, geen ontdubbelen).\n\nIs er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.",
         "operationId": "ntfy_test",
         "responses": {
           "200": {

@@ -158,6 +158,10 @@ class CssDelivery:
         self._background: set[asyncio.Task[None]] = set()
 
     @property
+    def sessionmaker(self) -> async_sessionmaker[AsyncSession]:
+        return self._sessionmaker
+
+    @property
     def redis(self) -> Redis:
         return self._redis
 
@@ -249,15 +253,24 @@ class CssDelivery:
         slugs: Iterable[str],
         *,
         fixed_versions: Mapping[str, Iterable[int]] | None = None,
-    ) -> None:
-        """Leegt de Redis-cache en ververst nginx voor deze slugs (na de commit)."""
+    ) -> str | None:
+        """Leegt de Redis-cache en ververst nginx voor deze slugs (na de commit).
+
+        Geeft terug wat niet lukte (voor de plugin ntfy: de publicatie bereikt de apps niet),
+        of None als alles ververst is.
+        """
         fixed = {slug: sorted(set(numbers)) for slug, numbers in (fixed_versions or {}).items()}
         unique = list(dict.fromkeys(slug for slug in [*slugs, *fixed] if slug))
         if not unique:
-            return
-        await self._clear_redis(unique, fixed)
-        await self._refresh_nginx(unique, fixed)
+            return None
+        cleared = await self._clear_redis(unique, fixed)
+        refreshed = await self._refresh_nginx(unique, fixed)
         await self.refresh_hosts_using(styles=unique)
+        if not cleared:
+            return "de cache (Redis) kon niet geleegd worden"
+        if not refreshed:
+            return "de nginx-cache van de CSS werd niet ververst"
+        return None
 
     async def refresh_hosts_using(
         self, *, styles: Iterable[str] = (), scripts: Iterable[str] = ()
@@ -322,7 +335,7 @@ class CssDelivery:
                 enabled=binding.enabled,
             )
 
-    async def _clear_redis(self, slugs: list[str], fixed: Mapping[str, list[int]]) -> None:
+    async def _clear_redis(self, slugs: list[str], fixed: Mapping[str, list[int]]) -> bool:
         for attempt in range(1, INVALIDATE_ATTEMPTS + 1):
             try:
                 async with asyncio.timeout(REDIS_TIMEOUT_S * 2):
@@ -336,25 +349,27 @@ class CssDelivery:
                         ]
                         pipe.delete(*keys)
                     await pipe.execute()
-                return
+                return True
             except Exception as exc:
                 log.warning(
                     "css_cache_invalidate_failed", slugs=slugs, attempt=attempt, error=repr(exc)
                 )
                 if attempt < INVALIDATE_ATTEMPTS:
                     await asyncio.sleep(INVALIDATE_RETRY_S * attempt)
+        return False
 
-    async def _refresh_nginx(self, slugs: list[str], fixed: Mapping[str, list[int]]) -> None:
+    async def _refresh_nginx(self, slugs: list[str], fixed: Mapping[str, list[int]]) -> bool:
         http = self._http
         if not self._refresh_url or http is None:
-            return
-        await asyncio.gather(
+            return True
+        results = await asyncio.gather(
             *(self._refresh(http, path) for slug in slugs for path in refresh_paths(slug))
         )
         fixed_paths = [
             path for slug in slugs for path in fixed_refresh_paths(slug, fixed.get(slug, []))
         ]
         self._refresh_later(http, fixed_paths)
+        return all(results)
 
     async def _refresh_many(
         self, http: httpx.AsyncClient, paths: list[str], *, attempts: int = REFRESH_ATTEMPTS
@@ -369,7 +384,7 @@ class CssDelivery:
 
     async def _refresh(
         self, http: httpx.AsyncClient, path: str, *, attempts: int = REFRESH_ATTEMPTS
-    ) -> None:
+    ) -> bool:
         url = self._refresh_url + path
         for attempt in range(1, attempts + 1):
             try:
@@ -379,13 +394,15 @@ class CssDelivery:
                 await response.aclose()
             except httpx.HTTPError as exc:
                 log.warning("css_refresh_failed", url=url, error=repr(exc))
-                return
+                return False
             if response.status_code == 429 and attempt < attempts:
                 await asyncio.sleep(min(REFRESH_RETRY_DELAY_S * attempt, REFRESH_RETRY_MAX_DELAY_S))
                 continue
             if response.status_code not in (200, 301, 404):
                 log.warning("css_refresh_unexpected_status", url=url, status=response.status_code)
-            return
+                return False
+            return True
+        return False
 
     async def drain(self) -> None:
         """Wacht tot de achtergrond-refreshes klaar zijn (tests, afsluiten)."""

@@ -1,5 +1,6 @@
 """Plugin ntfy: meldingen naar ntfy, ontdubbelen, opgelost-meldingen en Beheer > Meldingen."""
 
+import asyncio
 from collections.abc import AsyncIterator
 
 import httpx
@@ -13,8 +14,8 @@ from cssthema import plugins
 from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.main import create_app
-from cssthema.services import ntfy
-from tests.integration.test_oidc import _local_login, _ready_local
+from cssthema.services import ntfy, oidc_login
+from tests.integration.test_oidc import ISSUER, FakeAuthentik, _local_login, _login, _ready_local
 
 TOKEN = "tk_testtoken_niet_echt"
 
@@ -74,7 +75,7 @@ async def test_without_token_nothing_happens(
     settings: Settings, engine: AsyncEngine, clean: None
 ) -> None:
     fake = FakeNtfy()
-    sent = await _update(engine, settings, fake, problems=ntfy.backup_failed("pg_dump"))
+    sent = await _update(engine, settings, fake, problems=ntfy.theme_broken("a.example.be", ["x"]))
     assert sent == 0 and fake.requests == []
     assert await _state(engine) == {}
 
@@ -84,23 +85,28 @@ async def test_problem_once_then_resolved_and_no_flapping(
 ) -> None:
     s = _with_token(settings)
     fake = FakeNtfy()
-    assert await _update(engine, s, fake, problems=ntfy.backup_failed("pg_dump")) == 1
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 1
     first = fake.requests[0]
     assert str(first.url) == "http://ntfy.test/cssthema"
     assert first.headers["Authorization"] == f"Bearer {TOKEN}"
-    assert first.headers["Priority"] == "high"
+    assert first.headers["Priority"] == "high"  # 4: een functie werkt niet
+    assert first.headers["X-Sequence-ID"] == "cssthema-thema-a-example-be"
+    assert "Probleem-ID: cssthema-thema-a-example-be" in first.content.decode()
     assert TOKEN not in first.content.decode()
 
     # Ontdubbelen: dezelfde fout opnieuw geeft geen tweede melding.
-    assert await _update(engine, s, fake, problems=ntfy.backup_failed("pg_dump")) == 0
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 0
     # Weer gelukt: één "opgelost".
-    assert await _update(engine, s, fake, resolved=["backup"]) == 1
+    assert (await _state(engine))["thema:a.example.be"]["count"] == 2
+    # Weer in orde: één "Opgelost", prioriteit 1, met dezelfde probleem-ID.
+    assert await _update(engine, s, fake, resolved=["thema:a.example.be"]) == 1
     assert fake.titles[-1].startswith("Opgelost: ")
-    assert fake.requests[-1].headers["Priority"] == "default"
-    # Nog eens gelukt: niets.
-    assert await _update(engine, s, fake, resolved=["backup"]) == 0
+    assert fake.requests[-1].headers["Priority"] == "min"
+    assert fake.requests[-1].headers["X-Sequence-ID"] == "cssthema-thema-a-example-be"
+    # Nog eens in orde: niets.
+    assert await _update(engine, s, fake, resolved=["thema:a.example.be"]) == 0
     # Binnen het uur weer stuk: klapperen, geen nieuwe melding.
-    assert await _update(engine, s, fake, problems=ntfy.backup_failed("pg_dump")) == 0
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 0
     assert len(fake.requests) == 2
 
 
@@ -113,7 +119,7 @@ async def test_plugin_off_sends_nothing(
     plugins.forget()
     fake = FakeNtfy()
     s = _with_token(settings)
-    assert await _update(engine, s, fake, problems=ntfy.backup_failed("x")) == 0
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 0
     assert fake.requests == [] and await _state(engine) == {}
 
 
@@ -154,12 +160,81 @@ async def test_min_priority_and_ntfy_down(
             actor=None,
         )
     fake = FakeNtfy()
-    assert await _update(engine, s, fake, problems=ntfy.backup_failed("x")) == 0
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 0
     assert fake.requests == []
 
     down = FakeNtfy(fail=True)
     problem = {"x": ntfy.Problem("t", "b", priority="urgent")}
     assert await _update(engine, s, down, problems=problem) == 0  # gooit niet
+
+
+async def test_reminder_counts_repeats(
+    settings: Settings, engine: AsyncEngine, clean: None
+) -> None:
+    s = _with_token(settings)
+    fake = FakeNtfy()
+    problem = ntfy.worker_failed("check_hosts", RuntimeError())
+    assert await _update(engine, s, fake, problems=problem) == 1
+    assert fake.requests[0].headers["Priority"] == "default"  # 3: waarschuwing
+    for _ in range(3):
+        assert await _update(engine, s, fake, problems=problem) == 0
+    # Een dag later: één herinnering met het aantal keer, dezelfde ID.
+    async with async_sessionmaker(engine)() as session:
+        row = await session.get(Setting, ntfy.STATE_KEY)
+        assert row is not None
+        state = dict(row.value)
+        entry = dict(state["problems"]["worker:check_hosts"])
+        entry["last_sent"] = "2000-01-01T00:00:00+00:00"
+        state["problems"] = {"worker:check_hosts": entry}
+        row.value = state
+        await session.commit()
+    assert await _update(engine, s, fake, problems=problem) == 1
+    assert fake.titles[-1].startswith("Nog steeds: ")
+    assert "5 keer sinds" in fake.requests[-1].content.decode()
+    assert fake.requests[-1].headers["X-Sequence-ID"] == "cssthema-worker-check_hosts"
+
+
+def test_problem_id_is_fixed_and_short() -> None:
+    assert ntfy.problem_id("publicatie:grafana") == "cssthema-publicatie-grafana"
+    long = ntfy.problem_id("thema:" + "x" * 100 + ".example.be")
+    assert len(long) <= 64 and long == ntfy.problem_id("thema:" + "x" * 100 + ".example.be")
+    assert long != ntfy.problem_id("thema:" + "x" * 101 + ".example.be")
+
+
+def test_only_functional_problems() -> None:
+    # Infra (back-up, dienst plat) meldt ClusterForge; cssthema heeft er geen melding voor.
+    assert not hasattr(ntfy, "backup_failed")
+    assert ntfy.sso_is_problem("provider_onbereikbaar", "x")
+    assert ntfy.sso_is_problem("token_geweigerd", "Token-endpoint gaf 401: invalid_client")
+    assert not ntfy.sso_is_problem("token_geweigerd", "Token-endpoint gaf 400: invalid_grant")
+    assert not ntfy.sso_is_problem("geen_account", "x")
+    (problem,) = ntfy.publish_failed("grafana", "de cache kon niet geleegd worden").values()
+    assert problem.priority == "high"
+
+
+async def test_resolved_skips_filtered_and_bypasses_min(
+    settings: Settings, engine: AsyncEngine, clean: None
+) -> None:
+    s = _with_token(settings)
+    async with async_sessionmaker(engine)() as session:
+        await ntfy.save_config(
+            session,
+            s,
+            url="",
+            topic="",
+            min_priority="high",
+            token=None,
+            clear_token=False,
+            click_base="",
+            actor=None,
+        )
+    fake = FakeNtfy()
+    both = {**ntfy.theme_broken("a.example.be", []), **ntfy.api_failed("/x", ValueError())}
+    assert await _update(engine, s, fake, problems=both) == 1  # api-fout (3) valt weg
+    # "Opgelost" (1) komt toch, maar alleen voor wat gemeld werd.
+    resolved = ["thema:a.example.be", "api:ValueError"]
+    assert await _update(engine, s, fake, resolved=resolved) == 1
+    assert fake.titles[-1] == "Opgelost: cssthema: thema van a.example.be breekt"
 
 
 @pytest.fixture
@@ -233,3 +308,58 @@ async def test_env_wins(settings: Settings, engine: AsyncEngine, clean: None) ->
     assert config.url == "http://192.168.109.10" and config.url_source == "omgeving"
     assert config.topic == "cssthema-test" and config.token_source == "omgeving"
     assert config.active and TOKEN not in repr(config)
+
+
+async def test_authentik_connection_problem_and_resolved(
+    settings: Settings, engine: AsyncEngine, clean: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Authentik onbereikbaar = probleem van cssthema (4); de volgende geslaagde login sluit het
+    met dezelfde probleem-ID. Een gebruiker zonder groep is geen probleem."""
+    sent: list[tuple[str, str, str | None]] = []
+
+    async def fake_send(
+        config: ntfy.Config, title: str, body: str, **kw: object
+    ) -> tuple[bool, str | None]:
+        sequence_id = kw.get("sequence_id")
+        sent.append((title, str(kw.get("priority")), str(sequence_id) if sequence_id else None))
+        return True, None
+
+    monkeypatch.setattr(ntfy, "send", fake_send)
+    oidc_login._cache.clear()
+    authentik = FakeAuthentik()
+    app = create_app(
+        _with_token(settings).model_copy(
+            update={
+                "auth_mode": "lokaal",
+                "oidc_issuer": ISSUER,
+                "oidc_client_id": "cssthema",
+                "oidc_client_secret": SecretStr("s3cret"),
+                "oidc_auto_create": True,
+            }
+        )
+    )
+    app.state.oidc_transport = httpx.MockTransport(authentik)
+
+    async def settle() -> None:
+        while ntfy._tasks:
+            await asyncio.gather(*list(ntfy._tasks))
+
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c,
+    ):
+        authentik.down = True
+        await c.get("/api/v1/auth/oidc/start")
+        await settle()
+        assert sent == [
+            ("cssthema: Authentik-koppeling faalt", "high", "cssthema-authentik-koppeling")
+        ]
+        authentik.down = False
+        await _login(c, authentik, [])  # geen groep: geweigerd, maar de koppeling werkt
+        await settle()
+        assert sent[-1] == (
+            "Opgelost: cssthema: Authentik-koppeling faalt",
+            "min",
+            "cssthema-authentik-koppeling",
+        )
+        assert len(sent) == 2

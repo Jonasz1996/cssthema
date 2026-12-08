@@ -1639,7 +1639,7 @@ export interface paths {
         put?: never;
         /**
          * Test Ntfy
-         * @description Een testmelding sturen met de bewaarde instellingen (priority default, geen ontdubbelen).
+         * @description Een testmelding sturen met de bewaarde instellingen (prioriteit 2 = info, geen ontdubbelen).
          *
          *     Is er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.
          */

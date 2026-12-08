@@ -1,12 +1,25 @@
 """Plugin ntfy: meldingen naar de centrale ntfy-server (Beheer > Meldingen (ntfy)).
 
-Wat er gemeld wordt (geen ruis, Jonas wil rust):
+Centraal meldingsplan (Jonas 8/12): ClusterForge meldt ALLE infra (dienst plat, back-ups,
+schijf, certificaten, ...); cssthema meldt alleen eigen functionele problemen, naar topic
+`cssthema`. Vaste prioriteitentabel voor alle apps:
 
-- een mislukte back-up (`high`), en "opgelost" als de volgende weer lukt (`cssthema-melding`,
-  vanuit de back-up van ClusterForge);
-- een fout in de worker (`high`) of een onverwachte fout in de api (`high`), opgelost zodra
-  dezelfde worker-job weer lukt;
-- een app-update die een thema breekt (hostcontrole, `high`), opgelost als het thema weer past.
+    5 urgent   dienst plat / dataverlies        (niet van cssthema: dat doet ClusterForge)
+    4 high     degraded: een functie van cssthema werkt niet
+    3 default  waarschuwing
+    2 low      info
+    1 min      gelukt / ruis, ook "Opgelost"
+
+Wat cssthema meldt:
+
+- een app-update die een thema breekt (hostcontrole, 4);
+- een publicatie die de apps niet bereikt (cache of nginx niet ververst, 4);
+- de koppeling met Authentik faalt (Authentik onbereikbaar of token geweigerd, 4);
+- een worker-job van cssthema faalt (3) of een onverwachte fout in de api (3).
+
+Elk probleem heeft een vaste probleem-ID (`cssthema-<soort>-<naam>`): die staat in de tekst en
+gaat mee als `X-Sequence-ID`, zodat ntfy (vanaf 2.16) de melding op de telefoon vervangt door
+de herinnering en door "Opgelost" met dezelfde ID.
 
 Instellingen, per veld: de omgeving wint (NTFY_URL, NTFY_TOKEN, NTFY_TOPIC, zoals ClusterForge
 ze zet), anders wat een admin in het dashboard bewaarde, anders de standaard. Het token staat in
@@ -14,19 +27,22 @@ de database alleen versleuteld en gaat nooit terug naar de browser, de log of ee
 Zonder token staat melden uit; ntfy plat of traag (max 5 s) laat nooit een request of job
 falen. Staat de plugin uit, dan doet dit niets: geen request naar ntfy, geen schrijfacties.
 
-Ontdubbelen: een probleem wordt één keer gemeld en pas na 24 uur herinnerd; komt hetzelfde
-probleem binnen het uur na "opgelost" terug, dan geen nieuwe melding (klapperen). De toestand
+Ontdubbelen: een probleem wordt één keer gemeld en pas na 24 uur herinnerd, met het aantal
+keer dat het intussen opnieuw voorkwam; komt hetzelfde probleem binnen het uur na "opgelost"
+terug, dan geen nieuwe melding (klapperen). Meer dan drie tegelijk gaan in één bundel. De toestand
 staat in de tabel `settings` (sleutel `ntfy.status`), gedeeld door alle nodes.
 """
 
 import asyncio
 import base64
+import hashlib
 import os
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 import httpx
 import structlog
@@ -61,10 +77,17 @@ _VERSION = b"\x01"
 
 Priority = Literal["min", "low", "default", "high", "urgent"]
 PRIORITIES: dict[str, int] = {"min": 1, "low": 2, "default": 3, "high": 4, "urgent": 5}
+# De vaste tabel van het centrale meldingsplan.
+DEGRADED: Priority = "high"  # 4
+WARNING: Priority = "default"  # 3
+INFO: Priority = "low"  # 2
+OK: Priority = "min"  # 1: gelukt / opgelost
 Source = Literal["omgeving", "dashboard", "standaard", "geen"]
 
 _TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_ID_UNSAFE = re.compile(r"[^A-Za-z0-9_-]+")
 _tasks: set[asyncio.Task[Any]] = set()
+_TZ = ZoneInfo("Europe/Brussels")
 
 
 @dataclass(frozen=True)
@@ -88,13 +111,26 @@ class Config:
 class Problem:
     title: str
     body: str
-    priority: Priority = "high"
+    priority: Priority = WARNING
     tags: str = "warning,cssthema"
     path: str = "/"
 
 
 def valid_topic(topic: str) -> bool:
     return bool(_TOPIC_RE.match(topic))
+
+
+def problem_id(key: str) -> str:
+    """Vaste probleem-ID voor ntfy (`X-Sequence-ID`, [A-Za-z0-9_-], max 64 tekens).
+
+    `thema:grafana.example.be` → `cssthema-thema-grafana-example-be`. Te lang: ingekort met een
+    stukje hash, zodat de ID per sleutel hetzelfde blijft.
+    """
+    ident = "cssthema-" + _ID_UNSAFE.sub("-", key).strip("-").lower()
+    if len(ident) <= 64:
+        return ident
+    digest = hashlib.sha256(key.encode()).hexdigest()[:10]
+    return ident[:53].rstrip("-") + "-" + digest
 
 
 def _cipher(settings: Settings) -> AESGCM:
@@ -243,6 +279,7 @@ async def send(
     priority: Priority = "default",
     tags: str = "",
     path: str = "/",
+    sequence_id: str | None = None,
     http: httpx.AsyncClient | None = None,
 ) -> tuple[bool, str | None]:
     """Eén melding sturen. Gooit nooit; geeft (gelukt, fout) terug. Fout zonder geheimen."""
@@ -255,6 +292,8 @@ async def send(
     }
     if tags:
         headers["Tags"] = tags
+    if sequence_id:
+        headers["X-Sequence-ID"] = sequence_id
     if config.click_base:
         headers["Click"] = config.click_base + path
     url = f"{config.url}/{config.topic}"
@@ -291,9 +330,26 @@ def _ts(value: Any) -> datetime | None:
 
 
 @dataclass
+class _Raise:
+    key: str
+    problem: Problem
+    reminder: bool
+    count: int
+    since: datetime | None
+
+
+@dataclass
+class _Resolve:
+    key: str
+    title: str
+    path: str
+    priority: Priority
+
+
+@dataclass
 class _Plan:
-    raise_: list[tuple[str, Problem, bool]] = field(default_factory=list)  # key, problem, reminder
-    resolve: list[tuple[str, str, str]] = field(default_factory=list)  # key, title, path
+    raise_: list[_Raise] = field(default_factory=list)
+    resolve: list[_Resolve] = field(default_factory=list)
 
 
 async def update(
@@ -344,23 +400,37 @@ async def _plan(
         entry = dict(state.get(key) or {})
         last = _ts(entry.get("last_sent"))
         if entry.get("open"):
-            if entry.get("sent") and last and now - last < REMIND_AFTER:
+            # Herhaling van een open probleem: tellen (bundelen), niet elke keer melden.
+            count = int(entry.get("count") or 1) + 1
+            quiet = (entry.get("sent") and last and now - last < REMIND_AFTER) or (
+                not entry.get("sent") and last and now - last < FLAP_WINDOW
+            )
+            if quiet:
+                state[key] = {**entry, "count": count}
                 continue
-            if not entry.get("sent") and last and now - last < FLAP_WINDOW:
-                continue
-            plan.raise_.append((key, problem, bool(entry.get("sent"))))
+            reminder = bool(entry.get("sent"))
+            since = entry.get("since")
         elif last and now - last < FLAP_WINDOW:
             # Klapperen: net opgelost en alweer stuk. Wel open, maar geen nieuwe melding.
-            state[key] = {**entry, "open": True, "sent": False, "title": problem.title}
+            state[key] = {
+                **entry,
+                "open": True,
+                "sent": False,
+                "title": problem.title,
+                "count": int(entry.get("count") or 1) + 1,
+            }
             continue
         else:
-            plan.raise_.append((key, problem, False))
+            count, reminder, since = 1, False, now.isoformat()
+        plan.raise_.append(_Raise(key, problem, reminder, count, _ts(since)))
         state[key] = {
             "open": True,
             "sent": True,
             "title": problem.title,
             "path": problem.path,
-            "since": entry.get("since") if entry.get("open") else now.isoformat(),
+            "priority": problem.priority,
+            "count": count,
+            "since": since,
             "last_sent": now.isoformat(),
         }
     for key in resolved:
@@ -369,8 +439,15 @@ async def _plan(
             continue
         entry = done_entry
         if entry.get("sent"):
-            title = str(entry.get("title") or key)
-            plan.resolve.append((key, title, str(entry.get("path") or "/")))
+            stored = str(entry.get("priority") or WARNING)
+            plan.resolve.append(
+                _Resolve(
+                    key,
+                    str(entry.get("title") or key),
+                    str(entry.get("path") or "/"),
+                    stored if stored in PRIORITIES else WARNING,  # type: ignore[arg-type]
+                )
+            )
         state[key] = {**entry, "open": False, "resolved_at": now.isoformat()}
     for key in list(state):
         entry = state[key]
@@ -391,13 +468,19 @@ async def _plan(
     return plan
 
 
+def _local(moment: datetime) -> str:
+    return moment.astimezone(_TZ).strftime("%d/%m %H:%M")
+
+
 async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | None) -> int:
+    """Problemen met hun vaste ID; "Opgelost" (prioriteit 1) met dezelfde ID, alleen voor wat
+    echt gemeld werd (dus niet onder de minimale prioriteit)."""
     sent = 0
     minimum = PRIORITIES[config.min_priority]
-    raises = [(k, p, r) for k, p, r in plan.raise_ if PRIORITIES[p.priority] >= minimum]
+    raises = [r for r in plan.raise_ if PRIORITIES[r.problem.priority] >= minimum]
     if len(raises) > MAX_SINGLE:
-        top = max(raises, key=lambda item: PRIORITIES[item[1].priority])[1]
-        body = "\n".join(f"- {p.title}" for _, p, _ in raises)
+        top = max(raises, key=lambda r: PRIORITIES[r.problem.priority]).problem
+        body = "\n".join(f"- {r.problem.title} ({problem_id(r.key)})" for r in raises)
         ok, _ = await send(
             config,
             f"cssthema: {len(raises)} problemen",
@@ -409,41 +492,50 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
         )
         sent += ok
     else:
-        for _, problem, reminder in raises:
-            title = ("Nog steeds: " if reminder else "") + problem.title
+        for item in raises:
+            problem = item.problem
+            title = ("Nog steeds: " if item.reminder else "") + problem.title
+            body = problem.body
+            if item.reminder and item.since is not None:
+                body += f"\n\n{item.count} keer sinds {_local(item.since)}."
+            body += f"\nProbleem-ID: {problem_id(item.key)}"
             ok, _ = await send(
                 config,
                 title,
-                problem.body,
+                body,
                 priority=problem.priority,
                 tags=problem.tags,
                 path=problem.path,
+                sequence_id=problem_id(item.key),
                 http=http,
             )
             sent += ok
-    if PRIORITIES["default"] >= minimum and plan.resolve:
-        if len(plan.resolve) > MAX_SINGLE:
-            body = "\n".join(f"- {title}" for _, title, _ in plan.resolve)
+    resolves = [r for r in plan.resolve if PRIORITIES[r.priority] >= minimum]
+    if len(resolves) > MAX_SINGLE:
+        body = "\n".join(f"- {r.title} ({problem_id(r.key)})" for r in resolves)
+        ok, _ = await send(
+            config,
+            f"Opgelost: {len(resolves)} problemen",
+            body,
+            priority=OK,
+            tags="white_check_mark,cssthema",
+            path="/",
+            http=http,
+        )
+        sent += ok
+    else:
+        for solved in resolves:
             ok, _ = await send(
                 config,
-                f"Opgelost: {len(plan.resolve)} problemen",
-                body,
+                f"Opgelost: {solved.title}",
+                f"Weer in orde.\nProbleem-ID: {problem_id(solved.key)}",
+                priority=OK,
                 tags="white_check_mark,cssthema",
-                path="/",
+                path=solved.path,
+                sequence_id=problem_id(solved.key),
                 http=http,
             )
             sent += ok
-        else:
-            for _, title, path in plan.resolve:
-                ok, _ = await send(
-                    config,
-                    f"Opgelost: {title}",
-                    "Weer in orde.",
-                    tags="white_check_mark,cssthema",
-                    path=path,
-                    http=http,
-                )
-                sent += ok
     return sent
 
 
@@ -493,21 +585,8 @@ def report_later(
     task.add_done_callback(_tasks.discard)
 
 
-# Sleutels en problemen die de rest van cssthema gebruikt.
-
-
-def backup_failed(reason: str) -> dict[str, Problem]:
-    reason = re.sub(r"[^\w .,:()/-]", "", reason)[:200] or "zie het logboek van de back-up"
-    return {
-        "backup": Problem(
-            "cssthema: back-up mislukt",
-            f"De nachtelijke back-up is mislukt: {reason}. Kijk in ClusterForge (cluster "
-            "cssthema, commando Back-ups op deze node / Logboek).",
-            priority="high",
-            tags="floppy_disk,warning",
-            path="/settings",
-        )
-    }
+# Sleutels en problemen die de rest van cssthema gebruikt. Alleen functionele zaken van
+# cssthema zelf: dienst plat, back-ups, schijf en dergelijke meldt ClusterForge.
 
 
 def worker_failed(job: str, exc: BaseException) -> dict[str, Problem]:
@@ -516,7 +595,7 @@ def worker_failed(job: str, exc: BaseException) -> dict[str, Problem]:
             f"cssthema: worker-job {job} mislukt",
             f"De job {job} faalde met {type(exc).__name__}. Details in het logboek van "
             "cf-cssthema-worker.",
-            priority="high",
+            priority=WARNING,
             tags="warning,gear",
             path="/settings",
         )
@@ -529,7 +608,7 @@ def api_failed(path: str, exc: BaseException) -> dict[str, Problem]:
         f"api:{name}": Problem(
             "cssthema: fout in de api",
             f"Onverwachte fout {name} op {path[:120]}. Details in het logboek van cf-cssthema-api.",
-            priority="high",
+            priority=WARNING,
             tags="warning,boom",
             path="/settings",
         )
@@ -543,8 +622,55 @@ def theme_broken(hostname: str, missing: Iterable[str]) -> dict[str, Problem]:
             f"cssthema: thema van {hostname} breekt",
             f"Na een app-update vindt het thema {count} selector(s) niet meer terug. "
             "Open Hosts om het verschil te zien.",
-            priority="high",
+            priority=DEGRADED,
             tags="art,warning",
             path="/hosts",
+        )
+    }
+
+
+def publish_key(slug: str) -> str:
+    return f"publicatie:{slug}"
+
+
+def publish_failed(slug: str, what: str) -> dict[str, Problem]:
+    return {
+        publish_key(slug): Problem(
+            f"cssthema: publicatie van {slug} bereikt de apps niet",
+            f"Het thema {slug} is gepubliceerd, maar {what}. De apps krijgen mogelijk nog de "
+            "oude CSS; publiceer opnieuw of kijk in het logboek van cf-cssthema-api.",
+            priority=DEGRADED,
+            tags="art,warning",
+            path="/themes",
+        )
+    }
+
+
+SSO_KEY = "authentik:koppeling"
+# Alleen fouten van de koppeling zelf; geen account, geen groep, geweigerd, verlopen, ... gaan
+# over één gebruiker en zijn geen probleem van cssthema.
+
+
+def sso_is_problem(code: str, message: str) -> bool:
+    """Wijst de fout op de koppeling zelf? Een geweigerde code (`invalid_grant`, bv. terug-knop)
+    gaat over één poging; alleen een geweigerde client (401, `invalid_client`) telt."""
+    if code == "provider_onbereikbaar":
+        return True
+    return code == "token_geweigerd" and ("invalid_client" in message or " gaf 401" in message)
+
+
+def sso_failed(code: str) -> dict[str, Problem]:
+    reason = {
+        "provider_onbereikbaar": "Authentik is niet bereikbaar (issuer of netwerk)",
+        "token_geweigerd": "Authentik weigert de code of het token (client-ID of secret?)",
+    }.get(code, code)
+    return {
+        SSO_KEY: Problem(
+            "cssthema: Authentik-koppeling faalt",
+            f"{reason}. Aanmelden met Authentik werkt niet; lokaal aanmelden wel. "
+            "Controleer Beheer > Authentik (Verbinding testen).",
+            priority=DEGRADED,
+            tags="key,warning",
+            path="/settings",
         )
     }

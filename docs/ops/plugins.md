@@ -17,7 +17,7 @@ scripts, diensten en snapshots bekijken, aanmelden, API-keys en audit) en **plug
 | Nieuwe app-versie | `versiedetectie` | Versiewissel in agent-snapshots, nieuwe regels die het thema niet dekt, automatisch voorstel in de draft |
 | Stapelcontrole | `stapelcontrole` | Waarschuwing op Hosts voor scanlijnen, een tweede overlay of twee basisthema's |
 | Contrastcheck | `contrastcheck` | Knop *Contrast* in de editor-preview: tekst onder 4,5:1 (WCAG AA) met selector en kleuren |
-| Meldingen (ntfy) | `ntfy` | Mislukte back-up, fout in worker/api, thema breekt: melding op ntfy, en "opgelost" ([meldingen-ntfy.md](meldingen-ntfy.md)) |
+| Meldingen (ntfy) | `ntfy` | Eigen functionele problemen (thema breekt, publicatie bereikt de apps niet, Authentik-koppeling faalt, fout in worker/api) met vaste probleem-ID en "Opgelost"; infra meldt ClusterForge ([meldingen-ntfy.md](meldingen-ntfy.md)) |
 | Markering "NIET getest" | `ongetest` | Label en dashboardmelding voor thema's met "NIET getest" in de kop |
 
 Staat een plugin uit:
