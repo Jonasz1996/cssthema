@@ -3,19 +3,43 @@
 Start met: `arq cssthema.worker.WorkerSettings`
 """
 
-from typing import Any, ClassVar
+import functools
+from collections.abc import Awaitable, Callable
+from typing import Any, ClassVar, cast
 
 from arq import cron
 from arq.connections import RedisSettings
+from arq.typing import WorkerCoroutine
 from redis.asyncio import Redis
 
 from cssthema import __version__, plugins
 from cssthema.config import get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import audit, host_health
+from cssthema.services import audit, host_health, ntfy
 
 log = get_logger(__name__)
+
+
+def melden[T](
+    job: Callable[[dict[str, Any]], Awaitable[T]],
+) -> Callable[[dict[str, Any]], Awaitable[T]]:
+    """Plugin ntfy: een job die faalt, meldt een probleem; lukt hij weer, dan "opgelost"."""
+
+    @functools.wraps(job)
+    async def wrapper(ctx: dict[str, Any]) -> T:
+        name = job.__name__
+        try:
+            result = await job(ctx)
+        except Exception as exc:
+            await ntfy.report(
+                ctx["sessionmaker"], ctx["settings"], problems=ntfy.worker_failed(name, exc)
+            )
+            raise
+        await ntfy.report(ctx["sessionmaker"], ctx["settings"], resolved=[f"worker:{name}"])
+        return result
+
+    return wrapper
 
 
 async def ping(ctx: dict[str, Any]) -> str:
@@ -23,6 +47,7 @@ async def ping(ctx: dict[str, Any]) -> str:
     return "pong"
 
 
+@melden
 async def check_hosts(ctx: dict[str, Any]) -> int:
     """Controle van alle hosts (stappenplan C3 + thema-drift), elke HOST_CHECK_INTERVAL_MINUTES;
     ook via het dashboard te starten. Niet als de plugin hostcontrole uit staat."""
@@ -33,6 +58,7 @@ async def check_hosts(ctx: dict[str, Any]) -> int:
     )
 
 
+@melden
 async def prune_audit(ctx: dict[str, Any]) -> int:
     """Elke nacht: audit-rijen ouder dan AUDIT_RETENTION_DAYS weg (docs/08 § 6)."""
     async with ctx["sessionmaker"]() as session:
@@ -61,8 +87,8 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit]
     cron_jobs: ClassVar[list[Any]] = [
-        cron(check_hosts, minute={5, 20, 35, 50}, run_at_startup=False),
-        cron(prune_audit, hour={4}, minute={10}, run_at_startup=False),
+        cron(cast(WorkerCoroutine, check_hosts), minute={5, 20, 35, 50}, run_at_startup=False),
+        cron(cast(WorkerCoroutine, prune_audit), hour={4}, minute={10}, run_at_startup=False),
     ]
     on_startup = startup
     on_shutdown = shutdown

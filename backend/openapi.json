@@ -6351,6 +6351,120 @@
         }
       }
     },
+    "/api/v1/settings/ntfy": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Ntfy",
+        "description": "De instellingen van ntfy en de problemen die nog open staan (zonder het token).",
+        "operationId": "ntfy_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NtfySettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Ntfy",
+        "description": "Bewaren. Velden die uit de omgeving komen, gelden toch (de omgeving wint).",
+        "operationId": "ntfy_settings_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NtfySettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NtfySettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldig adres of topic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/ntfy/test": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Test Ntfy",
+        "description": "Een testmelding sturen met de bewaarde instellingen (priority default, geen ontdubbelen).\n\nIs er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.",
+        "operationId": "ntfy_test",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NtfyTestResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plugins": {
       "get": {
         "tags": [
@@ -10994,6 +11108,218 @@
           "excluded"
         ],
         "title": "NpmProxyHost"
+      },
+      "NtfySettings": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Gaan er meldingen weg (URL, topic en token ingevuld)?"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "url_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "standaard",
+              "geen"
+            ],
+            "title": "Url Source"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "topic_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "standaard",
+              "geen"
+            ],
+            "title": "Topic Source"
+          },
+          "token_set": {
+            "type": "boolean",
+            "title": "Token Set",
+            "description": "Er is een token (nooit zelf getoond)."
+          },
+          "token_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "standaard",
+              "geen"
+            ],
+            "title": "Token Source",
+            "description": "omgeving: NTFY_TOKEN van ClusterForge; dashboard: hier bewaard; geen."
+          },
+          "token_ok": {
+            "type": "boolean",
+            "title": "Token Ok",
+            "description": "Het bewaarde token is leesbaar met de huidige sleutel."
+          },
+          "min_priority": {
+            "type": "string",
+            "enum": [
+              "min",
+              "low",
+              "default",
+              "high",
+              "urgent"
+            ],
+            "title": "Min Priority"
+          },
+          "click_base": {
+            "type": "string",
+            "title": "Click Base",
+            "description": "Adres van het dashboard voor de link in een melding."
+          },
+          "click_base_default": {
+            "type": "string",
+            "title": "Click Base Default",
+            "description": "Het adres waarop je het dashboard nu opent."
+          },
+          "open_problems": {
+            "items": {
+              "$ref": "#/components/schemas/OpenProblem"
+            },
+            "type": "array",
+            "title": "Open Problems",
+            "description": "Gemeld en nog niet opgelost."
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "url",
+          "url_source",
+          "topic",
+          "topic_source",
+          "token_set",
+          "token_source",
+          "token_ok",
+          "min_priority",
+          "click_base",
+          "click_base_default",
+          "open_problems"
+        ],
+        "title": "NtfySettings"
+      },
+      "NtfySettingsUpdate": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Url",
+            "default": ""
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Topic",
+            "default": ""
+          },
+          "min_priority": {
+            "type": "string",
+            "enum": [
+              "min",
+              "low",
+              "default",
+              "high",
+              "urgent"
+            ],
+            "title": "Min Priority",
+            "default": "default"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token",
+            "description": "Leeg of weggelaten: het token blijft staan."
+          },
+          "clear_token": {
+            "type": "boolean",
+            "title": "Clear Token",
+            "description": "Het bewaarde token wissen.",
+            "default": false
+          },
+          "click_base": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Click Base",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "NtfySettingsUpdate"
+      },
+      "NtfyTestResult": {
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "title": "Sent"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent"
+        ],
+        "title": "NtfyTestResult"
+      },
+      "OpenProblem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "OpenProblem"
       },
       "OwnLogin": {
         "properties": {

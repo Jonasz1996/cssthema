@@ -49,6 +49,7 @@ import { formatBytes } from "@/features/themes/lib/format";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { dateInDays, EXPIRY_PRESETS, isStaleKey, STALE_DAYS } from "./api-keys";
 import { AuthentikSection } from "./AuthentikSection";
+import { NtfySection } from "./NtfySection";
 import { PluginsSection } from "./PluginsSection";
 import { systemInfoText } from "./system-text";
 import { copyText } from "@/features/themes/lib/clipboard";
@@ -87,6 +88,7 @@ export function SettingsPage() {
       <AccountSection />
       <SystemSection />
       <AuthentikSection />
+      <NtfySection />
       <PluginsSection />
       <ApiKeysSection />
       <AuditSection />
