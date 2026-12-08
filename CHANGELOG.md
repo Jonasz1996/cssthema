@@ -12,6 +12,11 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
 ## [Unreleased]
 
 ### Gewijzigd
+- Plugin ntfy volgt het centrale meldingsplan (8/12): alleen eigen functionele problemen (geen
+  back-up meer: dat meldt ClusterForge), vaste prioriteitentabel 5–1, vaste probleem-ID per
+  melding (`X-Sequence-ID`) met "Opgelost" op dezelfde ID (prioriteit 1), herhalingen geteld in
+  de herinnering. Nieuw gemeld: een publicatie die de apps niet bereikt en een falende
+  Authentik-koppeling.
 - Aanmelden is verplicht, ook op het LAN: `AUTH_MODE=lokaal` is de standaard, en een installatie
   die nog op `AUTH_MODE=geen` stond, schakelt bij de update over. De installer maakt dan
   `admin@cssthema` met een tijdelijk wachtwoord. Open laten kan alleen nog met een expliciete

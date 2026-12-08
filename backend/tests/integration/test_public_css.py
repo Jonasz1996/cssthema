@@ -211,6 +211,16 @@ async def test_refresh_failures_do_not_break_publishing(api: Api) -> None:
     assert (await api.client.get(f"/{theme['slug']}.css")).status_code == 200
 
 
+async def test_invalidate_reports_what_did_not_reach_the_apps(api: Api) -> None:
+    """Plugin ntfy: een publicatie die nginx niet ververst, is een probleem (prioriteit 4)."""
+    delivery: CssDelivery = api.app.state.css_delivery
+    slug = unique_slug()
+    assert await delivery.invalidate([slug]) is None
+    api.refresh_status = 502
+    failure = await delivery.invalidate([slug])
+    assert failure is not None and "nginx" in failure
+
+
 async def test_rate_limited_refresh_is_retried(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(css_delivery, "REFRESH_RETRY_DELAY_S", 0)
     theme = await api.create_theme(css="a{}")

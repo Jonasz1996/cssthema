@@ -131,6 +131,21 @@ async def _version_response(
     return await version_view(ctx, theme, row), theme.lock_version
 
 
+def _report_delivery(ctx: ServiceContext, slug: str, failure: str | None) -> None:
+    """Plugin ntfy: een publicatie die de apps niet bereikt (prioriteit 4), en "Opgelost" zodra
+    een volgende publicatie van dit thema wel doorkomt. Op de achtergrond; niets als de plugin
+    uit staat."""
+    from cssthema.services import ntfy  # lokaal: de plugins importeren de api-laag
+
+    key = ntfy.publish_key(slug)
+    if failure is None:
+        ntfy.report_later(ctx.delivery.sessionmaker, ctx.settings, resolved=[key])
+    else:
+        ntfy.report_later(
+            ctx.delivery.sessionmaker, ctx.settings, problems=ntfy.publish_failed(slug, failure)
+        )
+
+
 async def publish(
     ctx: ServiceContext,
     theme_id: uuid.UUID,
@@ -172,7 +187,7 @@ async def publish(
         ctx, "theme.publish", entity_id=theme.id, changes={"version": version.version_number}
     )
     await ctx.session.commit()
-    await ctx.delivery.invalidate([theme.slug])
+    _report_delivery(ctx, theme.slug, await ctx.delivery.invalidate([theme.slug]))
     return await _version_response(ctx, theme.id, version.version_number)
 
 
@@ -242,5 +257,5 @@ async def rollback(
         changes={"version": version.version_number, "from_version": version_number},
     )
     await ctx.session.commit()
-    await ctx.delivery.invalidate([theme.slug])
+    _report_delivery(ctx, theme.slug, await ctx.delivery.invalidate([theme.slug]))
     return await _version_response(ctx, theme.id, version.version_number)

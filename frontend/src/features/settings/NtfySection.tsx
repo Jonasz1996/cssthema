@@ -23,6 +23,8 @@ import {
 import { useI18n } from "@/lib/i18n";
 
 const PRIORITIES = ["min", "low", "default", "high", "urgent"] as const;
+// Vaste tabel van het centrale meldingsplan (8/12): 1 = gelukt … 5 = dienst plat.
+const PRIORITY_NUMBER: Record<string, number> = { min: 1, low: 2, default: 3, high: 4, urgent: 5 };
 type Priority = (typeof PRIORITIES)[number];
 
 function errorText(error: unknown): string {
@@ -189,7 +191,7 @@ function NtfyForm({ data }: { data: NtfySettings }) {
             >
               {PRIORITIES.map((p) => (
                 <option key={p} value={p}>
-                  {p}
+                  {PRIORITY_NUMBER[p]} · {t(`beheer.ntfyPrio_${p}`)}
                 </option>
               ))}
             </Select>

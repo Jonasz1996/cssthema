@@ -22,7 +22,7 @@ from cssthema.db.models import AuditLog, User
 from cssthema.domain.auth import oidc, session_token
 from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts, oidc_login
+from cssthema.services import accounts, ntfy, oidc_login
 
 Mode = Literal["geen", "lokaal", "oidc"]
 
@@ -332,6 +332,7 @@ async def oidc_start(request: Request, settings: AppSettings) -> RedirectRespons
         url, flow_cookie = await _begin_flow(request, settings, link_user=None)
     except oidc_login.OidcError as exc:
         log.warning("oidc_start_failed", code=exc.code, reason=str(exc))
+        _sso_health(request, settings, exc)
         return _back_to_login(exc.code)
     response = RedirectResponse(url, status_code=303)
     _set_flow_cookie(request, response, flow_cookie)
@@ -351,6 +352,18 @@ async def _begin_flow(
         settings.secret_key.get_secret_value(), state, verifier, redirect_uri, link_user, purpose
     )
     return oidc_login.authorization_url(settings, found, state, verifier, redirect_uri), cookie
+
+
+def _sso_health(request: Request, settings: AppSettings, exc: Exception | None) -> None:
+    """Plugin ntfy: de koppeling met Authentik faalt (onbereikbaar, client geweigerd), of werkt
+    weer. Op de achtergrond; doet niets als de plugin uit staat."""
+    maker = getattr(request.app.state, "sessionmaker", None)
+    if maker is None:
+        return
+    if exc is None:
+        ntfy.report_later(maker, settings, resolved=[ntfy.SSO_KEY])
+    elif isinstance(exc, oidc_login.OidcError) and ntfy.sso_is_problem(exc.code, str(exc)):
+        ntfy.report_later(maker, settings, problems=ntfy.sso_failed(exc.code))
 
 
 def _set_flow_cookie(request: Request, response: Response, value: str) -> None:
@@ -403,9 +416,11 @@ async def oidc_callback(
     try:
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
+        _sso_health(request, settings, None)
         user = await oidc_login.login(session, settings, claims, ip=client_ip(request))
     except oidc_login.OidcError as exc:
         log.warning("oidc_login_failed", code=exc.code, reason=str(exc))
+        _sso_health(request, settings, exc)
         return _back_to_login(exc.code)
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(oidc.FLOW_COOKIE, path=_FLOW_PATH)
@@ -461,6 +476,7 @@ async def sso_link(
             request, settings, link_user=str(user.id), purpose="koppel"
         )
     except oidc_login.OidcError as exc:
+        _sso_health(request, settings, exc)
         raise ProblemError(
             502, "provider_unreachable", "Authentik niet bereikbaar", detail=str(exc)
         ) from exc
@@ -506,9 +522,11 @@ async def _finish_link(
     try:
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
+        _sso_health(request, settings, None)
         await oidc_login.link(session, user, claims, ip=client_ip(request))
     except oidc_login.OidcError as exc:
         log.warning("sso_link_failed", code=exc.code, reason=str(exc))
+        _sso_health(request, settings, exc)
         return _back_to_settings(f"sso_fout={exc.code}")
     return _back_to_settings("sso=gekoppeld")
 
@@ -537,6 +555,7 @@ async def sso_reauth(
             request, settings, link_user=str(user.id), purpose="lokaal"
         )
     except oidc_login.OidcError as exc:
+        _sso_health(request, settings, exc)
         raise ProblemError(
             502, "provider_unreachable", "Authentik niet bereikbaar", detail=str(exc)
         ) from exc
@@ -561,7 +580,9 @@ async def _finish_fresh(
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
     except oidc_login.OidcError as exc:
         log.warning("sso_reauth_failed", code=exc.code, reason=str(exc))
+        _sso_health(request, settings, exc)
         return _back_to_settings(f"sso_fout={exc.code}")
+    _sso_health(request, settings, None)
     subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
     if subject not in (user.oidc_subject, user.sso_subject):
         return _back_to_settings("sso_fout=ander_account")

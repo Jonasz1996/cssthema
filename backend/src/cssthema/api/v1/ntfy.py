@@ -160,7 +160,7 @@ async def update_ntfy(
 
 @router.post("/test", response_model=NtfyTestResult, operation_id="ntfy_test")
 async def test_ntfy(request: Request, session: DbSession, _: AdminSession) -> NtfyTestResult:
-    """Een testmelding sturen met de bewaarde instellingen (priority default, geen ontdubbelen).
+    """Een testmelding sturen met de bewaarde instellingen (prioriteit 2 = info, geen ontdubbelen).
 
     Is er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.
     """
@@ -174,6 +174,7 @@ async def test_ntfy(request: Request, session: DbSession, _: AdminSession) -> Nt
             config,
             "cssthema: testmelding",
             "Meldingen van cssthema komen aan. Je krijgt alleen nog iets bij een probleem.",
+            priority=ntfy.INFO,
             tags="white_check_mark,cssthema",
             path="/settings",
             http=http,
