@@ -132,6 +132,13 @@ PLUGINS: tuple[Plugin, ...] = (
         "stapel van de host en de draft.",
     ),
     Plugin(
+        "ntfy",
+        "Meldingen (ntfy)",
+        "Meldt een mislukte back-up, een fout in de worker of api en een thema dat breekt na "
+        "een app-update op ntfy (topic cssthema), met een melding als het weer in orde is.",
+        frozenset({"ntfy_settings_get", "ntfy_settings_update", "ntfy_test"}),
+    ),
+    Plugin(
         "ongetest",
         "Markering 'NIET getest'",
         "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",

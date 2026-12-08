@@ -123,6 +123,12 @@ class Settings(BaseSettings):
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""
+    # Plugin ntfy (meldingen): de centrale ntfy-server. ClusterForge zet deze drie; leeg = wat
+    # een admin in Beheer > Meldingen (ntfy) bewaarde, anders http://192.168.109.10 en topic
+    # cssthema. Zonder token staat melden uit; cssthema werkt gewoon verder.
+    ntfy_url: str = ""
+    ntfy_token: SecretStr = SecretStr("")
+    ntfy_topic: str = ""
     # Plugins die vast uit staan (komma-gescheiden sleutels, bv. PLUGINS_UIT=ai,npm); de rest
     # zet een admin aan of uit in Beheer > Plugins (cssthema.plugins).
     plugins_uit: Annotated[list[str], NoDecode] = Field(default_factory=list)

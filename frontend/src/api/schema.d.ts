@@ -1604,6 +1604,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/ntfy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ntfy
+         * @description De instellingen van ntfy en de problemen die nog open staan (zonder het token).
+         */
+        get: operations["ntfy_settings_get"];
+        /**
+         * Update Ntfy
+         * @description Bewaren. Velden die uit de omgeving komen, gelden toch (de omgeving wint).
+         */
+        put: operations["ntfy_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/ntfy/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Ntfy
+         * @description Een testmelding sturen met de bewaarde instellingen (priority default, geen ontdubbelen).
+         *
+         *     Is er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.
+         */
+        post: operations["ntfy_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugins": {
         parameters: {
             query?: never;
@@ -3597,6 +3643,115 @@ export interface components {
              * @description Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).
              */
             excluded: boolean;
+        };
+        /** NtfySettings */
+        NtfySettings: {
+            /**
+             * Active
+             * @description Gaan er meldingen weg (URL, topic en token ingevuld)?
+             */
+            active: boolean;
+            /** Url */
+            url: string;
+            /**
+             * Url Source
+             * @enum {string}
+             */
+            url_source: "omgeving" | "dashboard" | "standaard" | "geen";
+            /** Topic */
+            topic: string;
+            /**
+             * Topic Source
+             * @enum {string}
+             */
+            topic_source: "omgeving" | "dashboard" | "standaard" | "geen";
+            /**
+             * Token Set
+             * @description Er is een token (nooit zelf getoond).
+             */
+            token_set: boolean;
+            /**
+             * Token Source
+             * @description omgeving: NTFY_TOKEN van ClusterForge; dashboard: hier bewaard; geen.
+             * @enum {string}
+             */
+            token_source: "omgeving" | "dashboard" | "standaard" | "geen";
+            /**
+             * Token Ok
+             * @description Het bewaarde token is leesbaar met de huidige sleutel.
+             */
+            token_ok: boolean;
+            /**
+             * Min Priority
+             * @enum {string}
+             */
+            min_priority: "min" | "low" | "default" | "high" | "urgent";
+            /**
+             * Click Base
+             * @description Adres van het dashboard voor de link in een melding.
+             */
+            click_base: string;
+            /**
+             * Click Base Default
+             * @description Het adres waarop je het dashboard nu opent.
+             */
+            click_base_default: string;
+            /**
+             * Open Problems
+             * @description Gemeld en nog niet opgelost.
+             */
+            open_problems: components["schemas"]["OpenProblem"][];
+        };
+        /** NtfySettingsUpdate */
+        NtfySettingsUpdate: {
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
+            /**
+             * Min Priority
+             * @default default
+             * @enum {string}
+             */
+            min_priority: "min" | "low" | "default" | "high" | "urgent";
+            /**
+             * Token
+             * @description Leeg of weggelaten: het token blijft staan.
+             */
+            token?: string | null;
+            /**
+             * Clear Token
+             * @description Het bewaarde token wissen.
+             * @default false
+             */
+            clear_token: boolean;
+            /**
+             * Click Base
+             * @default
+             */
+            click_base: string;
+        };
+        /** NtfyTestResult */
+        NtfyTestResult: {
+            /** Sent */
+            sent: boolean;
+            /** Error */
+            error?: string | null;
+        };
+        /** OpenProblem */
+        OpenProblem: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Since */
+            since?: string | null;
         };
         /** OwnLogin */
         OwnLogin: {
@@ -9650,6 +9805,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ntfy_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NtfySettings"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ntfy_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NtfySettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NtfySettings"];
+                };
+            };
+            /** @description Ongeldig adres of topic */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ntfy_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NtfyTestResult"];
                 };
             };
             /** @description Interne fout */

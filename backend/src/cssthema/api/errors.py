@@ -158,4 +158,13 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled_error", path=request.url.path)
+        # Plugin ntfy: op de achtergrond, zodat de 500 er niet op wacht (lokale import: de
+        # plugins importeren deze module).
+        from cssthema.services import ntfy
+
+        maker = getattr(request.app.state, "sessionmaker", None)
+        if maker is not None:
+            ntfy.report_later(
+                maker, request.app.state.settings, problems=ntfy.api_failed(request.url.path, exc)
+            )
         return problem_response(request, status=500, code="internal_error", title="Interne fout")

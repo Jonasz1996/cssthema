@@ -39,6 +39,7 @@ from cssthema.domain.hosts import (
 )
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
+from cssthema.services import ntfy
 
 log = get_logger(__name__)
 
@@ -305,6 +306,7 @@ async def run_check(
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
             results = await apply_drift(redis, results, themes, bundles, versions)
             await notify(settings, previous, results, http=webhook_client)
+            await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
             await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
         if only is None:
@@ -693,6 +695,25 @@ async def notify(
     except httpx.HTTPError as exc:
         log.warning("theme_drift_webhook_failed", error=repr(exc))
     return len(changes)
+
+
+async def notify_ntfy(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    results: list[tuple[str, dict[str, Any]]],
+    *,
+    partial: bool,
+) -> int:
+    """Plugin ntfy: een thema dat breekt (high), en "opgelost" als het weer past."""
+    broken: dict[str, ntfy.Problem] = {}
+    for name, result in results:
+        drift = result.get("drift") or {}
+        if drift.get("status") == "broken":
+            broken.update(ntfy.theme_broken(name, drift.get("missing", [])))
+    if partial:
+        fixed = [f"thema:{name}" for name, _ in results if f"thema:{name}" not in broken]
+        return await ntfy.report(sessionmaker, settings, problems=broken, resolved=fixed)
+    return await ntfy.report(sessionmaker, settings, problems=broken, prefix="thema:")
 
 
 async def run_check_if_due(
