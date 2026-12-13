@@ -86,7 +86,7 @@ export function PageUpload({ onUploaded }: PageUploadProps) {
           <Input
             value={hostname}
             onChange={(event) => setHostname(event.target.value)}
-            placeholder="portainer.jbogaert.be"
+            placeholder="portainer.example.com"
             autoComplete="off"
             spellCheck={false}
           />

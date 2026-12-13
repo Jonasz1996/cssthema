@@ -1,6 +1,6 @@
 # Huisstijl
 
-Eén huisstijl voor alle hosts, in de stijl van de homepage (www.jbogaert.be): donker radiaal
+Eén huisstijl voor alle hosts, in de stijl van de homepage (www.example.com): donker radiaal
 verloop met het netwerk van `algemeen.js`, kaarten #242424 met ronde hoeken, lichtere tegels,
 koppen in HOOFDLETTERS, lichtgrijze knoppen met gloed, Courier New.
 
@@ -11,7 +11,7 @@ koppen in HOOFDLETTERS, lichtgrijze knoppen met gloed, Courier New.
 | `hs-proxmox-backup.css` | Proxmox Backup Server | ... `alg-proxmox-backup`, `hs-proxmox`, `hs-proxmox-backup` |
 | `hs-opnsense.css` | OPNsense (firewall) | ... `alg-opnsense`, `hs-opnsense` |
 | `hs-authentik.css` | Authentik | **niet via de regel**: plakken in Authentik bij *System > Brands > Custom CSS* |
-| `hs-nginx-proxy-manager.css` | NPM-beheer (nginx, nginx105) | **niet via de regel**: met Stylus in je browser (uitleg in het bestand) |
+| `hs-nginx-proxy-manager.css` | NPM-beheer (nginx, nginx01) | **niet via de regel**: met Stylus in je browser (uitleg in het bestand) |
 | `hs-uptime-kuma.css` | Uptime Kuma | ... `alg-uptime-kuma`, `hs-uptime-kuma` |
 | `hs-vaultx.css` | Vault-X | ... `alg-vaultx`, `hs-vaultx`, **geen script** |
 | `hs-media.css` | Plex, Jellyfin, Emby, Tautulli, Jellyseerr, Overseerr | ... `alg-<app>`, `hs-media` |

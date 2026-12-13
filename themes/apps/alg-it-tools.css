@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-it-tools.css - IT-Tools (Vue 3 + Naive UI + UnoCSS, eigen c-*-lib)
-   Host: ittools.jbogaert.be
+   Host: ittools.example.com
    Laadt NA algemeen.css.
 
    Naive UI zet zijn kleuren als inline variabelen (--n-*) op elk component,
@@ -18,7 +18,7 @@
    de CSS van de app en zijn niet getest op een toolpagina. Tip: zet IT-Tools
    zelf op donker (maan-icoon), dan zijn ook de niet-afgewerkte Naive-delen
    (n-input, n-slider, n-tabs) al donker.
-   CSP: alleen frame-ancestors, blokkeert css.jbogaert.be niet.
+   CSP: alleen frame-ancestors, blokkeert css.example.com niet.
    ========================================================================== */
 
 /* ---------- Layout en zijbalk ------------------------------------------ */

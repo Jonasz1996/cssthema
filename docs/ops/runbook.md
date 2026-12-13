@@ -1,8 +1,8 @@
 # Runbook: wat te doen als er iets misgaat
 
 Korte stappenplannen voor de zeven situaties die het vaakst voorkomen. Alles als root op de LXC
-(192.168.114.154), tenzij er iets anders staat. Draait cssthema via ClusterForge (HA), dan is
-het dashboard `http://192.168.114.160/` en staan de instellingen in
+(192.0.2.154), tenzij er iets anders staat. Draait cssthema via ClusterForge (HA), dan is
+het dashboard `http://192.0.2.160/` en staan de instellingen in
 `/opt/cf-cssthema/files/.cf/cssthema.env`. Meer symptomen en oorzaken: § 7 van
 [installatie-debian.md](installatie-debian.md).
 
@@ -27,7 +27,7 @@ Snelste weg terug, van licht naar zwaar:
 
    ```bash
    # De hostnaam van de kapotte app, zoals in de adresbalk
-   KAPOT=proxmox.jbogaert.be
+   KAPOT=proxmox.example.com
    EXCLUDED_HOSTS="$(sed -n 's/^EXCLUDED_HOSTS=//p' /etc/cssthema/cssthema.env),$KAPOT" bash /opt/cssthema/deploy/debian/install.sh
    ```
 
@@ -39,8 +39,8 @@ Snelste weg terug, van licht naar zwaar:
 ## 2. Apps krijgen geen thema meer (allemaal tegelijk)
 
 ```bash
-curl -sI https://cssthema.jbogaert.be/algemeen.js | head -n 1
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1/host/proxmox.jbogaert.be.css
+curl -sI https://cssthema.example.com/algemeen.js | head -n 1
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1/host/proxmox.example.com.css
 ```
 
 - Eerste regel geen `200`: NPM of DNS stuurt het CSS-domein niet naar de LXC (NPM-host
@@ -82,7 +82,7 @@ en dan voor je eigen account (vervang het adres door dat uit de lijst):
 
 ```bash
 # Je e-mailadres zoals het in cssthema-account lijst staat
-MIJN_ADRES=jonas@jbogaert.be
+MIJN_ADRES=admin@example.com
 cssthema-account reset "$MIJN_ADRES"
 ```
 

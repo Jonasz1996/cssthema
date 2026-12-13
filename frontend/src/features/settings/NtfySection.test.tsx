@@ -6,7 +6,7 @@ import { NtfySection } from "./NtfySection";
 
 const base = {
   active: false,
-  url: "http://192.168.109.10",
+  url: "http://198.51.100.10",
   url_source: "standaard",
   topic: "cssthema",
   topic_source: "standaard",
@@ -15,7 +15,7 @@ const base = {
   token_ok: true,
   min_priority: "default",
   click_base: "",
-  click_base_default: "http://192.168.114.160",
+  click_base_default: "http://192.0.2.160",
   open_problems: [],
 };
 

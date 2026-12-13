@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-juiceshop.css - OWASP Juice Shop (Angular 19+, Angular Material M3)
-   Host: juiceshop.jbogaert.be
+   Host: juiceshop.example.com
    Laadt NA algemeen.css.
 
    Juice Shop zet zijn kleuren per thema op de body-klasse (standaard
@@ -16,7 +16,7 @@
    Beperkingen: getest op de productpagina met het welkomstvenster; andere
    pagina's (mandje, score board, login) volgen via dezelfde variabelen
    maar zijn niet getest. CSP: alleen frame-ancestors, blokkeert
-   css.jbogaert.be niet.
+   css.example.com niet.
    ========================================================================== */
 
 html body[class*="-theme"] {

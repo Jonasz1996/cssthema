@@ -171,7 +171,7 @@ def _list(value: Any) -> list[Any]:
 
 
 def service_slug(hostname: str) -> str:
-    """`portainer.jbogaert.be` → `portainer-jbogaert-be` (zoals de mappen in de zip)."""
+    """`portainer.example.com` → `portainer-example-com` (zoals de mappen in de zip)."""
     return _SLUG_CLEAN_RE.sub("-", hostname.lower()).strip("-")[:64].rstrip("-")
 
 

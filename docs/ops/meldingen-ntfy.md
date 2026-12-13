@@ -51,7 +51,7 @@ is geen probleem van cssthema en geeft geen melding.
 Via ClusterForge (aanbevolen): de env van cssthema krijgt
 
 ```
-NTFY_URL=http://192.168.109.10
+NTFY_URL=http://198.51.100.10
 NTFY_TOKEN=<geheim, maakt ClusterForge>
 NTFY_TOPIC=cssthema
 ```
@@ -67,5 +67,5 @@ zodat een oudere ClusterForge-template die ze nog aanroept niet faalt.
 Uitzetten: Beheer › Plugins › Meldingen (ntfy), of `PLUGINS_UIT=ntfy` in de env. Dan doet
 cssthema niets met ntfy: geen request, geen schrijfacties.
 
-Firewall: elk privé-VLAN mag al naar 192.168.109.10 TCP 80. De ClusterForge-template van
-cssthema declareert `uitgaand TCP 80 naar 192.168.109.10 (ntfy)`.
+Firewall: elk privé-VLAN mag al naar 198.51.100.10 TCP 80. De ClusterForge-template van
+cssthema declareert `uitgaand TCP 80 naar 198.51.100.10 (ntfy)`.

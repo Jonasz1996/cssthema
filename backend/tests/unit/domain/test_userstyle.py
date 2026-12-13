@@ -8,15 +8,15 @@ def test_userstyle_header_and_domain_block() -> None:
         name="Proxmox */ donker",
         slug="proxmox",
         version=3,
-        domain="proxmox.jbogaert.be",
+        domain="proxmox.example.com",
         css='@charset "utf-8";\n@import url("https://x/f.css");\n.x-btn{color:red}',
     )
     assert text.startswith("/* ==UserStyle==\n")
-    assert "@name           Proxmox * / donker (proxmox.jbogaert.be)" in text
+    assert "@name           Proxmox * / donker (proxmox.example.com)" in text
     assert "@namespace      cssthema/proxmox" in text
     assert "@version        3.0.0" in text
     assert text.count("*/") == 1  # alleen het einde van de kop
-    head, block = text.split('@-moz-document domain("proxmox.jbogaert.be") {')
+    head, block = text.split('@-moz-document domain("proxmox.example.com") {')
     assert '@import url("https://x/f.css");' in head
     assert "@charset" not in text
     assert block.strip() == ".x-btn{color:red}\n}"
@@ -25,7 +25,7 @@ def test_userstyle_header_and_domain_block() -> None:
 @pytest.mark.parametrize(
     ("value", "ok"),
     [
-        ("proxmox.jbogaert.be", True),
+        ("proxmox.example.com", True),
         ("localhost", True),
         ('evil") { } /*', False),
         ("Proxmox.be", False),

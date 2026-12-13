@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-proxmox.css - Proxmox VE (ExtJS 7 crisp + proxmox-widget-toolkit)
-   Hosts: proxmox100.jbogaert.be, proxmox150.jbogaert.be,
-          proxmox200.jbogaert.be (Pxvirt, de Proxmox-port voor Raspberry Pi)
+   Hosts: proxmox100.example.com, proxmox150.example.com,
+          proxmox200.example.com (Pxvirt, de Proxmox-port voor Raspberry Pi)
    Laadt NA algemeen.css.
 
    algemeen.css (deel 40 EXTJS) doet al het grote werk: panelen, vensters,
@@ -21,7 +21,7 @@
    vastlegging zat), maar zijn NIET getest op een ingelogd scherm.
    Het vinkje "Save User name" en de boomiconen zijn een sprite/icoonfont en
    ontbreken in de testrender (geen netwerk); live zijn ze er wel.
-   CSP: alleen frame-ancestors, css.jbogaert.be laadt gewoon.
+   CSP: alleen frame-ancestors, css.example.com laadt gewoon.
    ========================================================================== */
 
 /* ---------- Kop ---------------------------------------------------------- */

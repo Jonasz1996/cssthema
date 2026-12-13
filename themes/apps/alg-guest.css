@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-guest.css - gastnetwerk-welkomstpagina (eigen pagina, OPNsense
    captive portal)
-   Host: guest.jbogaert.be
+   Host: guest.example.com
    Laadt na algemeen.css (sub_filter: eerst algemeen.css, dan dit bestand).
 
    De pagina is zelf al in de allow-stijl gebouwd (glaskaart, terminalbalk,

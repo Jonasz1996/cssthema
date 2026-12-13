@@ -1,11 +1,11 @@
 /* ==========================================================================
-   huisstijl.css - de huisstijl van jbogaert.be (stijl van de homepage)
+   huisstijl.css - de huisstijl van example.com (stijl van de homepage)
    Laadt direct na alg-kern.css (of na algemeen.css), vóór de framework- en
    app-modules. Alleen tokens plus een paar algemene details: elke module
    (alg-fw-*, alg-app-*, alg-<app>) tekent met de --alg-*-tokens, dus zo
    volgt elke app de homepage zonder eigen regels.
 
-   De homepage (www.jbogaert.be, "Bogaert.be Dashboard"):
+   De homepage (www.example.com, "Bogaert.be Dashboard"):
    - achtergrond: radiaal verloop, midden #383838, randen zwart;
    - kaarten: bijna ondoorzichtig #242424, ronde hoeken 16px, diepe schaduw;
    - tegels: iets lichter dan de kaart, hoeken 12px, zachte rand;

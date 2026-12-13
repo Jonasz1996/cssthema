@@ -106,9 +106,9 @@ Nog per app te controleren: apps die `</head>` anders schrijven (dan `sub_filter
 Wil je in NPM zien welke thema's een app laadt, of wil je een app los van `/host/…` houden, dan krijgt die proxy host een **vast blok** met een link per thema en script, zoals vroeger met de hand. cssthema maakt het blok uit de koppeling van die host op de pagina **Hosts** (eigen rij, anders `*`), in dezelfde laadvolgorde:
 
 ```nginx
-# cssthema: proxmox100.jbogaert.be (vaste links)
+# cssthema: proxmox100.example.com (vaste links)
 # Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.
-sub_filter '</head>' '<link rel="stylesheet" href="https://cssthema.jbogaert.be/alg-kern.css" data-cssthema="vast-14840c2d"><link rel="stylesheet" href="https://cssthema.jbogaert.be/huisstijl.css"><link rel="stylesheet" href="https://cssthema.jbogaert.be/hs-proxmox.css"><script src="https://cssthema.jbogaert.be/algemeen.js" defer></script></head>';
+sub_filter '</head>' '<link rel="stylesheet" href="https://cssthema.example.com/alg-kern.css" data-cssthema="vast-14840c2d"><link rel="stylesheet" href="https://cssthema.example.com/huisstijl.css"><link rel="stylesheet" href="https://cssthema.example.com/hs-proxmox.css"><script src="https://cssthema.example.com/algemeen.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }

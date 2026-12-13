@@ -13,8 +13,8 @@ from cssthema.domain.host_health import (
     no_rule_compressed,
 )
 
-BASE = "https://css.jbogaert.be"
-HOST = "sonarr.jbogaert.be"
+BASE = "https://css.example.com"
+HOST = "sonarr.example.com"
 
 
 def judge(html: str, *, status: int = 200, csp: str | None = None, ctype: str = "text/html"):
@@ -52,7 +52,7 @@ def test_csp_blocking_the_css_domain_is_a_warning() -> None:
     html = f'<link href="{BASE}/host/{HOST}.css">'
     verdict = judge(html, csp="default-src 'self'; style-src 'self' 'unsafe-inline'")
     assert verdict.code is Code.CSP_BLOCKED
-    assert judge(html, csp="style-src 'self' https://css.jbogaert.be").code is Code.RULE_ACTIVE
+    assert judge(html, csp="style-src 'self' https://css.example.com").code is Code.RULE_ACTIVE
 
 
 def test_own_domain_variant_ignores_csp() -> None:
@@ -68,11 +68,11 @@ def test_own_domain_variant_ignores_csp() -> None:
         ("default-src 'self'", False),
         ("default-src *", True),
         ("style-src https:", True),
-        ("style-src *.jbogaert.be", True),
-        ("style-src https://*.jbogaert.be/", True),
-        ("style-src http://css.jbogaert.be", True),
-        ("style-src 'self'; style-src-elem css.jbogaert.be", True),
-        ("style-src css.jbogaert.be; style-src-elem 'self'", False),
+        ("style-src *.example.com", True),
+        ("style-src https://*.example.com/", True),
+        ("style-src http://css.example.com", True),
+        ("style-src 'self'; style-src-elem css.example.com", True),
+        ("style-src css.example.com; style-src-elem 'self'", False),
         ("style-src https://cdn.example.com", False),
         ("style-src 'nonce-abc'", False),
     ],
@@ -82,7 +82,7 @@ def test_csp_allows_style(csp: str, allowed: bool) -> None:
 
 
 def test_login_redirects() -> None:
-    assert is_login_redirect(HOST, "https://auth.jbogaert.be/flows/x")
+    assert is_login_redirect(HOST, "https://auth.example.com/flows/x")
     assert is_login_redirect(HOST, f"https://{HOST}/outpost.goauthentik.io/start?rd=/")
     assert not is_login_redirect(HOST, f"https://{HOST}/login")
 

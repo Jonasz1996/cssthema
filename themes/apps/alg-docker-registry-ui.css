@@ -1,8 +1,8 @@
 /* ==========================================================================
    alg-docker-registry-ui.css - Joxit Docker Registry UI 2.5 (Riot + eigen
    material-componenten)
-   Host: dockerhub.jbogaert.be
-   Laadt na algemeen.css (sub_filter in NPM, zelfde map op css.jbogaert.be).
+   Host: dockerhub.example.com
+   Laadt na algemeen.css (sub_filter in NPM, zelfde map op css.example.com).
 
    WAT HET AFWERKT
    De UI zet haar themavariabelen inline op body (--background,

@@ -63,7 +63,7 @@ log = structlog.get_logger(__name__)
 PLUGIN = "ntfy"
 KEY = "ntfy"
 STATE_KEY = "ntfy.status"
-DEFAULT_URL = "http://192.168.109.10"
+DEFAULT_URL = ""  # geen standaard: NTFY_URL (ClusterForge) of Beheer > Meldingen
 DEFAULT_TOPIC = "cssthema"
 TIMEOUT_S = 5.0
 REMIND_AFTER = timedelta(hours=24)

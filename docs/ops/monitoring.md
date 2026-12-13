@@ -14,15 +14,15 @@ Items en triggers die je in Zabbix op de host van de LXC aanmaakt (type *Zabbix 
 
 | Item-sleutel | Type | Interval | Trigger | Ernst |
 | --- | --- | --- | --- | --- |
-| `cssthema.gezond` | numeriek | 1m | `max(/jbogaertcssthema/cssthema.gezond,5m)=0` | Hoog |
-| `cssthema.versie` | tekst | 1h | `change(/jbogaertcssthema/cssthema.versie)=1` | Informatie |
-| `cssthema.backup.leeftijd` | numeriek (s) | 10m | `last(/jbogaertcssthema/cssthema.backup.leeftijd)>129600 or last(/jbogaertcssthema/cssthema.backup.leeftijd)=-1` | Gemiddeld |
-| `cssthema.backup.controle` | numeriek (s) | 10m | `last(/jbogaertcssthema/cssthema.backup.controle)>129600 or last(/jbogaertcssthema/cssthema.backup.controle)=-1` | Gemiddeld |
-| `cssthema.thema.gebroken` | numeriek | 15m | `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` | Waarschuwing |
-| `cssthema.systeem.vrij[storage]` | numeriek (%) | 15m | `last(/jbogaertcssthema/cssthema.systeem.vrij[storage])<10 and last(/jbogaertcssthema/cssthema.systeem.vrij[storage])>=0` | Gemiddeld |
+| `cssthema.gezond` | numeriek | 1m | `max(/cssthema-host/cssthema.gezond,5m)=0` | Hoog |
+| `cssthema.versie` | tekst | 1h | `change(/cssthema-host/cssthema.versie)=1` | Informatie |
+| `cssthema.backup.leeftijd` | numeriek (s) | 10m | `last(/cssthema-host/cssthema.backup.leeftijd)>129600 or last(/cssthema-host/cssthema.backup.leeftijd)=-1` | Gemiddeld |
+| `cssthema.backup.controle` | numeriek (s) | 10m | `last(/cssthema-host/cssthema.backup.controle)>129600 or last(/cssthema-host/cssthema.backup.controle)=-1` | Gemiddeld |
+| `cssthema.thema.gebroken` | numeriek | 15m | `last(/cssthema-host/cssthema.thema.gebroken)>0` | Waarschuwing |
+| `cssthema.systeem.vrij[storage]` | numeriek (%) | 15m | `last(/cssthema-host/cssthema.systeem.vrij[storage])<10 and last(/cssthema-host/cssthema.systeem.vrij[storage])>=0` | Gemiddeld |
 | `cssthema.systeem.database` | numeriek (B) | 1h | geen (grafiek: groeit de database?) | — |
 
-`jbogaertcssthema` is de naam van de host in Zabbix; staat hij er anders, gebruik dan die naam.
+`cssthema-host` is de naam van de host in Zabbix; staat hij er anders, gebruik dan die naam.
 129600 s = 36 uur: de back-up draait elke nacht, dus één gemiste nacht geeft een melding.
 
 Testen op de LXC (met de agent geïnstalleerd):
@@ -44,7 +44,7 @@ van de LXC een **discovery-regel** aan:
 | Discovery-regel | sleutel `cssthema.thema.discovery`, type *Zabbix agent*, interval 1h |
 | Item-prototype | `cssthema.thema.status[{#HOST}]`, tekst, interval 15m (same, updated, broken, new of -) |
 | Item-prototype | `cssthema.thema.versie[{#HOST}]`, tekst, interval 15m (de herkende app-versie, of -) |
-| Trigger-prototype | `last(/jbogaertcssthema/cssthema.thema.status[{#HOST}])="broken"`, ernst Waarschuwing, naam `Thema van {#HOST} gebroken door een app-update` |
+| Trigger-prototype | `last(/cssthema-host/cssthema.thema.status[{#HOST}])="broken"`, ernst Waarschuwing, naam `Thema van {#HOST} gebroken door een app-update` |
 
 Testen op de LXC:
 
@@ -54,11 +54,11 @@ zabbix_agent2 -t cssthema.thema.discovery
 
 ## Uptime Kuma
 
-- **Monitor "cssthema"**: type HTTP(s) - Keyword, URL `http://192.168.114.160/readyz`,
+- **Monitor "cssthema"**: type HTTP(s) - Keyword, URL `http://192.0.2.160/readyz`,
   keyword `"status":"ok"`.
-- **Monitor "CSS-domein"**: type HTTP(s), URL `https://cssthema.jbogaert.be/algemeen.js`
+- **Monitor "CSS-domein"**: type HTTP(s), URL `https://cssthema.example.com/algemeen.js`
   (via NPM, zoals je apps hem laden).
-- **Monitor "Thema's"**: type HTTP(s) - Keyword, URL `http://192.168.114.160/api/v1/hosts/drift`,
+- **Monitor "Thema's"**: type HTTP(s) - Keyword, URL `http://192.0.2.160/api/v1/hosts/drift`,
   keyword `"broken":[]`. Met aanmelden aan (`AUTH_MODE=lokaal` of `oidc`) vraagt de api een login:
   maak dan in het dashboard op **🔐 Beheer** een API-key met alleen `services:read` en zet bij de
   monitor onder *Headers*:

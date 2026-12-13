@@ -1051,7 +1051,7 @@ def main() -> None:
     p.add_argument("--overslaan", help="diensten overslaan waarvan de naam dit bevat (komma-gescheiden)")
     p.add_argument("--opnieuw", action="store_true", help="ook diensten die al vastgelegd zijn opnieuw doen")
     p.add_argument("--parallel", type=int, default=3, help="aantal diensten tegelijk (standaard 3)")
-    p.add_argument("--thema-host", action="append", help="host van je thema-bestanden, bv. css.jbogaert.be (wordt anders uit NPM gehaald)")
+    p.add_argument("--thema-host", action="append", help="host van je thema-bestanden, bv. css.example.com (wordt anders uit NPM gehaald)")
     p.add_argument("--anoniem", action="store_true", help="alle tekst vervangen door xxx (structuur en stijl blijven)")
     p.add_argument("--kleurschema", choices=["licht", "donker"], default="licht", help="prefers-color-scheme van de browser")
     p.add_argument("--zichtbaar", action="store_true", help="'alles' met browservenster (om te kijken wat er gebeurt)")

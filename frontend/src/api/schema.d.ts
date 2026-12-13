@@ -2772,7 +2772,7 @@ export interface components {
             /**
              * Hostname
              * @description Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.
-             * @example proxmox100.jbogaert.be
+             * @example proxmox100.example.com
              */
             hostname: string;
             /**
@@ -2808,7 +2808,7 @@ export interface components {
             /**
              * Css Url
              * @description Publieke URL van de samengevoegde CSS van deze host.
-             * @example https://css.jbogaert.be/host/proxmox100.jbogaert.be.css
+             * @example https://css.example.com/host/proxmox100.example.com.css
              */
             css_url: string;
             /** Js Url */
@@ -2829,7 +2829,7 @@ export interface components {
             /**
              * Hostname
              * @description Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.
-             * @example proxmox100.jbogaert.be
+             * @example proxmox100.example.com
              */
             hostname: string;
             /**
@@ -2867,7 +2867,7 @@ export interface components {
              * Hostnames
              * @description De koppelingen om aan te passen; null: alle (ook `*`).
              * @example [
-             *       "proxmox100.jbogaert.be",
+             *       "proxmox100.example.com",
              *       "*"
              *     ]
              */
@@ -3845,7 +3845,7 @@ export interface components {
             enabled: boolean;
             /**
              * Forward
-             * @example http://192.168.114.20:8006
+             * @example http://192.0.2.20:8006
              */
             forward: string;
             /**
@@ -4422,7 +4422,7 @@ export interface components {
             /**
              * Url
              * @description Publieke URL (`PUBLIC_BASE_URL` + `/<name>.js`) voor de `<script>`-tag.
-             * @example https://css.jbogaert.be/algemeen.js
+             * @example https://css.example.com/algemeen.js
              */
             url: string;
             /**
@@ -5233,7 +5233,7 @@ export interface components {
         UrlImportRequest: {
             /**
              * Url
-             * @description Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres van de app (http://192.168.114.20:8006/).
+             * @description Adres van de pagina, bv. https://proxmox.example.com/ of het LAN-adres van de app (http://192.0.2.20:8006/).
              */
             url: string;
             /**

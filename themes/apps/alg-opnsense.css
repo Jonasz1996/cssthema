@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-opnsense.css - OPNsense (thema opnsense-dark, Bootstrap 3)
-   Host: firewall.jbogaert.be
+   Host: firewall.example.com
    Laadt NA algemeen.css.
 
    Loginpagina: het witte kader rond het inlogvak wordt een glazen kaart met
@@ -15,7 +15,7 @@
    Beperkingen: alleen de loginpagina is vastgelegd en getest. Het logo is
    een afbeelding en ontbreekt in de testrender (geen netwerk).
    CSP: default-src 'self'; style-src 'self' 'unsafe-inline' weigert
-   css.jbogaert.be: gebruik de /alg-thema/-omweg in NPM.
+   css.example.com: gebruik de /alg-thema/-omweg in NPM.
    ========================================================================== */
 
 /* ---------- Loginpagina -------------------------------------------------- */

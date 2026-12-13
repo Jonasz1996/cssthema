@@ -11,7 +11,7 @@ Vul je `OIDC_ISSUER`, `OIDC_CLIENT_ID` en `OIDC_CLIENT_SECRET` in, dan komt er e
 1. **Authentik**: laad de blueprint (zie *Snel: met de blueprint*) en zet jezelf in `cssthema-admins`. Noteer *OpenID Configuration Issuer* en *Client Secret* van de provider `cssthema`.
 2. **cssthema › Beheer › Authentik**: vul issuer, client-ID `cssthema` en secret in, **Verbinding testen** (groen), vink **Authentik aanzetten** aan, **Bewaren**.
 3. **cssthema › Beheer › Mijn account › Koppel Authentik**: wachtwoord + MFA-code, je gaat naar Authentik, meldt je daar aan en komt terug met "Authentik is gekoppeld aan je account".
-4. **Afmelden** en opnieuw aanmelden met **Aanmelden met Authentik**, of klik in Authentik op de tegel *cssthema*: de *Launch URL* `http://192.168.114.160/api/v1/auth/oidc/start` meldt je meteen aan.
+4. **Afmelden** en opnieuw aanmelden met **Aanmelden met Authentik**, of klik in Authentik op de tegel *cssthema*: de *Launch URL* `http://192.0.2.160/api/v1/auth/oidc/start` meldt je meteen aan.
 5. Lokaal aanmelden (wachtwoord + MFA) blijft altijd werken, ook als Authentik plat ligt.
 
 Beheer › Authentik toont ook hoeveel accounts al gekoppeld zijn en het startadres voor de tegel (met kopieerknop). Uit- en weer aanzetten wist niets: issuer, client-ID en secret blijven bewaard.
@@ -23,7 +23,7 @@ Beheer › Authentik toont ook hoeveel accounts al gekoppeld zijn en het startad
 1. Vink **Authentik aanzetten** aan.
 2. **Issuer**: de *OpenID Configuration Issuer* uit Authentik › Applications › Providers › cssthema (met slash op het eind). **Verbinding testen** kijkt of de server die kan bereiken.
 3. **Client-ID** (`cssthema` met de blueprint) en **Client secret**. Het secret wordt versleuteld in de databank bewaard (AES-GCM, sleutel afgeleid van `ENCRYPTION_KEY` of anders `SECRET_KEY`) en nooit meer getoond; leeg laten bij een volgende keer bewaren houdt het bestaande.
-4. De **redirect-URI** die je in Authentik zet, staat eronder met een kopieerknop (op het cluster: `http://192.168.114.160/api/v1/auth/oidc/callback`).
+4. De **redirect-URI** die je in Authentik zet, staat eronder met een kopieerknop (op het cluster: `http://192.0.2.160/api/v1/auth/oidc/callback`).
 5. **Bewaren**. Op de andere nodes van het cluster geldt het binnen 5 seconden; er is geen herstart nodig.
 
 Voorwaarden: `AUTH_MODE=lokaal` (of in ClusterForge *Aanmelden* = `lokaal`), en **geen** `OIDC_*` in de env. Staan die er wel (of `AUTH_MODE=oidc`), dan wint de env en is het scherm alleen-lezen. Wordt het secret onleesbaar (andere `SECRET_KEY`), dan staat Authentik uit tot je het opnieuw plakt; lokaal aanmelden blijft werken.
@@ -55,7 +55,7 @@ Een Admin ziet in de navigatie de pagina **👥 Gebruikers** (alleen met `AUTH_M
 In plaats van stap 1 hieronder met de hand kan Authentik alles in één keer aanmaken met de
 blueprint `deploy/authentik/cssthema-blueprint.yaml`: de drie groepen, de provider (client ID
 `cssthema`, confidential, scopes `openid email profile`, redirect-URI
-`http://192.168.114.160/api/v1/auth/oidc/callback`) en de applicatie, die alleen leden van die
+`http://192.0.2.160/api/v1/auth/oidc/callback`) en de applicatie, die alleen leden van die
 groepen binnenlaat. Nodig: Authentik 2024.12 of nieuwer. Opent je dashboard op een ander adres,
 pas dan in het bestand de regels `redirect_uri` en `launch_url` aan.
 
@@ -110,7 +110,7 @@ In de Authentik-beheerinterface (Admin interface):
    - Provider type: **OAuth2/OpenID Connect**.
    - Authorization flow: `default-provider-authorization-implicit-consent`.
    - Client type: **Confidential**.
-   - Redirect URIs/Origins: kies **Strict** en vul in: `http://192.168.114.160/api/v1/auth/oidc/callback` (het adres waarop je het dashboard opent, met `/api/v1/auth/oidc/callback` erachter; de installer toont het op het einde).
+   - Redirect URIs/Origins: kies **Strict** en vul in: `http://192.0.2.160/api/v1/auth/oidc/callback` (het adres waarop je het dashboard opent, met `/api/v1/auth/oidc/callback` erachter; de installer toont het op het einde).
    - Laat de scopes op de standaard (`openid`, `email`, `profile`): `profile` geeft de groepen mee.
    - Opslaan.
 3. Open **Applications > Providers > cssthema** en noteer drie waarden: **Client ID**, **Client Secret** en **OpenID Configuration Issuer** (iets als `https://<jouw-authentik>/application/o/cssthema/`).

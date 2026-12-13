@@ -1,6 +1,6 @@
 /* ==========================================================================
    hs-opnsense.css - huisstijl voor OPNsense
-   Host: firewall.jbogaert.be (en elke opnsense*)
+   Host: firewall.example.com (en elke opnsense*)
    Stapel: alg-kern, huisstijl, alg-fw-bootstrap, alg-opnsense, hs-opnsense.
    CSP van OPNsense weigert een ander domein: die host gebruikt de
    /alg-thema/-variant van de regel (zie themes/README.md); de huisstijl

@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-filebrowser.css - File Browser (v2, Vue 3)
-   Host: filebrowser.jbogaert.be
+   Host: filebrowser.example.com
    Laadt NA algemeen.css.
 
    algemeen.css heeft een volledig Filebrowser-deel, maar herkent de app aan
@@ -15,7 +15,7 @@
 
    Beperkingen: alleen de loginpagina is vastgelegd; meldingen en het
    getalveld komen uit de CSS van de app en zijn niet getest. CSP:
-   alleen frame-ancestors, blokkeert css.jbogaert.be niet.
+   alleen frame-ancestors, blokkeert css.example.com niet.
    ========================================================================== */
 
 /* ---------- Vangnet: kern van het Filebrowser-deel uit algemeen.css ---- */

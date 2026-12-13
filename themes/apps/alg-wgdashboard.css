@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-wgdashboard.css - WGDashboard (v4, Vue 3 + Bootstrap 5.3, donker)
-   Host: vpn.jbogaert.be
+   Host: vpn.example.com
    Laadt NA algemeen.css.
 
    Bootstrap 5.3 doet algemeen.css al. Dit bestand werkt af:
@@ -19,7 +19,7 @@
    grafieken komen uit de CSS van de app en zijn niet getest. Het logo is
    tekst met een verloop dat in de vastgelegde CSS leeg is; hier krijgt het
    een eigen grijs verloop. CSP: alleen frame-ancestors, blokkeert
-   css.jbogaert.be niet.
+   css.example.com niet.
    ========================================================================== */
 
 /* ---------- Achtergrond en lettertype ----------------------------------- */

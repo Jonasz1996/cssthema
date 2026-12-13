@@ -45,7 +45,7 @@ describe("Dialog", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAccessibleName("Publiceer proxmox");
     expect(dialog).toHaveAccessibleDescription("Nieuwe versie v8");
-    expect(screen.getByText("root@jbogaert:~# cssthema publish proxmox")).toBeInTheDocument();
+    expect(screen.getByText("root@cssthema:~# cssthema publish proxmox")).toBeInTheDocument();
     // via een portal in <body>, buiten de app
     expect(dialog.closest("[data-dialog-overlay]")?.parentElement).toBe(document.body);
   });

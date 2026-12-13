@@ -4,7 +4,7 @@ import { useDocumentTitle } from "@/lib/use-document-title";
 import { cn, mergeRefs } from "@/lib/utils";
 
 /** Prompt in de terminalbalk van elke kaart. */
-export const TERMINAL_PROMPT = "root@jbogaert:~#";
+export const TERMINAL_PROMPT = "root@cssthema:~#";
 
 /** Licht 3D-kantelen van een element op muisbeweging (zoals de dialogen in aiverslag). */
 function useTilt(ref: RefObject<HTMLElement | null>, enabled: boolean, degrees = 3): void {
@@ -52,7 +52,7 @@ export type TerminalBarProps = ComponentProps<"div"> & {
   prompt?: string;
 };
 
-/** Terminalbalk bovenaan een kaart: drie bolletjes en `root@jbogaert:~# <command>`. */
+/** Terminalbalk bovenaan een kaart: drie bolletjes en `root@cssthema:~# <command>`. */
 export function TerminalBar({
   command,
   prompt = TERMINAL_PROMPT,

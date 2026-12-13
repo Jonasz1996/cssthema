@@ -29,7 +29,7 @@ export type StyleGetter = (
 export interface TemplateInput {
   document: Document;
   getStyle: StyleGetter;
-  /** Naam van de pagina voor de kop, bv. `portainer.jbogaert.be · Login`. */
+  /** Naam van de pagina voor de kop, bv. `portainer.example.com · Login`. */
   source: string;
   /** Datum in de kop (ISO, standaard vandaag). */
   date?: string;

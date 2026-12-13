@@ -2,7 +2,7 @@
 # cssthema-ontdek: pagina's via hun URL importeren als diensten en snapshots (met analyse).
 # deploy/debian/install.sh installeert dit als /usr/local/sbin/cssthema-ontdek.
 #
-#   cssthema-ontdek https://192.168.114.20:8006/            één of meer URL's
+#   cssthema-ontdek https://192.0.2.20:8006/            één of meer URL's
 #   cssthema-ontdek --lijst /root/apps.txt [--onveilig]     per regel: URL [hostnaam] [pagina]
 set -euo pipefail
 

@@ -14,8 +14,8 @@ const base = {
   secret_set: false,
   secret_ok: false,
   redirect_uri: "",
-  redirect_uri_default: "http://192.168.114.160/api/v1/auth/oidc/callback",
-  launch_url: "http://192.168.114.160/api/v1/auth/oidc/start",
+  redirect_uri_default: "http://192.0.2.160/api/v1/auth/oidc/callback",
+  launch_url: "http://192.0.2.160/api/v1/auth/oidc/start",
   linked_accounts: 0,
   admin_groups: ["cssthema-admins"],
   editor_groups: ["cssthema-editors"],
@@ -39,7 +39,7 @@ describe("AuthentikSection (Beheer)", () => {
           source: "dashboard",
           active: true,
           enabled: true,
-          issuer: "https://authentik.jbogaert.be/application/o/cssthema/",
+          issuer: "https://authentik.example.com/application/o/cssthema/",
           client_id: "cssthema",
           secret_set: true,
           secret_ok: true,
@@ -50,16 +50,16 @@ describe("AuthentikSection (Beheer)", () => {
     await screen.findByTestId("sso-status");
     open();
     expect(screen.getByTestId("sso-redirect")).toHaveTextContent(
-      "http://192.168.114.160/api/v1/auth/oidc/callback",
+      "http://192.0.2.160/api/v1/auth/oidc/callback",
     );
     expect(screen.getByTestId("sso-auto-create")).not.toBeChecked();
     expect(screen.getByTestId("sso-launch")).toHaveTextContent(
-      "http://192.168.114.160/api/v1/auth/oidc/start",
+      "http://192.0.2.160/api/v1/auth/oidc/start",
     );
     expect(screen.getByTestId("sso-linked-count")).toHaveTextContent("Nog geen enkel account");
     fireEvent.click(screen.getByTestId("sso-enabled"));
     fireEvent.change(screen.getByTestId("sso-issuer"), {
-      target: { value: "https://authentik.jbogaert.be/application/o/cssthema/" },
+      target: { value: "https://authentik.example.com/application/o/cssthema/" },
     });
     fireEvent.change(screen.getByTestId("sso-secret"), { target: { value: "geheim-123" } });
     fireEvent.click(screen.getByTestId("sso-save"));

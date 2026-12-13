@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-whoogle.css - Whoogle Search (1.2, Flask, eigen --whoogle-* variabelen)
-   Host: whoogle.jbogaert.be
+   Host: whoogle.example.com
    Laadt NA algemeen.css. Whoogle kleurt alles via --whoogle-* (licht) en
    --whoogle-dark-* (donker, bij prefers-color-scheme: dark) met !important
    op de elementen. Beide sets krijgen hier dezelfde tokens, zodat het
@@ -15,7 +15,7 @@
 
    Beperkingen: alleen de startpagina (met ingeklapte configuratie)
    vastgelegd; de resultatenpagina volgt dezelfde variabelen maar is niet
-   getest. CSP: style-src 'self' weigert css.jbogaert.be; via /alg-thema/.
+   getest. CSP: style-src 'self' weigert css.example.com; via /alg-thema/.
    ========================================================================== */
 
 /* ---------- Variabelen (licht en donker gelijk) -------------------------- */

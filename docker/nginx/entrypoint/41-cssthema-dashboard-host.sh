@@ -1,7 +1,7 @@
 #!/bin/sh
 # Schrijft de map $host -> $ct_dashboard_host voor nginx op basis van DASHBOARD_HOST: de
 # hostna(a)m(en) waarop het dashboard en de api staan, komma- of spatiegescheiden, bv.
-# DASHBOARD_HOST=cssthema.jbogaert.be (standaard localhost).
+# DASHBOARD_HOST=cssthema.example.com (standaard localhost).
 #
 # Daarnaast staat het dashboard altijd op elk IPv4-adres (http://<ip-van-deze-machine>/): wie
 # het op het LAN opent, hoeft niets in te stellen, ook niet na een nieuw IP. NPM stuurt altijd

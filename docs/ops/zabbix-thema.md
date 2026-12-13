@@ -1,6 +1,6 @@
 # Zabbix-thema (`alg-zabbix`)
 
-Het thema voor zabbix.jbogaert.be (Zabbix 8.0, ook 7.0 LTS en 7.4), in de stijl van aiverslag en de
+Het thema voor zabbix.example.com (Zabbix 8.0, ook 7.0 LTS en 7.4), in de stijl van aiverslag en de
 Proxmox-template: donker, glazen kaarten op de netwerkachtergrond, grijze knoppen, geen
 scanlijnen, leesbaar lettertype (geen monospace) op 13px. De ernstkleuren en de tegels van
 *Host availability* en *Problems by severity* blijven Zabbix' eigen kleuren.
@@ -36,7 +36,7 @@ en die blijft staan. Dus:
 1. Dashboard › *Import* › *Uploaden*: `themes/apps/alg-zabbix.css` (ook in de projectmap
    `themes/apps/`), *Als de slug al bestaat* = **Nieuwe versie van het bestaande thema**,
    *Publiceren* = **Ja, publiceren**.
-2. Dashboard › *Hosts* › `zabbix.jbogaert.be`: de stapel moet `alg-kern` (eventueel
+2. Dashboard › *Hosts* › `zabbix.example.com`: de stapel moet `alg-kern` (eventueel
    `huisstijl`), daarna `alg-zabbix` zijn, met script `algemeen.js`. Haal alles anders weg
    (`algemeen`, oude concepten, `alg-fw-*`).
 3. In Zabbix maakt het niet meer uit of je *User settings › Profile › Theme* op Blue, Dark of

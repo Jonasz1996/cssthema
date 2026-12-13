@@ -1,5 +1,5 @@
 /*
- * algemeen.js - netwerkachtergrond bij algemeen.css (jbogaert)
+ * algemeen.js - netwerkachtergrond bij algemeen.css (cssthema)
  *
  * Bewegende stippen en 0/1-tekens met lijnen tussen buren, lijnen naar de muis, en de muis
  * duwt de deeltjes weg (zoals cssthema, allow en aiverslag). Tekent op één vaste canvas

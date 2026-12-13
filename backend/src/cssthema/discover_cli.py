@@ -1,6 +1,6 @@
 """`cssthema-ontdek`: een lijst URL's importeren als diensten en snapshots (fase 2.12).
 
-    cssthema-ontdek https://192.168.114.20:8006/ https://192.168.114.21:8007/
+    cssthema-ontdek https://192.0.2.20:8006/ https://192.0.2.21:8007/
     cssthema-ontdek --lijst /root/apps.txt [--onveilig]
 
 Een lijst heeft per regel `URL [hostnaam] [pagina]`; lege regels en `#` worden overgeslagen.

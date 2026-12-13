@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-proxmox-backup.css - Proxmox Backup Server (ExtJS 7 crisp +
    proxmox-widget-toolkit)
-   Hosts: proxmoxbackup.jbogaert.be, piproxmoxbackup.jbogaert.be
+   Hosts: proxmoxbackup.example.com, piproxmoxbackup.example.com
    Laadt NA algemeen.css.
 
    algemeen.css (deel 40 EXTJS) is op PBS 4.2 getest en dekt de loginpagina
@@ -18,7 +18,7 @@
    voor het hoofdscherm komen uit de klassen in PBS' eigen CSS (die in de
    vastlegging zat), maar zijn NIET getest op een ingelogd scherm.
    Het vinkje "Save User name" is een sprite en ontbreekt in de testrender
-   (geen netwerk). CSP: alleen frame-ancestors, css.jbogaert.be laadt gewoon.
+   (geen netwerk). CSP: alleen frame-ancestors, css.example.com laadt gewoon.
    ========================================================================== */
 
 /* ---------- Rasters ------------------------------------------------------ */

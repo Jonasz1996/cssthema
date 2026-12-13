@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-linkwarden.css - Linkwarden (Next.js + Tailwind + DaisyUI 4)
-   Host: linkwarden.jbogaert.be
+   Host: linkwarden.example.com
    Laadt NA algemeen.css.
 
    Linkwarden staat al donker (data-theme="dark", grijze base-kleuren), maar
@@ -16,7 +16,7 @@
 
    Beperkingen: alleen de loginpagina is vastgelegd; dashboard, collecties
    en linkkaarten volgen via dezelfde variabelen maar zijn niet getest.
-   CSP: alleen frame-ancestors, blokkeert css.jbogaert.be niet.
+   CSP: alleen frame-ancestors, blokkeert css.example.com niet.
    ========================================================================== */
 
 /* --p staat inline op html (style="--p: var(--default)"): !important nodig */

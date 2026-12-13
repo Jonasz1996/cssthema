@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-actual.css - Actual Budget (React + emotion, thema via --color-*)
-   Host: actualbudget.jbogaert.be
+   Host: actualbudget.example.com
    Laadt NA algemeen.css. Actual zet zijn hele thema als variabelen
    (--color-pageBackground, --color-tableText, --color-buttonPrimary... ) op
    :root, in een style-element dat later in het document staat dan deze
@@ -23,7 +23,7 @@
    Beperkingen: de vastlegging toont alleen het laadscherm met "Fatal Error"
    (de app startte niet in de testbrowser). De variabelenlijst komt uit
    Actual's eigen thema (meegeleverd), maar het budgetscherm zelf is niet
-   getest. CSP: style-src 'self' 'unsafe-inline' weigert css.jbogaert.be;
+   getest. CSP: style-src 'self' 'unsafe-inline' weigert css.example.com;
    via /alg-thema/ laden.
    ========================================================================== */
 

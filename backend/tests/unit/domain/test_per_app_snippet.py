@@ -5,15 +5,15 @@ import pytest
 from cssthema.domain import host_health
 from cssthema.domain import hosts as domain
 
-BASE = "https://cssthema.jbogaert.be"
+BASE = "https://cssthema.example.com"
 
 
 def test_block_links_every_theme_in_order() -> None:
     block = domain.snippet_per_app(
-        BASE + "/", "proxmox100.jbogaert.be", ["alg-kern", "huisstijl", "hs-proxmox"], ["algemeen"]
+        BASE + "/", "proxmox100.example.com", ["alg-kern", "huisstijl", "hs-proxmox"], ["algemeen"]
     )
     fp = domain.per_app_fingerprint(["alg-kern", "huisstijl", "hs-proxmox"], ["algemeen"])
-    assert block.startswith("# cssthema: proxmox100.jbogaert.be (vaste links)\n")
+    assert block.startswith("# cssthema: proxmox100.example.com (vaste links)\n")
     assert block.endswith("# /cssthema\n")
     assert (
         "sub_filter '</head>' '"
@@ -29,14 +29,14 @@ def test_block_links_every_theme_in_order() -> None:
 
 def test_own_domain_drops_scripts_unless_asked() -> None:
     block = domain.snippet_per_app(
-        BASE, "vault.jbogaert.be", ["huisstijl"], ["algemeen"], variant="own_domain"
+        BASE, "vault.example.com", ["huisstijl"], ["algemeen"], variant="own_domain"
     )
     assert 'href="/alg-thema/huisstijl.css"' in block
     assert "<script" not in block
     assert f"proxy_pass {BASE}/;" in block
     assert "eigen domein, alleen CSS" in block.splitlines()[0]
     with_script = domain.snippet_per_app(
-        BASE, "x.jbogaert.be", ["huisstijl"], ["algemeen"], variant="own_domain_script"
+        BASE, "x.example.com", ["huisstijl"], ["algemeen"], variant="own_domain_script"
     )
     assert '<script src="/alg-thema/algemeen.js" defer></script>' in with_script
 
@@ -45,7 +45,7 @@ def test_nothing_to_load_is_empty_and_bad_variant_raises() -> None:
     assert domain.snippet_per_app(BASE, "a.be", [], ["algemeen"], variant="own_domain") == ""
     only_script = domain.snippet_per_app(BASE, "a.be", [], ["algemeen"])
     assert (
-        '<script src="https://cssthema.jbogaert.be/algemeen.js" defer data-cssthema=' in only_script
+        '<script src="https://cssthema.example.com/algemeen.js" defer data-cssthema=' in only_script
     )
     with pytest.raises(ValueError):
         domain.snippet_per_app(BASE, "a.be", ["x"], [], variant="anders")
@@ -59,15 +59,15 @@ def test_fingerprint_follows_order_and_scripts() -> None:
 
 
 def test_health_recognises_the_block() -> None:
-    block = domain.snippet_per_app(BASE, "a.jbogaert.be", ["huisstijl"], [])
+    block = domain.snippet_per_app(BASE, "a.example.com", ["huisstijl"], [])
     html = "<html><head>" + block.split("'")[3].removesuffix("</head>") + "</head></html>"
     assert domain.per_app_marker(html) == domain.per_app_fingerprint(["huisstijl"], [])
     verdict = host_health.classify(
-        "a.jbogaert.be", BASE, status=200, content_type="text/html", csp=None, html=html
+        "a.example.com", BASE, status=200, content_type="text/html", csp=None, html=html
     )
     assert verdict.code is host_health.Code.PER_APP_RULE
     assert verdict.level is host_health.Level.OK
-    assert host_health.has_theme("a.jbogaert.be", BASE, html)
+    assert host_health.has_theme("a.example.com", BASE, html)
 
 
 def test_health_csp_warning_only_without_own_domain() -> None:

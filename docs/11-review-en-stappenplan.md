@@ -2,7 +2,7 @@
 
 > Status: **in uitvoering** · Versie 0.5 · 2026-10-17 (ronde 4 onderaan, met blok E, F en G; zie ook *Voortgang*)
 >
-> Getoetst: de volledige repo op de PR #8-branch (commit b6c40b2: backend, frontend, nginx, installer, CI, docs, capture-script) en de thema's in de projectmap (`algemeen.css`, `algemeen.js`, 58 × `alg-<app>.css`), naast de ontwerpdocumenten 01–10 en hoe cssthema echt draait (Debian-LXC achter NPM + Authentik, thema's cross-origin vanaf `https://css.jbogaert.be`).
+> Getoetst: de volledige repo op de PR #8-branch (commit b6c40b2: backend, frontend, nginx, installer, CI, docs, capture-script) en de thema's in de projectmap (`algemeen.css`, `algemeen.js`, 58 × `alg-<app>.css`), naast de ontwerpdocumenten 01–10 en hoe cssthema echt draait (Debian-LXC achter NPM + Authentik, thema's cross-origin vanaf `https://css.example.com`).
 
 ## Kort
 
@@ -31,7 +31,7 @@ Hieronder staat alles in vier blokken. Elk punt heeft een nummer en een grootte 
 | A1.4 | Een update bouwt de frontend rechtstreeks in de live map. Faalt de build, dan is het dashboard kapot (500). | `install.sh:153-160` | In een tijdelijke map bouwen en pas daarna omwisselen. | S |
 | A1.5 | Elke herstart draait `alembic upgrade head`, zonder dump vooraf en zonder bijgehouden vorige commit. Terugrollen na een slechte update kan niet. | `install.sh:11`, `cssthema-api.service:13` | `pg_dump` + `git rev-parse HEAD` vóór de migratie, en een "terugrollen"-sectie in de docs. | S |
 | A1.6 | De publieke NPM-location `~ \.(css|js)$` laat alle HTTP-methodes door zonder Authentik. Nu is er geen schrijfroute die op `.css`/`.js` eindigt, maar het is een valkuil. | `docs/ops/installatie-debian.md:88` en het gegenereerde snippet | `limit_except GET HEAD { deny all; }` en de regex verankeren. | S |
-| A1.7 | Wie langs Authentik op het dashboard komt, kan JavaScript uitrollen naar ~100 apps. Schrijfrecht hangt nu alleen af van het IP van NPM. | `docker/nginx/conf.d/cssthema.conf:13-22` | In Authentik de applicatie voor css.jbogaert.be beperken tot een admin-groep (jouw kant, 5 minuten); later D3. | S |
+| A1.7 | Wie langs Authentik op het dashboard komt, kan JavaScript uitrollen naar ~100 apps. Schrijfrecht hangt nu alleen af van het IP van NPM. | `docker/nginx/conf.d/cssthema.conf:13-22` | In Authentik de applicatie voor css.example.com beperken tot een admin-groep (jouw kant, 5 minuten); later D3. | S |
 | A1.8 | Bestanden uit `css-files/` krijgen geen `Access-Control-Allow-Origin`, thema's uit de database wel. Fonts of `crossorigin`-links uit css-files werken daardoor niet cross-origin. | `cssthema.conf:87-106` | `add_header Access-Control-Allow-Origin "*" always;` | S |
 | A1.9 | Na publiceren wordt de Redis-cache één keer geleegd. Mislukt dat (time-out), dan blijft de oude CSS tot 1 uur staan. | `services/css_delivery.py:199-224` | Opnieuw proberen en de TTL naar 5 minuten. | S |
 | A1.10 | Een bundel-import heeft geen limiet op het aantal versies en lint alles binnen één request (± 1 s per versie van 460 KB). | `services/import_export.py:371` | Maximum ± 200 versies. | S |
@@ -77,7 +77,7 @@ Hieronder staat alles in vier blokken. Elk punt heeft een nummer en een grootte 
 
 | # | Wat | Grootte |
 |---|---|---|
-| A6.1 | ADR-11 en docs 02/04/09/10 noemen de same-origin route `/__cssthema/` als standaard; in werkelijkheid laad je cross-origin vanaf `css.jbogaert.be`, met `/alg-thema/` als omweg voor CSP-apps. Bijwerken, plus de cachetekst (bestanden zijn `no-cache` + ETag, niet "60 s"). | S |
+| A6.1 | ADR-11 en docs 02/04/09/10 noemen de same-origin route `/__cssthema/` als standaard; in werkelijkheid laad je cross-origin vanaf `css.example.com`, met `/alg-thema/` als omweg voor CSP-apps. Bijwerken, plus de cachetekst (bestanden zijn `no-cache` + ETag, niet "60 s"). | S |
 | A6.2 | De thema's (`algemeen.*`, 58 × `alg-*.css`, sub_filter-conf) staan alleen in de projectmap en in je database, niet in git. Een map `themes/` in de repo met lint in CI, zodat elke wijziging een versie heeft en terug te vinden is. | S |
 
 ---
@@ -89,8 +89,8 @@ Hieronder staat alles in vier blokken. Elk punt heeft een nummer en een grootte 
 Dit kan ik niet voor je doen, maar het blokkeert wel een deel van het bovenstaande:
 
 1. PR #8 nakijken en mergen naar `main`, en in GitHub `main` als standaardbranch zetten. Daarna kunnen dependabot-PR's #1 t/m #7 dicht (ze wijzen naar de oude branch).
-2. Bevestigen of `css.jbogaert.be` in NPM nu naar de cssthema-LXC (192.168.10.154) wijst. Controle: `curl -sI https://css.jbogaert.be/alg-proxmox.css` moet `200` geven.
-3. In Authentik de app voor css.jbogaert.be beperken tot jezelf of een admin-groep (A1.7).
+2. Bevestigen of `css.example.com` in NPM nu naar de cssthema-LXC (192.0.2.54) wijst. Controle: `curl -sI https://css.example.com/alg-proxmox.css` moet `200` geven.
+3. In Authentik de app voor css.example.com beperken tot jezelf of een admin-groep (A1.7).
 
 ---
 
@@ -100,10 +100,10 @@ Dit kan ik niet voor je doen, maar het blokkeert wel een deel van het bovenstaan
 
 Nu staat in elke proxy host een eigen `sub_filter` met 2 à 3 bestanden, en elke wijziging betekent NPM-hosts één voor één aanpassen. Voorstel:
 
-- cssthema krijgt een endpoint `https://css.jbogaert.be/host/<hostnaam>.css` dat per host de juiste stapel samenvoegt (bv. `algemeen` + `alg-proxmox`) in **één** response, en idem `/host/<hostnaam>.js` (leeg voor kluizen zoals Vaultwarden).
+- cssthema krijgt een endpoint `https://css.example.com/host/<hostnaam>.css` dat per host de juiste stapel samenvoegt (bv. `algemeen` + `alg-proxmox`) in **één** response, en idem `/host/<hostnaam>.js` (leeg voor kluizen zoals Vaultwarden).
 - nginx kan variabelen gebruiken in `sub_filter`, dus de regel is voor **elke** host identiek:
   ```nginx
-  sub_filter '</head>' '<link rel="stylesheet" href="https://css.jbogaert.be/host/$host.css"><script src="https://css.jbogaert.be/host/$host.js" defer></script></head>';
+  sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
   sub_filter_once on;
   proxy_set_header Accept-Encoding "";
   ```
@@ -196,20 +196,20 @@ Resultaat: 91 bevindingen, waarvan 2 kritiek en 12 hoog. De rest is middel of kl
 
 De drie belangrijkste:
 
-1. **Schrijfrechten hangen alleen af van het IP van NPM.** Elke proxy host die naar de LXC wijst zonder Authentik (zoals css.jbogaert.be na de geplande omschakeling) laat iedereen op internet scripts uploaden die in al je ~100 apps draaien, ook op hun loginpagina's. Volgens de vastlegging van 6 oktober had ook cssthema.jbogaert.be geen Authentik in de Advanced-config (een Access List zie ik daar niet, dus dat moet je even controleren).
+1. **Schrijfrechten hangen alleen af van het IP van NPM.** Elke proxy host die naar de LXC wijst zonder Authentik (zoals css.example.com na de geplande omschakeling) laat iedereen op internet scripts uploaden die in al je ~100 apps draaien, ook op hun loginpagina's. Volgens de vastlegging van 6 oktober had ook cssthema.example.com geen Authentik in de Advanced-config (een Access List zie ik daar niet, dus dat moet je even controleren).
 2. **De regel voor alle hosts werkt niet bij apps die hun HTML comprimeren.** In NPM wint de `location /` van NPM zelf van `proxy_set_header Accept-Encoding ""` in Advanced, dus de app stuurt gzip en `sub_filter` vindt niets. De gezondheidscheck vraagt zonder compressie en meldt dan toch groen.
 3. **Hosts die `*` volgen krijgen achter de NPM-config uit de handleiding de Authentik-login in plaats van CSS**, omdat `/host/*.css` niet door de publieke regex komt.
 
 ### Eerst jij (2 minuten)
 
-- Open op je gsm via 4G (niet via wifi) `https://cssthema.jbogaert.be/api/v1/meta`. Zie je JSON, dan staat je dashboard open voor iedereen: zet in NPM Authentik (of een Access List) op die proxy host. Zie je de Authentik-login of een 403, dan is het in orde.
-- Wijs css.jbogaert.be nog niet naar de LXC voordat E1 op je server staat.
+- Open op je gsm via 4G (niet via wifi) `https://cssthema.example.com/api/v1/meta`. Zie je JSON, dan staat je dashboard open voor iedereen: zet in NPM Authentik (of een Access List) op die proxy host. Zie je de Authentik-login of een 403, dan is het in orde.
+- Wijs css.example.com nog niet naar de LXC voordat E1 op je server staat.
 
 ### Blok E — Veilig en werkend uitrollen (nu)
 
 | # | Wat | Grootte |
 |---|---|---|
-| E1 | Dashboard en API alleen op het dashboarddomein (`DASHBOARD_HOST`). css.jbogaert.be en het IP van de LXC tonen alleen nog publieke CSS, JS en lettertypes; ook lezen van de API kan alleen via NPM. Strengere Origin-controle; de `/alg-thema/`-location alleen GET en zonder cookies. | M |
+| E1 | Dashboard en API alleen op het dashboarddomein (`DASHBOARD_HOST`). css.example.com en het IP van de LXC tonen alleen nog publieke CSS, JS en lettertypes; ook lezen van de API kan alleen via NPM. Strengere Origin-controle; de `/alg-thema/`-location alleen GET en zonder cookies. | M |
 | E2 | Nieuwe NPM-regel die ook werkt bij apps die comprimeren (getest op NPM 2.16), en een gezondheidscheck die vraagt zoals een browser. | S |
 | E3 | Hosts die `*` volgen krijgen hun CSS ook achter de publieke NPM-regex. | S |
 | E4 | Nooit injecteren in het dashboard, het CSS-domein en een lijst uitgesloten hosts (Authentik). De eigen-domeinregel voor strenge CSP-apps standaard zonder script, zodat bijvoorbeeld Vaultwarden geen JavaScript van cssthema krijgt. | S |

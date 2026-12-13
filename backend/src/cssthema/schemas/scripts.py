@@ -14,7 +14,7 @@ class ScriptFile(BaseModel):
     size_bytes: int
     modified_at: datetime
     url: str = Field(
-        examples=["https://css.jbogaert.be/algemeen.js"],
+        examples=["https://css.example.com/algemeen.js"],
         description="Publieke URL (`PUBLIC_BASE_URL` + `/<name>.js`) voor de `<script>`-tag.",
     )
     sha256: str | None = Field(

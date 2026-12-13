@@ -298,14 +298,14 @@ async def test_settings_screen(client: tuple[AsyncClient, FakeNtfy], engine: Asy
 async def test_env_wins(settings: Settings, engine: AsyncEngine, clean: None) -> None:
     s = settings.model_copy(
         update={
-            "ntfy_url": "http://192.168.109.10/",
+            "ntfy_url": "http://198.51.100.10/",
             "ntfy_token": SecretStr(TOKEN),
             "ntfy_topic": "cssthema-test",
         }
     )
     async with async_sessionmaker(engine)() as session:
         config = await ntfy.load_config(session, s)
-    assert config.url == "http://192.168.109.10" and config.url_source == "omgeving"
+    assert config.url == "http://198.51.100.10" and config.url_source == "omgeving"
     assert config.topic == "cssthema-test" and config.token_source == "omgeving"
     assert config.active and TOKEN not in repr(config)
 

@@ -45,7 +45,7 @@ def capture_zip(
         "frameworks": ["bootstrap"],
         "variabelen": {"--bs-body-bg": "#fff"},
         "vastgelegd": "2026-10-06 13:38:07",
-        "thema": {"links": [{"href": "https://css.jbogaert.be/proxmox.css"}], "csp_fouten": []},
+        "thema": {"links": [{"href": "https://css.example.com/proxmox.css"}], "csp_fouten": []},
     }
     html = (
         '<!DOCTYPE html><html class="app"><head>'
@@ -104,7 +104,7 @@ async def test_import_creates_service_snapshot_and_preview_document(api: Api) ->
     assert snapshot["has_document"] is True
     assert snapshot["frameworks"] == ["bootstrap"]
     assert snapshot["class_count"] == 4
-    assert snapshot["theme_links"] == ["https://css.jbogaert.be/proxmox.css"]
+    assert snapshot["theme_links"] == ["https://css.example.com/proxmox.css"]
 
     document = (await api.client.get(f"/api/v1/snapshots/{snapshot['id']}/document")).json()
     assert document["hostname"] == name

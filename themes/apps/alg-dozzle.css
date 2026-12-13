@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-dozzle.css - Dozzle (v10, Vue 3 + Tailwind 4 + DaisyUI 5)
-   Host: dozzle.jbogaert.be
+   Host: dozzle.example.com
    Laadt NA algemeen.css.
 
    Werkt af: de DaisyUI-kleurvariabelen (--color-base-*, primary, secondary,
@@ -11,7 +11,7 @@
 
    Beperkingen: alleen het overzicht (hosts + containertabel) is vastgelegd;
    de logweergave volgt via dezelfde variabelen maar is niet getest.
-   CSP: style-src 'self' 'unsafe-inline' blob: weigert css.jbogaert.be;
+   CSP: style-src 'self' 'unsafe-inline' blob: weigert css.example.com;
    gebruik de /alg-thema/-omweg in NPM.
    ========================================================================== */
 

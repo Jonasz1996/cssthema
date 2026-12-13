@@ -6,7 +6,7 @@ def test_proxmox_and_pbs_are_told_apart() -> None:
     body = '<body class="x-body"><div class="x-viewport"></div></body></html>'
     pve = "<html><head><title>pve01 - Proxmox Virtual Environment</title></head>" + body
     pbs = "<html><head><title>pbs - Proxmox Backup Server</title></head>" + body
-    found = detect(pve, "https://192.168.114.20:8006/", analyse(pve))
+    found = detect(pve, "https://192.0.2.20:8006/", analyse(pve))
     assert found is not None and found.key == "proxmox" and found.pitfalls
     assert service_type(found.key) == "proxmox"
     found = detect(pbs, "", analyse(pbs))

@@ -4,7 +4,7 @@ Wanneer gebruiken: de pagina **Hosts** toont een host in rood met *Thema gebroke
 
 ## 1. Kijken wat er brak
 
-Open http://192.168.114.160/hosts en klap de statuscel van de rode host open. Je ziet:
+Open http://192.0.2.160/hosts en klap de statuscel van de rode host open. Je ziet:
 
 - de klassen en id's van het thema die vóór de update in de pagina (of in de scripts van de app) stonden en nu niet meer;
 - de versie van de app vóór en na de update, als de app die in `<meta name="generator">` zet.
@@ -40,10 +40,10 @@ Klik in de statuscel op **Aanvaarden als nieuwe basis**, of boven de tabel op **
 Via de api, voor één host:
 
 ```
-curl -s -X POST -H 'Content-Type: application/json' -d '{"hostnames":["proxmox100.jbogaert.be"]}' http://127.0.0.1:8000/api/v1/hosts/drift/accept
+curl -s -X POST -H 'Content-Type: application/json' -d '{"hostnames":["proxmox100.example.com"]}' http://127.0.0.1:8000/api/v1/hosts/drift/accept
 ```
 
-Vervang `proxmox100.jbogaert.be` door de naam van de host uit stap 1.
+Vervang `proxmox100.example.com` door de naam van de host uit stap 1.
 
 ## Vals alarm
 

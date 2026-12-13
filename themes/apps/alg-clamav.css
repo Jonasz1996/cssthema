@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-clamav.css - ClamAV-databankspiegel (Apache-mapweergave "Index of /")
-   Host: clamav.jbogaert.be (cvdupdate achter Apache 2.4, mod_autoindex)
-   Laadt na algemeen.css (sub_filter in NPM, zelfde map op css.jbogaert.be).
+   Host: clamav.example.com (cvdupdate achter Apache 2.4, mod_autoindex)
+   Laadt na algemeen.css (sub_filter in NPM, zelfde map op css.example.com).
 
    WAT HET AFWERKT
    algemeen.css maakt de kale pagina al donker. Hier krijgt de bestandslijst

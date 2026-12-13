@@ -95,7 +95,7 @@ def _check_url(value: str, field: str) -> None:
             422,
             "invalid_url",
             "Ongeldig adres",
-            detail=f"{field} moet een http(s)-adres zijn, zoals http://192.168.109.10.",
+            detail=f"{field} moet een http(s)-adres zijn, zoals http://198.51.100.10.",
         )
 
 

@@ -42,7 +42,7 @@ sequenceDiagram
 | Veld | Inhoud |
 | --- | --- |
 | `file` | zip met `index.html` en `index_files/` (gelinkte CSS, afbeeldingen, fonts) |
-| `hostname` | publieke host van de app, bv. `nginx.jbogaert.be` (verplicht) |
+| `hostname` | publieke host van de app, bv. `nginx.example.com` (verplicht) |
 | `page` | naam van de pagina, standaard `start` |
 | `app`, `app_version`, `node`, `cluster`, `path` | waar het vandaan komt; `app_version` gaat ook naar de thema-controle |
 
@@ -71,12 +71,12 @@ vervangt hem.
 1. Dashboard → **Beheer** → **API-keys** → nieuwe key, naam `clusterforge`, alleen scope
    `snapshots:push`. Kopieer het geheim (`ct_…`): je ziet het één keer. Zo'n key kan enkel
    pagina's aanleveren; met een gelekte key kan niemand thema's lezen of wijzigen.
-2. ClusterForge → **Publicatie** → **Pagina's naar cssthema**: adres `http://192.168.114.160`
+2. ClusterForge → **Publicatie** → **Pagina's naar cssthema**: adres `http://192.0.2.160`
    en de key plakken, **Bewaren**, dan **Verbinding testen**. Een blauwe melding "de key mag
    ook meer" betekent dat de key meer scopes heeft dan `snapshots:push`: maak een nieuwe en
    trek de oude in.
 3. Een app die niet op `/` staat (Plex op `/web`): vul bij **Startpad per host**
-   `plex.jbogaert.be=/web` in. Extra pagina's (`/login`) staan bij **Extra pagina's per host**.
+   `plex.example.com=/web` in. Extra pagina's (`/login`) staan bij **Extra pagina's per host**.
 
 De ClusterForge-server moet cssthema rechtstreeks bereiken op het LAN. De nginx van
 cssthema laat schrijven naar `/api/` alleen toe van adressen in `TRUSTED_PROXIES`; met
@@ -84,7 +84,7 @@ cssthema laat schrijven naar `/api/` alleen toe van adressen in `TRUSTED_PROXIES
 vanaf de ClusterForge-server:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.160/api/v1/meta
+curl -s -o /dev/null -w '%{http_code}\n' http://192.0.2.160/api/v1/meta
 ```
 
 `200` = in orde.
@@ -159,7 +159,7 @@ dialogen) en `<link rel="preload" as="style">`, zodat de analyse die regels ook 
 | `fout` · "te groot voor cssthema" (http 413) | Zip groter dan 4 MB | Dat pad uitzetten of de pagina met `vastleggen.py` vastleggen |
 | `fout` · "cssthema kon de pagina niet lezen" (http 422) | Kapotte zip, of een agent die een ander formaat stuurt | Agent op die node bijwerken; blijft het, de foutmelding melden |
 | `fout` · http 404/405 bij **Verbinding testen** | cssthema is te oud | `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` |
-| `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.114.160/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |
+| `fout` · "niet bereikbaar" | Adres verkeerd of firewall tussen ClusterForge en de LXC | `curl -s -o /dev/null -w '%{http_code}\n' http://192.0.2.160/api/v1/meta` vanaf de ClusterForge-server moet `200` geven |
 | `overgeslagen` · "stuurt door naar … (een login op een andere host)" | De app zelf stuurt naar Authentik of een andere host | Die pagina met `vastleggen.py` vastleggen |
 | `verstuurd` · "alleen een lege shell" | De app bouwt alles met JavaScript (React, Vue, Angular) | Snapshot is bruikbaar voor de CSS, maar toont weinig; leg de pagina vast met `vastleggen.py` |
 | Host ontbreekt in de tabel | Agent ouder dan protocol 58, host uit, of het woord staat bij "Niet ophalen" | Agent bijwerken (Nodes → Agents bijwerken, bij prod met "Ook productie"); host aanzetten; woord weghalen |

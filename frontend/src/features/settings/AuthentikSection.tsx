@@ -170,7 +170,7 @@ function AuthentikForm({ data }: { data: SsoSettings }) {
             <Input
               className="min-w-0 flex-1"
               value={form.issuer}
-              placeholder="https://authentik.jbogaert.be/application/o/cssthema/"
+              placeholder="https://authentik.example.com/application/o/cssthema/"
               onChange={(e) => set("issuer", e.target.value)}
               autoComplete="off"
               aria-invalid={issuerMissing || undefined}

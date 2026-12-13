@@ -6,10 +6,10 @@ Nodig: Python 3.9 of nieuwer, verder niets. Draai het op een machine die de behe
 
 ## Voor je begint
 
-`css.jbogaert.be` wijst al naar cssthema en de koppeling `*` bestaat (stap 4 en 5 van [docs/ops/uitrol.md](../../docs/ops/uitrol.md)):
+`css.example.com` wijst al naar cssthema en de koppeling `*` bestaat (stap 4 en 5 van [docs/ops/uitrol.md](../../docs/ops/uitrol.md)):
 
 ```bash
-curl -sI 'https://css.jbogaert.be/host/*.css'   # 200, content-type: text/css
+curl -sI 'https://css.example.com/host/*.css'   # 200, content-type: text/css
 ```
 
 Komt de CSS nog van de oude server, dan laadt elke app na de regel een bestand dat daar niet bestaat: alle thema's weg, terwijl NPM de hosts gewoon *Online* meldt. Het script kijkt dit ook zelf na. Klopt het niet, dan zegt de proefrun dat, en vraagt `--toepassen` of je toch wilt doorgaan.
@@ -20,8 +20,8 @@ Komt de CSS nog van de oude server, dan laadt elke app na de regel een bestand d
 
    ```bash
    python3 regel.py --npm http://IP-VAN-NPM:81 \
-     --basis https://css.jbogaert.be --dashboard 192.168.10.154 \
-     --uitsluiten authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be,allow.jbogaert.be,aiverslag.jbogaert.be,vaultwarden \
+     --basis https://css.example.com --dashboard 192.0.2.54 \
+     --uitsluiten authentik.example.com,nginx.example.com,nginx01.example.com,allow.example.com,aiverslag.example.com,vaultwarden \
      --hosts-conf oude-links.conf
    ```
 
@@ -31,7 +31,7 @@ Komt de CSS nog van de oude server, dan laadt elke app na de regel een bestand d
 
 2. **Oude links bewaren.** Bij de uitrol plakte je in stap 4 al `themes/hosts-modules.conf` bij **Hosts → Importeren**; de andere hosts volgen `*`. `oude-links.conf` is dan alleen naslag: wat elke host vroeger laadde. Plak het dus niet in zijn geheel bij *Importeren*. Dan vervangen de oude links (bv. `proxmox.css`, zonder script) de modules uit `hosts-modules.conf`, want *Bestaande overschrijven* staat standaard aan, en krijgt elke host die nu `*` volgt weer zijn oude thema. Wil je dat voor een paar hosts toch, plak dan alleen hun regels, met *Bestaande overschrijven* uit.
 
-3. **Eén host.** Gebruik dezelfde opties zonder `--hosts-conf`, plus `--host proxmox100.jbogaert.be --toepassen`, en kijk of de app er goed uitziet.
+3. **Eén host.** Gebruik dezelfde opties zonder `--hosts-conf`, plus `--host proxmox100.example.com --toepassen`, en kijk of de app er goed uitziet.
 
 4. **De rest.** Dezelfde opties zonder `--hosts-conf`, plus `--toepassen` (zonder `--host`). Hosts die al goed staan, blijven ongemoeid.
 
@@ -53,19 +53,19 @@ Het script leest de koppelingen bij het dashboard. Draai het op de LXC; het enig
 
 ```bash
 # Het adres van je NPM-beheerpagina (poort 81). Vervang dit door wat in je adresbalk staat
-# als je NPM opent; https://nginx.jbogaert.be is jouw beheerhost in NPM.
-NPM_ADRES=https://nginx.jbogaert.be
+# als je NPM opent; https://nginx.example.com is jouw beheerhost in NPM.
+NPM_ADRES=https://nginx.example.com
 
 # Proefrun voor één host: verandert niets.
 python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
-  --basis https://cssthema.jbogaert.be --dashboard 192.168.114.154 \
-  --per-app --cssthema http://192.168.114.154 \
-  --host proxmox100.jbogaert.be
+  --basis https://cssthema.example.com --dashboard 192.0.2.154 \
+  --per-app --cssthema http://192.0.2.154 \
+  --host proxmox100.example.com
 ```
 
 - **Eén host echt zetten:** hetzelfde commando met `--toepassen` erachter.
-- **Alle hosts, eerst als proefrun:** laat `--host proxmox100.jbogaert.be` weg, en zet de `--uitsluiten` van stap 1 hierboven erbij. Klopt de diff, dan nog eens met `--toepassen`.
-- **cssthema vraagt een login** (`AUTH_MODE=lokaal` of `oidc`): dan kan het script de koppelingen niet ophalen. Open de pagina **Hosts**, kaart *Regel voor NPM*, en klik **Koppelingen voor regel.py**. Kopieer het bestand naar de LXC en gebruik `--koppelingen cssthema-koppelingen.json` in plaats van `--cssthema http://192.168.114.154`.
+- **Alle hosts, eerst als proefrun:** laat `--host proxmox100.example.com` weg, en zet de `--uitsluiten` van stap 1 hierboven erbij. Klopt de diff, dan nog eens met `--toepassen`.
+- **cssthema vraagt een login** (`AUTH_MODE=lokaal` of `oidc`): dan kan het script de koppelingen niet ophalen. Open de pagina **Hosts**, kaart *Regel voor NPM*, en klik **Koppelingen voor regel.py**. Kopieer het bestand naar de LXC en gebruik `--koppelingen cssthema-koppelingen.json` in plaats van `--cssthema http://192.0.2.154`.
 - **Terug naar de regel met `$host`:** draai het script zonder `--per-app`. Een vast blok staat tussen `# cssthema` en `# /cssthema` en wordt dus gewoon vervangen.
 - **Overgeslagen** met `koppeling … staat uit in cssthema`, `geen koppeling in cssthema (ook geen *)` of `niets te laden`: zet de koppeling op *Hosts* aan of geef ze thema's, en draai opnieuw.
 
@@ -92,7 +92,7 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 | `uitgesloten (--uitsluiten)` | niets. `--uitsluiten vault` slaat elke host over waarvan de naam `vault` bevat |
 | `uitgeschakeld in NPM`, `offline in NPM` | eerst de host in NPM in orde brengen, dan opnieuw |
 | `handmatig nakijken: sub_filter binnen een eigen location /` of `… location / met Authentik` | haal in die `location / { … }` de thema-regels weg (`sub_filter`, `sub_filter_once`, `proxy_set_header Accept-Encoding ""`) en draai het script opnieuw. Alleen als het het oude snippet uit *Import → Scripts* is (zonder Authentik), mag het hele blok weg: dan komt de `location /` van NPM terug, met de Access List |
-| `handmatig nakijken: sub_filter met andere links (theme-park.dev)` | een `sub_filter` die niet van cssthema is: zelf beslissen. Zijn het toch oude thema-links (bv. een IP van je oude CSS-server), geef dat domein mee met `--oud-domein 192.168.0.164:18358` |
+| `handmatig nakijken: sub_filter met andere links (theme-park.dev)` | een `sub_filter` die niet van cssthema is: zelf beslissen. Zijn het toch oude thema-links (bv. een IP van je oude CSS-server), geef dat domein mee met `--oud-domein 192.0.2.64:18358` |
 | `handmatig nakijken: ongewone opmaak …` | zelden: het script is niet zeker dat de regel op server-niveau komt. Zet de oude thema-regels elk op een eigen regel, buiten elke `location`, en draai het opnieuw, of pas *Advanced* met de hand aan |
 
 ## Opties
@@ -106,7 +106,7 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 | `--uitsluiten a,b` | hosts waarvan de naam dat bevat niet aanraken; zet daar dezelfde hosts in als in `EXCLUDED_HOSTS` |
 | `--oud-domein a,b` | extra domeinen waarvan links als oude thema-links tellen |
 | `--per-app` | vaste links per host in plaats van de regel met `$host` |
-| `--cssthema URL` | bij `--per-app`: adres van het dashboard, bv. `http://192.168.114.154` |
+| `--cssthema URL` | bij `--per-app`: adres van het dashboard, bv. `http://192.0.2.154` |
 | `--koppelingen BESTAND` | bij `--per-app` met login: het bestand van de knop *Koppelingen voor regel.py* |
 | `--host NAAM` | alleen deze host |
 | `--hosts-conf BESTAND` | de oude links per host, als naslag (altijd een nieuw bestand) |

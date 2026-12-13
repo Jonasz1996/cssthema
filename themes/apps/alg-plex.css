@@ -1,13 +1,13 @@
 /* ==========================================================================
    alg-plex.css - Plex Web (4.x, React met gehashte CSS-module-klassen)
-   Host: plex.jbogaert.be
+   Host: plex.example.com
    Laadt NA algemeen.css.
 
-   Belangrijk: zonder sessie stuurt plex.jbogaert.be (HTTP 401) meteen door
+   Belangrijk: zonder sessie stuurt plex.example.com (HTTP 401) meteen door
    naar app.plex.tv/auth, de aanmeldpagina van Plex zelf. Die staat niet
    achter NPM en krijgt dus nooit algemeen.css of dit bestand; het
    inlogformulier is daarbovenop een iframe van een ander domein. Dit bestand
-   werkt alleen in Plex Web zelf (plex.jbogaert.be/web, na aanmelden).
+   werkt alleen in Plex Web zelf (plex.example.com/web, na aanmelden).
 
    Plex Web heeft geen eigen CSS-variabelen en gehashte klassen in de vorm
    Component-klasse-xxxxx. Daarom deelselectors [class*="Component-klasse"]:

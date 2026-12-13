@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-semaphore.css - Semaphore UI (Vue 2 + Vuetify 2)
-   Host: semaphore.jbogaert.be
+   Host: semaphore.example.com
    Laadt NA algemeen.css.
 
    Vuetify 2 (kaarten, velden, knoppen, tabellen, dialogen) doet
@@ -14,7 +14,7 @@
 
    Beperkingen: alleen de loginpagina is vastgelegd. Het logo is een
    achtergrondafbeelding van de app en ontbreekt in de testrender (geen
-   netwerk). CSP: alleen frame-ancestors, blokkeert css.jbogaert.be niet.
+   netwerk). CSP: alleen frame-ancestors, blokkeert css.example.com niet.
    ========================================================================== */
 
 /* ---------- Login -------------------------------------------------------- */

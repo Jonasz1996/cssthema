@@ -9227,7 +9227,7 @@
             "title": "Hostname",
             "description": "Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.",
             "examples": [
-              "proxmox100.jbogaert.be"
+              "proxmox100.example.com"
             ]
           },
           "styles": {
@@ -9287,7 +9287,7 @@
             "title": "Css Url",
             "description": "Publieke URL van de samengevoegde CSS van deze host.",
             "examples": [
-              "https://css.jbogaert.be/host/proxmox100.jbogaert.be.css"
+              "https://css.example.com/host/proxmox100.example.com.css"
             ]
           },
           "js_url": {
@@ -9324,7 +9324,7 @@
             "title": "Hostname",
             "description": "Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.",
             "examples": [
-              "proxmox100.jbogaert.be"
+              "proxmox100.example.com"
             ]
           },
           "styles": {
@@ -9400,7 +9400,7 @@
             "description": "De koppelingen om aan te passen; null: alle (ook `*`).",
             "examples": [
               [
-                "proxmox100.jbogaert.be",
+                "proxmox100.example.com",
                 "*"
               ]
             ]
@@ -11646,7 +11646,7 @@
             "type": "string",
             "title": "Forward",
             "examples": [
-              "http://192.168.114.20:8006"
+              "http://192.0.2.20:8006"
             ]
           },
           "rule": {
@@ -12899,7 +12899,7 @@
             "title": "Url",
             "description": "Publieke URL (`PUBLIC_BASE_URL` + `/<name>.js`) voor de `<script>`-tag.",
             "examples": [
-              "https://css.jbogaert.be/algemeen.js"
+              "https://css.example.com/algemeen.js"
             ]
           },
           "sha256": {
@@ -14871,7 +14871,7 @@
             "maxLength": 2048,
             "minLength": 1,
             "title": "Url",
-            "description": "Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres van de app (http://192.168.114.20:8006/)."
+            "description": "Adres van de pagina, bv. https://proxmox.example.com/ of het LAN-adres van de app (http://192.0.2.20:8006/)."
           },
           "hostname": {
             "anyOf": [

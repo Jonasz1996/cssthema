@@ -27,7 +27,7 @@ describe("App-shell", () => {
 
   it("toont de terminalbalk met het commando van de route", () => {
     renderApp("/");
-    expect(screen.getByText("root@jbogaert:~# cssthema dashboard")).toBeInTheDocument();
+    expect(screen.getByText("root@cssthema:~# cssthema dashboard")).toBeInTheDocument();
   });
 
   it.each([
