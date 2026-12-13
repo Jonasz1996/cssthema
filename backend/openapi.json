@@ -78,6 +78,33 @@
         }
       }
     },
+    "/.well-known/security.txt": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Security Txt",
+        "operationId": "security_txt",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {}
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [

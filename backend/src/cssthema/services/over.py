@@ -265,6 +265,11 @@ def _origin_cached() -> str | None:
     return origin_repo()
 
 
+def origin_repo_cached() -> str | None:
+    """origin_repo() van de code zelf, één keer per proces (ook voor security.txt)."""
+    return _origin_cached()
+
+
 def valid_url(value: str) -> bool:
     parts = urlsplit(value)
     return parts.scheme in ("http", "https") and bool(parts.netloc) and " " not in value

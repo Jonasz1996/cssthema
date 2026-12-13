@@ -155,6 +155,10 @@ class Settings(BaseSettings):
     # Map op de Docker-host met docker-compose.yml en .env (gezet door deploy/docker/install.sh);
     # alleen voor het updatecommando op Beheer > Over & updates.
     compose_dir: str = ""
+    # /.well-known/security.txt (pentest 13/12): Contact (komma-gescheiden mailto:/https:) en
+    # Policy. Leeg = het meldformulier van GitHub van de repository, zoals in SECURITY.md.
+    security_contact: str = ""
+    security_policy_url: str = ""
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod
