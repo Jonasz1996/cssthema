@@ -22,7 +22,7 @@ export function systemInfoText(
   extra: { userAgent?: string; now?: Date } = {},
 ): string {
   const lines = [
-    `cssthema ${info.version} (${info.environment}), Python ${info.python}, auth ${info.auth_mode}`,
+    `cssthema ${info.version}${info.commit ? ` (commit ${info.commit})` : ""} (${info.environment}), Python ${info.python}, auth ${info.auth_mode}`,
     `PostgreSQL ${value(info.postgres_version)}, database ${size(info.database_bytes)}, migratie ${value(info.migration)}`,
     `Redis ${value(info.redis_version)}, geheugen ${size(info.redis_memory_bytes)}`,
     `Thema's ${value(info.themes)}, versies ${value(info.versions)}`,

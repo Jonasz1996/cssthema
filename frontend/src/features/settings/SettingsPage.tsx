@@ -70,6 +70,8 @@ function errorText(error: unknown): string {
 export function SettingsPage() {
   const { t } = useI18n();
   const meta = useMeta();
+  // De commit staat alleen in de systeeminfo (Admin): /meta is publiek.
+  const commit = useSystemInfo().data?.commit_short;
   return (
     <section>
       <PageHeader title={t("beheer.title")} hint={t("beheer.hint")} />
@@ -78,7 +80,7 @@ export function SettingsPage() {
           {meta.data ? (
             <span data-testid="app-version">
               {t("beheer.versionLine", {
-                version: meta.data.version,
+                version: commit ? `${meta.data.version} · ${commit}` : meta.data.version,
                 environment: meta.data.environment,
               })}
             </span>
@@ -627,7 +629,14 @@ function SystemSection() {
           >
             <dt className="text-muted">{t("beheer.systemVersion")}</dt>
             <dd className="m-0">
-              {data.version} ({data.environment}) · Python {data.python} · {data.auth_mode}
+              {data.version}
+              {data.commit_short && (
+                <>
+                  {" · "}
+                  <Code title={data.commit ?? undefined}>{data.commit_short}</Code>
+                </>
+              )}{" "}
+              ({data.environment}) · Python {data.python} · {data.auth_mode}
             </dd>
             <dt className="text-muted">PostgreSQL</dt>
             <dd className="m-0">
