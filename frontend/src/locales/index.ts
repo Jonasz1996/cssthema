@@ -17,6 +17,7 @@ import enEditor from "./en/editor.json";
 import enHosts from "./en/hosts.json";
 import enImport from "./en/import.json";
 import enNav from "./en/nav.json";
+import enOver from "./en/over.json";
 import enPalettes from "./en/palettes.json";
 import enServices from "./en/services.json";
 import enThemes from "./en/themes.json";
@@ -30,6 +31,7 @@ import nlEditor from "./nl/editor.json";
 import nlHosts from "./nl/hosts.json";
 import nlImport from "./nl/import.json";
 import nlNav from "./nl/nav.json";
+import nlOver from "./nl/over.json";
 import nlPalettes from "./nl/palettes.json";
 import nlServices from "./nl/services.json";
 import nlThemes from "./nl/themes.json";
@@ -49,6 +51,7 @@ export const en = {
   auth: enAuth,
   beheer: enBeheer,
   users: enUsers,
+  over: enOver,
 };
 
 export type Namespaces = typeof en;
@@ -69,4 +72,5 @@ export const nl: { [N in NamespaceName]: Partial<Record<keyof Namespaces[N], str
   auth: nlAuth,
   beheer: nlBeheer,
   users: nlUsers,
+  over: nlOver,
 };

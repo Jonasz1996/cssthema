@@ -1,0 +1,14 @@
+[Unit]
+Description=cssthema: zelfupdate (back-up, bijwerken, gezondheid, terugzetten bij een fout)
+Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/over-en-updates.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Root: git, install.sh en cssthema-backup. Leest alleen de tag uit de aanvraag; de code komt
+# altijd van de origin van de checkout.
+ExecStart=/usr/local/sbin/cssthema-update --aanvraag
+TimeoutStartSec=2h
+# install.sh herstart cssthema-api en nginx; dit proces niet mee laten stoppen.
+KillMode=process

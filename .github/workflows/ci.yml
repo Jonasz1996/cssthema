@@ -445,6 +445,14 @@ jobs:
             # Back-ups: één vóór de tweede run, de timer staat aan, en terugzetten werkt.
             ls /var/backups/cssthema | grep -q -- "-voor-update$"
             systemctl is-enabled cssthema-backup.timer
+            # Zelfupdate (Beheer > Over & updates): de path-unit pakt een aanvraag van de api op;
+            # een ongeldige tag faalt bij het controleren, zonder iets te veranderen.
+            systemctl is-enabled cssthema-update.path
+            printf "{\"id\":\"ci\",\"tag\":\"geen-tag\"}" > /root/aanvraag.json
+            install -o cssthema -g cssthema -m 0640 /root/aanvraag.json /var/lib/cssthema/update/aanvraag.json
+            for i in $(seq 1 30); do grep -q "\"mislukt\"" /var/lib/cssthema/update-status/status.json 2>/dev/null && break; sleep 1; done
+            grep -qF "ongeldige tag" /var/lib/cssthema/update-status/status.json
+            test ! -e /var/lib/cssthema/update/aanvraag.json
             dir=$(cssthema-backup maak ci)
             test "$(cat "$dir/commit")" = "$(git -C /opt/cssthema rev-parse HEAD)"
             test -s /var/lib/cssthema/laatste-backup

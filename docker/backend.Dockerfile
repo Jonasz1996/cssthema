@@ -31,6 +31,13 @@ RUN useradd --system --uid 10001 --home /app cssthema \
     && chown -R cssthema /app /data/storage
 USER cssthema
 
+# Versie-info voor Beheer > Over & updates: `docker build --build-arg BUILD_COMMIT=$(git rev-parse
+# HEAD) --build-arg BUILD_DATE=$(date -u +%FT%TZ)`; leeg = onbekend (geen .git in de image).
+ARG BUILD_COMMIT=""
+ARG BUILD_DATE=""
+ENV BUILD_COMMIT=${BUILD_COMMIT} \
+    BUILD_DATE=${BUILD_DATE}
+
 FROM app AS api
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \

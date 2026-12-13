@@ -18,7 +18,8 @@ export type PluginKey =
   | "stapelcontrole"
   | "ongetest"
   | "contrastcheck"
-  | "ntfy";
+  | "ntfy"
+  | "updates";
 
 export const pluginKeys = {
   all: ["plugins"] as const,

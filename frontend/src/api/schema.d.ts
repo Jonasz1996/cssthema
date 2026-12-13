@@ -1710,6 +1710,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Over
+         * @description Versie, commit en builddatum, wie de installatie beheert en de links.
+         */
+        get: operations["over_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/over/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Releases
+         * @description De releases op GitHub (één vraag per uur; `vernieuwen=true` vraagt opnieuw).
+         */
+        get: operations["over_releases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/over/instellingen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Settings
+         * @description Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint.
+         */
+        put: operations["over_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/over/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Update
+         * @description Voortgang van de laatste zelfupdate (of `geen`).
+         */
+        get: operations["over_update_status"];
+        put?: never;
+        /**
+         * Start Update
+         * @description De zelfupdate starten (alleen installatie met install.sh, nooit onder ClusterForge).
+         *
+         *     Vraagt je wachtwoord (en MFA-code) opnieuw. cssthema-update.service maakt eerst een
+         *     back-up, werkt dan bij, controleert de gezondheid en zet bij een fout alles terug.
+         */
+        post: operations["over_update_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/{hostname}.css": {
         parameters: {
             query?: never;
@@ -2279,6 +2366,25 @@ export interface components {
              * @description Naam (en slug).
              */
             name?: string | null;
+        };
+        /** BuildInfo */
+        BuildInfo: {
+            /** Version */
+            version: string;
+            /**
+             * Commit
+             * @description Volledige commit-SHA, of null.
+             */
+            commit?: string | null;
+            /** Commit Short */
+            commit_short?: string | null;
+            /** Built At */
+            built_at?: string | null;
+            /**
+             * Built At Source
+             * @description build: BUILD_DATE van de image; commit: datum van de commit (zonder build).
+             */
+            built_at_source?: ("build" | "commit") | null;
         };
         /** BulkDraftItem */
         BulkDraftItem: {
@@ -3358,6 +3464,48 @@ export interface components {
             archive_error?: string | null;
         };
         /**
+         * InstallInfo
+         * @description Wie deze installatie beheert. Teksten maakt het dashboard (vertaald) uit deze velden.
+         */
+        InstallInfo: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "clusterforge" | "debian" | "docker" | "handmatig";
+            /**
+             * Source
+             * @description omgeving: INSTALL_BEHEER; detectie: afgeleid uit bestanden op de server.
+             * @enum {string}
+             */
+            source: "omgeving" | "detectie";
+            /**
+             * Marker
+             * @description Het bestand waaraan het herkend werd.
+             */
+            marker?: string | null;
+            /**
+             * Self Update
+             * @description De knop Bijwerken werkt hier.
+             */
+            self_update: boolean;
+            /**
+             * Missing
+             * @description Debian: bestanden van de zelfupdate die nog ontbreken (install.sh opnieuw).
+             */
+            missing?: string[];
+            /**
+             * App Dir
+             * @description Map van de code op de server.
+             */
+            app_dir: string;
+            /**
+             * Update Command
+             * @description Commando om met de hand bij te werken (Docker, Debian).
+             */
+            update_command?: string | null;
+        };
+        /**
          * LintFailedProblem
          * @description 422 `theme_lint_failed`: `errors[]` bevat de lint-fouten (docs/05 § 2).
          */
@@ -3753,6 +3901,78 @@ export interface components {
             /** Since */
             since?: string | null;
         };
+        /** OverInfo */
+        OverInfo: {
+            build: components["schemas"]["BuildInfo"];
+            install: components["schemas"]["InstallInfo"];
+            /** Repo */
+            repo: string;
+            /**
+             * Repo Source
+             * @enum {string}
+             */
+            repo_source: "omgeving" | "dashboard" | "git" | "standaard";
+            /** Api Url */
+            api_url: string;
+            /**
+             * Api Url Source
+             * @enum {string}
+             */
+            api_url_source: "omgeving" | "dashboard" | "git" | "standaard";
+            /** Docs Url */
+            docs_url: string;
+            /**
+             * Docs Url Source
+             * @enum {string}
+             */
+            docs_url_source: "omgeving" | "dashboard" | "git" | "standaard";
+            /**
+             * Coffee Url
+             * @description Leeg = geen link.
+             */
+            coffee_url: string;
+            /**
+             * Coffee Url Source
+             * @enum {string}
+             */
+            coffee_url_source: "omgeving" | "dashboard" | "git" | "standaard";
+            /**
+             * Prerelease
+             * @description Ook prereleases tonen.
+             */
+            prerelease: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** OverSettingsUpdate */
+        OverSettingsUpdate: {
+            /**
+             * Repo
+             * @description owner/naam; leeg = standaard.
+             * @default
+             */
+            repo: string;
+            /**
+             * Api Url
+             * @default
+             */
+            api_url: string;
+            /**
+             * Docs Url
+             * @default
+             */
+            docs_url: string;
+            /**
+             * Coffee Url
+             * @default
+             */
+            coffee_url: string;
+            /**
+             * Prerelease
+             * @default false
+             */
+            prerelease: boolean;
+        };
         /** OwnLogin */
         OwnLogin: {
             /**
@@ -3998,6 +4218,70 @@ export interface components {
              * @description lock_version van de draft die je publiceert.
              */
             expected_lock_version: number;
+        };
+        /** Release */
+        Release: {
+            /** Tag */
+            tag: string;
+            /** Name */
+            name: string;
+            /**
+             * Version
+             * @description Versie uit de tag (zonder v), of null.
+             */
+            version: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Url */
+            url: string;
+            /**
+             * Notes
+             * @description Release-notes (Markdown, als tekst getoond).
+             */
+            notes: string;
+            /** Prerelease */
+            prerelease: boolean;
+            /**
+             * Branch
+             * @description De branch waarop de release gemaakt is (target_commitish).
+             */
+            branch?: string | null;
+            /**
+             * Newer
+             * @description Nieuwer dan wat hier draait.
+             */
+            newer: boolean;
+            /**
+             * Installable
+             * @description Een tag die de zelfupdate kan installeren.
+             */
+            installable: boolean;
+        };
+        /** ReleaseCheck */
+        ReleaseCheck: {
+            /** Repo */
+            repo: string;
+            /** Checked At */
+            checked_at?: string | null;
+            /** Current Version */
+            current_version: string;
+            latest?: components["schemas"]["Release"] | null;
+            /**
+             * Latest Commit
+             * @description Exacte commit van de nieuwste release (voor ClusterForge > Versie).
+             */
+            latest_commit?: string | null;
+            /** Update Available */
+            update_available: boolean;
+            /** Releases */
+            releases: components["schemas"]["Release"][];
+            /**
+             * Error
+             * @description niet_gevonden: repo onbekend of privé; limiet: GitHub weigert even; onbereikbaar: geen verbinding; antwoord: onverwacht antwoord.
+             */
+            error?: ("niet_gevonden" | "limiet" | "onbereikbaar" | "antwoord") | null;
+            /** Error Detail */
+            error_detail?: string | null;
         };
         /**
          * RepoThemeUpdate
@@ -4727,6 +5011,73 @@ export interface components {
              * @enum {string}
              */
             kind: "lichte_achtergrond" | "donkere_tekst";
+        };
+        /** UpdateStart */
+        UpdateStart: {
+            /**
+             * Tag
+             * @description De release-tag, bv. v1.2.0.
+             */
+            tag: string;
+            /**
+             * Dry Run
+             * @description Alleen controleren wat er zou gebeuren; verandert niets.
+             * @default false
+             */
+            dry_run: boolean;
+            /**
+             * Password
+             * @description Je wachtwoord, ter bevestiging.
+             */
+            password: string;
+            /**
+             * Code
+             * @description MFA-code, als ingesteld.
+             */
+            code?: string | null;
+        };
+        /** UpdateStatus */
+        UpdateStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "geen" | "aangevraagd" | "bezig" | "gelukt" | "mislukt" | "teruggedraaid" | "terugdraaien_mislukt";
+            /** Id */
+            id?: string | null;
+            /** Tag */
+            tag?: string | null;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /**
+             * Step
+             * @description De stap die nu loopt of het laatst liep.
+             */
+            step?: string | null;
+            /** Message */
+            message?: string | null;
+            /** By */
+            by?: string | null;
+            /** Requested At */
+            requested_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /** From Commit */
+            from_commit?: string | null;
+            /** To Commit */
+            to_commit?: string | null;
+            /**
+             * Backup
+             * @description Map van de back-up vóór de update.
+             */
+            backup?: string | null;
+            /** Log */
+            log?: string[];
         };
         /** UploadedTheme */
         UploadedTheme: {
@@ -10025,6 +10376,197 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverInfo"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_releases: {
+        parameters: {
+            query?: {
+                vernieuwen?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverInfo"];
+                };
+            };
+            /** @description Ongeldige repo of ongeldig adres */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_update_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStatus"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_update_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStatus"];
+                };
+            };
+            /** @description Hier geen zelfupdate, of er loopt er al een */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige tag, wachtwoord of code */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */
