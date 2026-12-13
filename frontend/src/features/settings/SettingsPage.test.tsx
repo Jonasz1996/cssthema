@@ -256,6 +256,10 @@ describe("SettingsPage (Beheer)", () => {
     const logins = await screen.findByTestId("recent-logins");
     expect(logins).toHaveTextContent("aangemeld met wachtwoord");
     expect(within(logins).getByText("geweigerd").closest("li")).toHaveTextContent("203.0.113.9");
+    // Webcheck 13/12: datums in de taal van de interface (nl-BE), niet die van de browser.
+    expect(logins).toHaveTextContent("30/11/2026");
+    expect(logins).not.toHaveTextContent("11/30/2026");
+    expect(logins).not.toHaveTextContent(/AM|PM/);
 
     expect(await screen.findByText("Aangemeld als jonas@example.be.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Overal afmelden" }));

@@ -46,7 +46,7 @@ import {
 } from "@/features/auth/queries";
 import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { formatBytes } from "@/features/themes/lib/format";
-import { type MessageKey, useI18n } from "@/lib/i18n";
+import { intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 import { dateInDays, EXPIRY_PRESETS, isStaleKey, STALE_DAYS } from "./api-keys";
 import { AuthentikSection } from "./AuthentikSection";
 import { NtfySection } from "./NtfySection";
@@ -57,8 +57,9 @@ import { systemInfoText } from "./system-text";
 import { copyText } from "@/features/themes/lib/clipboard";
 import { cn } from "@/lib/utils";
 
+/** Datum en tijd in de taal van de interface (nl-BE: 14/12/2026 00:32:49), niet die van de browser. */
 function when(value: string | null | undefined): string {
-  return value ? new Date(value).toLocaleString() : "";
+  return value ? new Date(value).toLocaleString(intlLocale()) : "";
 }
 
 function errorText(error: unknown): string {
