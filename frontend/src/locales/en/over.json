@@ -69,7 +69,7 @@
   "log": "Log",
   "settings": "Settings",
   "settingsHint": "Values set in the environment (UPDATE_REPO, UPDATE_API_URL, DOCS_URL, COFFEE_URL) win and are read-only here.",
-  "repo": "GitHub repository (owner/name)",
+  "repo": "GitHub repository (e.g. acme/cssthema)",
   "apiUrl": "GitHub API",
   "docsUrl": "Documentation link",
   "coffeeUrl": "Buy me a coffee link",

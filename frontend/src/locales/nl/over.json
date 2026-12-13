@@ -69,7 +69,7 @@
   "log": "Log",
   "settings": "Instellingen",
   "settingsHint": "Wat in de omgeving staat (UPDATE_REPO, UPDATE_API_URL, DOCS_URL, COFFEE_URL) wint en is hier alleen-lezen.",
-  "repo": "GitHub-repository (eigenaar/naam)",
+  "repo": "GitHub-repository (bv. acme/cssthema)",
   "apiUrl": "GitHub-API",
   "docsUrl": "Link naar de documentatie",
   "coffeeUrl": "Link voor Buy me a coffee",
