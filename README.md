@@ -1,57 +1,105 @@
 # cssthema — Central CSS Theme Builder
 
-Eén self-hosted platform om custom CSS-thema's te maken, versioneren en distribueren voor alle webapplicaties achter Nginx Proxy Manager (Proxmox, Nextcloud, Immich, Home Assistant, Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer, …).
+[Nederlands](README.nl.md) · [Documentation](docs/) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
+One self-hosted place to create, version and distribute custom CSS themes for every web app
+behind your reverse proxy (Nginx Proxy Manager): Proxmox, Nextcloud, Immich, Home Assistant,
+Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer and anything else.
+
+![Dashboard](docs/img/dashboard.jpg)
 
 ```
-http://192.168.1.20/                             → dashboard en editor (alleen op het LAN)
-https://cssthema.domain.be/                      → of: dashboard en editor in NPM achter Authentik
-https://css.domain.be/proxmox.css                → gepubliceerd Proxmox-thema (publiek)
-https://css.domain.be/host/pve.domain.be.css     → alles wat die host krijgt (pagina Hosts)
+http://192.168.1.20/                          → dashboard and editor (LAN only)
+https://css.example.com/proxmox.css           → published Proxmox theme (public)
+https://css.example.com/host/pve.example.com.css → everything that host gets (Hosts page)
 ```
 
-**Wat het kan:** thema's maken met live preview op de echte pagina van je app, publiceren met versies, één NPM-regel voor al je proxy hosts met per host de thema's in het dashboard, een huisstijl voor alle apps (ook licht/donker volgens het toestel), meldingen als een app-update het thema breekt, login via Authentik (OIDC) of lokale accounts met MFA, en back-ups. Het volledige overzicht met waar je alles vindt: [`docs/functies.md`](docs/functies.md). Wat nog komt: [`BACKLOG.md`](BACKLOG.md).
+## Features
 
-## Installeren
+- **Live editor** (Monaco) with a preview on a snapshot of the real app page, versions, diff and rollback.
+- **Publishing** with ETag/caching, a draft/published split and an audit log.
+- **One reverse-proxy rule for all hosts**: per host you pick the theme stack in the dashboard.
+- **House style** for all apps at once, light/dark following the device.
+- **Drift check**: a notification when an app update breaks a theme.
+- **Sign-in** with local accounts + MFA, optionally Authentik (OIDC) as an extra way in; RBAC (admin, editor, viewer), API keys.
+- **Plugins** you switch on or off in *Admin › Plugins*: NPM integration, importer, palettes, AI proposals, ntfy notifications, *About & updates*, …
+- **About & updates**: version, releases with notes, and a one-click self-update with backup, health check and automatic rollback (installations without ClusterForge).
+- **English and Dutch**, per user and per installation; adding a language is adding a folder.
+- **Backups** with a restore test.
 
-Nieuw? Volg de [snelstart: je eerste thema in 5 minuten](docs/ops/snelstart.md).
+| | |
+|---|---|
+| ![Themes](docs/img/themes.jpg) | ![Editor](docs/img/editor.jpg) |
+| ![Hosts](docs/img/hosts.jpg) | ![About & updates](docs/img/about-updates.jpg) |
 
-Op een lege Debian 13-container, zonder Docker (volledige uitleg en NPM-config in [`docs/ops/installatie-debian.md`](docs/ops/installatie-debian.md)):
+## Quick start
+
+**Debian 13 (no Docker)**, as root in an empty container or VM:
 
 ```bash
 apt update && apt install -y git
 git clone https://github.com/Jonasz1996/cssthema.git /opt/cssthema
-TRUSTED_PROXIES=192.168.0.0/16 \
-  PUBLIC_BASE_URL=https://css.domain.be bash /opt/cssthema/deploy/debian/install.sh
+TRUSTED_PROXIES=192.168.0.0/16 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh
 ```
 
-Het dashboard staat op `http://<elk IP van de container>/`, alleen op het LAN, ook na een nieuw IP; via NPM geeft het onder elke naam een `404`. Wil je het (ook) via een naam in NPM achter Authentik openen, zet die naam dan in `DASHBOARD_HOST`. `TRUSTED_PROXIES` zegt wie de api mag gebruiken: het netwerk van je pc, of via NPM alleen het IP van NPM. `PUBLIC_BASE_URL` is het publieke CSS-domein (https) waar je apps de thema's vandaan halen. Bijwerken: `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` (met eerst een back-up). Overstappen van een oude CSS-server of een oudere versie: volg [`docs/ops/uitrol.md`](docs/ops/uitrol.md), stap voor stap met controle en weg terug.
+Replace `192.168.0.0/16` with the network of your PC, and `https://css.example.com` with the
+public CSS domain your apps will load themes from. The script prints the dashboard address and a
+first admin account. Full guide: [docs/ops/installatie-debian.md](docs/ops/installatie-debian.md)
+(Dutch for now).
 
-Met ClusterForge: het recept [`deploy/clusterforge/cssthema.cfr`](deploy/clusterforge/README.md) voor één node, of de HA-template van ClusterForge met Versie `v1.0.0`. Versies, wat er veranderde en hoe een release uitkomt: [`CHANGELOG.md`](CHANGELOG.md) en [`docs/ops/release.md`](docs/ops/release.md).
-
-Met Docker:
+**Docker Compose:**
 
 ```bash
-cp .env.example .env        # vul minstens POSTGRES_PASSWORD en SECRET_KEY in (DASHBOARD_HOST: standaard localhost)
-make up                     # docker compose: nginx, api, worker, postgres, redis
+git clone https://github.com/Jonasz1996/cssthema.git && cd cssthema
+cp .env.example .env    # set at least POSTGRES_PASSWORD and SECRET_KEY
+docker compose -f docker/compose/docker-compose.yml --env-file .env up -d
 curl http://localhost:8080/readyz
 ```
 
-Ontwikkelen:
+**ClusterForge:** use the cssthema template (high availability on three nodes); updates go
+through ClusterForge, never through the self-update.
+
+## Updating
+
+*Admin › About & updates* shows new releases and how this installation is updated:
+the self-update button (install.sh), the exact ClusterForge steps, or the Docker command.
+Details: [docs/ops/over-en-updates.md](docs/ops/over-en-updates.md).
+
+## Configuration
+
+Everything is set with environment variables (see [.env.example](.env.example)) or in the
+dashboard. Commonly used: `PUBLIC_BASE_URL`, `TRUSTED_PROXIES`, `DASHBOARD_HOST`, `AUTH_MODE`,
+`DEFAULT_LANGUAGE`, `UPDATE_REPO`, `DOCS_URL`, `COFFEE_URL`, `NTFY_URL`.
+
+## Privacy
+
+cssthema has **no telemetry**. The only outgoing request it makes on its own is the release
+check of the *About & updates* plugin (to the GitHub API of the configured repository, without
+any data about your installation), and only when an admin opens that page. Switch the plugin off
+to stop it. Optional integrations (Authentik, ntfy, AI proposals) only talk to the addresses you
+configure.
+
+## Development
 
 ```bash
-make install                # backend (uv) en frontend (pnpm)
-make dev                    # dev-stack met hot reload; frontend: cd frontend && pnpm dev
+make install            # backend (uv) and frontend (pnpm)
+make dev                # dev stack with hot reload
 make lint typecheck test
-make test-e2e               # Playwright tegen de productiebuild (frontend/README.md)
+make test-e2e           # Playwright against the production build
 ```
 
-## Structuur
-
-| Map | Inhoud |
+| Folder | Contents |
 |---|---|
-| `backend/` | FastAPI-api en arq-worker (Python 3.12 of 3.13, SQLAlchemy 2, Alembic) |
+| `backend/` | FastAPI API and arq worker (Python 3.12/3.13, SQLAlchemy 2, Alembic) |
 | `frontend/` | React 19 + TypeScript SPA (Vite, Tailwind, TanStack Query) |
-| `docker/` | Dockerfiles, nginx-configuratie, compose-bestanden |
-| `deploy/` | Installatie zonder Docker (`deploy/debian/`: script en systemd-units) |
-| `scripts/` | Hulpscripts en spike-prototypes |
-| `docs/` | Ontwerp, spikes en operationele handleidingen (`docs/ops/`) |
+| `docker/` | Dockerfiles, nginx configuration, compose files |
+| `deploy/` | Installation without Docker (`deploy/debian/`), Authentik blueprint |
+| `themes/` | House style, modules and per-app themes |
+| `docs/` | Design and operations guides |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Screenshots are made with demo data:
+`SCREENSHOTS=1 pnpm e2e tests/e2e/screenshots.spec.ts` (in `frontend/`).
+
+## License
+
+The license is still to be chosen; until then all rights are reserved.

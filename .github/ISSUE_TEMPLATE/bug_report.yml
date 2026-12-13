@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please remove secrets, tokens, own domains and internal IP addresses from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Admin › About & updates (version and commit).
+      placeholder: 1.0.0 (abc1234)
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation
+      options:
+        - install.sh (Debian, no Docker)
+        - Docker Compose
+        - ClusterForge
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For example `journalctl -u cssthema-api -n 100` or `docker compose logs api`.
+      render: text

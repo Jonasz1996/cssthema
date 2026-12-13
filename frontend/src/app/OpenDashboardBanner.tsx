@@ -11,7 +11,12 @@ export function OpenDashboardBanner() {
   const { data } = useAuthState();
   if (data?.mode !== "geen") return null;
   return (
-    <Callout tone="err" className="mb-4" title={t("common.openDashboardTitle")}>
+    <Callout
+      tone="err"
+      className="mb-4"
+      title={t("common.openDashboardTitle")}
+      data-testid="open-dashboard-banner"
+    >
       {t("common.openDashboardText")}
       <div className="mt-2">
         <Code>AUTH_MODE=lokaal bash /opt/cssthema/deploy/debian/install.sh</Code>
