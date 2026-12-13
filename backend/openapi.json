@@ -6854,6 +6854,149 @@
         }
       }
     },
+    "/api/v1/account/taal": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Own Language",
+        "description": "Je eigen taal voor het dashboard (geldt op elke browser waar je aanmeldt).",
+        "operationId": "account_language_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnLanguage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnLanguage"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige taalcode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/taal": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Default",
+        "operationId": "language_default_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultLanguage"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Default",
+        "description": "De standaardtaal van deze installatie, voor accounts zonder eigen keuze.",
+        "operationId": "language_default_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefaultLanguageUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultLanguage"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Vast via DEFAULT_LANGUAGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige taalcode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/host/{hostname}.css": {
       "get": {
         "tags": [
@@ -8015,6 +8158,18 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "Gekozen taal van het dashboard; null = standaardtaal."
           }
         },
         "type": "object",
@@ -8742,6 +8897,44 @@
           "local_files"
         ],
         "title": "Dashboard"
+      },
+      "DefaultLanguage": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "standaard"
+            ],
+            "title": "Source",
+            "description": "omgeving: DEFAULT_LANGUAGE (hier alleen-lezen); dashboard: hier bewaard."
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "source"
+        ],
+        "title": "DefaultLanguage"
+      },
+      "DefaultLanguageUpdate": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "DefaultLanguageUpdate"
       },
       "DiffStats": {
         "properties": {
@@ -11284,6 +11477,12 @@
             "type": "boolean",
             "title": "Ai Enabled",
             "default": false
+          },
+          "default_language": {
+            "type": "string",
+            "title": "Default Language",
+            "description": "Standaardtaal van het dashboard voor wie zelf niets koos.",
+            "default": "en"
           }
         },
         "type": "object",
@@ -11823,6 +12022,25 @@
         },
         "type": "object",
         "title": "OverSettingsUpdate"
+      },
+      "OwnLanguage": {
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "Taalcode zoals en of nl; null = standaardtaal."
+          }
+        },
+        "type": "object",
+        "title": "OwnLanguage"
       },
       "OwnLogin": {
         "properties": {

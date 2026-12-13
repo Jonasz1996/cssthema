@@ -16,8 +16,6 @@
   "backgroundLabel": "background",
   "backgroundToggle": "Animated background on/off",
   "backgroundReduced": "Off: your system asks for reduced motion",
-  "switchLanguageShort": "NL",
-  "switchLanguage": "Schakel naar Nederlands",
   "notifications": "Notifications",
   "dismiss": "Dismiss notification",
   "notFoundTitle": "Page not found",
@@ -55,5 +53,7 @@
   "keyHelp": "This overview",
   "keyGo": "Go to {page}",
   "keyPalette": "Commands in the editor",
-  "notFoundNav": "Go to another page"
+  "notFoundNav": "Go to another page",
+  "languageName": "English",
+  "switchToThis": "Switch to English"
 }

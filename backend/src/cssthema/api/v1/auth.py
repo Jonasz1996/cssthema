@@ -34,6 +34,9 @@ class AuthUser(BaseModel):
     email: str | None
     display_name: str
     role: str
+    language: str | None = Field(
+        default=None, description="Gekozen taal van het dashboard; null = standaardtaal."
+    )
 
 
 class AuthState(BaseModel):
@@ -91,7 +94,12 @@ def _state(mode: Mode, user: User | None, *, sso: bool = False) -> AuthState:
     local = mode != "geen" and accounts.is_local(user)
     return AuthState(
         mode=mode,
-        user=AuthUser(email=user.email, display_name=user.display_name, role=user.role.value),
+        user=AuthUser(
+            email=user.email,
+            display_name=user.display_name,
+            role=user.role.value,
+            language=user.language,
+        ),
         must_change_password=local and user.must_change_password,
         mfa_setup_required=local and accounts.needs_mfa_setup(user),
         sso_available=sso,

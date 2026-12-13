@@ -23,6 +23,10 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Meertalig dashboard: Engels en Nederlands, taal per account (Beheer › Taal of de taalknop) en
+  een standaardtaal per installatie (`DEFAULT_LANGUAGE` of Beheer › Taal). Nieuwe installaties
+  starten in het Engels; bestaande blijven Nederlands (migratie 0008). Een taal toevoegen = een
+  map in `frontend/src/locales/` (docs/ops/talen.md).
 - Plugin **Over & updates** (`updates`, Beheer › Over & updates): versie, commit en builddatum,
   releases op GitHub met release-notes (repo en API instelbaar), link naar de documentatie en een
   bescheiden, instelbare Buy me a coffee-link. Zelfupdate voor installaties met install.sh zonder

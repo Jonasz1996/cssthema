@@ -9,6 +9,9 @@ import { installMatchMedia, setReducedMotion } from "./helpers";
 
 installMatchMedia();
 
+// De tests lezen Nederlandse teksten; de app start zonder keuze in het Engels (DEFAULT_LOCALE).
+setLocale("nl");
+
 // ScrollRestoration van React Router scrolt na elke navigatie; jsdom kent geen scrollTo.
 window.scrollTo = (() => {}) as typeof window.scrollTo;
 

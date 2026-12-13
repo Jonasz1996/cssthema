@@ -4,8 +4,8 @@
  * merge-conflicten. `src/lib/i18n.ts` voegt ze samen tot één platte map met sleutels
  * `<namespace>.<sleutel>` (bv. `nav.themes`).
  *
- * Een nieuwe namespace toevoegen: het bestand in `en/` én `nl/` aanmaken en hieronder in
- * beide objecten opnemen. Engels is de bron van de sleutels (type `MessageKey`); de test
+ * Een nieuwe namespace toevoegen: het bestand in `en/` (en de andere talen) aanmaken en
+ * hieronder in `en` opnemen; andere talen worden vanzelf gevonden. Engels is de bron van de sleutels (type `MessageKey`); de test
  * `i18n.test.ts` controleert dat het Nederlands dezelfde sleutels heeft.
  */
 import enAuth from "./en/auth.json";
@@ -22,20 +22,6 @@ import enPalettes from "./en/palettes.json";
 import enServices from "./en/services.json";
 import enThemes from "./en/themes.json";
 import enVersions from "./en/versions.json";
-import nlAuth from "./nl/auth.json";
-import nlBeheer from "./nl/beheer.json";
-import nlUsers from "./nl/users.json";
-import nlCommon from "./nl/common.json";
-import nlDashboard from "./nl/dashboard.json";
-import nlEditor from "./nl/editor.json";
-import nlHosts from "./nl/hosts.json";
-import nlImport from "./nl/import.json";
-import nlNav from "./nl/nav.json";
-import nlOver from "./nl/over.json";
-import nlPalettes from "./nl/palettes.json";
-import nlServices from "./nl/services.json";
-import nlThemes from "./nl/themes.json";
-import nlVersions from "./nl/versions.json";
 
 export const en = {
   common: enCommon,
@@ -57,20 +43,27 @@ export const en = {
 export type Namespaces = typeof en;
 export type NamespaceName = keyof Namespaces & string;
 
-/** Andere talen mogen sleutels missen (terugval op Engels), maar geen onbekende namespaces hebben. */
-export const nl: { [N in NamespaceName]: Partial<Record<keyof Namespaces[N], string>> } = {
-  common: nlCommon,
-  nav: nlNav,
-  dashboard: nlDashboard,
-  themes: nlThemes,
-  editor: nlEditor,
-  versions: nlVersions,
-  palettes: nlPalettes,
-  import: nlImport,
-  hosts: nlHosts,
-  services: nlServices,
-  auth: nlAuth,
-  beheer: nlBeheer,
-  users: nlUsers,
-  over: nlOver,
-};
+/** Een taal: per namespace de teksten; mag sleutels missen (terugval op Engels). */
+export type Catalog = { [N in NamespaceName]?: Partial<Record<keyof Namespaces[N], string>> };
+
+/**
+ * Alle talen, gevonden in de mappen naast dit bestand (`<taal>/<namespace>.json`). Een taal
+ * toevoegen = een map met de vertaalde bestanden maken, met `common.languageName` (de naam van
+ * de taal in die taal) en `common.switchToThis`; verder niets. Engels is de bron van de sleutels.
+ */
+const files = import.meta.glob<Record<string, string>>("./*/*.json", {
+  eager: true,
+  import: "default",
+});
+
+export const catalogs: Record<string, Catalog> = { en };
+for (const [path, messages] of Object.entries(files)) {
+  const match = /^\.\/([a-z]{2,3}(?:-[A-Z]{2})?)\/([a-z]+)\.json$/.exec(path);
+  if (!match || match[1] === "en") continue;
+  const [, language, namespace] = match as unknown as [string, string, string];
+  const catalog = (catalogs[language] ??= {}) as Record<string, Record<string, string>>;
+  catalog[namespace] = messages;
+}
+
+/** Het Nederlands (voor de tests die beide talen vergelijken). */
+export const nl = catalogs.nl as Catalog;

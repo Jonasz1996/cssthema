@@ -4,15 +4,18 @@ import { readStorage, writeStorage } from "@/lib/storage";
 
 /** localStorage-sleutels (met voorvoegsel `cssthema.`). */
 export const BACKGROUND_STORAGE_KEY = "background";
+/** De taal die iemand in deze browser koos (knop in de balk). */
 export const LOCALE_STORAGE_KEY = "locale";
+/** De laatst bekende standaardtaal van de installatie, zodat de eerste render al klopt. */
+export const DEFAULT_LOCALE_STORAGE_KEY = "locale.standaard";
 
 interface UiState {
   /** Bewegende achtergrond (deeltjesnetwerk) aan; bewaard per browser. */
   backgroundEnabled: boolean;
   setBackgroundEnabled: (enabled: boolean) => void;
   /**
-   * Wisselt de taal van de UI en bewaart de keuze (Nederlands tenzij de gebruiker Engels koos).
-   * De huidige taal zelf staat in `@/lib/i18n` (`useI18n().locale`), niet in deze store.
+   * Wisselt de taal van de UI en bewaart de keuze in deze browser. Het account bewaart ze via
+   * `useSetOwnLanguage`. De huidige taal zelf staat in `@/lib/i18n` (`useI18n().locale`).
    */
   setLocale: (locale: Locale) => void;
   /** Commando in de terminalbalk dat een pagina zelf zet (bv. `cssthema edit proxmox`). */
@@ -20,12 +23,18 @@ interface UiState {
   setCommandOverride: (command: string | null) => void;
 }
 
-function storedLocale(): Locale {
+/** De taal die deze browser zelf koos, of null. */
+export function browserLocale(): Locale | null {
   const value = readStorage(LOCALE_STORAGE_KEY);
-  return isLocale(value) ? value : DEFAULT_LOCALE;
+  return isLocale(value) ? value : null;
 }
 
-applyLocale(storedLocale());
+function startLocale(): Locale {
+  const fallback = readStorage(DEFAULT_LOCALE_STORAGE_KEY);
+  return browserLocale() ?? (isLocale(fallback) ? fallback : DEFAULT_LOCALE);
+}
+
+applyLocale(startLocale());
 
 /** Globale UI-toestand van de shell. Feature-specifieke stores staan in hun feature-map. */
 export const useUiStore = create<UiState>((set) => ({
