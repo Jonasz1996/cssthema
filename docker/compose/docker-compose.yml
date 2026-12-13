@@ -35,6 +35,8 @@ services:
       # Bronnen waarvan nginx X-Forwarded-For vertrouwt (de reverse proxy, meestal NPM).
       # Alleen zij mogen /api/ gebruiken (fase 1 heeft geen login), anders 403.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
+      # Wie poort 80 mag bereiken (NPM en je LAN, komma-gescheiden); leeg = iedereen.
+      HTTP_ALLOW_FROM: ${HTTP_ALLOW_FROM:-}
       # Hostna(a)m(en) van het dashboard (spatie- of kommagescheiden, zonder poort). Alleen
       # daar serveert nginx de SPA en /api/; andere hosts krijgen alleen de publieke CSS/JS.
       DASHBOARD_HOST: ${DASHBOARD_HOST:-localhost}

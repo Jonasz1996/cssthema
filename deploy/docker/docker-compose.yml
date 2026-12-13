@@ -36,6 +36,8 @@ services:
     environment:
       # Who may use the dashboard and /api/ (your reverse proxy and/or the network of your PC).
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
+      # Wie poort 80 mag bereiken (NPM en je LAN, komma-gescheiden); leeg = iedereen.
+      HTTP_ALLOW_FROM: ${HTTP_ALLOW_FROM:-}
       DASHBOARD_HOST: ${DASHBOARD_HOST:-localhost}
     volumes:
       - nginx-cache:/var/cache/nginx

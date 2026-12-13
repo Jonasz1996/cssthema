@@ -292,7 +292,7 @@ Database, code en nginx zijn nog niet aangepast." ;;
         ;;
 esac
 controle=$(mktemp -d)
-if ! { TRUSTED_PROXIES=$TRUSTED_PROXIES CSSTHEMA_REAL_IP_CONF=$controle/real-ip.conf \
+if ! { TRUSTED_PROXIES=$TRUSTED_PROXIES HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=$controle/real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh" &&
     DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=$controle/dashboard-host.conf \
         sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"; }; then
@@ -447,7 +447,7 @@ sed -e 's|server api:8000 resolve;|server 127.0.0.1:8000;|' \
     "$site_src" >/etc/nginx/sites-available/cssthema
 ln -sf /etc/nginx/sites-available/cssthema /etc/nginx/sites-enabled/cssthema
 rm -f /etc/nginx/sites-enabled/default
-TRUSTED_PROXIES=$TRUSTED_PROXIES CSSTHEMA_REAL_IP_CONF=/etc/nginx/conf.d/cssthema-real-ip.conf \
+TRUSTED_PROXIES=$TRUSTED_PROXIES HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=/etc/nginx/conf.d/cssthema-real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh"
 DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=/etc/nginx/conf.d/cssthema-dashboard-host.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"
