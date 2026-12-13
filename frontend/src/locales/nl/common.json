@@ -16,8 +16,6 @@
   "backgroundLabel": "achtergrond",
   "backgroundToggle": "Bewegende achtergrond aan/uit",
   "backgroundReduced": "Uit: je systeem vraagt om minder beweging",
-  "switchLanguageShort": "EN",
-  "switchLanguage": "Switch to English",
   "notifications": "Meldingen",
   "dismiss": "Melding sluiten",
   "notFoundTitle": "Pagina niet gevonden",
@@ -55,5 +53,7 @@
   "keyHelp": "Dit overzicht",
   "keyGo": "Naar {page}",
   "keyPalette": "Commando's in de editor",
-  "notFoundNav": "Naar een andere pagina"
+  "notFoundNav": "Naar een andere pagina",
+  "languageName": "Nederlands",
+  "switchToThis": "Schakel naar Nederlands"
 }

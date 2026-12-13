@@ -183,5 +183,13 @@
   "ntfyTestOk": "Test notification sent",
   "ntfyTestFail": "Not sent: {error}",
   "ntfyOpen": "Still open (reported, not fixed):",
-  "ntfyOpenNone": "No open problems."
+  "ntfyOpenNone": "No open problems.",
+  "language": "Language",
+  "languageOwn": "Your language",
+  "languageOwnHint": "Applies on every browser where you sign in.",
+  "languageUseDefault": "Installation default",
+  "languageDefault": "Default language of this installation",
+  "languageDefaultHint": "For accounts that did not choose a language, and on the sign-in page.",
+  "languageDefaultEnv": "Set by DEFAULT_LANGUAGE in the environment.",
+  "languageSaved": "Language saved"
 }

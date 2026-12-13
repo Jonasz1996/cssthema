@@ -94,6 +94,8 @@ export default defineConfig({
             CSS_REFRESH_URL: "",
             LOG_JSON: "false",
             LOG_LEVEL: "WARNING",
+            // De e2e-tests lezen Nederlandse teksten; een verse installatie start in het Engels.
+            DEFAULT_LANGUAGE: "nl",
           },
         },
         {

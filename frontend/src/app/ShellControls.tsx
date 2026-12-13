@@ -2,9 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useHealth } from "@/api/queries/health";
 import { logout, useAuthState } from "@/features/auth/queries";
 import { Button } from "@/components/ui";
-import { useI18n } from "@/lib/i18n";
+import { LOCALES, translateIn, useI18n } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useSetOwnLanguage } from "./language";
 import { useUiStore } from "./ui-store";
 
 type HealthView = "checking" | "ok" | "error";
@@ -63,20 +64,30 @@ export function BackgroundToggle() {
   );
 }
 
-/** Wissel tussen Nederlands en Engels. */
+/**
+ * Naar de volgende taal (Engels, Nederlands, … : de mappen in `src/locales/`). Aangemeld: ook
+ * als keuze van je account bewaard, anders alleen in deze browser.
+ */
 export function LanguageToggle() {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const setLocale = useUiStore((state) => state.setLocale);
-  const next = locale === "nl" ? "en" : "nl";
+  const { data } = useAuthState();
+  const saveOwn = useSetOwnLanguage();
+  const next = LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length] ?? "en";
+  if (LOCALES.length < 2) return null;
+  const label = translateIn(next, "common.switchToThis");
   return (
     <Button
       variant="mini"
       lang={next}
-      aria-label={t("common.switchLanguage")}
-      title={t("common.switchLanguage")}
-      onClick={() => setLocale(next)}
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        setLocale(next);
+        if (data?.user && data.mode !== "geen") saveOwn.mutate(next);
+      }}
     >
-      {t("common.switchLanguageShort")}
+      {next.toUpperCase()}
     </Button>
   );
 }

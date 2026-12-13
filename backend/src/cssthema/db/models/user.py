@@ -37,3 +37,6 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     session_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     locked_until: Mapped[datetime | None]
+    # Taal van het dashboard voor dit account (bv. "en", "nl"); None = standaardtaal van de
+    # installatie (Beheer > Systeem, DEFAULT_LANGUAGE).
+    language: Mapped[str | None] = mapped_column(String(16))

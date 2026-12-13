@@ -46,4 +46,5 @@ export const LOGIN_API_ENV: Record<string, string> = {
   CSS_REFRESH_URL: "",
   LOG_JSON: "false",
   LOG_LEVEL: "WARNING",
+  DEFAULT_LANGUAGE: "nl",
 };

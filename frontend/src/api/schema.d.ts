@@ -1797,6 +1797,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/taal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Own Language
+         * @description Je eigen taal voor het dashboard (geldt op elke browser waar je aanmeldt).
+         */
+        put: operations["account_language_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/taal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Default */
+        get: operations["language_default_get"];
+        /**
+         * Update Default
+         * @description De standaardtaal van deze installatie, voor accounts zonder eigen keuze.
+         */
+        put: operations["language_default_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/{hostname}.css": {
         parameters: {
             query?: never;
@@ -2264,6 +2305,11 @@ export interface components {
             display_name: string;
             /** Role */
             role: string;
+            /**
+             * Language
+             * @description Gekozen taal van het dashboard; null = standaardtaal.
+             */
+            language?: string | null;
         };
         /** Body_agent_snapshots_push */
         Body_agent_snapshots_push: {
@@ -2590,6 +2636,22 @@ export interface components {
              */
             recent: components["schemas"]["Theme"][];
             local_files: components["schemas"]["LocalFilesSummary"];
+        };
+        /** DefaultLanguage */
+        DefaultLanguage: {
+            /** Language */
+            language: string;
+            /**
+             * Source
+             * @description omgeving: DEFAULT_LANGUAGE (hier alleen-lezen); dashboard: hier bewaard.
+             * @enum {string}
+             */
+            source: "omgeving" | "dashboard" | "standaard";
+        };
+        /** DefaultLanguageUpdate */
+        DefaultLanguageUpdate: {
+            /** Language */
+            language: string;
         };
         /** DiffStats */
         DiffStats: {
@@ -3706,6 +3768,12 @@ export interface components {
              * @default false
              */
             ai_enabled: boolean;
+            /**
+             * Default Language
+             * @description Standaardtaal van het dashboard voor wie zelf niets koos.
+             * @default en
+             */
+            default_language: string;
         };
         /** MfaConfirm */
         MfaConfirm: {
@@ -3972,6 +4040,14 @@ export interface components {
              * @default false
              */
             prerelease: boolean;
+        };
+        /** OwnLanguage */
+        OwnLanguage: {
+            /**
+             * Language
+             * @description Taalcode zoals en of nl; null = standaardtaal.
+             */
+            language?: string | null;
         };
         /** OwnLogin */
         OwnLogin: {
@@ -10561,6 +10637,128 @@ export interface operations {
                 };
             };
             /** @description Ongeldige tag, wachtwoord of code */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    account_language_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnLanguage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLanguage"];
+                };
+            };
+            /** @description Ongeldige taalcode */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    language_default_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefaultLanguage"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    language_default_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultLanguageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefaultLanguage"];
+                };
+            };
+            /** @description Vast via DEFAULT_LANGUAGE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige taalcode */
             422: {
                 headers: {
                     [name: string]: unknown;

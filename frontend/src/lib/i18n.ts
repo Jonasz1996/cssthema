@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from "react";
-import { en, type NamespaceName, type Namespaces, nl } from "@/locales";
+import { catalogs, type NamespaceName, type Namespaces } from "@/locales";
 
 /**
  * Kleine i18n-laag: de namespace-bestanden uit `src/locales/<taal>/` worden samengevoegd tot
- * één platte map `<namespace>.<sleutel>` → tekst. Nederlands is de standaardtaal, Engels de
- * tweede; ontbreekt een Nederlandse tekst, dan valt `t()` terug op het Engels.
+ * één platte map `<namespace>.<sleutel>` → tekst. Engels is de bron en de terugval: ontbreekt
+ * een tekst in een andere taal, dan geeft `t()` de Engelse. De talen zijn de mappen in
+ * `src/locales/` (een taal toevoegen = een map toevoegen). Welke taal geldt: de keuze van het
+ * account, anders de keuze in deze browser, anders de standaardtaal van de installatie
+ * (`useLanguageSync`).
  * Ondersteunt `{naam}`-interpolatie en meervoud via sleutels `<basis>_one` / `<basis>_other`.
  *
  * Componenten vertalen met `const { t } = useI18n()`: bij een taalwissel renderen ze dan
@@ -24,9 +27,17 @@ type PluralBase<K extends string> = K extends `${infer Base}_one`
 /** Basissleutels waarvoor zowel `_one` als `_other` bestaat (voor `tc()`). */
 export type PluralKey = PluralBase<MessageKey>;
 
-export type Locale = "nl" | "en";
-export const LOCALES: readonly Locale[] = ["nl", "en"];
-export const DEFAULT_LOCALE: Locale = "nl";
+/** Een taalcode zoals `en` of `nl`: een map in `src/locales/`. */
+export type Locale = string;
+/** Alle talen, Engels eerst, dan alfabetisch. */
+export const LOCALES: readonly Locale[] = [
+  "en",
+  ...Object.keys(catalogs)
+    .filter((code) => code !== "en")
+    .sort(),
+];
+/** Tot de installatie haar standaardtaal doorgeeft (`/meta`): Engels, zoals de publieke release. */
+export const DEFAULT_LOCALE: Locale = "en";
 
 type Params = Record<string, string | number>;
 
@@ -50,14 +61,16 @@ export function flattenNamespaces(
   return flat;
 }
 
-const dictionaries: Record<Locale, Readonly<Record<string, string>>> = {
-  en: flattenNamespaces(en),
-  nl: flattenNamespaces(nl),
-};
+const dictionaries: Record<Locale, Readonly<Record<string, string>>> = Object.fromEntries(
+  LOCALES.map((code) => [
+    code,
+    flattenNamespaces(catalogs[code] as Record<string, Record<string, unknown>>),
+  ]),
+);
 
 /** Alle sleutels (uit het Engels); handig voor tests en tooling. */
 export function messageKeys(locale: Locale = "en"): string[] {
-  return Object.keys(dictionaries[locale]);
+  return Object.keys(dictionaries[locale] ?? {});
 }
 
 let currentLocale: Locale = DEFAULT_LOCALE;
@@ -90,9 +103,11 @@ export function subscribeLocale(listener: () => void): () => void {
   };
 }
 
+const INTL: Record<string, string> = { nl: "nl-BE", en: "en-GB" };
+
 /** BCP 47-tag voor Intl-formattering (datums, getallen) in de huidige taal. */
 export function intlLocale(locale: Locale = currentLocale): string {
-  return locale === "nl" ? "nl-BE" : "en-GB";
+  return INTL[locale] ?? locale;
 }
 
 function interpolate(template: string, params?: Params): string {
@@ -103,7 +118,7 @@ function interpolate(template: string, params?: Params): string {
 }
 
 function translate(locale: Locale, key: MessageKey, params?: Params): string {
-  const template = dictionaries[locale][key] ?? dictionaries.en[key] ?? key;
+  const template = dictionaries[locale]?.[key] ?? dictionaries.en?.[key] ?? key;
   return interpolate(template, params);
 }
 
@@ -125,6 +140,11 @@ function translatePlural(locale: Locale, key: PluralKey, count: number, params?:
 /** Vertaalt in de huidige taal. In componenten: `useI18n().t` (rendert mee bij een taalwissel). */
 export function t(key: MessageKey, params?: Params): string {
   return translate(currentLocale, key, params);
+}
+
+/** Vertaalt in een gegeven taal (bv. de naam van een taal in die taal zelf). */
+export function translateIn(locale: Locale, key: MessageKey, params?: Params): string {
+  return translate(locale, key, params);
 }
 
 /** Meervoud: kiest `<key>_one` of `<key>_other` op basis van `count` en vult `{count}` in. */

@@ -183,5 +183,13 @@
   "ntfyTestOk": "Testmelding verstuurd",
   "ntfyTestFail": "Niet verstuurd: {error}",
   "ntfyOpen": "Nog open (gemeld, niet opgelost):",
-  "ntfyOpenNone": "Geen open problemen."
+  "ntfyOpenNone": "Geen open problemen.",
+  "language": "Taal",
+  "languageOwn": "Je taal",
+  "languageOwnHint": "Geldt op elke browser waar je aanmeldt.",
+  "languageUseDefault": "Standaard van de installatie",
+  "languageDefault": "Standaardtaal van deze installatie",
+  "languageDefaultHint": "Voor accounts die zelf geen taal kozen, en op het aanmeldscherm.",
+  "languageDefaultEnv": "Vast via DEFAULT_LANGUAGE in de omgeving.",
+  "languageSaved": "Taal bewaard"
 }

@@ -50,6 +50,7 @@ import { type MessageKey, useI18n } from "@/lib/i18n";
 import { dateInDays, EXPIRY_PRESETS, isStaleKey, STALE_DAYS } from "./api-keys";
 import { AuthentikSection } from "./AuthentikSection";
 import { NtfySection } from "./NtfySection";
+import { LanguageSection } from "./LanguageSection";
 import { OverSection } from "./OverSection";
 import { PluginsSection } from "./PluginsSection";
 import { systemInfoText } from "./system-text";
@@ -87,6 +88,7 @@ export function SettingsPage() {
         </div>
       </Category>
       <AccountSection />
+      <LanguageSection />
       <SystemSection />
       <AuthentikSection />
       <NtfySection />

@@ -13,7 +13,7 @@ import {
   tc,
   useI18n,
 } from "@/lib/i18n";
-import { en, nl } from "@/locales";
+import { catalogs, en, nl } from "@/locales";
 
 describe("flattenNamespaces()", () => {
   it("voegt namespaces samen tot één platte map met voorvoegsel", () => {
@@ -37,14 +37,22 @@ describe("vertaalbestanden", () => {
   it("hebben dezelfde namespaces en sleutels in nl en en", () => {
     expect(Object.keys(nl).sort()).toEqual(namespaces.slice().sort());
     for (const ns of namespaces) {
-      expect(Object.keys(nl[ns]).sort(), ns).toEqual(Object.keys(en[ns]).sort());
+      expect(Object.keys(nl[ns] ?? {}).sort(), ns).toEqual(Object.keys(en[ns]).sort());
+    }
+  });
+
+  it("vindt elke taal vanzelf in src/locales, met haar eigen naam", () => {
+    expect(Object.keys(catalogs)).toEqual(expect.arrayContaining(["en", "nl"]));
+    for (const [code, catalog] of Object.entries(catalogs)) {
+      expect(catalog.common?.languageName, code).toBeTruthy();
+      expect(catalog.common?.switchToThis, code).toBeTruthy();
     }
   });
 
   it("bevatten alleen niet-lege teksten", () => {
-    for (const dict of [en, nl]) {
+    for (const dict of Object.values(catalogs)) {
       for (const [ns, messages] of Object.entries(dict)) {
-        for (const [key, value] of Object.entries(messages)) {
+        for (const [key, value] of Object.entries(messages ?? {})) {
           expect(typeof value === "string" && value.trim().length > 0, `${ns}.${key}`).toBe(true);
         }
       }
@@ -55,7 +63,7 @@ describe("vertaalbestanden", () => {
     const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
     for (const ns of Object.keys(en) as (keyof typeof en)[]) {
       for (const [key, value] of Object.entries(en[ns])) {
-        const other = (nl[ns] as Record<string, string>)[key] ?? "";
+        const other = ((nl[ns] ?? {}) as Record<string, string>)[key] ?? "";
         expect(placeholders(other), `${ns}.${key}`).toEqual(placeholders(value as string));
       }
     }
@@ -88,8 +96,8 @@ describe("vertaalbestanden", () => {
 });
 
 describe("t() en tc()", () => {
-  it("is standaard Nederlands", () => {
-    expect(DEFAULT_LOCALE).toBe("nl");
+  it("is standaard Engels; de tests draaien in het Nederlands (tests/setup.ts)", () => {
+    expect(DEFAULT_LOCALE).toBe("en");
     expect(getLocale()).toBe("nl");
     expect(t("nav.palettes")).toBe("Paletten");
   });

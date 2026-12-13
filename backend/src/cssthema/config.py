@@ -132,6 +132,9 @@ class Settings(BaseSettings):
     # Plugins die vast uit staan (komma-gescheiden sleutels, bv. PLUGINS_UIT=ai,npm); de rest
     # zet een admin aan of uit in Beheer > Plugins (cssthema.plugins).
     plugins_uit: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Standaardtaal van het dashboard voor accounts zonder eigen keuze (bv. en, nl). Leeg = wat
+    # een admin in Beheer > Systeem koos, anders Engels (services/taal.py).
+    default_language: str = ""
     # Plugin "Over & updates" (docs/ops/over-en-updates.md). Versie-info van de build: de
     # Docker-image zet BUILD_COMMIT en BUILD_DATE; leeg = uit de git-checkout van de code.
     build_commit: str = ""
