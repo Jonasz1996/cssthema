@@ -6624,6 +6624,236 @@
         }
       }
     },
+    "/api/v1/over": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Over",
+        "description": "Versie, commit en builddatum, wie de installatie beheert en de links.",
+        "operationId": "over_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverInfo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/over/releases": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Releases",
+        "description": "De releases op GitHub (één vraag per uur; `vernieuwen=true` vraagt opnieuw).",
+        "operationId": "over_releases",
+        "parameters": [
+          {
+            "name": "vernieuwen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Vernieuwen"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheck"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/over/instellingen": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Settings",
+        "description": "Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint.",
+        "operationId": "over_settings_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverInfo"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige repo of ongeldig adres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/over/update": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Update",
+        "description": "Voortgang van de laatste zelfupdate (of `geen`).",
+        "operationId": "over_update_status",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Start Update",
+        "description": "De zelfupdate starten (alleen installatie met install.sh, nooit onder ClusterForge).\n\nVraagt je wachtwoord (en MFA-code) opnieuw. cssthema-update.service maakt eerst een\nback-up, werkt dan bij, controleert de gezondheid en zet bij een fout alles terug.",
+        "operationId": "over_update_start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hier geen zelfupdate, of er loopt er al een",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige tag, wachtwoord of code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/host/{hostname}.css": {
       "get": {
         "tags": [
@@ -8025,6 +8255,70 @@
           "file"
         ],
         "title": "Body_themes_import"
+      },
+      "BuildInfo": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit",
+            "description": "Volledige commit-SHA, of null."
+          },
+          "commit_short": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Short"
+          },
+          "built_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At"
+          },
+          "built_at_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "build",
+                  "commit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built At Source",
+            "description": "build: BUILD_DATE van de image; commit: datum van de commit (zonder build)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "BuildInfo"
       },
       "BulkDraftItem": {
         "properties": {
@@ -10429,6 +10723,80 @@
         ],
         "title": "ImportedTheme"
       },
+      "InstallInfo": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "clusterforge",
+              "debian",
+              "docker",
+              "handmatig"
+            ],
+            "title": "Mode"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "detectie"
+            ],
+            "title": "Source",
+            "description": "omgeving: INSTALL_BEHEER; detectie: afgeleid uit bestanden op de server."
+          },
+          "marker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker",
+            "description": "Het bestand waaraan het herkend werd."
+          },
+          "self_update": {
+            "type": "boolean",
+            "title": "Self Update",
+            "description": "De knop Bijwerken werkt hier."
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Debian: bestanden van de zelfupdate die nog ontbreken (install.sh opnieuw)."
+          },
+          "app_dir": {
+            "type": "string",
+            "title": "App Dir",
+            "description": "Map van de code op de server."
+          },
+          "update_command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update Command",
+            "description": "Commando om met de hand bij te werken (Docker, Debian)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "source",
+          "self_update",
+          "app_dir"
+        ],
+        "title": "InstallInfo",
+        "description": "Wie deze installatie beheert. Teksten maakt het dashboard (vertaald) uit deze velden."
+      },
       "LintFailedProblem": {
         "properties": {
           "type": {
@@ -11321,6 +11689,141 @@
         ],
         "title": "OpenProblem"
       },
+      "OverInfo": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildInfo"
+          },
+          "install": {
+            "$ref": "#/components/schemas/InstallInfo"
+          },
+          "repo": {
+            "type": "string",
+            "title": "Repo"
+          },
+          "repo_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "git",
+              "standaard"
+            ],
+            "title": "Repo Source"
+          },
+          "api_url": {
+            "type": "string",
+            "title": "Api Url"
+          },
+          "api_url_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "git",
+              "standaard"
+            ],
+            "title": "Api Url Source"
+          },
+          "docs_url": {
+            "type": "string",
+            "title": "Docs Url"
+          },
+          "docs_url_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "git",
+              "standaard"
+            ],
+            "title": "Docs Url Source"
+          },
+          "coffee_url": {
+            "type": "string",
+            "title": "Coffee Url",
+            "description": "Leeg = geen link."
+          },
+          "coffee_url_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "git",
+              "standaard"
+            ],
+            "title": "Coffee Url Source"
+          },
+          "prerelease": {
+            "type": "boolean",
+            "title": "Prerelease",
+            "description": "Ook prereleases tonen."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "build",
+          "install",
+          "repo",
+          "repo_source",
+          "api_url",
+          "api_url_source",
+          "docs_url",
+          "docs_url_source",
+          "coffee_url",
+          "coffee_url_source",
+          "prerelease"
+        ],
+        "title": "OverInfo"
+      },
+      "OverSettingsUpdate": {
+        "properties": {
+          "repo": {
+            "type": "string",
+            "maxLength": 201,
+            "title": "Repo",
+            "description": "owner/naam; leeg = standaard.",
+            "default": ""
+          },
+          "api_url": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Api Url",
+            "default": ""
+          },
+          "docs_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Docs Url",
+            "default": ""
+          },
+          "coffee_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Coffee Url",
+            "default": ""
+          },
+          "prerelease": {
+            "type": "boolean",
+            "title": "Prerelease",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "OverSettingsUpdate"
+      },
       "OwnLogin": {
         "properties": {
           "at": {
@@ -11886,6 +12389,183 @@
           "expected_lock_version"
         ],
         "title": "PublishRequest"
+      },
+      "Release": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Versie uit de tag (zonder v), of null."
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "description": "Release-notes (Markdown, als tekst getoond)."
+          },
+          "prerelease": {
+            "type": "boolean",
+            "title": "Prerelease"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch",
+            "description": "De branch waarop de release gemaakt is (target_commitish)."
+          },
+          "newer": {
+            "type": "boolean",
+            "title": "Newer",
+            "description": "Nieuwer dan wat hier draait."
+          },
+          "installable": {
+            "type": "boolean",
+            "title": "Installable",
+            "description": "Een tag die de zelfupdate kan installeren."
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "name",
+          "version",
+          "url",
+          "notes",
+          "prerelease",
+          "newer",
+          "installable"
+        ],
+        "title": "Release"
+      },
+      "ReleaseCheck": {
+        "properties": {
+          "repo": {
+            "type": "string",
+            "title": "Repo"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "current_version": {
+            "type": "string",
+            "title": "Current Version"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Release"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Commit",
+            "description": "Exacte commit van de nieuwste release (voor ClusterForge > Versie)."
+          },
+          "update_available": {
+            "type": "boolean",
+            "title": "Update Available"
+          },
+          "releases": {
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "type": "array",
+            "title": "Releases"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "niet_gevonden",
+                  "limiet",
+                  "onbereikbaar",
+                  "antwoord"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "niet_gevonden: repo onbekend of privé; limiet: GitHub weigert even; onbereikbaar: geen verbinding; antwoord: onverwacht antwoord."
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "repo",
+          "current_version",
+          "update_available",
+          "releases"
+        ],
+        "title": "ReleaseCheck"
       },
       "RepoThemeUpdate": {
         "properties": {
@@ -13566,6 +14246,207 @@
         ],
         "title": "UncoveredRule",
         "description": "Nieuwe regel van de app die licht kleurt en die het thema niet kent (V2)."
+      },
+      "UpdateStart": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Tag",
+            "description": "De release-tag, bv. v1.2.0."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "Alleen controleren wat er zou gebeuren; verandert niets.",
+            "default": false
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Password",
+            "description": "Je wachtwoord, ter bevestiging."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "MFA-code, als ingesteld."
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "password"
+        ],
+        "title": "UpdateStart"
+      },
+      "UpdateStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "geen",
+              "aangevraagd",
+              "bezig",
+              "gelukt",
+              "mislukt",
+              "teruggedraaid",
+              "terugdraaien_mislukt"
+            ],
+            "title": "State"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step",
+            "description": "De stap die nu loopt of het laatst liep."
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "from_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Commit"
+          },
+          "to_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Commit"
+          },
+          "backup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup",
+            "description": "Map van de back-up vóór de update."
+          },
+          "log": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Log"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "UpdateStatus"
       },
       "UploadedTheme": {
         "properties": {

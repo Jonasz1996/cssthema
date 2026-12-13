@@ -350,6 +350,16 @@ sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-backup.sh" >/us
 chmod 0755 /usr/local/sbin/cssthema-backup
 install -m 0644 "$APP_DIR/deploy/debian/cssthema-backup.service" "$APP_DIR/deploy/debian/cssthema-backup.timer" \
     /etc/systemd/system/
+# Zelfupdate vanuit Beheer > Over & updates (docs/ops/over-en-updates.md): de api legt een
+# aanvraag in $DATA_DIR/update, cssthema-update.path start cssthema-update.service (root).
+# Via een tijdelijk bestand: draait dit script vanuit cssthema-update, dan blijft dat werken.
+sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-update.py" >/usr/local/sbin/.cssthema-update.nieuw
+chmod 0755 /usr/local/sbin/.cssthema-update.nieuw
+mv -f /usr/local/sbin/.cssthema-update.nieuw /usr/local/sbin/cssthema-update
+install -m 0644 "$APP_DIR/deploy/debian/cssthema-update.service" "$APP_DIR/deploy/debian/cssthema-update.path" \
+    /etc/systemd/system/
+install -d -m 0770 -o root -g cssthema "$DATA_DIR/update"
+install -d -m 0755 -o root -g root "$DATA_DIR/update-status"
 # Vóór de update (venv, dashboard, nginx, UTF8-omzetting en migraties) een back-up van de
 # huidige toestand, behalve bij de eerste installatie.
 if [ "$bestaande_db" = 1 ]; then
@@ -487,6 +497,7 @@ done
 systemctl daemon-reload
 systemctl -q enable cssthema-api cssthema-worker
 systemctl -q enable --now cssthema-backup.timer
+systemctl -q enable --now cssthema-update.path
 systemctl restart cssthema-api cssthema-worker
 services_gestopt=0
 

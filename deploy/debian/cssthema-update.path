@@ -1,0 +1,11 @@
+[Unit]
+Description=cssthema: zelfupdate starten als het dashboard erom vraagt
+Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/over-en-updates.md
+
+[Path]
+# De api (gebruiker cssthema) legt hier de aanvraag neer; cssthema-update haalt hem weg.
+PathExists=/var/lib/cssthema/update/aanvraag.json
+Unit=cssthema-update.service
+
+[Install]
+WantedBy=multi-user.target

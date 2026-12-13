@@ -23,6 +23,12 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Plugin **Over & updates** (`updates`, Beheer › Over & updates): versie, commit en builddatum,
+  releases op GitHub met release-notes (repo en API instelbaar), link naar de documentatie en een
+  bescheiden, instelbare Buy me a coffee-link. Zelfupdate voor installaties met install.sh zonder
+  ClusterForge: back-up, update, gezondheidscontrole en automatisch terugzetten
+  (`cssthema-update`, met proefdraaien). Onder ClusterForge geen knop maar de exacte stappen met
+  de commit van de nieuwste release (docs/ops/over-en-updates.md).
 - Analyse per versiewissel (V2): `GET /api/v1/snapshots/{id}/changes` noemt nu ook de klassen
   van de thema's van die dienst die in de nieuwe versie weg zijn (`theme_missing`) en de nieuwe
   regels van de app met een lichte achtergrond of donkere tekst die het thema niet dekt

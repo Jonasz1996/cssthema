@@ -9,6 +9,7 @@ from cssthema.api.v1 import (
     hosts,
     meta,
     ntfy,
+    over,
     palettes,
     plugins,
     preview,
@@ -41,4 +42,5 @@ _protected.include_router(users.router)
 _protected.include_router(sso_settings.router)
 _protected.include_router(ntfy.router)
 _protected.include_router(plugins.router)
+_protected.include_router(over.router)
 router.include_router(_protected)

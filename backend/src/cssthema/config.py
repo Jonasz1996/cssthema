@@ -132,6 +132,23 @@ class Settings(BaseSettings):
     # Plugins die vast uit staan (komma-gescheiden sleutels, bv. PLUGINS_UIT=ai,npm); de rest
     # zet een admin aan of uit in Beheer > Plugins (cssthema.plugins).
     plugins_uit: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Plugin "Over & updates" (docs/ops/over-en-updates.md). Versie-info van de build: de
+    # Docker-image zet BUILD_COMMIT en BUILD_DATE; leeg = uit de git-checkout van de code.
+    build_commit: str = ""
+    build_date: str = ""
+    # Releases: owner/naam op GitHub (leeg = Beheer-scherm, anders de origin van de checkout) en
+    # de API-basis (leeg = https://api.github.com). Docs- en "Buy me a coffee"-link: leeg = wat
+    # een admin in het scherm bewaarde; zonder coffee-URL staat er geen link.
+    update_repo: str = ""
+    update_api_url: str = ""
+    docs_url: str = ""
+    coffee_url: str = ""
+    # Wie beheert deze installatie: leeg = herkennen (ClusterForge, Docker, install.sh).
+    install_beheer: Literal["", "clusterforge", "debian", "docker", "handmatig"] = ""
+    # Zelfupdate zonder ClusterForge: de api legt hier een aanvraag neer (aanvraag.json) en
+    # leest de voortgang van cssthema-update.service (root) in UPDATE_STATUS_DIR/status.json.
+    update_dir: Path = Path("/var/lib/cssthema/update")
+    update_status_dir: Path = Path("/var/lib/cssthema/update-status")
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod

@@ -139,6 +139,22 @@ PLUGINS: tuple[Plugin, ...] = (
         frozenset({"ntfy_settings_get", "ntfy_settings_update", "ntfy_test"}),
     ),
     Plugin(
+        "updates",
+        "Over & updates",
+        "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de "
+        "documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch "
+        "terugzetten) voor installaties zonder ClusterForge.",
+        frozenset(
+            {
+                "over_get",
+                "over_releases",
+                "over_settings_update",
+                "over_update_status",
+                "over_update_start",
+            }
+        ),
+    ),
+    Plugin(
         "ongetest",
         "Markering 'NIET getest'",
         "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",

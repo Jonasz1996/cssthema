@@ -81,6 +81,7 @@ describe("vertaalbestanden", () => {
         "auth",
         "beheer",
         "users",
+        "over",
       ]),
     );
   });
