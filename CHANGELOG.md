@@ -26,6 +26,10 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Documentatiesite in `website/` (MkDocs, Engels en Nederlands): installeren, configuratie,
+  back-up, bijwerken, privacy en FAQ. Workflow **Docs-site** bouwt hem bij elke wijziging;
+  publiceren op GitHub Pages alleen met de hand. Nieuwe taal = map `website/docs/<code>` + één
+  regel in `website/mkdocs.yml`.
 - Docker zonder git clone: `deploy/docker/install.sh` (installeren en bijwerken in één regel,
   `.env` met willekeurige geheimen, eerste admin-account) en `deploy/docker/docker-compose.yml`
   met de images van GHCR. Workflow **Images** bouwt `cssthema-web`, `-api` en `-worker`

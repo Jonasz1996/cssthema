@@ -57,6 +57,12 @@ make lint typecheck test
 make test-e2e               # Playwright tegen de productiebuild (frontend/README.md)
 ```
 
+## Documentatie
+
+De handleiding (installeren, configuratie, back-up, bijwerken, privacy, FAQ) staat in
+[`website/docs`](website/docs/nl/index.md), in het Engels en Nederlands, gebouwd met MkDocs voor
+GitHub Pages. Technische en beheerdocumentatie staat in [`docs/`](docs/).
+
 ## Structuur
 
 | Map | Inhoud |
