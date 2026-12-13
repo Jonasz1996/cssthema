@@ -203,12 +203,40 @@ jobs:
           # Het storage-volume is schrijfbaar voor de niet-root app-gebruiker.
           docker compose -f docker/compose/docker-compose.yml --env-file .env.ci exec -T api touch /data/storage/.ci-write-test
           docker compose -f docker/compose/docker-compose.yml --env-file .env.ci exec -T worker touch /data/storage/.ci-write-test
+      - name: Installatie in één regel (deploy/docker/install.sh, met de net gebouwde images)
+        env:
+          CSSTHEMA_DIR: ${{ runner.temp }}/cssthema-docker
+          CSSTHEMA_LOCAL_COMPOSE: ${{ github.workspace }}/deploy/docker/docker-compose.yml
+          CSSTHEMA_PULL: "0"
+          CSSTHEMA_VERSION: latest
+        run: |
+          docker compose -f docker/compose/docker-compose.yml --env-file .env.ci down -v
+          bash deploy/docker/install.sh | tee install-docker.log
+          grep -q "Tijdelijk wachtwoord:" install-docker.log
+          grep -q '^AUTH_MODE=lokaal$' "$CSSTHEMA_DIR/.env"
+          grep -q "^COMPOSE_DIR=$CSSTHEMA_DIR$" "$CSSTHEMA_DIR/.env"
+          curl -fsS http://localhost:8080/readyz
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/themes)" = 401
+          (cd "$CSSTHEMA_DIR" && docker compose exec -T api cssthema-account lijst) | grep -qF admin@cssthema
+          # Tweede keer = bijwerken: .env en het account blijven.
+          cp "$CSSTHEMA_DIR/.env" env.voor
+          bash deploy/docker/install.sh
+          cmp env.voor "$CSSTHEMA_DIR/.env"
+          (cd "$CSSTHEMA_DIR" && docker compose exec -T api cssthema-account lijst) | grep -qF admin@cssthema
       - name: Logs bij falen
         if: failure()
-        run: docker compose -f docker/compose/docker-compose.yml --env-file .env.ci logs
+        run: |
+          docker compose -f docker/compose/docker-compose.yml --env-file .env.ci logs
+          if [ -f "$RUNNER_TEMP/cssthema-docker/docker-compose.yml" ]; then
+            (cd "$RUNNER_TEMP/cssthema-docker" && docker compose logs)
+          fi
       - name: Opruimen
         if: always()
-        run: docker compose -f docker/compose/docker-compose.yml --env-file .env.ci down -v
+        run: |
+          docker compose -f docker/compose/docker-compose.yml --env-file .env.ci down -v
+          if [ -f "$RUNNER_TEMP/cssthema-docker/docker-compose.yml" ]; then
+            (cd "$RUNNER_TEMP/cssthema-docker" && docker compose down -v)
+          fi
 
   debian-install:
     name: Installatie zonder Docker (Debian 13, ${{ matrix.scenario }})

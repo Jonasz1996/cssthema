@@ -219,3 +219,16 @@ def test_valid_url() -> None:
     assert over.valid_url("https://buymeacoffee.com/jonas")
     assert not over.valid_url("javascript:alert(1)")
     assert not over.valid_url("ftp://x")
+
+
+def test_docker_update_command_uses_compose_dir(settings: Settings, tmp_path: Path) -> None:
+    (tmp_path / ".dockerenv").write_text("")
+    repo = over.detect_install(settings, tmp_path)
+    assert repo.update_command is not None
+    assert "docker/compose/docker-compose.yml --env-file .env pull" in repo.update_command
+    standalone = over.detect_install(
+        settings.model_copy(update={"compose_dir": "/opt/cssthema"}), tmp_path
+    )
+    assert standalone.update_command == (
+        "cd /opt/cssthema && docker compose pull && docker compose up -d"
+    )

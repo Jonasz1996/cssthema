@@ -26,6 +26,10 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- Docker zonder git clone: `deploy/docker/install.sh` (installeren en bijwerken in één regel,
+  `.env` met willekeurige geheimen, eerste admin-account) en `deploy/docker/docker-compose.yml`
+  met de images van GHCR. Workflow **Images** bouwt `cssthema-web`, `-api` en `-worker`
+  (amd64/arm64) bij elke release; CI test de installatie met de net gebouwde images.
 - Meertalig dashboard: Engels en Nederlands, taal per account (Beheer › Taal of de taalknop) en
   een standaardtaal per installatie (`DEFAULT_LANGUAGE` of Beheer › Taal). Nieuwe installaties
   starten in het Engels; bestaande blijven Nederlands (migratie 0008). Een taal toevoegen = een

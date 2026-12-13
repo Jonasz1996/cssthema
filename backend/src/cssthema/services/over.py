@@ -219,8 +219,11 @@ def detect_install(settings: Settings, root: Path = Path("/")) -> InstallInfo:
     if mode == "debian":
         missing = [f"/{name}" for name in HELPER_FILES if not (root / name).exists()]
         command = f"bash {app_dir}/deploy/debian/install.sh"
+    elif mode == "docker" and settings.compose_dir:
+        command = f"cd {settings.compose_dir} && docker compose pull && docker compose up -d"
     elif mode == "docker":
-        command = f"docker compose -f {COMPOSE} pull && docker compose -f {COMPOSE} up -d"
+        compose = f"docker compose -f {COMPOSE} --env-file .env"
+        command = f"{compose} pull && {compose} up -d"
     return InstallInfo(
         mode=mode,
         source=source,

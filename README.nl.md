@@ -32,7 +32,15 @@ Het dashboard staat op `http://<elk IP van de container>/`, alleen op het LAN, o
 
 Met ClusterForge: het recept [`deploy/clusterforge/cssthema.cfr`](deploy/clusterforge/README.md) voor één node, of de HA-template van ClusterForge met Versie `v1.0.0`. Versies, wat er veranderde en hoe een release uitkomt: [`CHANGELOG.md`](CHANGELOG.md) en [`docs/ops/release.md`](docs/ops/release.md).
 
-Met Docker:
+Met Docker, in één regel op een host met Docker en de compose-plugin:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/docker/install.sh | bash
+```
+
+Het script zet `docker-compose.yml` en een `.env` met willekeurige geheimen in `/opt/cssthema`
+(`~/cssthema` zonder root), start de laatste release van GHCR en toont een eerste admin-account.
+Opnieuw draaien = bijwerken; je gegevens en `.env` blijven. Zelf bouwen uit de repo:
 
 ```bash
 cp .env.example .env        # vul minstens POSTGRES_PASSWORD en SECRET_KEY in (DASHBOARD_HOST: standaard localhost)
