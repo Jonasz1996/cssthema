@@ -13,7 +13,7 @@ from cssthema.domain.host_lint import LintCode
 class HostBindingInput(BaseModel):
     hostname: str = Field(
         max_length=300,
-        examples=["proxmox100.jbogaert.be"],
+        examples=["proxmox100.example.com"],
         description="Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.",
     )
     styles: list[str] = Field(
@@ -53,7 +53,7 @@ class HostBindingInput(BaseModel):
 class HostBinding(HostBindingInput):
     id: uuid.UUID
     css_url: str = Field(
-        examples=["https://css.jbogaert.be/host/proxmox100.jbogaert.be.css"],
+        examples=["https://css.example.com/host/proxmox100.example.com.css"],
         description="Publieke URL van de samengevoegde CSS van deze host.",
     )
     js_url: str
@@ -284,7 +284,7 @@ class HostBulkRequest(BaseModel):
     hostnames: list[str] | None = Field(
         default=None,
         max_length=5000,
-        examples=[["proxmox100.jbogaert.be", "*"]],
+        examples=[["proxmox100.example.com", "*"]],
         description="De koppelingen om aan te passen; null: alle (ook `*`).",
     )
     action: HostBulkAction = Field(
@@ -508,7 +508,7 @@ class NpmProxyHost(BaseModel):
     id: int
     hostnames: list[str]
     enabled: bool
-    forward: str = Field(examples=["http://192.168.114.20:8006"])
+    forward: str = Field(examples=["http://192.0.2.20:8006"])
     rule: Literal["active", "old", "none"] = Field(
         description="`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter "
         "naar .css/.js (oude manier); `none`: geen regel."

@@ -46,7 +46,7 @@ De `--ct-*`-variabelen horen bij de thema's van gebruikers, niet bij deze UI.
 ### Kaart — `card.tsx`
 
 - `Card` — glazen kaart met draaiende rand (`<section>`); `tilt` = licht meekantelen met de muis.
-- `TerminalBar command="cssthema themes"` — drie bolletjes + `root@jbogaert:~# <command>`;
+- `TerminalBar command="cssthema themes"` — drie bolletjes + `root@cssthema:~# <command>`;
   `children` komen rechts. `TERMINAL_PROMPT` is de prompt.
 - `CardBody` — binnenmarge (smaller onder 520 px).
 - `CardTitle` — titel met glanzende `shine`-animatie (`as="h2"` mogelijk).

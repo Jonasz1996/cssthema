@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-vaultx.css - VaultX Admin (React, eigen CSS met variabelen op :root)
-   Host: vaultx.jbogaert.be
+   Host: vaultx.example.com
    Laadt NA algemeen.css. VaultX kleurt alles via een handvol variabelen
    (--bg, --surface, --text, --primary, statusparen --good-bg/--good-fg ...).
    Die krijgen hier de tokens van algemeen.css; dat werkt ook in de delen
@@ -16,7 +16,7 @@
    Beperkingen: alleen de loginpagina vastgelegd. De regels voor zijbalk,
    kaarten, tabellen en dialoog volgen de klassen uit VaultX' eigen
    stylesheet (meegeleverd bij de vastlegging), maar zijn niet getest.
-   CSP: style-src 'self' weigert css.jbogaert.be; via /alg-thema/ laden.
+   CSP: style-src 'self' weigert css.example.com; via /alg-thema/ laden.
    ========================================================================== */
 
 /* ---------- Variabelen -------------------------------------------------- */

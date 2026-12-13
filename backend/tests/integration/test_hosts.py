@@ -625,7 +625,7 @@ async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
         "hs-proxmox",
     ]
     assert any(
-        h["hostname"] == "authentik.jbogaert.be" or h["action"] != "skip" for h in plan["hosts"]
+        h["hostname"] == "authentik.example.com" or h["action"] != "skip" for h in plan["hosts"]
     )
     # droge run verandert niets
     unchanged = (await api.client.get(HOSTS)).json()

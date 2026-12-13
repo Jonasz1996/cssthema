@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-endurain.css - Endurain (Vue 3 + Bootstrap 5.3, Leaflet, Notivue)
-   Host: endurain.jbogaert.be
+   Host: endurain.example.com
    Laadt NA algemeen.css.
 
    Bootstrap 5.3 (navbar, kaarten, formulieren, tabellen, lijsten) doet
@@ -14,7 +14,7 @@
    Notivue en is NIET getest. De kaarttegels zelf zijn afbeeldingen: zet in
    Endurain het thema op donker, dan kiest de app zelf donkere tegels.
    CSP: style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net weigert
-   css.jbogaert.be; gebruik de /alg-thema/-omweg in NPM.
+   css.example.com; gebruik de /alg-thema/-omweg in NPM.
    ========================================================================== */
 
 /* ---------- Leaflet ---------------------------------------------------- */

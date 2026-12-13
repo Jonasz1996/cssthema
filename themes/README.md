@@ -1,6 +1,6 @@
-# Thema's van jbogaert.be
+# Thema's van example.com
 
-Deze map bevat de thema's die cssthema op css.jbogaert.be serveert. Upload ze via het dashboard
+Deze map bevat de thema's die cssthema op css.example.com serveert. Upload ze via het dashboard
 (*Import* > *Uploaden*, een zip van de map mag ook) en kies daarbij:
 
 - *Publiceren*: **Ja, publiceren**. Met *Standaard* wordt een `.css` alleen een draft, en een draft
@@ -50,7 +50,7 @@ elke host zonder eigen koppeling. Elke proxy host in NPM krijgt dezelfde regel b
 
 ```nginx
 # cssthema: zelfde regel in elke proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.jbogaert.be/host/$host.css"><script src="https://css.jbogaert.be/host/$host.js" defer></script></head>';
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -77,7 +77,7 @@ location ^~ /alg-thema/ {
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
-    proxy_pass https://css.jbogaert.be/;
+    proxy_pass https://css.example.com/;
 }
 # /cssthema
 ```
@@ -92,17 +92,17 @@ wachtwoordkluis of een andere app waar je geheimen intypt.
 
 | Host | Waarom |
 |---|---|
-| het dashboard (`cssthema.jbogaert.be`, `DASHBOARD_HOST`) | een thema of script kan het dashboard zelf breken of overnemen |
-| `css.jbogaert.be` (de host van `PUBLIC_BASE_URL`) | levert de bestanden zelf |
-| Authentik (`authentik.jbogaert.be`) en de beheerpagina's van NPM (`nginx.jbogaert.be`, `nginx105.jbogaert.be`) | de login van al je apps en het beheer van alle hosts; zet ze in `EXCLUDED_HOSTS` |
-| `allow.jbogaert.be`, `aiverslag.jbogaert.be` | tekenen hun eigen netwerk en hebben hun eigen stijl; krijgen ze de regel toch, zet hun koppeling op *Hosts* uit |
+| het dashboard (`cssthema.example.com`, `DASHBOARD_HOST`) | een thema of script kan het dashboard zelf breken of overnemen |
+| `css.example.com` (de host van `PUBLIC_BASE_URL`) | levert de bestanden zelf |
+| Authentik (`authentik.example.com`) en de beheerpagina's van NPM (`nginx.example.com`, `nginx01.example.com`) | de login van al je apps en het beheer van alle hosts; zet ze in `EXCLUDED_HOSTS` |
+| `allow.example.com`, `aiverslag.example.com` | tekenen hun eigen netwerk en hebben hun eigen stijl; krijgen ze de regel toch, zet hun koppeling op *Hosts* uit |
 
 Voor het dashboard, de host van `PUBLIC_BASE_URL` en `EXCLUDED_HOSTS` geeft cssthema ook zelf een
 lege bundel (*staat uit*), ook als de regel er per ongeluk staat.
 
 ### De koppeling `*`
 
-`*` geldt voor elke host zonder eigen koppeling (bij jbogaert.be zo'n 35 hosts, o.a. photoprism,
+`*` geldt voor elke host zonder eigen koppeling (bij example.com zo'n 35 hosts, o.a. photoprism,
 guacamole, stirlingpdf en sftpgo). `hosts-modules.conf` zet hem bij het importeren (de eerste
 koppeling in het bestand) op deze stapel, in deze volgorde, met script `algemeen`:
 
@@ -131,5 +131,5 @@ eigen koppeling. Bijvoorbeeld `alg-kern`, `alg-fw-bootstrap`, `alg-portainer`, `
 De bestanden komen uit `scripts/themes/varianten.py` (pas daar de kleuren aan en draai het
 script; CI controleert met `--check`). Het script houdt knoppen en statusvlakken op minstens
 4.5:1 contrast. Lettertypes en andere bestanden in een thema: gebruik een absolute URL
-(`https://css.jbogaert.be/inter.woff2`), want in `/host/<host>.css` wijst een relatieve URL
+(`https://css.example.com/inter.woff2`), want in `/host/<host>.css` wijst een relatieve URL
 naar `/host/`.

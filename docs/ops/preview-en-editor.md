@@ -24,9 +24,9 @@ Een import of AI-voorstel dat mislukt staat in dat log met de URL of de reden.
 
 | Melding | Wat het betekent en wat je doet |
 |---|---|
-| *… is niet te vinden (DNS)* | De cssthema-server kent die naam niet. Gebruik het LAN-adres van de app (bv. `https://192.168.114.20:8006/`) en zet de echte naam in het veld **Hostnaam**. Controleren op de server: `getent hosts proxmox.jbogaert.be`. |
+| *… is niet te vinden (DNS)* | De cssthema-server kent die naam niet. Gebruik het LAN-adres van de app (bv. `https://192.0.2.20:8006/`) en zet de echte naam in het veld **Hostnaam**. Controleren op de server: `getent hosts proxmox.example.com`. |
 | *… wijst naar de cssthema-server zelf of een geblokkeerd adres* | Bewust: loopback (`127.x`), link-local (`169.254.x`, o.a. cloud-metadata) en multicast worden nooit opgehaald. LAN-adressen mogen wel. Ophalen via een publieke naam die op NPM uitkomt geeft vaak de Authentik-login; gebruik het LAN-adres. |
-| *Geen verbinding met …* of *antwoordde niet binnen … s* | De server kan de app niet bereiken. Test op de server: `curl -skI https://192.168.114.20:8006/`. Een firewall tussen de VLAN's (OPNsense) is de gebruikelijke oorzaak. |
+| *Geen verbinding met …* of *antwoordde niet binnen … s* | De server kan de app niet bereiken. Test op de server: `curl -skI https://192.0.2.20:8006/`. Een firewall tussen de VLAN's (OPNsense) is de gebruikelijke oorzaak. |
 | *certificate verify failed* in de melding | Zelfondertekend certificaat (Proxmox, OPNsense, …): vink **certificaat niet controleren** aan. |
 | *… gaf HTTP 401/403* of de preview toont de Authentik-login | De pagina zit achter een login. Haal hem via het LAN-adres op (langs NPM en Authentik heen), of gebruik *Pagina uploaden* of `vastleggen.py`. |
 | *… is geen HTML-pagina* | De URL geeft JSON of een bestand terug. Gebruik de URL van de pagina zelf, niet die van een api. |

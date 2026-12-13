@@ -12,6 +12,9 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
 ## [Unreleased]
 
 ### Gewijzigd
+- Geen eigen domein of interne IP's meer in de code, de voorbeelden en de documentatie
+  (`example.com`, 192.0.2.0/24, 198.51.100.0/24); een test bewaakt dat. Plugin ntfy heeft geen
+  standaard-URL meer: zet `NTFY_URL` (ClusterForge doet dat) of vul de URL in Beheer › Meldingen in.
 - Plugin ntfy volgt het centrale meldingsplan (8/12): alleen eigen functionele problemen (geen
   back-up meer: dat meldt ClusterForge), vaste prioriteitentabel 5–1, vaste probleem-ID per
   melding (`X-Sequence-ID`) met "Opgelost" op dezelfde ID (prioriteit 1), herhalingen geteld in
@@ -290,7 +293,7 @@ zijn. Hernoem dan dit kopje naar `## [1.1.0] - <datum>` en zet het versienummer 
   #271 rechtgezet (#281).
 - E2E voor ronde 15 (#279). Runbook en docs/03 noemden de auditacties verkeerd (`apikey.`,
   `auth.login`); nu `api_key.` en `account.login` (#277).
-- Docs: het VIP 192.168.114.160 en het env-bestand van ClusterForge (#250).
+- Docs: het VIP 192.0.2.160 en het env-bestand van ClusterForge (#250).
 - Toegankelijkheidstest (axe) op de hoofdpagina's (#106); e2e voor licht/donker en kleur per
   host en het e-mailvoorbeeld (#107).
 

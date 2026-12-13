@@ -172,7 +172,7 @@ def test_dashboard_only_locations() -> None:
 
 INSTALL = ROOT / "deploy/debian/install.sh"
 SAMPLES = [
-    "cssthema.jbogaert.be",
+    "cssthema.example.com",
     "localhost",
     "a-b.c0.be",
     f"{'a' * 63}.be",

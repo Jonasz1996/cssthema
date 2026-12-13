@@ -16,21 +16,21 @@ def test_parse_hosts_skips_junk_and_sorts() -> None:
     raw = [
         {
             "id": 2,
-            "domain_names": ["Proxmox100.jbogaert.be", "*.wild.be"],
+            "domain_names": ["Proxmox100.example.com", "*.wild.be"],
             "enabled": 1,
             "forward_scheme": "https",
-            "forward_host": "192.168.114.20",
+            "forward_host": "192.0.2.20",
             "forward_port": 8006,
             "advanced_config": "",
         },
         {"id": 1, "domain_names": ["a..b"], "enabled": True},
         "rommel",
-        {"id": 3, "domain_names": ["auth.jbogaert.be"], "enabled": 0, "advanced_config": None},
+        {"id": 3, "domain_names": ["auth.example.com"], "enabled": 0, "advanced_config": None},
     ]
     hosts = n.parse_hosts(raw)
-    assert [h.hostnames for h in hosts] == [("auth.jbogaert.be",), ("proxmox100.jbogaert.be",)]
+    assert [h.hostnames for h in hosts] == [("auth.example.com",), ("proxmox100.example.com",)]
     assert hosts[0].enabled is False
-    assert hosts[1].forward == "https://192.168.114.20:8006"
+    assert hosts[1].forward == "https://192.0.2.20:8006"
     assert n.parse_hosts({"error": 1}) == []
 
 

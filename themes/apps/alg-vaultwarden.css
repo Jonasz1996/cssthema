@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-vaultwarden.css - Vaultwarden (Bitwarden web-vault 2026, Angular +
    Tailwind met --color-* als "r g b"-drietallen)
-   Host: vaultwarden.jbogaert.be
+   Host: vaultwarden.example.com
    Laadt NA algemeen.css. Dat heeft al een volledig Vaultwarden-deel
    (donkere set, neutrale grijzen, glas, grijze primaire knop). Hier alleen
    wat daarna nog niet in stijl was.
@@ -20,7 +20,7 @@
    Beperkingen: alleen de loginpagina vastgelegd; kluis en instellingen
    worden al door algemeen.css gedaan (getest), de secondary-schaal geldt
    daar ook maar is hier niet opnieuw getest. CSP: style-src 'self'
-   'unsafe-inline' weigert css.jbogaert.be; via /alg-thema/ laden.
+   'unsafe-inline' weigert css.example.com; via /alg-thema/ laden.
    ========================================================================== */
 
 html:has(> head > link[rel="mask-icon"][color="#175DDC" i]) {

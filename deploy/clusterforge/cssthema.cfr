@@ -11,10 +11,10 @@ RECIPE cssthema 1.0
 FROM debian:13
 
 PARAM versie version 1.0.0            # een release van github.com/Jonasz1996/cssthema (tag v1.0.0)
-PARAM publieke_url string https://cssthema.jbogaert.be   # het CSS-domein in NPM (PUBLIC_BASE_URL)
+PARAM publieke_url string https://cssthema.example.com   # het CSS-domein in NPM (PUBLIC_BASE_URL)
 PARAM vertrouwd string 192.168.0.0/16 # wie de api mag gebruiken: je LAN en NPM (TRUSTED_PROXIES)
 # Hosts die nooit een thema krijgen (Authentik en de NPM-beheerpagina's), komma-gescheiden.
-PARAM nooit_thema string authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be
+PARAM nooit_thema string authentik.example.com,nginx.example.com,nginx01.example.com
 # Aanmelden (AUTH_MODE): lokaal of geen (open, afgeraden). Authentik komt erbij, naast de lokale
 # accounts, zodra OIDC_ISSUER, OIDC_CLIENT_ID en OIDC_CLIENT_SECRET in /etc/cssthema/cssthema.env
 # staan (het secret blijft zo buiten ClusterForge). oidc werkt nog als alias van lokaal + Authentik.

@@ -38,7 +38,7 @@ _TLD_RE = re.compile(r"[a-z][a-z-]*[a-z]")
 
 
 def normalize_hostname(raw: str) -> str:
-    """`https://Proxmox100.jbogaert.be/` → `proxmox100.jbogaert.be`; `*` blijft `*`.
+    """`https://Proxmox100.example.com/` → `proxmox100.example.com`; `*` blijft `*`.
 
     Raises ValueError bij een ongeldige naam.
     """

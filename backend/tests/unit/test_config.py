@@ -52,12 +52,12 @@ def test_css_url_allowlist_from_environment(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv(
         "CSS_URL_ALLOWLIST", " Fonts.Example.com , ,cdn.example.be.,fonts.example.com"
     )
-    settings = Settings(_env_file=None, public_base_url="https://CSS.jbogaert.be/")
+    settings = Settings(_env_file=None, public_base_url="https://CSS.example.com/")
     assert settings.css_url_allowlist == ["fonts.example.com", "cdn.example.be"]
     assert settings.css_allowed_hosts == frozenset(
-        {"fonts.example.com", "cdn.example.be", "css.jbogaert.be"}
+        {"fonts.example.com", "cdn.example.be", "css.example.com"}
     )
-    assert settings.public_base == "https://CSS.jbogaert.be"
+    assert settings.public_base == "https://CSS.example.com"
 
 
 def test_empty_refresh_url_disables_refresh(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -75,25 +75,25 @@ def test_css_max_bytes_must_be_positive() -> None:
 def test_dashboard_and_excluded_hosts_are_split_and_normalised(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("DASHBOARD_HOST", "CssThema.jbogaert.be, https://beheer.jbogaert.be/")
-    monkeypatch.setenv("EXCLUDED_HOSTS", "auth.jbogaert.be  nginx.jbogaert.be,auth.jbogaert.be")
-    settings = Settings(_env_file=None, public_base_url="https://css.jbogaert.be/")
-    assert settings.dashboard_host == ["cssthema.jbogaert.be", "beheer.jbogaert.be"]
-    assert settings.excluded_hosts == ["auth.jbogaert.be", "nginx.jbogaert.be"]
-    assert settings.public_host == "css.jbogaert.be"
+    monkeypatch.setenv("DASHBOARD_HOST", "CssThema.example.com, https://beheer.example.com/")
+    monkeypatch.setenv("EXCLUDED_HOSTS", "auth.example.com  nginx.example.com,auth.example.com")
+    settings = Settings(_env_file=None, public_base_url="https://css.example.com/")
+    assert settings.dashboard_host == ["cssthema.example.com", "beheer.example.com"]
+    assert settings.excluded_hosts == ["auth.example.com", "nginx.example.com"]
+    assert settings.public_host == "css.example.com"
     assert settings.never_inject_hosts == {
-        "cssthema.jbogaert.be",
-        "beheer.jbogaert.be",
-        "auth.jbogaert.be",
-        "nginx.jbogaert.be",
-        "css.jbogaert.be",
+        "cssthema.example.com",
+        "beheer.example.com",
+        "auth.example.com",
+        "nginx.example.com",
+        "css.example.com",
     }
 
 
 def test_without_settings_only_the_css_domain_is_never_injected() -> None:
-    settings = Settings(_env_file=None, public_base_url="https://css.jbogaert.be")
+    settings = Settings(_env_file=None, public_base_url="https://css.example.com")
     assert settings.dashboard_host == []
-    assert settings.never_inject_hosts == {"css.jbogaert.be"}
+    assert settings.never_inject_hosts == {"css.example.com"}
 
 
 @pytest.mark.parametrize("value", ["*", "a..b", "niet geldig!"])

@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-nextcloud.css - Nextcloud (25 en nieuwer, @nextcloud/vue)
-   Host: nextcloud.jbogaert.be
+   Host: nextcloud.example.com
    Laadt NA algemeen.css. Dat heeft al een volledig Nextcloud-deel (eigen
    donkere variabelen, grijze primaire kleur, glas, geen achtergrondfoto;
    getest met Nextcloud 35). Hier alleen wat daarna nog niet in stijl was.
@@ -14,7 +14,7 @@
    Beperkingen: alleen de loginpagina vastgelegd; de knopregel geldt ook in
    de apps (zelfde klasse in @nextcloud/vue) maar is daar niet getest. Het
    logo komt van de server en ontbreekt in de render. CSP: style-src 'self'
-   'unsafe-inline' weigert css.jbogaert.be; via /alg-thema/ laden.
+   'unsafe-inline' weigert css.example.com; via /alg-thema/ laden.
    ========================================================================== */
 
 /* ---------- Loginvak en voetbalk ---------------------------------------- */

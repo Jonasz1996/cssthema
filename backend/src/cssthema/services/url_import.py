@@ -320,7 +320,7 @@ async def import_url(
         url = f"https://{url}"
     host = page_upload.normalise_hostname(hostname) if hostname and hostname.strip() else None
     if hostname and hostname.strip() and host is None:
-        raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. proxmox.jbogaert.be).")
+        raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. proxmox.example.com).")
     await check_url(url)
     try:
         fetched = await asyncio.wait_for(fetch(url, verify_tls=verify_tls), TOTAL_TIMEOUT)
@@ -333,7 +333,7 @@ async def import_url(
     final_host = (urlsplit(fetched.final_url).hostname or "").lower()
     host = host or page_upload.normalise_hostname(requested_host)
     if host is None:
-        raise _invalid("Vul de hostnaam van de app in (bv. proxmox.jbogaert.be).")
+        raise _invalid("Vul de hostnaam van de app in (bv. proxmox.example.com).")
     name = (
         page_upload.page_name(page)
         if page and page.strip()

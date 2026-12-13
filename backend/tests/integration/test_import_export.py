@@ -303,7 +303,7 @@ async def test_export_userstyle_for_a_domain(api: Api) -> None:
     theme = await api.published_theme(css="a { color: red }")
     response = await api.client.get(
         f"{THEMES}/{theme['id']}/export",
-        params={"format": "userstyle", "domain": "proxmox.jbogaert.be"},
+        params={"format": "userstyle", "domain": "proxmox.example.com"},
     )
     assert response.status_code == 200, response.text
     assert (
@@ -311,7 +311,7 @@ async def test_export_userstyle_for_a_domain(api: Api) -> None:
         == f'attachment; filename="{theme["slug"]}.user.css"'
     )
     assert response.text.startswith("/* ==UserStyle==")
-    assert '@-moz-document domain("proxmox.jbogaert.be") {' in response.text
+    assert '@-moz-document domain("proxmox.example.com") {' in response.text
     assert "a{color:red}" in response.text
 
 

@@ -247,7 +247,7 @@ describe("SettingsPage (Beheer)", () => {
       .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
       .on("GET", "/api/v1/auth/logins", () =>
         json([
-          { at: "2026-11-30T10:00:00Z", action: "account.login", ip: "192.168.114.20" },
+          { at: "2026-11-30T10:00:00Z", action: "account.login", ip: "192.0.2.20" },
           { at: "2026-11-30T09:59:00Z", action: "account.login_denied", ip: "203.0.113.9" },
         ]),
       )

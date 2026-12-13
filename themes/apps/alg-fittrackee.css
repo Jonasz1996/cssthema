@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-fittrackee.css - FitTrackee (v1.x, Vue 3, eigen CSS-variabelen)
-   Host: fittrackee.jbogaert.be
+   Host: fittrackee.example.com
    Laadt NA algemeen.css.
 
    FitTrackee stuurt bijna alles via eigen variabelen (--app-*, --button-*,
@@ -14,7 +14,7 @@
 
    Beperkingen: alleen de loginpagina is vastgelegd; dashboard, kalender,
    workouts, kaarten en beheer volgen via dezelfde variabelen maar zijn niet
-   getest. CSP: alleen frame-ancestors, blokkeert css.jbogaert.be niet.
+   getest. CSP: alleen frame-ancestors, blokkeert css.example.com niet.
    ========================================================================== */
 
 /* :not(#alg) geeft ID-gewicht: wint ook van de [data-theme="dark"][data-v-*]-

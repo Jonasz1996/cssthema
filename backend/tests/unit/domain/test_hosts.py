@@ -10,10 +10,10 @@ from cssthema.domain.hosts import Part, build_css, build_js, parse_npm_config
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("proxmox100.jbogaert.be", "proxmox100.jbogaert.be"),
-        ("  Proxmox100.JBogaert.be. ", "proxmox100.jbogaert.be"),
-        ("https://nextcloud.jbogaert.be/apps/files", "nextcloud.jbogaert.be"),
-        ("homeassistant.jbogaert.be:8123", "homeassistant.jbogaert.be"),
+        ("proxmox100.example.com", "proxmox100.example.com"),
+        ("  Proxmox100.example.com. ", "proxmox100.example.com"),
+        ("https://nextcloud.example.com/apps/files", "nextcloud.example.com"),
+        ("homeassistant.example.com:8123", "homeassistant.example.com"),
         ("*", "*"),
         ("localhost", "localhost"),
     ],
@@ -22,7 +22,7 @@ def test_normalize_hostname(raw: str, expected: str) -> None:
     assert hosts.normalize_hostname(raw) == expected
 
 
-@pytest.mark.parametrize("raw", ["", "a..b", "-a.be", "a_b.be", "*.jbogaert.be", "x" * 64 + ".be"])
+@pytest.mark.parametrize("raw", ["", "a..b", "-a.be", "a_b.be", "*.example.com", "x" * 64 + ".be"])
 def test_normalize_hostname_rejects(raw: str) -> None:
     with pytest.raises(ValueError):
         hosts.normalize_hostname(raw)
@@ -77,30 +77,30 @@ def test_build_js_separates_scripts() -> None:
 
 CONFIG = """# Per proxy host in NPM -> Advanced: vervang je huidige sub_filter-regel.
 
-# proxmox100.jbogaert.be
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.jbogaert.be/algemeen.css"><link rel="stylesheet" href="https://css.jbogaert.be/alg-proxmox.css"><script src="https://css.jbogaert.be/algemeen.js" defer></script></head>';
+# proxmox100.example.com
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/algemeen.css"><link rel="stylesheet" href="https://css.example.com/alg-proxmox.css"><script src="https://css.example.com/algemeen.js" defer></script></head>';
 sub_filter_once on;
 proxy_set_header Accept-Encoding "";
 
-# nextcloud.jbogaert.be, cloud.jbogaert.be  (CSP: via /alg-thema/ op het eigen domein)
+# nextcloud.example.com, cloud.example.com  (CSP: via /alg-thema/ op het eigen domein)
 # alg-thema loopt via het eigen domein
 location ^~ /alg-thema/ {
-    proxy_pass https://css.jbogaert.be/;
+    proxy_pass https://css.example.com/;
 }
 sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/algemeen.css"><link rel="stylesheet" href="/alg-thema/alg-nextcloud.css"></head>';
 
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.jbogaert.be/host/$host.css"></head>';
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"></head>';
 """
 
 
 def test_parse_npm_config() -> None:
     imported, skipped = parse_npm_config(CONFIG)
     by_host = {host.hostname: host for host in imported}
-    assert list(by_host) == ["proxmox100.jbogaert.be", "nextcloud.jbogaert.be", "cloud.jbogaert.be"]
-    assert by_host["proxmox100.jbogaert.be"].styles == ["algemeen", "alg-proxmox"]
-    assert by_host["proxmox100.jbogaert.be"].scripts == ["algemeen"]
-    assert by_host["nextcloud.jbogaert.be"].styles == ["algemeen", "alg-nextcloud"]
-    assert by_host["cloud.jbogaert.be"].scripts == []
+    assert list(by_host) == ["proxmox100.example.com", "nextcloud.example.com", "cloud.example.com"]
+    assert by_host["proxmox100.example.com"].styles == ["algemeen", "alg-proxmox"]
+    assert by_host["proxmox100.example.com"].scripts == ["algemeen"]
+    assert by_host["nextcloud.example.com"].styles == ["algemeen", "alg-nextcloud"]
+    assert by_host["cloud.example.com"].scripts == []
     assert skipped == []
 
 
@@ -138,7 +138,7 @@ def test_parse_npm_config_without_hostname() -> None:
 # De regel ligt vast (getest op NPM 2.16): docs en scripts/regel.py geven exact dezelfde tekst.
 MAIN_RULE = """\
 # cssthema: zelfde regel in elke proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.jbogaert.be/host/$host.css"><script src="https://css.jbogaert.be/host/$host.js" defer></script></head>';
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -160,7 +160,7 @@ location ^~ /alg-thema/ {
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
-    proxy_pass https://css.jbogaert.be/;
+    proxy_pass https://css.example.com/;
 }
 # /cssthema
 """
@@ -179,13 +179,13 @@ location ^~ /alg-thema/ {
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
-    proxy_pass https://css.jbogaert.be/;
+    proxy_pass https://css.example.com/;
 }
 # /cssthema
 """
 
 
-@pytest.mark.parametrize("base", ["https://css.jbogaert.be", "https://css.jbogaert.be/"])
+@pytest.mark.parametrize("base", ["https://css.example.com", "https://css.example.com/"])
 def test_snippets_are_exactly_the_tested_rule(base: str) -> None:
     assert hosts.snippet(base) == MAIN_RULE
     assert hosts.snippet_own_domain(base) == OWN_DOMAIN_RULE
@@ -207,25 +207,25 @@ def test_import_ignores_the_new_rule_and_keeps_reading_old_ones(rule: str) -> No
     # Een geplakte Advanced met de nieuwe regel (markeringen, set/if/more_set_input_headers)
     # levert niets op en stoort de oude regels eronder niet.
     text = (
-        f"# app.jbogaert.be\n{rule}\n"
-        "# oud.jbogaert.be\n"
+        f"# app.example.com\n{rule}\n"
+        "# oud.example.com\n"
         "sub_filter '</head>' '<link rel=\"stylesheet\" href=\"https://css.x.be/alg-oud.css\"></head>';\n"
         "sub_filter_once on;\n"
         'proxy_set_header Accept-Encoding "";\n'
     )
     imported, skipped = parse_npm_config(text)
-    assert [(h.hostname, h.styles) for h in imported] == [("oud.jbogaert.be", ["alg-oud"])]
+    assert [(h.hostname, h.styles) for h in imported] == [("oud.example.com", ["alg-oud"])]
     assert skipped == []
 
 
 def test_comments_with_version_numbers_are_not_hostnames() -> None:
     text = (
-        "# app.jbogaert.be\n"
+        "# app.example.com\n"
         "# 1.5 MB limiet, v2.0 notities\n"
         "sub_filter '</head>' '<link rel=\"stylesheet\" href=\"https://css.x.be/alg-app.css\"></head>';\n"
     )
     hosts, skipped = parse_npm_config(text)
-    assert [h.hostname for h in hosts] == ["app.jbogaert.be"]
+    assert [h.hostname for h in hosts] == ["app.example.com"]
     assert skipped == []
 
 
@@ -303,8 +303,8 @@ def test_edit_names() -> None:
 
 
 def test_excluded_bundle_says_it_is_off() -> None:
-    assert hosts.build_excluded("cssthema.jbogaert.be").startswith(
-        "/* cssthema: cssthema.jbogaert.be staat uit"
+    assert hosts.build_excluded("cssthema.example.com").startswith(
+        "/* cssthema: cssthema.example.com staat uit"
     )
 
 
@@ -319,5 +319,5 @@ def test_docs_show_the_exact_rule() -> None:
     ):
         assert rule in install
     themes = (root / "themes/README.md").read_text()
-    assert hosts.snippet("https://css.jbogaert.be") in themes
-    assert hosts.snippet_own_domain("https://css.jbogaert.be") in themes
+    assert hosts.snippet("https://css.example.com") in themes
+    assert hosts.snippet_own_domain("https://css.example.com") in themes

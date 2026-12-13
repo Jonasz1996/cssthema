@@ -233,8 +233,8 @@ class UrlImportRequest(BaseModel):
     url: str = Field(
         min_length=1,
         max_length=2048,
-        description="Adres van de pagina, bv. https://proxmox.jbogaert.be/ of het LAN-adres "
-        "van de app (http://192.168.114.20:8006/).",
+        description="Adres van de pagina, bv. https://proxmox.example.com/ of het LAN-adres "
+        "van de app (http://192.0.2.20:8006/).",
     )
     hostname: str | None = Field(
         default=None,

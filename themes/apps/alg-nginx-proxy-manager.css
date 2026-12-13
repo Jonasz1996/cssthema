@@ -1,11 +1,11 @@
 /* ==========================================================================
    alg-nginx-proxy-manager.css - Nginx Proxy Manager (v2.13+, React + Tabler)
-   Hosts: nginx.jbogaert.be, nginx105.jbogaert.be
+   Hosts: nginx.example.com, nginx01.example.com
    Laadt NA algemeen.css (alleen op NPM-hosts, dus zonder herkenningsselector).
 
    Wat het afwerkt:
    - algemeen.css herkent NPM aan de meta-beschrijving "Manage Nginx hosts".
-     Op nginx105 is die aangepast ("In The Office Planner"), waardoor de
+     Op nginx01 is die aangepast ("In The Office Planner"), waardoor de
      gekleurde knoppen (azuur Sign in, limoen Add Proxy Host ...) en de
      statusbalk daar niet grijs werden. Die regels staan hier zonder die
      voorwaarde, zodat ze op elke NPM-host gelden.

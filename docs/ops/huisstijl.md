@@ -1,6 +1,6 @@
 # Runbook: huisstijl uitrollen, controleren en terugdraaien
 
-Voor de LXC van cssthema (dashboard op `http://192.168.114.160/`). Uitleg over de thema's zelf:
+Voor de LXC van cssthema (dashboard op `http://192.0.2.160/`). Uitleg over de thema's zelf:
 [themes/huisstijl/README.md](../../themes/huisstijl/README.md).
 
 ## 1. Uitrollen
@@ -31,7 +31,7 @@ Voor de LXC van cssthema (dashboard op `http://192.168.114.160/`). Uitleg over d
 - Op de LXC, de bundel van één host:
 
   ```bash
-  curl -s -H 'Host: cssthema.jbogaert.be' http://127.0.0.1/host/proxmox100.jbogaert.be.css | grep -c -- '--hs-geladen'
+  curl -s -H 'Host: cssthema.example.com' http://127.0.0.1/host/proxmox100.example.com.css | grep -c -- '--hs-geladen'
   ```
 
   `1` (of meer) betekent: de huisstijl zit in de bundel. `0`: de koppeling heeft hem niet (kijk op

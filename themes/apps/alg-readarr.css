@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-readarr.css - Readarr (v0.4, React, *arr-codebasis)
-   Host: readarr.jbogaert.be
+   Host: readarr.example.com
    Laadt NA algemeen.css.
 
    Het *arr-deel van algemeen.css (herkenning via meta description
@@ -15,7 +15,7 @@
    Beperkingen: vastgelegd is het hoofdscherm met de dialoog
    "Authentication Required" (geen aparte loginpagina); bibliotheek,
    kalender en posters zijn niet getest. CSP: alleen frame-ancestors,
-   blokkeert css.jbogaert.be niet.
+   blokkeert css.example.com niet.
    ========================================================================== */
 
 html {

@@ -214,7 +214,7 @@ export function StyleguidePage() {
         <Label>Shell</Label>
         <Terminal
           lines={[
-            { kind: "cmd", text: "root@jbogaert:~# cssthema import proxmox.css" },
+            { kind: "cmd", text: "root@cssthema:~# cssthema import proxmox.css" },
             { kind: "dim", text: "verbinden met de api..." },
             { text: "proxmox: v1 gepubliceerd" },
             { kind: "ok", text: "# klaar" },
@@ -266,7 +266,7 @@ export function StyleguidePage() {
           <Input placeholder="Sidebar donkerder, login-knop accent" />
         </Field>
         <Label>Live op</Label>
-        <Pre>https://css.jbogaert.be/proxmox.css</Pre>
+        <Pre>https://css.example.com/proxmox.css</Pre>
       </Dialog>
 
       <ConfirmDialog

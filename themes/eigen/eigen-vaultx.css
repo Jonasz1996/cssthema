@@ -1,6 +1,6 @@
 /* ==========================================================================
    eigen-vaultx.css - eigen thema voor Vault-X (Jonas' eigen app)
-   Host: vaultx.jbogaert.be
+   Host: vaultx.example.com
 
    Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
      thema's  eigen-vaultx
@@ -12,7 +12,7 @@
    statusparen --good-bg/--good-fg ...); die krijgen hier onze waarden, zodat ook de delen die
    niet vastgelegd zijn meekleuren. Klassen uit de stylesheet van Vault-X (login-card, card,
    stat, sidebar, btn, modal).
-   CSP: style-src 'self' weigert css.jbogaert.be; via /alg-thema/ laden (zie alg-vaultx.css).
+   CSP: style-src 'self' weigert css.example.com; via /alg-thema/ laden (zie alg-vaultx.css).
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */

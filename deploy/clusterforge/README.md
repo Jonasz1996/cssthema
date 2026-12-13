@@ -22,9 +22,9 @@ Twee manieren, allebei op Debian 13 in een Proxmox-LXC die ClusterForge maakt of
    | Veld | Standaard | Betekenis |
    | --- | --- | --- |
    | versie | `1.0.0` | Release (tag `v1.0.0`) |
-   | publieke_url | `https://cssthema.jbogaert.be` | Het CSS-domein in NPM |
+   | publieke_url | `https://cssthema.example.com` | Het CSS-domein in NPM |
    | vertrouwd | `192.168.0.0/16` | Je LAN en NPM mogen de api gebruiken |
-   | nooit_thema | `authentik.jbogaert.be,nginx.jbogaert.be,nginx105.jbogaert.be` | Hosts die nooit een thema krijgen |
+   | nooit_thema | `authentik.example.com,nginx.example.com,nginx01.example.com` | Hosts die nooit een thema krijgen |
    | aanmelden | `lokaal` | `lokaal`, `oidc` of `geen` (open, afgeraden); de eerste installatie maakt `admin@cssthema` en toont het tijdelijke wachtwoord (docs/ops/accounts.md, docs/ops/authentik-login.md) |
 
 4. Uitrollen. ClusterForge meldt de node gezond als `cssthema-api`, `cssthema-worker`, nginx
@@ -51,7 +51,7 @@ op de node en draai `bash /opt/cssthema/deploy/debian/install.sh`.
 ## Drie of vijf nodes (template "cssthema (HA)")
 
 Dit staat volledig in ClusterForge (docs/design/fase19-cssthema.md daar). Voor cssthema 1.0.0:
-zet **Versie van cssthema** op `v1.0.0`. Neem je je bestaande LXC (192.168.114.154) over, dan
+zet **Versie van cssthema** op `v1.0.0`. Neem je je bestaande LXC (192.0.2.154) over, dan
 eerst daar bijwerken naar dezelfde versie, en daarna `cssthema-ctl.sh overnemen`.
 
 De template leest bestanden uit deze repo (nginx-config, snippets, entrypoint-scripts, de

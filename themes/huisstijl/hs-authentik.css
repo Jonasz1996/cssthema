@@ -1,6 +1,6 @@
 /* ==========================================================================
    hs-authentik.css - huisstijl voor Authentik (login én beheer)
-   Host: authentik.jbogaert.be
+   Host: authentik.example.com
 
    ANDERS DAN DE ANDERE APPS: Authentik krijgt NOOIT de NPM-regel (de login
    van al je apps; staat in EXCLUDED_HOSTS). Authentik tekent alles in

@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-portainer.css - Portainer CE 2.4x (AngularJS + React, BS3 + Tailwind)
-   Host: portainer.jbogaert.be
+   Host: portainer.example.com
    Laadt NA algemeen.css. Dat heeft al een uitgebreid, getest Portainer-deel
    (variabelen, gespiegeld donker thema, zijbalk, widgets, knoppen, editor);
    hier alleen de afwerking van het loginscherm.
@@ -12,7 +12,7 @@
 
    Beperkingen: alleen het loginscherm vastgelegd; het hoofdscherm laat dit
    bestand aan algemeen.css over.
-   CSP: Portainer stuurt script-src zonder css.jbogaert.be (geen style-src):
+   CSP: Portainer stuurt script-src zonder css.example.com (geen style-src):
    de stylesheet laadt, alleen algemeen.js niet (zonder /alg-thema/-omweg).
    ========================================================================== */
 

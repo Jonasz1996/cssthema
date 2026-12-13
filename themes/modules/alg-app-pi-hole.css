@@ -12,9 +12,9 @@
 
    LET OP: Pi-hole stuurt zelf een CSP-header (style-src 'self'
    'unsafe-inline'; script-src 'self'). Die blokkeert de stylesheet en het
-   script van css.jbogaert.be. In NPM: proxy_hide_header
+   script van css.example.com. In NPM: proxy_hide_header
    Content-Security-Policy; (of de header opnieuw zetten met
-   https://css.jbogaert.be in style-src en script-src).
+   https://css.example.com in style-src en script-src).
    ========================================================================== */
 
 /* ---------- Pi-hole-variabelen ------------------------------------------ */

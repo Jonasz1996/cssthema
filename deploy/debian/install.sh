@@ -82,7 +82,7 @@ hostnamen_controleren() {
     read -ra hosts <<<"$(printf %s "$2" | tr ',' ' ' | tr '[:upper:]' '[:lower:]')"
     for host in "${hosts[@]}"; do
         if [ ${#host} -gt 253 ] || ! [[ $host =~ $HOSTNAAM_RE ]]; then
-            die "ongeldige hostnaam in $naam: $host (alleen de naam, zonder schema of poort, bv. cssthema.jbogaert.be); database, code en nginx zijn nog niet aangepast"
+            die "ongeldige hostnaam in $naam: $host (alleen de naam, zonder schema of poort, bv. cssthema.example.com); database, code en nginx zijn nog niet aangepast"
         fi
     done
 }
@@ -286,7 +286,7 @@ case ",$(printf %s "${DASHBOARD_HOST:-}" | tr ' ' ',' | tr '[:upper:]' '[:lower:
             *[0-9]) die "PUBLIC_BASE_URL=$PUBLIC_BASE_URL is het adres van het dashboard ($basis staat in DASHBOARD_HOST).
 Dat adres komt in de NPM-regel van elke app, en de variant voor het eigen domein zou dan het dashboard
 en de api via je apps doorgeven. Zet je publieke CSS-domein en draai het script opnieuw, bv.:
-  PUBLIC_BASE_URL=https://css.jbogaert.be bash $APP_DIR/deploy/debian/install.sh
+  PUBLIC_BASE_URL=https://css.example.com bash $APP_DIR/deploy/debian/install.sh
 Database, code en nginx zijn nog niet aangepast." ;;
         esac
         ;;
@@ -629,7 +629,7 @@ if [ -n "$slecht_adres" ]; then
     printf '\n\033[1;33mLet op: PUBLIC_BASE_URL=%s is %s.\033[0m\n' "$PUBLIC_BASE_URL" "$slecht_adres"
     echo "Dat adres komt in de NPM-regel van elke proxy host. Zet je publieke CSS-domein (in NPM zonder"
     echo "login) en draai dit script opnieuw, bv.:"
-    echo "  PUBLIC_BASE_URL=https://css.jbogaert.be bash $APP_DIR/deploy/debian/install.sh"
+    echo "  PUBLIC_BASE_URL=https://css.example.com bash $APP_DIR/deploy/debian/install.sh"
 fi
 
 # Zabbix-agent op deze container: items voor werking, versie en back-ups (cssthema.gezond,

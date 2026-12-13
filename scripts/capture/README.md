@@ -82,5 +82,5 @@ Upload de zip-delen in de cssthema-thread.
 | `--zichtbaar` | `alles` met venster, om mee te kijken |
 | `--kleurschema donker` | de browser vraagt een donker thema (prefers-color-scheme) |
 | `--lijst diensten.txt` | in plaats van NPM: één URL per regel |
-| `--thema-host css.jbogaert.be` | als het script je thema-host niet uit NPM haalt |
+| `--thema-host css.example.com` | als het script je thema-host niet uit NPM haalt |
 | `python vastleggen.py inpakken` | alleen de zip-delen opnieuw maken |

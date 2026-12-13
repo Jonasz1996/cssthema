@@ -16,7 +16,7 @@ V1 = """<html><head>
 <meta name="generator" content="App 1.0">
 <script src="/static/main.aaa.js"></script>
 <link rel="stylesheet" href="/static/app.aaa.css">
-<link rel="stylesheet" href="https://css.jbogaert.be/host/app.jbogaert.be.css">
+<link rel="stylesheet" href="https://css.example.com/host/app.example.com.css">
 </head><body><div id="login" class="login-box card"><button class="btn primary">x</button>
 </div></body></html>"""
 
@@ -32,7 +32,7 @@ a[href="x.nietklasse"] { color: red; }
 
 
 def test_parse_page_ignores_cssthema_and_reads_tokens() -> None:
-    page = parse_page(V1, "css.jbogaert.be")
+    page = parse_page(V1, "css.example.com")
     assert page.assets == ("/static/app.aaa.css", "/static/main.aaa.js")
     assert page.generator == "App 1.0"
     assert {".login-box", ".card", "#login", ".btn", ".primary"} <= page.tokens

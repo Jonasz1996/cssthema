@@ -34,7 +34,7 @@ describe("Card en TerminalBar", () => {
         <TerminalBar command="cssthema themes" />
       </Card>,
     );
-    expect(screen.getByText("root@jbogaert:~# cssthema themes")).toBeInTheDocument();
+    expect(screen.getByText("root@cssthema:~# cssthema themes")).toBeInTheDocument();
     expect(document.querySelectorAll(".ui-card i")).toHaveLength(3);
   });
 

@@ -15,7 +15,7 @@ de muis volgt, glazen kaarten en grijze knoppen met gloed, geen scanlijnen. Ande
 
 1. Dashboard › **Import** › **Uploaden**: de map `themes/eigen/` (of de losse bestanden) plus
    `themes/algemeen.js`, met **Ja, publiceren** en **Nieuwe versie van het bestaande thema**.
-2. **Hosts** › de host van de app (bv. `vaultx.jbogaert.be`) › thema's `eigen-vaultx`, scripts
+2. **Hosts** › de host van de app (bv. `vaultx.example.com`) › thema's `eigen-vaultx`, scripts
    `algemeen.js` en `eigen-gloed.js`. Voor ClusterForge: `eigen-clusterforge` met dezelfde twee
    scripts.
 3. Ctrl+F5 in de app.

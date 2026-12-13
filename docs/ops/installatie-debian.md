@@ -4,7 +4,7 @@ cssthema draait als gewone services op één Debian 13-machine: nginx, de api (F
 
 > **Via ClusterForge (HA, sinds 1 december 2026).** Draait cssthema op de drie nodes van de
 > ClusterForge-template *cssthema (HA)*, dan open je het dashboard op het virtuele IP
-> `http://192.168.114.160/` en staan de instellingen in `/opt/cf-cssthema/files/.cf/cssthema.env`
+> `http://192.0.2.160/` en staan de instellingen in `/opt/cf-cssthema/files/.cf/cssthema.env`
 > (niet in `/etc/cssthema/cssthema.env`). Bijwerken doe je dan in ClusterForge met een nieuwe
 > versie, niet met `install.sh`. Deze pagina beschrijft de installatie op één eigen Debian-machine.
 >
@@ -307,8 +307,8 @@ location ^~ /alg-thema/ {
 |---|---|
 | het dashboard (`DASHBOARD_HOST`) | een thema of script zou het dashboard zelf kunnen breken of overnemen |
 | het CSS-domein (host van `PUBLIC_BASE_URL`) | serveert alleen de bestanden |
-| Authentik en elke beheerpagina van NPM (bij jbogaert.be: `authentik.jbogaert.be`, `nginx.jbogaert.be` en `nginx105.jbogaert.be`) | de login van al je apps en het beheer van alle hosts: zet ze in `EXCLUDED_HOSTS` (§ 2) |
-| apps met hun eigen achtergrond (bij jbogaert.be: `allow.jbogaert.be` en `aiverslag.jbogaert.be`) | hun netwerkcanvas botst met dat van `algemeen.js`; krijgen ze de regel toch, zet hun koppeling op **Hosts** dan uit |
+| Authentik en elke beheerpagina van NPM (bij example.com: `authentik.example.com`, `nginx.example.com` en `nginx01.example.com`) | de login van al je apps en het beheer van alle hosts: zet ze in `EXCLUDED_HOSTS` (§ 2) |
+| apps met hun eigen achtergrond (bij example.com: `allow.example.com` en `aiverslag.example.com`) | hun netwerkcanvas botst met dat van `algemeen.js`; krijgen ze de regel toch, zet hun koppeling op **Hosts** dan uit |
 
 cssthema zelf injecteert daar ook niets: voor `DASHBOARD_HOST`, de host van `PUBLIC_BASE_URL` en `EXCLUDED_HOSTS` geven `/host/<host>.css` en `.js` een lege bundel, ook als de regel er per ongeluk staat.
 
@@ -336,8 +336,8 @@ Een host zonder eigen koppeling krijgt een redirect naar `/host/*.css` (en `.js`
   Wat te doen bij een rode host: [runbook-thema-gebroken.md](runbook-thema-gebroken.md).
 
   Meldingen buiten het dashboard:
-  - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/jbogaertcssthema/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
-  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.168.114.160/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
+  - **Zabbix.** install.sh zet `cssthema.conf` in `/etc/zabbix/zabbix_agent2.d` (of `zabbix_agentd.d`) als de agent op de container staat. Items: `cssthema.thema.gebroken` (aantal hosts, `0` = ok), `cssthema.thema.hosts` (welke) en `cssthema.thema.bijgewerkt`. Trigger: `last(/cssthema-host/cssthema.thema.gebroken)>0` (met de naam van de host zoals hij in Zabbix staat).
+  - **Uptime Kuma, scripts.** `GET /api/v1/hosts/drift` geeft `{"broken": [...], "updated": [...], "history": [...]}` (`history`: de laatste 50 meldingen en aanvaardingen, nieuwste eerst); in Uptime Kuma een monitor *HTTP(s) - Keyword* op `http://192.0.2.160/api/v1/hosts/drift` met keyword `"broken":[]` (de api antwoordt alleen aan `TRUSTED_PROXIES`).
   - **Webhook.** Kopieer de webhook-URL uit Discord, Gotify, ntfy of n8n en zet hem in de eerste regel hieronder, tussen de enkele aanhalingstekens, op de plaats van `plak-hier-je-url`. Draai dan beide regels. Laat je `plak-hier-je-url` staan, dan stopt install.sh met een foutmelding en verandert er niets.
 
     ```

@@ -209,7 +209,7 @@ def _page_url(html: str) -> str | None:
 
 
 def normalise_hostname(value: str) -> str | None:
-    """`https://portainer.jbogaert.be/#/home` of `Portainer.jbogaert.be` → hostnaam."""
+    """`https://portainer.example.com/#/home` of `Portainer.example.com` → hostnaam."""
     value = value.strip()
     if not value:
         return None
@@ -512,12 +512,12 @@ async def import_page(
     source_url = _page_url(html)
     host = normalise_hostname(hostname or "") if hostname else None
     if hostname and host is None:
-        raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. portainer.jbogaert.be).")
+        raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. portainer.example.com).")
     host = host or _hostname_from(source_url)
     if host is None:
         raise _invalid(
             "Niet gevonden van welke app deze pagina is. Vul de hostnaam in "
-            "(bv. portainer.jbogaert.be)."
+            "(bv. portainer.example.com)."
         )
     name = page_name(page) if page and page.strip() else page_name(html_path)
     return await store_page(

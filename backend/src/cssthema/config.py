@@ -110,7 +110,7 @@ class Settings(BaseSettings):
     # Grootte van één capture-zip (vastleggen.py maakt delen van hoogstens 24 MB).
     capture_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
     # Hostnamen van het dashboard en de API (gescheiden door spaties of komma's), bv.
-    # DASHBOARD_HOST=cssthema.jbogaert.be. Mogen muteren (CSRF) en krijgen nooit een thema.
+    # DASHBOARD_HOST=cssthema.example.com. Mogen muteren (CSRF) en krijgen nooit een thema.
     dashboard_host: Annotated[list[str], NoDecode] = Field(default_factory=list)
     # Hosts die nooit iets krijgen via /host/, ook niet met een koppeling of via `*`
     # (bv. Authentik en de NPM-beheerpagina). Zelfde notatie als DASHBOARD_HOST.
@@ -124,7 +124,7 @@ class Settings(BaseSettings):
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""
     # Plugin ntfy (meldingen): de centrale ntfy-server. ClusterForge zet deze drie; leeg = wat
-    # een admin in Beheer > Meldingen (ntfy) bewaarde, anders http://192.168.109.10 en topic
+    # een admin in Beheer > Meldingen (ntfy) bewaarde (geen standaard-URL), topic standaard
     # cssthema. Zonder token staat melden uit; cssthema werkt gewoon verder.
     ntfy_url: str = ""
     ntfy_token: SecretStr = SecretStr("")

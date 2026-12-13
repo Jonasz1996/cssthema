@@ -8,9 +8,9 @@ Apps met een `location ^~ /alg-thema/` of met links naar /alg-thema/ (CSP) krijg
 via het eigen domein, standaard alleen CSS. De rest van de Advanced-config blijft staan.
 
 Gebruik (zie README.md):
-    python regel.py --npm http://IP-VAN-NPM:81 --basis https://css.jbogaert.be \\
-        --dashboard cssthema.jbogaert.be --uitsluiten authentik.jbogaert.be  # proefrun
-    python regel.py ... --host proxmox100.jbogaert.be --toepassen          # één host
+    python regel.py --npm http://IP-VAN-NPM:81 --basis https://css.example.com \\
+        --dashboard cssthema.example.com --uitsluiten authentik.example.com  # proefrun
+    python regel.py ... --host proxmox100.example.com --toepassen          # één host
     python regel.py ... --toepassen                                        # alle hosts
     python regel.py --npm http://IP-VAN-NPM:81 --terugzetten npm-advanced-backup-....json
 
@@ -705,7 +705,7 @@ def plan_maken(hosts: list[dict[str, Any]], args: argparse.Namespace) -> list[Pl
         elif any(u in n for u in uitsluiten for n in namen):
             p.reden = "uitgesloten (--uitsluiten)"
         elif str(h.get("forward_port")) == "81":
-            # Poort 81 is de beheerpagina van NPM zelf (bij jbogaert.be nginx en nginx105).
+            # Poort 81 is de beheerpagina van NPM zelf (bij example.com nginx en nginx01).
             p.reden = "nooit: beheer van NPM (poort 81)"
         else:
             p.links = oude_links(oud, oude_hosts)
@@ -954,16 +954,16 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Voorbeeld (proefrun, verandert niets):\n"
-            "  python regel.py --npm http://192.168.1.10:81 --basis https://css.jbogaert.be \\\n"
-            "      --dashboard cssthema.jbogaert.be --uitsluiten authentik.jbogaert.be"
+            "  python regel.py --npm http://192.168.1.10:81 --basis https://css.example.com \\\n"
+            "      --dashboard cssthema.example.com --uitsluiten authentik.example.com"
         ),
     )
     p.add_argument(
         "--npm", required=True, help="adres van de NPM-beheerpagina, bv. http://192.168.1.10:81"
     )
     p.add_argument("--npm-gebruiker", help="e-mailadres voor NPM (anders gevraagd)")
-    p.add_argument("--basis", help="PUBLIC_BASE_URL van cssthema, bv. https://css.jbogaert.be")
-    p.add_argument("--dashboard", help="DASHBOARD_HOST van cssthema, bv. cssthema.jbogaert.be")
+    p.add_argument("--basis", help="PUBLIC_BASE_URL van cssthema, bv. https://css.example.com")
+    p.add_argument("--dashboard", help="DASHBOARD_HOST van cssthema, bv. cssthema.example.com")
     p.add_argument(
         "--uitsluiten", help="hosts waarvan de naam dit bevat niet aanraken (komma-gescheiden)"
     )
@@ -977,7 +977,7 @@ def main() -> None:
         help="vaste links per host (thema's van zijn koppeling) in plaats van de regel met $host",
     )
     p.add_argument(
-        "--cssthema", help="adres van het dashboard voor --per-app, bv. http://192.168.114.154"
+        "--cssthema", help="adres van het dashboard voor --per-app, bv. http://192.0.2.154"
     )
     p.add_argument(
         "--koppelingen",
@@ -1007,9 +1007,9 @@ def main() -> None:
         if not args.basis or not re.fullmatch(
             r"https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~/-]*)?", args.basis
         ):
-            p.error("geef --basis met de PUBLIC_BASE_URL van cssthema, bv. https://css.jbogaert.be")
+            p.error("geef --basis met de PUBLIC_BASE_URL van cssthema, bv. https://css.example.com")
         if not lijst(args.dashboard):
-            p.error("geef --dashboard met de DASHBOARD_HOST van cssthema, bv. cssthema.jbogaert.be")
+            p.error("geef --dashboard met de DASHBOARD_HOST van cssthema, bv. cssthema.example.com")
         args.basis = args.basis.rstrip("/")
         if args.backup and args.backup.exists():
             p.error(f"{args.backup} bestaat al")

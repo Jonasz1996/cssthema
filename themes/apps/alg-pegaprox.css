@@ -1,7 +1,7 @@
 /* ==========================================================================
    alg-pegaprox.css - PegaProx (clusterbeheer voor Proxmox VE; React +
    Tailwind, layout "modern")
-   Host: pegaprox.jbogaert.be
+   Host: pegaprox.example.com
    Laadt NA algemeen.css.
 
    PegaProx zet zijn kleuren als inline style op html (--color-primary,
@@ -16,7 +16,7 @@
    Beperkingen: alleen de loginpagina is vastgelegd en getest; het
    hoofdscherm (en de layouts "corporate"/"cloud") niet.
    CSP: style-src 'self' 'unsafe-inline' fonts.googleapis.com cdn.jsdelivr.net
-   weigert css.jbogaert.be: gebruik de /alg-thema/-omweg in NPM.
+   weigert css.example.com: gebruik de /alg-thema/-omweg in NPM.
    ========================================================================== */
 
 /* ---------- Kleuren van PegaProx (inline op html, dus !important) --------- */

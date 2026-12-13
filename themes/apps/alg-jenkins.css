@@ -1,6 +1,6 @@
 /* ==========================================================================
    alg-jenkins.css - Jenkins (2.54x, eigen design library met --variabelen)
-   Host: jenkins.jbogaert.be
+   Host: jenkins.example.com
    Laadt NA algemeen.css (dat geen Jenkins-deel heeft).
 
    Wat het afwerkt:
@@ -17,7 +17,7 @@
    2.541.3 was nog niet ingesteld). Het gewone loginscherm en het
    hoofdscherm volgen uit de variabelen, maar zijn niet getest.
    CSP: Jenkins stuurt nu Content-Security-Policy-Report-Only met style-src
-   'self': de stylesheet van css.jbogaert.be laadt (alleen een melding in de
+   'self': de stylesheet van css.example.com laadt (alleen een melding in de
    console). Wordt die CSP ooit afgedwongen, dan is de /alg-thema/-omweg nodig.
    ========================================================================== */
 

@@ -65,7 +65,7 @@ export function UrlImport({ onImported }: UrlImportProps) {
         <Input
           value={url}
           onChange={(event) => setUrl(event.target.value)}
-          placeholder="http://192.168.114.20:8006/"
+          placeholder="http://192.0.2.20:8006/"
           autoComplete="off"
           spellCheck={false}
           data-testid="url-input"
@@ -76,7 +76,7 @@ export function UrlImport({ onImported }: UrlImportProps) {
           <Input
             value={hostname}
             onChange={(event) => setHostname(event.target.value)}
-            placeholder="proxmox.jbogaert.be"
+            placeholder="proxmox.example.com"
             autoComplete="off"
             spellCheck={false}
           />
