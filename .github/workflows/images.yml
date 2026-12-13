@@ -1,0 +1,101 @@
+name: Images
+
+# Builds the three images (web, api, worker) and pushes them to GHCR as
+# ghcr.io/<owner>/cssthema-<name>:<tag>, plus <major>.<minor>, latest (stable releases only)
+# and sha-<commit>. Runs from release.yml right after a release is created (a tag made with
+# GITHUB_TOKEN does not trigger other workflows), on a tag pushed by hand, or by hand:
+# Actions → Images → Run workflow (tag).
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v1.2.3
+        type: string
+        required: true
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: web
+            dockerfile: docker/frontend.Dockerfile
+            target: web
+          - name: api
+            dockerfile: docker/backend.Dockerfile
+            target: api
+          - name: worker
+            dockerfile: docker/backend.Dockerfile
+            target: worker
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Tag controleren
+        run: |
+          printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Labels en tags
+        id: meta
+        run: |
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/$owner/cssthema-${{ matrix.name }}"
+          versie="${TAG#v}"
+          commit=$(git rev-parse HEAD)
+          tags="$image:$TAG,$image:sha-${commit:0:12}"
+          case "$versie" in
+            *-*) ;;  # pre-release: geen latest en geen major.minor
+            *)
+              tags="$tags,$image:v${versie%.*},$image:latest"
+              ;;
+          esac
+          {
+            echo "tags=$tags"
+            echo "commit=$commit"
+            echo "date=$(git log -1 --format=%cI)"
+            echo "versie=$versie"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            BUILD_COMMIT=${{ steps.meta.outputs.commit }}
+            BUILD_DATE=${{ steps.meta.outputs.date }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.commit }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.versie }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.date }}
+            org.opencontainers.image.title=cssthema-${{ matrix.name }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

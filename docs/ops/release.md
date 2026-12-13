@@ -77,6 +77,12 @@ laatste geslaagde controle staat in `/var/lib/cssthema/laatste-controle`.
 3. Merge naar `main`. De workflow **Release** (`.github/workflows/release.yml`) maakt de tag
    `vx.y.z` en de GitHub-release met de tekst uit de CHANGELOG. Bestaat de tag al, dan doet hij
    niets. Opnieuw proberen: Actions → Release → Run workflow.
+4. Meteen daarna bouwt **Images** (`.github/workflows/images.yml`) de Docker-images
+   `ghcr.io/<owner>/cssthema-web`, `-api` en `-worker` (amd64 en arm64) met de tags `vx.y.z`,
+   `vx.y`, `latest` (niet bij een pre-release) en `sha-<commit>`, met `BUILD_COMMIT` en
+   `BUILD_DATE` erin. Opnieuw: Actions → Images → Run workflow met de tag. Een pakket op GHCR
+   is privé zolang de repository privé is; bij de publieke release zet je het pakket op
+   *Public* (Package settings → Change visibility).
 
 De release `v1.0.0` ontstaat zo vanzelf zodra deze PR (de laatste in de mergelijst) in `main`
 zit.

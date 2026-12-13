@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 concurrency:
   group: release
@@ -19,6 +20,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.versie.outputs.bestaat == 'nee' && format('v{0}', steps.versie.outputs.versie) || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,3 +60,14 @@ jobs:
         run: |
           gh release create "v$VERSIE" --target "$GITHUB_SHA" \
             --title "cssthema $VERSIE" --notes-file notities.md --latest
+
+  # Images voor Docker (ghcr.io/<owner>/cssthema-web|api|worker), alleen bij een nieuwe release.
+  images:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/images.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    permissions:
+      contents: read
+      packages: write

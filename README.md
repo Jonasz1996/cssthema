@@ -47,14 +47,19 @@ public CSS domain your apps will load themes from. The script prints the dashboa
 first admin account. Full guide: [docs/ops/installatie-debian.md](docs/ops/installatie-debian.md)
 (Dutch for now).
 
-**Docker Compose:**
+**Docker Compose**, on a host with Docker and the compose plugin:
 
 ```bash
-git clone https://github.com/Jonasz1996/cssthema.git && cd cssthema
-cp .env.example .env    # set at least POSTGRES_PASSWORD and SECRET_KEY
-docker compose -f docker/compose/docker-compose.yml --env-file .env up -d
-curl http://localhost:8080/readyz
+curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/docker/install.sh | bash
 ```
+
+The script puts `docker-compose.yml` and a `.env` with random secrets in `/opt/cssthema`
+(`~/cssthema` without root), starts the latest release from GHCR and prints a first admin
+account. Run it again to update; your data and `.env` stay. Prefer to read it first? Download
+[`deploy/docker/install.sh`](deploy/docker/install.sh), or copy
+[`deploy/docker/docker-compose.yml`](deploy/docker/docker-compose.yml) and
+[`env.example`](deploy/docker/env.example) by hand. Building from source:
+`docker compose -f docker/compose/docker-compose.yml --env-file .env up -d --build`.
 
 **ClusterForge:** use the cssthema template (high availability on three nodes); updates go
 through ClusterForge, never through the self-update.

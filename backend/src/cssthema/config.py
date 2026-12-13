@@ -152,6 +152,9 @@ class Settings(BaseSettings):
     # leest de voortgang van cssthema-update.service (root) in UPDATE_STATUS_DIR/status.json.
     update_dir: Path = Path("/var/lib/cssthema/update")
     update_status_dir: Path = Path("/var/lib/cssthema/update-status")
+    # Map op de Docker-host met docker-compose.yml en .env (gezet door deploy/docker/install.sh);
+    # alleen voor het updatecommando op Beheer > Over & updates.
+    compose_dir: str = ""
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod
