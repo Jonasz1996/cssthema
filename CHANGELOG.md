@@ -26,6 +26,12 @@ workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops
   `AUTH_MODE=geen`; het dashboard toont dan een rode waarschuwing.
 
 ### Toegevoegd
+- `cssthema-demo`: verzonnen demothema's en -hosts (onder `demo.example.com`) voor screenshots,
+  een demo-installatie of om rond te kijken; `--opnieuw` zet ze terug. De screenshots en de
+  demo-GIF in de README en op de docs-site komen daaruit (`SCREENSHOTS=1`, e2e).
+- Eerste publieke release klaargezet, niet getagd: releasenotities `docs/releases/v0.9.0.md`,
+  `scripts/release/voorbereiden.sh <versie>` (versienummers en CHANGELOG), en de checklist
+  `docs/releases/publiceren.md`. *Release* gebruikt `docs/releases/v<versie>.md` als die bestaat.
 - Documentatiesite in `website/` (MkDocs, Engels en Nederlands): installeren, configuratie,
   back-up, bijwerken, privacy en FAQ. Workflow **Docs-site** bouwt hem bij elke wijziging;
   publiceren op GitHub Pages alleen met de hand. Nieuwe taal = map `website/docs/<code>` + één

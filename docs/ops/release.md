@@ -70,6 +70,10 @@ laatste geslaagde controle staat in `/var/lib/cssthema/laatste-controle`.
 
 ## Een versie uitbrengen
 
+Kort: schrijf de releasenotities in `docs/releases/v<versie>.md` (Engels, voor de GitHub-release)
+en draai `bash scripts/release/voorbereiden.sh <versie>` op een eigen branch; dat doet stap 1 en 2.
+De eerste publieke release, `v0.9.0`, staat zo klaar: [docs/releases/v0.9.0.md](../releases/v0.9.0.md).
+
 1. Zet het nieuwe nummer in `backend/pyproject.toml`, `backend/src/cssthema/__init__.py`,
    `backend/uv.lock` (pakket `cssthema`) en `frontend/package.json`. Een test controleert dat ze
    gelijk zijn.

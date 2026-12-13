@@ -6,7 +6,7 @@ One self-hosted place to create, version and distribute custom CSS themes for ev
 behind your reverse proxy (Nginx Proxy Manager): Proxmox, Nextcloud, Immich, Home Assistant,
 Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer and anything else.
 
-![Dashboard](docs/img/dashboard.jpg)
+![cssthema demo: themes, live editor and hosts (demo data)](docs/img/demo.gif)
 
 ```
 http://192.168.1.20/                          → dashboard and editor (LAN only)
@@ -29,8 +29,9 @@ https://css.example.com/host/pve.example.com.css → everything that host gets (
 
 | | |
 |---|---|
+| ![Dashboard](docs/img/dashboard.jpg) | ![Hosts](docs/img/hosts.jpg) |
 | ![Themes](docs/img/themes.jpg) | ![Editor](docs/img/editor.jpg) |
-| ![Hosts](docs/img/hosts.jpg) | ![About & updates](docs/img/about-updates.jpg) |
+| ![About & updates](docs/img/about-updates.jpg) | |
 
 ## Quick start
 
