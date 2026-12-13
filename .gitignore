@@ -26,3 +26,6 @@ backups/
 .DS_Store
 dump.rdb
 zabbix-test/
+
+# Docs-site (mkdocs build)
+/site/

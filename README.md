@@ -64,6 +64,12 @@ account. Run it again to update; your data and `.env` stay. Prefer to read it fi
 **ClusterForge:** use the cssthema template (high availability on three nodes); updates go
 through ClusterForge, never through the self-update.
 
+## Documentation
+
+The user guide (install, configuration, backup, updating, privacy, FAQ) is in
+[`website/docs`](website/docs/en/index.md), in English and Dutch, built with MkDocs for GitHub
+Pages: `pip install -r website/requirements.txt && mkdocs serve -f website/mkdocs.yml`.
+
 ## Updating
 
 *Admin › About & updates* shows new releases and how this installation is updated:
