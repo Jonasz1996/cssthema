@@ -2,7 +2,7 @@
 
 [English](README.md) · [Documentatie](docs/) · [Wijzigingen](CHANGELOG.md) · [Beveiliging](SECURITY.md)
 
-![Dashboard](docs/img/dashboard.jpg)
+![cssthema-demo: thema's, live editor en hosts (demodata)](docs/img/demo.gif)
 
 Eén self-hosted platform om custom CSS-thema's te maken, versioneren en distribueren voor alle webapplicaties achter Nginx Proxy Manager (Proxmox, Nextcloud, Immich, Home Assistant, Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer, …).
 

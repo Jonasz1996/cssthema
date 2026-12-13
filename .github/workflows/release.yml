@@ -41,11 +41,15 @@ jobs:
           else
             echo "bestaat=nee" >> "$GITHUB_OUTPUT"
           fi
-      - name: Releasenotities uit CHANGELOG.md
+      - name: Releasenotities (docs/releases/v<versie>.md, anders uit CHANGELOG.md)
         if: steps.versie.outputs.bestaat == 'nee'
         env:
           VERSIE: ${{ steps.versie.outputs.versie }}
         run: |
+          if [ -s "docs/releases/v$VERSIE.md" ]; then
+            cp "docs/releases/v$VERSIE.md" notities.md
+            exit 0
+          fi
           awk -v v="$VERSIE" '
             $0 ~ "^## \\[" v "\\]" { bezig = 1; next }
             bezig && /^## \[/ { exit }

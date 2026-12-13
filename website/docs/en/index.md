@@ -4,7 +4,7 @@ cssthema gives all your self-hosted apps one look. You design a theme once in th
 with a live preview of the real app, and your reverse proxy (for example Nginx Proxy Manager)
 injects it into every app with a single line. No app needs to be changed or rebuilt.
 
-![Dashboard](../assets/dashboard.jpg)
+![Demo](../assets/demo.gif)
 
 ## What it does
 
