@@ -1,4 +1,4 @@
-# Poort 80 afschermen (pentest 13/12)
+# Poort 80 afschermen en security.txt (pentest 13/12)
 
 ## Wie mag poort 80 bereiken (`HTTP_ALLOW_FROM`)
 
@@ -27,3 +27,10 @@ Waar zet je het:
 
 TLS op het dashboard zelf is een alternatief (een eigen certificaat op poort 443), maar dan heb
 je een certificaat per node nodig; de allow-list is eenvoudiger en sluit hetzelfde gat.
+
+## /.well-known/security.txt
+
+Op elke host, ook het publieke CSS-domein (RFC 9116). `Contact` komt uit `SECURITY_CONTACT`
+(komma-gescheiden `mailto:` of `https:`); leeg is het meldformulier van GitHub
+(Security › Report a vulnerability), zoals in [SECURITY.md](../../SECURITY.md).
+`SECURITY_POLICY_URL` zet een `Policy`-regel. `Expires` ligt altijd een jaar vooruit.
