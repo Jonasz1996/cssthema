@@ -205,3 +205,61 @@ def test_install_and_nginx_refuse_what_the_backend_refuses(tmp_path: Path) -> No
         nginx_ok = run_dashboard_script(tmp_path, host).returncode == 0
         assert install_ok == backend_ok, host
         assert nginx_ok == backend_ok, host
+
+
+def http_allow_entries(conf: str) -> list[str]:
+    match = re.search(r"geo \$realip_remote_addr \$ct_http_allowed \{\n(.*?)\n\}", conf, re.S)
+    assert match, conf
+    return [line.strip() for line in match.group(1).splitlines()]
+
+
+def test_http_allow_from_empty_allows_everyone(tmp_path: Path) -> None:
+    # Pentest 13/12: zonder HTTP_ALLOW_FROM blijft poort 80 open zoals vroeger.
+    result = run_script(tmp_path, "192.0.2.10")
+    assert result.returncode == 0, result.stderr
+    assert http_allow_entries((tmp_path / "real-ip.conf").read_text()) == ["default 1;"]
+
+
+def test_http_allow_from_restricts_to_the_list(tmp_path: Path) -> None:
+    result = subprocess.run(  # noqa: S603
+        ["/bin/sh", str(SCRIPT)],
+        env={
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "TRUSTED_PROXIES": "192.0.2.10",
+            "HTTP_ALLOW_FROM": "192.0.2.10, 198.51.100.0/24,127.0.0.1",
+            "CSSTHEMA_REAL_IP_CONF": str(tmp_path / "real-ip.conf"),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert http_allow_entries((tmp_path / "real-ip.conf").read_text()) == [
+        "default 0;",
+        "127.0.0.1 1;",
+        "::1 1;",
+        "192.0.2.10 1;",
+        "198.51.100.0/24 1;",
+    ]
+
+
+def test_http_allow_from_invalid_is_refused(tmp_path: Path) -> None:
+    result = subprocess.run(  # noqa: S603
+        ["/bin/sh", str(SCRIPT)],
+        env={
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HTTP_ALLOW_FROM": "192.0.2.0/24;allow all",
+            "CSSTHEMA_REAL_IP_CONF": str(tmp_path / "real-ip.conf"),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "ongeldige waarde in HTTP_ALLOW_FROM" in result.stderr
+
+
+def test_port_80_closes_connections_outside_the_allow_list() -> None:
+    conf = CONF.read_text()
+    server = conf.split("listen 80 default_server;", 1)[1].split("\n    location", 1)[0]
+    assert re.search(r"if \(\$ct_http_allowed = 0\) \{\s*return 444;\s*\}", server)
