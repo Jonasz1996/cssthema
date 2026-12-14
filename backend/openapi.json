@@ -13802,6 +13802,30 @@
             "type": "string",
             "title": "Version"
           },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit",
+            "description": "Commit van de draaiende code (BUILD_COMMIT of de checkout)."
+          },
+          "commit_short": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Short",
+            "description": "De eerste 7 tekens van commit."
+          },
           "environment": {
             "type": "string",
             "title": "Environment"
@@ -13930,6 +13954,12 @@
             ],
             "title": "Backup Check At",
             "description": "Laatste geslaagde proefterugzetting (cssthema-backup controleren)."
+          },
+          "backup_clusterforge": {
+            "type": "boolean",
+            "title": "Backup Clusterforge",
+            "description": "ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de dump, maar doet geen proefterugzetting.",
+            "default": false
           },
           "sso_enabled": {
             "type": "boolean",

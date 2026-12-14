@@ -4867,6 +4867,16 @@ export interface components {
         SystemInfo: {
             /** Version */
             version: string;
+            /**
+             * Commit
+             * @description Commit van de draaiende code (BUILD_COMMIT of de checkout).
+             */
+            commit?: string | null;
+            /**
+             * Commit Short
+             * @description De eerste 7 tekens van commit.
+             */
+            commit_short?: string | null;
             /** Environment */
             environment: string;
             /** Python */
@@ -4908,6 +4918,12 @@ export interface components {
              * @description Laatste geslaagde proefterugzetting (cssthema-backup controleren).
              */
             backup_check_at?: string | null;
+            /**
+             * Backup Clusterforge
+             * @description ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de dump, maar doet geen proefterugzetting.
+             * @default false
+             */
+            backup_clusterforge: boolean;
             /**
              * Sso Enabled
              * @description Authentik staat aan als aanmeldweg.

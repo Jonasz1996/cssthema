@@ -147,6 +147,8 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert response.status_code == 200, response.text
     info = response.json()
     assert info["version"]
+    # Webcheck 13/12: de commit van de draaiende code (uit de git-checkout in de test).
+    assert info["commit"] is None or len(info["commit"]) == 40
     assert info["postgres_version"]
     assert info["database_bytes"] > 0
     assert info["migration"]
