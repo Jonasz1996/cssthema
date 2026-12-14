@@ -284,8 +284,9 @@ function RecoverAccess({
 
 /** Eerste aanmelding na `nieuw` of `reset`: eerst een eigen wachtwoord, dan MFA. */
 export function SetupScreen({ state }: { state: AuthState }) {
+  const { t } = useI18n();
   return (
-    <AuthFrame command="account instellen">
+    <AuthFrame command={t("auth.setupCommand")}>
       {state.must_change_password ? <ChangePassword /> : <SetupMfa />}
     </AuthFrame>
   );
