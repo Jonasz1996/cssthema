@@ -77,7 +77,7 @@ export const toast: ToastFn = Object.assign(
 );
 
 const toneClass: Record<ToastTone, string> = {
-  default: "border-l-[#888]",
+  default: "border-l-dim",
   ok: "border-l-ok",
   err: "border-l-err",
   mid: "border-l-mid",
@@ -113,7 +113,7 @@ function ToastView({ item }: { item: ToastItem }) {
       onBlur={() => setPaused(false)}
       className={cn(
         "ui-toast pointer-events-auto flex items-start gap-2.5 rounded-[10px] border border-line-strong border-l-[3px]",
-        "bg-[rgb(16_16_16/.92)] px-3 py-2.5 text-[12.5px] leading-[1.5] text-fg shadow-card backdrop-blur-md",
+        "bg-surface/92 px-3 py-2.5 text-[12.5px] leading-[1.5] text-fg shadow-card backdrop-blur-md",
         toneClass[item.tone],
       )}
     >

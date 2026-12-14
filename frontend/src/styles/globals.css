@@ -1,44 +1,93 @@
 @import "tailwindcss";
+@import "./ct/ct-tokens.css";
+@import "./ct/ct-themas.css";
 /* De build-config noemt CSS-eigenschappen als tekst; geen utility-klassen daaruit afleiden. */
 @source not "../../vite.config.ts";
 
 /*
  * cssthema-UI in de stijl van aiverslag: donker, alles monospace, glazen kaarten met een
  * draaiende rand en een deeltjesnetwerk op de achtergrond.
- * Alleen dark (color-scheme: dark); er is geen light mode meer.
+ * Zonder gekozen thema: de eigen donkere look. Met <html data-ct-thema="..."> (Beheer-knop
+ * "Thema", of de gedeelde cookie ct_thema) een van de ct-thema's, ook licht.
  *
- * Ontwerptokens staan op :root als --ui-*; Tailwind krijgt ze via @theme inline
- * (bv. text-muted, bg-btn, border-line-strong, shadow-glow). De --ct-*-variabelen horen
- * bij de thema's van gebruikers (gecompileerde CSS, preview), niet bij deze UI.
+ * De UI draait op de gedeelde --ct-*-tokens (ct/ct-tokens.css, ct/ct-themas.css); --ui-* zijn
+ * korte namen daarvoor en Tailwind krijgt ze via @theme inline (bv. text-muted, bg-btn,
+ * border-line-strong, shadow-glow). Thema's van gebruikers draaien in de preview-iframe en
+ * raken de UI dus niet.
  *
  * z-index-schaal: achtergrond 0 · app 1 · dialoog 65 · toasts 66 · effecten 70 ·
  * flits 75.
  */
 
 :root {
-  --ui-bg: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000);
-  --ui-text: #ddd;
-  --ui-text-h: #fff;
-  --ui-muted: #999;
-  /* ≥ 4,5:1 (WCAG AA) op de donkere vlakken (#202020 en donkerder), duidelijk onder --ui-muted. */
-  --ui-dim: #8c8c8c;
+  /* De cssthema-UI draait op de gedeelde ct-tokens (ct/ct-tokens.css): elk ct-thema of
+     cssthema-palet werkt zo ook in het dashboard zelf. --ui-* blijven als korte namen. */
+  --ui-bg: var(--ct-bg-image);
+  --ui-text: var(--ct-fg);
+  --ui-text-h: var(--ct-fg-strong);
+  --ui-muted: var(--ct-muted);
+  --ui-dim: var(--ct-dim);
+  --ui-body: color-mix(in oklab, var(--ct-fg) 70%, var(--ct-muted));
+  --ui-btn: var(--ct-accent);
+  --ui-btn-h: color-mix(in oklab, var(--ct-accent) 82%, var(--ct-fg));
+  --ui-btn-text: var(--ct-accent-fg);
+  --ui-danger: color-mix(in oklab, var(--ct-danger) 72%, var(--ct-scheme-min));
+  --ui-ok: var(--ct-success);
+  --ui-err: var(--ct-danger);
+  --ui-mid: var(--ct-warning);
+  --ui-code: color-mix(in oklab, var(--ct-info) 45%, var(--ct-fg));
+  --ui-term: var(--ct-success);
+  --ui-line: var(--ct-border);
+  --ui-line-strong: var(--ct-border-strong);
+  --ui-focus: var(--ct-focus);
+  --ui-glow: 0 0 calc(22px * var(--ct-motion))
+    color-mix(in oklab, var(--ct-scheme-max) 22%, transparent);
+  --ui-card-bg: var(--ct-panel);
+  --ui-card-shadow: var(--ct-shadow);
+  --ui-surface: var(--ct-surface);
+  --ui-input: var(--ct-input-bg);
+  --ui-particle: var(--ct-muted);
+  --ui-shine-lo: var(--ct-muted);
+  /* Tailwinds white/black volgen het kleurschema: bij een licht thema is "white" de donkere
+     inkt en "black" het papier, zodat text-white, bg-white/8 en bg-black/40 kloppen. */
+  --ui-ink: var(--ct-scheme-max);
+  --ui-paper: var(--ct-scheme-min);
+  --ui-mono: var(--ct-font-mono);
+  --ui-font: var(--ct-font);
+}
+
+/* Zonder gekozen thema: de eigen look van cssthema (zoals aiverslag), exact zoals vroeger. */
+:root:not([data-ct-thema]) {
+  color-scheme: dark;
+  --ct-bg: #000;
+  --ct-surface: #101010;
+  --ct-fg: #ddd;
+  --ct-muted: #999;
+  --ct-accent: #7a7a7a;
+  --ct-accent-fg: #eee;
+  --ct-success: #8fd6a4;
+  --ct-warning: #e6b56b;
+  --ct-danger: #e58b8b;
+  --ct-info: #9cc9ff;
+  --ct-bg-image: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000);
+  --ct-panel-alpha: 80%;
+  --ct-fg-strong: #fff;
+  --ct-dim: #8c8c8c;
+  --ct-border: rgb(255 255 255 / 0.08);
+  --ct-border-strong: rgb(255 255 255 / 0.14);
+  --ct-focus: #aaa;
+  --ct-input-bg: #2a2a2a;
+  --ct-shadow: 0 30px 80px rgb(0 0 0 / 0.65);
+  --ct-font: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --ct-font-mono: var(--ct-font);
   --ui-body: #bbb;
-  --ui-btn: #7a7a7a;
   --ui-btn-h: #9b9b9b;
   --ui-danger: #a84a4a;
-  --ui-ok: #8fd6a4;
-  --ui-err: #e58b8b;
-  --ui-mid: #e6b56b;
   --ui-code: #d6e6ff;
   --ui-term: #9cffb0;
-  --ui-line: rgb(255 255 255 / 0.08);
-  --ui-line-strong: rgb(255 255 255 / 0.14);
-  --ui-focus: #aaa;
   --ui-glow: 0 0 22px rgb(255 255 255 / 0.22);
-  --ui-card-bg: rgb(16 16 16 / 0.8);
-  --ui-card-shadow: 0 30px 80px rgb(0 0 0 / 0.65);
-  --ui-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  color-scheme: dark;
+  --ui-particle: #c8c8c8;
+  --ui-shine-lo: #777;
 }
 
 @theme inline {
@@ -49,6 +98,11 @@
   --color-body: var(--ui-body);
   --color-btn: var(--ui-btn);
   --color-btn-hover: var(--ui-btn-h);
+  --color-btn-fg: var(--ui-btn-text);
+  --color-surface: var(--ui-surface);
+  --color-input: var(--ui-input);
+  --color-white: var(--ui-ink);
+  --color-black: var(--ui-paper);
   --color-danger: var(--ui-danger);
   --color-ok: var(--ui-ok);
   --color-err: var(--ui-err);
@@ -58,7 +112,7 @@
   --color-line: var(--ui-line);
   --color-line-strong: var(--ui-line-strong);
   --color-focus: var(--ui-focus);
-  --font-sans: var(--ui-mono);
+  --font-sans: var(--ui-font);
   --font-mono: var(--ui-mono);
   --shadow-glow: var(--ui-glow);
   --shadow-card: var(--ui-card-shadow);
@@ -78,20 +132,24 @@
   }
   body {
     margin: 0;
-    background: var(--ui-bg) center / cover no-repeat fixed;
-    background-color: #000;
+    background-color: var(--ct-bg);
+    background-image: var(--ui-bg);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--ui-text);
-    font-family: var(--ui-mono);
+    font-family: var(--ui-font);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    scrollbar-color: #4a4a4a transparent;
+    scrollbar-color: color-mix(in oklab, var(--ct-fg) 28%, var(--ct-bg)) transparent;
   }
   ::selection {
-    background: rgb(255 255 255 / 0.25);
-    color: #fff;
+    background: color-mix(in oklab, var(--ui-ink) 25%, transparent);
+    color: var(--ui-ink);
   }
   :focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--ui-ink);
     outline-offset: 2px;
   }
   button,
@@ -158,10 +216,10 @@
     pointer-events: none;
     background: conic-gradient(
       from var(--ui-angle),
-      rgb(255 255 255 / 0.05),
-      rgb(255 255 255 / 0.75),
-      rgb(255 255 255 / 0.05) 40%,
-      rgb(255 255 255 / 0.05)
+      color-mix(in oklab, var(--ui-ink) 5%, transparent),
+      color-mix(in oklab, var(--ui-ink) 75%, transparent),
+      color-mix(in oklab, var(--ui-ink) 5%, transparent) 40%,
+      color-mix(in oklab, var(--ui-ink) 5%, transparent)
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -180,7 +238,12 @@
     letter-spacing: -0.03em;
     line-height: 1.2;
     font-size: clamp(18px, 3.4vw, 27px);
-    background: linear-gradient(100deg, #777 20%, #fff 45%, #777 70%);
+    background: linear-gradient(
+      100deg,
+      var(--ui-shine-lo) 20%,
+      var(--ui-text-h) 45%,
+      var(--ui-shine-lo) 70%
+    );
     background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -203,7 +266,7 @@
   .ui-ripple {
     position: absolute;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.45);
+    background: color-mix(in oklab, var(--ui-ink) 45%, transparent);
     transform: scale(0);
     pointer-events: none;
     animation: ui-ripple 0.6s ease-out forwards;
@@ -232,8 +295,8 @@
 
   .ui-select option,
   .ui-select optgroup {
-    background: #2a2a2a;
-    color: #fff;
+    background: var(--ui-input);
+    color: var(--ui-text-h);
   }
 
   .ui-pop {
@@ -305,11 +368,11 @@
 }
 @keyframes ui-zap {
   0% {
-    background: #fff;
-    color: #000;
+    background: var(--ui-ink);
+    color: var(--ui-paper);
   }
   50% {
-    background: #9cc9ff;
+    background: var(--ct-info);
   }
   100% {
     opacity: 0;

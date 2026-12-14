@@ -14,7 +14,13 @@ import { AppShortcuts } from "./AppShortcuts";
 import { OpenDashboardBanner } from "./OpenDashboardBanner";
 import { SessionExpiredBanner } from "./SessionExpired";
 import { routeCommand } from "./shell-command";
-import { BackgroundToggle, LanguageToggle, LogoutButton, SystemStatus } from "./ShellControls";
+import {
+  BackgroundToggle,
+  LanguageToggle,
+  LogoutButton,
+  SystemStatus,
+  ThemeSelect,
+} from "./ShellControls";
 import { useUiStore } from "./ui-store";
 
 function MainNav({ pathname }: { pathname: string }) {
@@ -66,7 +72,7 @@ export function AppShell() {
           event.preventDefault();
           document.getElementById("main")?.focus();
         }}
-        className="sr-only rounded-[10px] bg-btn px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90]"
+        className="sr-only rounded-[10px] bg-btn px-4 py-2 font-bold text-btn-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90]"
       >
         {t("common.skipToContent")}
       </a>
@@ -79,6 +85,7 @@ export function AppShell() {
               <div className="ml-auto flex flex-wrap items-center gap-1.5">
                 <SystemStatus />
                 <BackgroundToggle />
+                <ThemeSelect />
                 <LanguageToggle />
                 <LogoutButton />
               </div>

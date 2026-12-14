@@ -508,7 +508,7 @@ export function UploadPanel() {
                 data-upload-file={file.name}
                 className={cn(
                   "flex flex-wrap items-center gap-2 rounded-lg border border-white/8 border-l-[3px] bg-white/5 px-3 py-2 text-[12.5px]",
-                  problem || target?.issue ? "border-l-err" : "border-l-[#666]",
+                  problem || target?.issue ? "border-l-err" : "border-l-muted/60",
                 )}
               >
                 <Code className="min-w-0 break-all">{file.name}</Code>

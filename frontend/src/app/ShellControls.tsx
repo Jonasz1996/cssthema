@@ -2,7 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useHealth } from "@/api/queries/health";
 import { logout, useAuthState } from "@/features/auth/queries";
 import { Button } from "@/components/ui";
-import { LOCALES, translateIn, useI18n } from "@/lib/i18n";
+import { useState } from "react";
+import { CT_THEMES, type CtTheme, currentCtTheme, isCtTheme, setCtTheme } from "@/lib/ct-thema";
+import { LOCALES, type MessageKey, translateIn, useI18n } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useSetOwnLanguage } from "./language";
@@ -61,6 +63,48 @@ export function BackgroundToggle() {
       </span>
       {t("common.backgroundLabel")}
     </Button>
+  );
+}
+
+const THEME_LABELS: Record<CtTheme, MessageKey> = {
+  auto: "common.themeAuto",
+  donker: "common.themeDonker",
+  licht: "common.themeLicht",
+  "hoog-contrast": "common.themeHoogContrast",
+  wolk: "common.themeWolk",
+  terminal: "common.themeTerminal",
+};
+
+/**
+ * Kiezer voor het ct-thema van het dashboard (gedeelde themaset). "cssthema" is de eigen look;
+ * de keuze staat in de cookie ct_thema, dus andere eigen apps op hetzelfde domein volgen mee.
+ */
+export function ThemeSelect() {
+  const { t } = useI18n();
+  const [theme, setTheme] = useState<CtTheme | null>(() => currentCtTheme());
+  return (
+    <label className="inline-flex items-center gap-1 text-[12px] text-muted">
+      <span className="sr-only">{t("common.themeLabel")}</span>
+      <select
+        value={theme ?? ""}
+        title={t("common.themeTitle")}
+        aria-label={t("common.themeLabel")}
+        data-ct-kiezer=""
+        className="ui-select rounded-md border border-line-strong bg-input px-1.5 py-0.5 text-[12px] text-fg"
+        onChange={(event) => {
+          const next = isCtTheme(event.target.value) ? event.target.value : null;
+          setTheme(next);
+          setCtTheme(next);
+        }}
+      >
+        <option value="">{t("common.themeOwn")}</option>
+        {CT_THEMES.map((key) => (
+          <option key={key} value={key}>
+            {t(THEME_LABELS[key])}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

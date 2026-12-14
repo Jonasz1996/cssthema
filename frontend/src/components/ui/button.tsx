@@ -23,8 +23,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          "rounded-[10px] border-transparent bg-btn font-bold text-[#eee]",
-          "hover:not-disabled:bg-btn-hover hover:not-disabled:text-white hover:not-disabled:shadow-glow",
+          "rounded-[10px] border-transparent bg-btn font-bold text-btn-fg",
+          "hover:not-disabled:bg-btn-hover hover:not-disabled:text-btn-fg hover:not-disabled:shadow-glow",
         ],
         alt: [
           "rounded-[10px] border-line-strong bg-white/6 font-bold text-fg",

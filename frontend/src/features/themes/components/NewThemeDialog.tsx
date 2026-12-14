@@ -177,7 +177,7 @@ function NewThemeDialogContent({
                   value={kind}
                   checked={start === kind}
                   onChange={() => setStart(kind)}
-                  className="mt-0.5 size-3.5 flex-none accent-[#bbb] focus-visible:outline-none"
+                  className="mt-0.5 size-3.5 flex-none accent-body focus-visible:outline-none"
                 />
                 <span className="min-w-0">
                   <b className="block">{t(`themes.start_${kind}`)}</b>

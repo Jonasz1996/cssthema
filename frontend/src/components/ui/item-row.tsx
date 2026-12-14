@@ -11,7 +11,7 @@ export const itemRowVariants = cva(
   {
     variants: {
       severity: {
-        default: "border-l-[#666] hover:border-l-[#666]",
+        default: "border-l-muted/60 hover:border-l-muted/60",
         ok: "border-l-ok hover:border-l-ok",
         mid: "border-l-mid hover:border-l-mid",
         err: "border-l-err hover:border-l-err",
@@ -22,7 +22,7 @@ export const itemRowVariants = cva(
 );
 
 const labelTone = {
-  default: "text-[#888]",
+  default: "text-dim",
   ok: "text-ok",
   mid: "text-mid",
   err: "text-err",

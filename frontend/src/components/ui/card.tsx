@@ -70,9 +70,9 @@ export function TerminalBar({
       {...props}
     >
       <span aria-hidden className="flex flex-none gap-2">
-        <i className="block size-2.5 rounded-full bg-[#7a7a7a]" />
-        <i className="block size-2.5 rounded-full bg-[#5f5f5f]" />
-        <i className="block size-2.5 rounded-full bg-[#444]" />
+        <i className="block size-2.5 rounded-full bg-white/45" />
+        <i className="block size-2.5 rounded-full bg-white/35" />
+        <i className="block size-2.5 rounded-full bg-white/25" />
       </span>
       <span aria-hidden className="ml-2 min-w-0 flex-1 truncate" data-terminal-command={command}>
         {prompt} {command}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   ct-tokens.css  —  gedeeld variabelenschema voor alle eigen apps (v1)
+   --------------------------------------------------------------------------
+   * Namen zijn gelijk aan de bestaande cssthema-paletten (--ct-bg, --ct-surface,
+     --ct-fg, --ct-muted, --ct-accent, --ct-accent-fg, --ct-success, --ct-warning,
+     --ct-danger). Elk cssthema-palet (Catppuccin, Nord, Dracula ...) werkt dus meteen.
+   * Laag 1 = basistokens: een thema of palet zet er minstens deze 9.
+   * Laag 2 = afgeleide tokens: worden hier berekend uit laag 1 (color-mix), een
+     thema MAG ze overschrijven maar hoeft niet.
+   * De waarden hieronder = thema "donker" (standaard). Een app bundelt dit bestand
+     zelf, zodat ze er altijd goed uitziet, ook als cssthema of nginx plat ligt.
+   * Bron: cssthema (plugin "Gedeelde themaset", /ct/ct-tokens.css). Apps bundelen een kopie.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* ---- Laag 1: basiskleuren (cssthema-compatibel) ---- */
+  --ct-bg: #14161a; /* paginagrond */
+  --ct-surface: #1d2026; /* kaarten, panelen, menu */
+  --ct-fg: #e3e6eb; /* gewone tekst */
+  --ct-muted: #9aa3ae; /* bijschriften, labels */
+  --ct-accent: #6aa8ff; /* links, primaire knop, actief menu-item */
+  --ct-accent-fg: #0b1220; /* tekst op accentkleur */
+  --ct-success: #5fcf8f; /* ok / online / geslaagd */
+  --ct-warning: #e8b55c; /* waarschuwing / gemiddeld */
+  --ct-danger: #ef7676; /* fout / kritiek / verwijderen */
+  --ct-info: #6ac3e8; /* NIEUW: info-meldingen (valt terug op accent) */
+
+  /* Uiterste tekstkleur en "papier" van dit kleurschema (licht: omgekeerd). */
+  --ct-scheme-max: #fff;
+  --ct-scheme-min: #000;
+
+  /* ---- Laag 2: afgeleid (thema mag overschrijven) ---- */
+  --ct-fg-strong: color-mix(in oklab, var(--ct-fg) 75%, var(--ct-scheme-max)); /* titels */
+  --ct-dim: color-mix(in oklab, var(--ct-muted) 65%, var(--ct-bg)); /* nog stiller */
+  --ct-surface-2: color-mix(in oklab, var(--ct-surface) 88%, var(--ct-fg)); /* hover / verhoogd */
+  --ct-surface-3: color-mix(in oklab, var(--ct-surface) 78%, var(--ct-fg)); /* actief / ingedrukt */
+  --ct-input-bg: color-mix(in oklab, var(--ct-bg) 85%, var(--ct-surface));
+  --ct-border: color-mix(in oklab, var(--ct-fg) 12%, transparent);
+  --ct-border-strong: color-mix(in oklab, var(--ct-fg) 24%, transparent);
+  --ct-border-width: 1px;
+  --ct-focus: var(--ct-accent);
+  --ct-selection: color-mix(in oklab, var(--ct-accent) 30%, transparent);
+  /* zachte achtergrond voor statusvlakken (badges, meldingsbalken) */
+  --ct-accent-soft: color-mix(in oklab, var(--ct-accent) 14%, transparent);
+  --ct-success-soft: color-mix(in oklab, var(--ct-success) 14%, transparent);
+  --ct-warning-soft: color-mix(in oklab, var(--ct-warning) 14%, transparent);
+  --ct-danger-soft: color-mix(in oklab, var(--ct-danger) 14%, transparent);
+  --ct-info-soft: color-mix(in oklab, var(--ct-info) 14%, transparent);
+
+  /* ---- Achtergrond + glas ---- */
+  --ct-bg-image: none; /* gradient of url(...): de "behang"-laag achter alles */
+  --ct-panel-alpha: 100%; /* 100% = dichte panelen, <100% = glas over de achtergrond */
+  --ct-blur: 0px; /* backdrop-filter voor glazen panelen */
+  --ct-panel: color-mix(in oklab, var(--ct-surface) var(--ct-panel-alpha), transparent);
+  --ct-overlay: rgb(0 0 0 / 0.6); /* achter modals */
+
+  /* ---- Grafiekreeks (Zabbix-achtige grafieken, donut, legende) ---- */
+  --ct-chart-1: var(--ct-accent);
+  --ct-chart-2: #e07b3c;
+  --ct-chart-3: var(--ct-success);
+  --ct-chart-4: var(--ct-warning);
+  --ct-chart-5: #d55181;
+  --ct-chart-6: #9085e9;
+
+  /* ---- Typografie ---- */
+  --ct-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --ct-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  --ct-font-size: 14px;
+  --ct-line: 1.5;
+
+  /* ---- Vorm ---- */
+  --ct-radius: 10px; /* kaarten, modals */
+  --ct-radius-sm: 6px; /* knoppen, velden, badges */
+  --ct-radius-pill: 999px;
+  --ct-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  --ct-space: 8px; /* basiseenheid; apps gebruiken veelvouden */
+
+  /* ---- Beweging ---- */
+  --ct-motion: 1; /* 0 = geen animaties/gloed (hoog contrast, zwakke pc) */
+  --ct-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ct-motion: 0;
+    --ct-duration: 0ms;
+  }
+}

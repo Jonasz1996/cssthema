@@ -110,7 +110,7 @@ export function Table<T>({
                 }
                 className={cn(
                   "border-b border-white/10 px-1.5 py-[5px] text-left text-[11.5px] font-normal text-muted",
-                  scroll && "sticky top-0 bg-[#141414]",
+                  scroll && "sticky top-0 bg-surface",
                   col.className,
                 )}
               >

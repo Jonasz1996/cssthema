@@ -159,7 +159,7 @@ export function ActionMenu({ label, items, disabled = false, className }: Action
           onKeyDown={onMenuKeyDown}
           className={cn(
             "ui-pop absolute top-full right-0 z-30 mt-1.5 flex min-w-[230px] flex-col gap-0.5 p-1",
-            "rounded-[10px] border border-line-strong bg-[rgb(16_16_16/.96)] shadow-card backdrop-blur-md",
+            "rounded-[10px] border border-line-strong bg-surface/96 shadow-card backdrop-blur-md",
           )}
         >
           {items.map((item) => (

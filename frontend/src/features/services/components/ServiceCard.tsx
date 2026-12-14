@@ -22,7 +22,7 @@ import { SnapshotStatus } from "./SnapshotStatus";
 
 /** Linkerrand van de kaart in de kleur van de status van de laatste snapshot. */
 const BORDER: Record<TagTone, string> = {
-  default: "border-l-[#666]",
+  default: "border-l-muted/60",
   ok: "border-l-ok",
   mid: "border-l-mid",
   warn: "border-l-err",
