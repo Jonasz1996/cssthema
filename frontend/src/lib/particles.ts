@@ -7,6 +7,9 @@
  * is, tekent één stilstaand beeld in `paused` (editor: Monaco krijgt de CPU) en is leeg in `off`.
  */
 
+/** Event op window als het ct-thema wisselt (zie `lib/ct-thema.ts`). */
+export const CT_THEME_EVENT = "ct-thema";
+
 export interface NetworkParticle {
   x: number;
   y: number;
@@ -91,6 +94,47 @@ export function stepParticles(
   }
 }
 
+/** Kleuren van het netwerk als "r,g,b"; volgen het ct-thema (--ui-particle, --ui-ink). */
+export interface NetworkColors {
+  dot: string;
+  glyph: string;
+  link: string;
+  pointer: string;
+}
+
+export const DEFAULT_NETWORK_COLORS: NetworkColors = {
+  dot: "220,220,220",
+  glyph: "200,200,200",
+  link: "200,200,200",
+  pointer: "255,255,255",
+};
+
+/** "r,g,b" uit een berekende CSS-kleur (`rgb(1, 2, 3)`), anders `null`. */
+export function rgbTriplet(color: string): string | null {
+  const m = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/.exec(color.trim());
+  return m ? `${m[1]},${m[2]},${m[3]}` : null;
+}
+
+/**
+ * De kleuren van het huidige thema: de berekende `color` van een tijdelijk element met
+ * `var(--ui-particle)` en `var(--ui-ink)` (een custom property zelf geeft de ruwe tekst).
+ */
+export function themeNetworkColors(doc: Document = document): NetworkColors {
+  const probe = doc.createElement("span");
+  probe.style.display = "none";
+  doc.body.append(probe);
+  const read = (value: string): string | null => {
+    probe.style.color = "";
+    probe.style.color = value;
+    return rgbTriplet(getComputedStyle(probe).color);
+  };
+  const particle = read("var(--ui-particle)");
+  const ink = read("var(--ui-ink)");
+  probe.remove();
+  if (!particle || !ink) return DEFAULT_NETWORK_COLORS;
+  return { dot: particle, glyph: particle, link: particle, pointer: ink };
+}
+
 /** Tekent het netwerk; met `pointer = null` zonder muislijnen (stilstaand beeld). */
 export function drawNetwork(
   ctx: CanvasRenderingContext2D,
@@ -98,17 +142,18 @@ export function drawNetwork(
   width: number,
   height: number,
   pointer: Pointer | null,
+  colors: NetworkColors = DEFAULT_NETWORK_COLORS,
 ): void {
   ctx.clearRect(0, 0, width, height);
   ctx.font = "11px monospace";
   for (const p of particles) {
     if (p.ch) {
-      ctx.fillStyle = "rgba(200,200,200,.35)";
+      ctx.fillStyle = `rgba(${colors.glyph},.35)`;
       ctx.fillText(p.ch, p.x, p.y);
     } else {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(220,220,220,.55)";
+      ctx.fillStyle = `rgba(${colors.dot},.55)`;
       ctx.fill();
     }
   }
@@ -119,7 +164,7 @@ export function drawNetwork(
       const b = particles[j]!;
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d < NETWORK.linkDistance) {
-        ctx.strokeStyle = `rgba(200,200,200,${(1 - d / NETWORK.linkDistance) * 0.22})`;
+        ctx.strokeStyle = `rgba(${colors.link},${(1 - d / NETWORK.linkDistance) * 0.22})`;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -129,7 +174,7 @@ export function drawNetwork(
     if (pointer) {
       const d = Math.hypot(a.x - pointer.x, a.y - pointer.y);
       if (d < NETWORK.pointerLinkDistance) {
-        ctx.strokeStyle = `rgba(255,255,255,${(1 - d / NETWORK.pointerLinkDistance) * 0.5})`;
+        ctx.strokeStyle = `rgba(${colors.pointer},${(1 - d / NETWORK.pointerLinkDistance) * 0.5})`;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(pointer.x, pointer.y);
@@ -153,6 +198,7 @@ export class ParticleNetwork {
   private height = 0;
   private mode: NetworkMode = "off";
   private frame = 0;
+  private colors: NetworkColors = DEFAULT_NETWORK_COLORS;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -161,7 +207,9 @@ export class ParticleNetwork {
     this.ctx = canvas.getContext("2d");
     this.random = options.random ?? Math.random;
     this.resize();
+    this.colors = themeNetworkColors();
     window.addEventListener("resize", this.onResize);
+    window.addEventListener(CT_THEME_EVENT, this.onTheme);
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
     document.addEventListener("visibilitychange", this.onVisibility);
@@ -187,7 +235,7 @@ export class ParticleNetwork {
     if (mode === "off") {
       this.ctx.clearRect(0, 0, this.width, this.height);
     } else if (mode === "paused") {
-      drawNetwork(this.ctx, this.particles, this.width, this.height, null);
+      drawNetwork(this.ctx, this.particles, this.width, this.height, null, this.colors);
     } else if (!document.hidden) {
       this.frame = requestAnimationFrame(this.loop);
     }
@@ -196,6 +244,7 @@ export class ParticleNetwork {
   destroy(): void {
     this.stop();
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener(CT_THEME_EVENT, this.onTheme);
     window.removeEventListener("pointermove", this.onPointerMove);
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     document.removeEventListener("visibilitychange", this.onVisibility);
@@ -219,13 +268,19 @@ export class ParticleNetwork {
   private loop = (): void => {
     if (!this.ctx) return;
     stepParticles(this.particles, this.width, this.height, this.pointer, this.random);
-    drawNetwork(this.ctx, this.particles, this.width, this.height, this.pointer);
+    drawNetwork(this.ctx, this.particles, this.width, this.height, this.pointer, this.colors);
     this.frame = requestAnimationFrame(this.loop);
   };
 
   private onResize = (): void => {
     this.resize();
     this.setMode(this.mode);
+  };
+
+  /** Ander ct-thema: kleuren opnieuw lezen (en het stilstaande beeld hertekenen). */
+  private onTheme = (): void => {
+    this.colors = themeNetworkColors();
+    if (this.mode === "paused") this.setMode("paused");
   };
 
   private onPointerMove = (event: PointerEvent): void => {

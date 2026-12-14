@@ -205,7 +205,7 @@ export function ThemeCard({
             checked={selected}
             onChange={(event) => onSelectedChange?.(theme, event.target.checked)}
             aria-label={t("themes.selectTheme", { name: theme.name })}
-            className="mt-1 size-4 shrink-0 accent-[#bbb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="mt-1 size-4 shrink-0 accent-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
         )}
         <div className="min-w-0 flex-1">

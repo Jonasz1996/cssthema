@@ -136,11 +136,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
   const control = useFieldControl(props);
   return (
     <select
-      className={cn(
-        controlBase,
-        "ui-select bg-[#2a2a2a] pr-8 text-white [color-scheme:dark]",
-        className,
-      )}
+      className={cn(controlBase, "ui-select bg-input pr-8 text-white", className)}
       {...control}
     />
   );
@@ -163,7 +159,7 @@ export function Checkbox({ label, className, disabled, ...props }: CheckboxProps
       <input
         type="checkbox"
         disabled={disabled}
-        className="size-3.5 accent-[#bbb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="size-3.5 accent-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         {...props}
       />
       {label}

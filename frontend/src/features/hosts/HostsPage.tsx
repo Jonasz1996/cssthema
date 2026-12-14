@@ -778,7 +778,7 @@ export function HostsPage() {
 }
 
 const CHECKBOX =
-  "size-3.5 accent-[#bbb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "size-3.5 accent-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 /** Namen als tags; thema's genummerd (laadvolgorde). */
 function NameTags({
