@@ -99,3 +99,25 @@ def test_npm_blok_vervangt_niets_onveiligs() -> None:
     assert 'data-standaard="licht"' in block and "data-domein" not in block
     assert block.startswith(ctset.FRAGMENT_START) and block.endswith(ctset.FRAGMENT_END + "\n")
     assert "more_set_input_headers" in block
+
+
+def test_npm_blok_in_de_taal_van_het_request() -> None:
+    from cssthema import locales
+
+    host = ctset.HostSetting("a.example.org", standaard="licht")
+    try:
+        locales.set_current("en")
+        en = ctset.npm_fragment(host, domein="", bron="", public_base_url="https://css.example/")
+    finally:
+        locales.set_current(locales.SOURCE_LANGUAGE)
+    nl = ctset.npm_fragment(host, domein="", bron="", public_base_url="https://css.example/")
+    assert "(shared theme set)" in en and "Copy this block again" in en
+    assert "Vervangt" not in en and "(gedeelde themaset)" in nl
+
+
+def test_demopagina_gebruikt_alleen_eigen_bestanden() -> None:
+    html = ctset.static_file("demo.html")
+    assert html is not None and ctset.static_file("demo.js") and ctset.static_file("demo.css")
+    assert "<script>" not in html and "<style" not in html and " style=" not in html
+    for name in ("ct-tokens.css", "ct-themas.css", "ct-base.css", "ct-thema.js", "demo.js"):
+        assert f'"{name}"' in html

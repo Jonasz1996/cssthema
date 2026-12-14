@@ -188,3 +188,38 @@ test("demo-GIF", async ({ browser }) => {
   rmSync(frames, { recursive: true, force: true });
   expect(existsSync(gif)).toBe(true);
 });
+
+test.describe("theme set", () => {
+  test.use({ deviceScaleFactor: 2, viewport: { width: 1280, height: 800 } });
+
+  // Docs-pagina "Shared theme set" (0.9.1): de pagina in het dashboard en de demopagina /ct/.
+  test("screenshots", async ({ page }) => {
+    test.setTimeout(60_000);
+    await english(page);
+    const settings = await page.request.put("/api/v1/themaset/instellingen", {
+      data: { domein: ".demo.example.com", bron: "" },
+    });
+    expect(settings.ok()).toBe(true);
+    for (const [host, body] of [
+      ["grafana.demo.example.com", { standaard: "wolk" }],
+      ["status.demo.example.com", { standaard: "auto" }],
+      ["kiosk.demo.example.com", { standaard: "hoog-contrast", vast: true }],
+    ] as const) {
+      const put = await page.request.put(`/api/v1/themaset/hosts/${host}`, { data: body });
+      expect(put.ok(), await put.text()).toBe(true);
+    }
+
+    await page.goto("/themaset");
+    await expect(page.getByText("grafana.demo.example.com").first()).toBeVisible();
+    await hideBanner(page);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/theme-set.png` });
+
+    await page.goto("/ct/demo.html");
+    await page.selectOption("#kies", "wolk");
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/theme-set-demo.png` });
+    await page.selectOption("#kies", "licht");
+    await expect(page.locator("html")).toHaveAttribute("data-ct-thema", "licht");
+  });
+});

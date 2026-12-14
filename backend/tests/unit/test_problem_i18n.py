@@ -201,3 +201,15 @@ def test_lint_message_follows_the_request_language() -> None:
     finally:
         locales.set_current("nl")
     assert issue.model_dump()["message"] == "String wordt niet afgesloten."
+
+
+def test_elke_plugin_heeft_een_engelse_naam_en_uitleg() -> None:
+    """De pagina Plugins toont naam en uitleg in de taal van de gebruiker (0.9.1)."""
+    from cssthema import plugins
+
+    same = {"Nginx Proxy Manager", "Importer"}
+    for plugin in plugins.PLUGINS:
+        for text in (plugin.title, plugin.description):
+            translated = locales.translate(text, "en", "teksten")
+            assert translated is not None
+            assert translated != text or text in same, f"{plugin.key}: {text}"

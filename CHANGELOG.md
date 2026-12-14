@@ -6,6 +6,35 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-14
+
+A small release that makes the **shared theme set** easy to try: one set of `--ct-*` colour
+tokens and six built-in themes that you inject into your own apps with a single reverse-proxy
+block, so the user picks a theme once and every app follows. The plugin is marked
+*Experimental*: names and tokens may still change before 1.0.
+
+![Shared theme set](https://raw.githubusercontent.com/jbogaert-labs/cssthema/v0.9.1/docs/assets/screenshots/theme-set.png)
+
+### Added
+
+- **Demo page** at `/ct/demo.html`: a sample app built only on the `--ct-*` tokens and the
+  optional `.ct-*` classes, with a theme picker. Open it from **Shared theme set › Try the demo
+  page**, or proxy it into any host to see the set at work before you touch your own CSS.
+- **Documentation**: a new [Shared theme set](https://docs.jbogaert.be/cssthema/theme-set/) page
+  (English and Dutch): what is in the set, how to inject it with Nginx Proxy Manager or plain
+  nginx `sub_filter`, the precedence rules and how to bundle the set in your own app.
+
+### Changed
+
+- The NPM block on the Shared theme set page now has its comments in the language of the
+  dashboard (English or Dutch).
+- Missing files under `/ct/` answer with an English comment.
+
+### Upgrading
+
+No database migration and no configuration change. Turn on the plugin under
+**Admin › Plugins › Shared theme set** if it is off.
+
 ## [0.9.0] - 2026-12-14
 
 First public release: one self-hosted place to design, version and distribute CSS themes for

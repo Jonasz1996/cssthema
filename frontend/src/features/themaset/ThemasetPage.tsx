@@ -66,6 +66,9 @@ export function ThemasetPage() {
             <Code>/ct/{file}</Code>
           </a>
         ))}
+        <a href="/ct/demo.html" target="_blank" rel="noreferrer" data-testid="themaset-demo">
+          {t("themaset.demo")} ↗
+        </a>
       </p>
       {query.isPending ? (
         <Loading />

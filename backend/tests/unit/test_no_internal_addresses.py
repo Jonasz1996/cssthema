@@ -37,7 +37,8 @@ def _tracked() -> list[Path]:
 def test_no_internal_domain_or_addresses() -> None:
     hits: list[str] = []
     for path in _tracked():
-        if path.name == Path(__file__).name:
+        # .release-allow is de uitzonderingslijst van de publicatiescan zelf (regex-vorm).
+        if path.name in (Path(__file__).name, ".release-allow"):
             continue
         try:
             text = path.read_text(encoding="utf-8")

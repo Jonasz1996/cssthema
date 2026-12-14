@@ -19,14 +19,30 @@ router = APIRouter(tags=["public"])
 CSS = "text/css; charset=utf-8"
 JS = "text/javascript; charset=utf-8"
 JSON = "application/json; charset=utf-8"
+HTML = "text/html; charset=utf-8"
+# De demopagina laadt alleen bestanden van /ct/ zelf: geen inline script of stijl.
+DEMO_CSP = (
+    "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; "
+    "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
 CACHE = "public, max-age=300, stale-while-revalidate=600, stale-if-error=86400"
 NOT_FOUND_CACHE = "public, max-age=10"
 _HEADERS = {"Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff"}
 
 
+def _media_type(path: str) -> str:
+    if path.endswith(".js"):
+        return JS
+    if path.endswith(".html"):
+        return HTML
+    return CSS
+
+
 def _response(request: Request, text: str, media_type: str) -> Response:
     tag = ctset.etag(text)
     headers = {**_HEADERS, "ETag": tag, "Cache-Control": CACHE}
+    if media_type == HTML:
+        headers["Content-Security-Policy"] = DEMO_CSP
     if tag in {t.strip() for t in request.headers.get("if-none-match", "").split(",")}:
         return Response(status_code=304, headers=headers)
     return Response(text, media_type=media_type, headers=headers)
@@ -35,7 +51,7 @@ def _response(request: Request, text: str, media_type: str) -> Response:
 def _not_found(path: str) -> Response:
     media = JS if path.endswith(".js") else CSS
     return Response(
-        "/* cssthema: niet gevonden */\n",
+        "/* cssthema: not found */\n",
         status_code=404,
         media_type=media,
         headers={**_HEADERS, "Cache-Control": NOT_FOUND_CACHE},
@@ -46,7 +62,7 @@ async def _render(request: Request, path: str) -> tuple[str, str] | None:
     """(tekst, media-type) voor een pad onder /ct/, of None."""
     static = ctset.static_file(path)
     if static is not None:
-        return static, CSS
+        return static, _media_type(path)
     sessionmaker = request.app.state.sessionmaker
     if path in ("ct-themas.css", "ct-thema.js", "themas/index.json") or (
         path.startswith("themas/") and path.endswith(".css")

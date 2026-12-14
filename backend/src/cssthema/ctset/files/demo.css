@@ -1,0 +1,28 @@
+/* demo.css: layout of demo.html only (no inline styles, so a strict CSP works). */
+.lay { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 16px; min-height: 100vh; box-sizing: border-box; }
+.zij { display: flex; flex-direction: column; gap: 4px; }
+.zij h3 { margin: 0 0 10px; }
+.push { margin-left: auto; }
+.vul { flex: 1; }
+.klein { font-size: 12px; }
+main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kop h2 { margin: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi b { display: block; font-size: 26px; color: var(--ct-fg-strong); }
+.kpi b.rood { color: var(--ct-danger); }
+.grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.rij { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.breed { flex: 1; }
+.balken { display: grid; gap: 6px; }
+.balk { height: 8px; border-radius: 4px; background: var(--ct-surface-3); overflow: hidden; }
+.balk i { display: block; height: 100%; }
+.b1 { width: 72%; background: var(--ct-chart-1); }
+.b2 { width: 48%; background: var(--ct-chart-2); }
+.b3 { width: 63%; background: var(--ct-chart-3); }
+.b4 { width: 30%; background: var(--ct-chart-4); }
+.b5 { width: 55%; background: var(--ct-chart-5); }
+@media (max-width: 800px) {
+  .lay, .grid2 { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
