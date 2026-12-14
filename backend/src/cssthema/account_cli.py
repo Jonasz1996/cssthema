@@ -1,14 +1,14 @@
-"""`cssthema-account`: lokale accounts beheren op de server (AUTH_MODE=lokaal).
+"""`cssthema-account`: manage local accounts on the server (AUTH_MODE=lokaal).
 
-    cssthema-account nieuw <e-mail> [--rol admin|editor|viewer] [--naam "Naam"]
-    cssthema-account reset <e-mail>
-    cssthema-account lijst
-    cssthema-account uitschakelen <e-mail>
-    cssthema-account inschakelen <e-mail>
+    cssthema-account new <email> [--role admin|editor|viewer] [--name "Name"]   (or: nieuw)
+    cssthema-account reset <email>
+    cssthema-account list                                                       (or: lijst)
+    cssthema-account disable <email>                                            (or: uitschakelen)
+    cssthema-account enable <email>                                             (or: inschakelen)
 
-`nieuw` en `reset` tonen een tijdelijk wachtwoord. Bij de eerste aanmelding kiest de
-gebruiker een eigen wachtwoord en stelt MFA (opnieuw) in. Op de Debian-installatie staat dit
-als /usr/local/sbin/cssthema-account (leest /etc/cssthema/cssthema.env, draai als root).
+`new` and `reset` print a one-time password. At the first sign-in the user chooses their
+own password and sets up MFA (again). On the Debian install this is
+/usr/local/sbin/cssthema-account (reads /etc/cssthema/cssthema.env, run as root).
 """
 
 import argparse
@@ -22,63 +22,91 @@ from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.services import accounts
 from cssthema.services.errors import ServiceError
 
+# English names next to the original Dutch ones; both keep working.
+ALIASES = {
+    "new": "nieuw",
+    "list": "lijst",
+    "local": "lokaal",
+    "unlink": "ontkoppel",
+    "disable": "uitschakelen",
+    "enable": "inschakelen",
+}
+
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="cssthema-account", description="Lokale accounts van het cssthema-dashboard."
+        prog="cssthema-account", description="Local accounts of the cssthema dashboard."
     )
-    sub = parser.add_subparsers(dest="command", required=True, metavar="commando")
-    new = sub.add_parser("nieuw", help="account aanmaken met een tijdelijk wachtwoord")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="command")
+    new = sub.add_parser(
+        "nieuw", aliases=["new"], help="create an account with a one-time password"
+    )
     new.add_argument("email")
-    new.add_argument("--rol", choices=[r.value for r in UserRole], default=UserRole.ADMIN.value)
-    new.add_argument("--naam", default=None, help="weergavenaam (standaard: deel voor de @)")
+    new.add_argument(
+        "--rol",
+        "--role",
+        dest="rol",
+        choices=[r.value for r in UserRole],
+        default=UserRole.ADMIN.value,
+    )
+    new.add_argument(
+        "--naam", "--name", dest="naam", default=None, help="display name (default: part before @)"
+    )
     reset = sub.add_parser(
-        "reset", help="tijdelijk wachtwoord geven en MFA wissen (bij 'kan niet inloggen')"
+        "reset", help="give a one-time password and clear MFA (for 'cannot sign in')"
     )
     reset.add_argument("email")
     local = sub.add_parser(
         "lokaal",
-        help="een Authentik-account ook lokaal laten aanmelden (tijdelijk wachtwoord, dan MFA)",
+        aliases=["local"],
+        help="let an Authentik account also sign in locally (one-time password, then MFA)",
     )
     local.add_argument("email")
     unlink = sub.add_parser(
         "ontkoppel",
-        help="de Authentik-koppeling van een lokaal account weghalen (wachtwoord en MFA blijven)",
+        aliases=["unlink"],
+        help="remove the Authentik link of a local account (password and MFA stay)",
     )
     unlink.add_argument("email")
-    sub.add_parser("lijst", help="alle lokale accounts")
-    off = sub.add_parser("uitschakelen", help="account blokkeren (meldt ook af)")
+    sub.add_parser("lijst", aliases=["list"], help="all local accounts")
+    off = sub.add_parser("uitschakelen", aliases=["disable"], help="block an account (signs out)")
     off.add_argument("email")
-    on = sub.add_parser("inschakelen", help="geblokkeerd account weer toelaten")
+    on = sub.add_parser("inschakelen", aliases=["enable"], help="allow a blocked account again")
     on.add_argument("email")
     return parser
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    args = _parser().parse_args(argv)
+    args.command = ALIASES.get(args.command, args.command)
+    return args
+
+
 def describe(user: User) -> str:
-    """Eén regel voor `cssthema-account lijst`."""
+    """One line for `cssthema-account list`."""
     local = user.oidc_subject.startswith(accounts.LOCAL_PREFIX)
     flags = [user.role.value]
     if local:
-        flags.append("MFA aan" if user.totp_secret else "MFA nog instellen")
+        flags.append("MFA on" if user.totp_secret else "MFA not set up yet")
         if user.must_change_password:
-            flags.append("tijdelijk wachtwoord")
+            flags.append("one-time password")
         if user.sso_subject is not None:
-            flags.append("Authentik gekoppeld")
+            flags.append("Authentik linked")
     if not user.is_active:
-        flags.append("UITGESCHAKELD")
+        flags.append("DISABLED")
     return f"{user.email or user.display_name}  ({', '.join(flags)})"
 
 
 def listing(local: list[User], sso_only: list[User]) -> list[str]:
-    """De lokale accounts, en apart de Authentik-accounts zonder eigen wachtwoord (R15-2)."""
+    """The local accounts, and separately the Authentik accounts without a password (R15-2)."""
     lines = [describe(user) for user in local]
     if not local:
-        lines.append("Nog geen lokale accounts. Maak er een met: cssthema-account nieuw <e-mail>")
+        lines.append("No local accounts yet. Create one with: cssthema-account new <email>")
     if sso_only:
         lines.append("")
         lines.append(
-            "Alleen via Authentik (geen eigen wachtwoord; ligt Authentik plat, dan kunnen ze er "
-            "niet in. Oplossen: cssthema-account lokaal <e-mail>):"
+            "Only through Authentik (no password of their own; when Authentik is down they cannot "
+            "sign in. Fix: cssthema-account local <email>):"
         )
         lines.extend(describe(user) for user in sso_only)
     return lines
@@ -87,11 +115,12 @@ def listing(local: list[User], sso_only: list[User]) -> list[str]:
 def _print_temp(user: User, temp: str, hours: int, what: str) -> None:
     print(f"{what}: {user.email}")
     print()
-    print(f"  Tijdelijk wachtwoord:  {temp}")
-    print(f"  Geldig:                {hours} uur")
+    print(f"  Email:               {user.email}")
+    print(f"  One-time password:   {temp}")
+    print(f"  Valid for:           {hours} hours (shown only now)")
     print()
-    print("Geef dit wachtwoord aan de gebruiker. Bij de eerste aanmelding kiest die een nieuw")
-    print("wachtwoord en stelt MFA in met een authenticator-app. Alle oude sessies zijn afgemeld.")
+    print("At the first sign-in the user chooses a new password and sets up MFA with an")
+    print("authenticator app. All earlier sessions have been signed out.")
 
 
 async def _run(args: argparse.Namespace) -> int:
@@ -110,21 +139,21 @@ async def _run(args: argparse.Namespace) -> int:
                     hours=hours,
                 )
                 await session.commit()
-                _print_temp(user, temp, hours, "Account aangemaakt")
+                _print_temp(user, temp, hours, "Account created")
             elif args.command == "reset":
                 user, temp = await accounts.reset_local(session, args.email, hours=hours)
                 await session.commit()
-                _print_temp(user, temp, hours, "Account gereset")
+                _print_temp(user, temp, hours, "Account reset")
             elif args.command == "lokaal":
                 user, temp = await accounts.enable_local_temporary(session, args.email, hours=hours)
                 await session.commit()
-                _print_temp(user, temp, hours, "Lokaal aanmelden aangezet (blijft aan Authentik)")
+                _print_temp(user, temp, hours, "Local sign-in on (Authentik link stays)")
             elif args.command == "ontkoppel":
                 user = await accounts.unlink_sso(session, args.email)
                 await session.commit()
                 print(
-                    f"{user.email}: Authentik ontkoppeld. Lokaal aanmelden werkt nog; "
-                    "alle sessies zijn afgemeld."
+                    f"{user.email}: Authentik unlinked. Local sign-in still works; "
+                    "all sessions have been signed out."
                 )
             elif args.command == "lijst":
                 for line in listing(
@@ -135,12 +164,12 @@ async def _run(args: argparse.Namespace) -> int:
                 active = args.command == "inschakelen"
                 user = await accounts.set_active(session, args.email, active)
                 await session.commit()
-                print(f"{user.email}: {'ingeschakeld' if active else 'uitgeschakeld'}")
+                print(f"{user.email}: {'enabled' if active else 'disabled'}")
             if settings.auth_mode == "geen" and args.command in {"nieuw", "reset", "lokaal"}:
                 print()
                 print(
-                    "Let op: AUTH_MODE staat op geen; het dashboard vraagt nog geen login "
-                    "(zet AUTH_MODE=lokaal of AUTH_MODE=oidc)."
+                    "Note: AUTH_MODE is geen; the dashboard does not ask for a sign-in yet "
+                    "(set AUTH_MODE=lokaal or AUTH_MODE=oidc)."
                 )
     except ServiceError as exc:
         print(
@@ -154,7 +183,7 @@ async def _run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    return asyncio.run(_run(_parser().parse_args(argv)))
+    return asyncio.run(_run(parse_args(argv)))
 
 
 if __name__ == "__main__":

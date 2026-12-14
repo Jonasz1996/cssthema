@@ -1,6 +1,6 @@
 """`cssthema-account lijst` (R15-2): lokaal, gekoppeld en alleen-via-Authentik."""
 
-from cssthema.account_cli import _parser, listing
+from cssthema.account_cli import listing, parse_args
 from cssthema.db.models import User
 from cssthema.db.models.enums import UserRole
 
@@ -23,20 +23,28 @@ def test_listing_shows_link_and_sso_only_accounts() -> None:
     temp = _user("lokaal:nieuw@x.be", "nieuw@x.be", must_change_password=True, is_active=False)
     sso = _user("oidc:2", "jan@x.be", role=UserRole.EDITOR)
     lines = listing([admin, temp], [sso])
-    assert lines[0] == "admin@cssthema  (admin, MFA aan, Authentik gekoppeld)"
-    assert lines[1] == "nieuw@x.be  (admin, MFA nog instellen, tijdelijk wachtwoord, UITGESCHAKELD)"
+    assert lines[0] == "admin@cssthema  (admin, MFA on, Authentik linked)"
+    assert lines[1] == "nieuw@x.be  (admin, MFA not set up yet, one-time password, DISABLED)"
     assert lines[2] == ""
-    assert "cssthema-account lokaal" in lines[3]
+    assert "cssthema-account local" in lines[3]
     assert lines[4] == "jan@x.be  (editor)"
 
 
 def test_listing_without_accounts() -> None:
     assert listing([], []) == [
-        "Nog geen lokale accounts. Maak er een met: cssthema-account nieuw <e-mail>"
+        "No local accounts yet. Create one with: cssthema-account new <email>"
     ]
 
 
 def test_parser_knows_ontkoppel() -> None:
     """R16-6: `cssthema-account ontkoppel <e-mail>`."""
-    args = _parser().parse_args(["ontkoppel", "jonas@example.be"])
+    args = parse_args(["ontkoppel", "jonas@example.be"])
     assert args.command == "ontkoppel" and args.email == "jonas@example.be"
+
+
+def test_english_aliases_map_to_the_dutch_commands() -> None:
+    args = parse_args(["new", "you@example.com", "--role", "editor", "--name", "You"])
+    assert (args.command, args.rol, args.naam) == ("nieuw", "editor", "You")
+    assert parse_args(["list"]).command == "lijst"
+    assert parse_args(["disable", "a@b.c"]).command == "uitschakelen"
+    assert parse_args(["nieuw", "a@b.c", "--rol", "viewer"]).rol == "viewer"

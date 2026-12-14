@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# cssthema-account: lokale accounts van het dashboard beheren (AUTH_MODE=lokaal).
-# deploy/debian/install.sh installeert dit als /usr/local/sbin/cssthema-account.
+# cssthema-account: manage the local accounts of the dashboard (AUTH_MODE=lokaal).
+# deploy/debian/install.sh installs this as /usr/local/sbin/cssthema-account.
 #
-#   cssthema-account nieuw <e-mail> [--rol admin|editor|viewer]  account met tijdelijk wachtwoord
-#   cssthema-account reset <e-mail>        tijdelijk wachtwoord, MFA gewist, alle sessies af
-#   cssthema-account lijst                 alle accounts
-#   cssthema-account uitschakelen <e-mail> / inschakelen <e-mail>
+#   cssthema-account new <email> [--role admin|editor|viewer]  account with a one-time password
+#   cssthema-account reset <email>        one-time password, MFA cleared, all sessions signed out
+#   cssthema-account list                 all accounts
+#   cssthema-account disable <email> / enable <email>
+# The Dutch names (nieuw, lijst, uitschakelen, inschakelen, --rol, --naam) keep working.
 set -euo pipefail
 
 ENV_FILE=/etc/cssthema/cssthema.env
