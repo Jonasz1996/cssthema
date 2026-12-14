@@ -1,3 +1,4 @@
+import { nonceAttribute } from "@/lib/csp";
 import { DEMO_BASE_CSS, escapeHtml } from "./demo-page";
 import { PreviewError } from "./errors";
 
@@ -17,6 +18,9 @@ import { PreviewError } from "./errors";
  * Palet en CSS komen via `postMessage` (zie `channel.ts`), niet in de srcdoc zelf: dan hoeft
  * de iframe bij elke toets niet opnieuw te laden. Een vastgelegde pagina van een echte app
  * (snapshot) bouwt `snapshot-document.ts` met dezelfde kop, zonder de demo-stijl.
+ *
+ * De iframe erft ook de CSP van het dashboard (nonce, zie `@/lib/csp`): elk `<style>`- en
+ * `<script>`-blok krijgt daarom de nonce van deze paginalaad.
  *
  * De CSP laat niets van buiten toe: geen netwerk (ook geen fonts of afbeeldingen van een
  * server), alleen inline stijl, `data:`-afbeeldingen/-fonts en het bridge-script.
@@ -71,10 +75,10 @@ export function previewHeadStart(bridgeHash: string, title: string): string[] {
  */
 export function previewHeadEnd(bridgeSource: string, afterLive: readonly string[] = []): string[] {
   return [
-    '<style id="ct-palette"></style>',
-    '<style id="ct-live"></style>',
+    `<style${nonceAttribute()} id="ct-palette"></style>`,
+    `<style${nonceAttribute()} id="ct-live"></style>`,
     ...afterLive,
-    `<script>${bridgeSource}</script>`,
+    `<script${nonceAttribute()}>${bridgeSource}</script>`,
   ];
 }
 
@@ -94,7 +98,7 @@ export function buildPreviewDocument({
     `<html lang="${escapeHtml(lang)}">`,
     "<head>",
     ...previewHeadStart(bridgeHash, title),
-    `<style id="ct-demo-base">${baseCss}</style>`,
+    `<style${nonceAttribute()} id="ct-demo-base">${baseCss}</style>`,
     ...previewHeadEnd(bridgeSource),
     "</head>",
     `<body>${bodyHtml}</body>`,
