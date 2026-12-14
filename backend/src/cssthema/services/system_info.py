@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema import __version__
 from cssthema.config import Settings
-from cssthema.db.models import Theme, ThemeVersion
+from cssthema.db.models import Theme, ThemeVersion, User
 from cssthema.logging import get_logger
 from cssthema.services import oidc_login, over
 
@@ -55,6 +55,11 @@ class SystemInfo(BaseModel):
         default=False, description="cssthema-backup hoort te draaien (installatie zonder Docker)."
     )
     backup_at: datetime | None = Field(default=None, description="Laatste geslaagde back-up.")
+    installed_at: datetime | None = Field(
+        default=None,
+        description="Wanneer de installatie begon (oudste gebruiker). Zonder back-up waarschuwt"
+        " het dashboard pas als de eerste nachtelijke back-up had moeten lopen.",
+    )
     backup_check_at: datetime | None = Field(
         default=None,
         description="Laatste geslaagde proefterugzetting (cssthema-backup controleren).",
@@ -102,12 +107,14 @@ async def _database(session: AsyncSession) -> dict[str, Any]:
             select(func.count()).select_from(Theme).where(Theme.deleted_at.is_(None))
         )
         versions = await session.scalar(select(func.count()).select_from(ThemeVersion))
+        installed_at = await session.scalar(select(func.min(User.created_at)))
     return {
         "postgres_version": str(version).split(" ")[0] if version else None,
         "database_bytes": int(size) if size is not None else None,
         "migration": migration,
         "themes": themes,
         "versions": versions,
+        "installed_at": installed_at,
     }
 
 

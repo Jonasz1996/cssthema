@@ -48,6 +48,7 @@
   "backupOldLast": "De laatste geslaagde back-up was op {time}.",
   "backupNever": "Er is nog geen geslaagde back-up.",
   "backupOldHelp": "Kijk op de server: systemctl status cssthema-backup.timer en cssthema-backup lijst.",
+  "backupOldHelpClusterforge": "Beheerd door ClusterForge: kijk op de node met het VIP van cssthema naar systemctl status cf-cssthema-backup.timer en /usr/local/lib/clusterforge/cssthema-ctl.sh backups.",
   "kpiClusterforge": "Van ClusterForge",
   "kpiClusterforgeSub": "pagina's bij Services",
   "kpiClusterforgeChanged": "{n} veranderd na publicatie",
