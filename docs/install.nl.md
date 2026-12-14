@@ -4,15 +4,62 @@ cssthema draait in Docker op een kleine Linux-host of op een Windows-pc. Kies é
 
 ## Vereisten
 
+Gemeten op verse testinstallaties (Debian 13-container, in rust na installatie en inrichting):
+cssthema zelf gebruikt ongeveer 90 MB RAM en 1,0–1,4 GB schijf. Het minimum is dat plus marge;
+aanbevolen is comfortabel met echte data en gebruikers.
+
+### Zonder optionele onderdelen
+
+Thema's, editor, publiceren en de pagina Hosts; plugins uit, geen demodata.
+
 |  | Minimum | Aanbevolen |
 |---|---|---|
-| CPU | 1 kern, 64-bit (amd64 of arm64) | 2 kernen |
-| RAM | 2 GB (Windows met Docker Desktop: 4 GB) | 4 GB (Windows: 8 GB) |
-| Schijf (vrij) | 10 GB | 20 GB |
-| Software | Linux met Docker Engine en Docker Compose 2.20, of Windows 10/11 (64-bit) met Docker Desktop | Actuele Docker-release op Debian 12/13 of Ubuntu 24.04 LTS |
+| CPU | 1 kern, 64-bit (amd64 of arm64) | 1 kern |
+| RAM, Debian zonder Docker (gemeten) | 256 MB | 512 MB |
+| RAM, Linux met Docker (geschat) | 512 MB | 1 GB |
+| RAM, Windows met Docker Desktop | 4 GB | 8 GB |
+| Schijf (vrij), Debian zonder Docker (gemeten) | 2 GB | 5 GB |
+| Schijf (vrij), Linux met Docker (geschat) | 3 GB | 5 GB |
+| Schijf (vrij), Windows met Docker Desktop | 10 GB | 20 GB |
+| Software | Linux met Docker Engine en Docker Compose 2.20, Debian 12/13 zonder Docker, of Windows 10/11 (64-bit) met Docker Desktop | Actuele Docker-release op Debian 12/13 of Ubuntu 24.04 LTS |
 
-De installatiescripts controleren deze waarden voordat ze iets veranderen. Onder het minimum
-stoppen ze; zet `SKIP_CHECKS=1` om toch door te gaan.
+### Met alles
+
+Alle plugins aan (NPM-koppeling, importer, paletten, AI-voorstellen, themaset,
+ntfy-meldingen, Over & updates), demodata, en echt gebruik: tientallen apps met snapshots,
+screenshots, versies en back-ups.
+
+|  | Minimum | Aanbevolen |
+|---|---|---|
+| CPU | 1 kern | 2 kernen |
+| RAM, Debian zonder Docker | 512 MB | 1 GB |
+| RAM, Linux met Docker (geschat) | 1 GB | 2 GB |
+| RAM, Windows met Docker Desktop | 4 GB | 8 GB |
+| Schijf (vrij), Debian zonder Docker | 5 GB | 10 GB |
+| Schijf (vrij), Linux met Docker (geschat) | 5 GB | 10 GB |
+| Schijf (vrij), Windows met Docker Desktop | 10 GB | 20 GB |
+
+Kanttekeningen:
+
+- **Docker is geschat, niet gemeten.** Onder Docker draaien PostgreSQL, Redis en nginx als eigen
+  containers naast api en worker, plus de Docker-engine zelf: reken op ongeveer 200–300 MB meer
+  RAM en 1 GB meer schijf (images) dan zonder Docker.
+- **Windows**: Docker Desktop draait een Linux-VM (WSL 2) en heeft een eigen minimum van 4 GB RAM,
+  los van wat cssthema nodig heeft.
+- **Eerste installatie en updates op Debian zonder Docker** bouwen het dashboard op de host:
+  dat vraagt een paar minuten ongeveer 2 GB vrij RAM (RAM plus swap). De Docker-installaties
+  halen kant-en-klare images en bouwen niets.
+- **ClusterForge (3 nodes)**: per node hetzelfde als Debian zonder Docker, plus PostgreSQL met
+  Patroni (ongeveer 150–250 MB; 210 MB gemeten per node).
+- **Vastlegtooling** (`vastleggen.py` met Playwright en Chromium) draait op je eigen pc, niet op
+  de server: ongeveer 1 GB schijf en 0,5 GB RAM tijdens het vastleggen.
+- **Lokale AI** voor de AI-voorstellen zit er niet in: het model bepaalt het RAM/VRAM (bijvoorbeeld
+  qwen3:0.6b ongeveer 0,5 GB, 8B-modellen ongeveer 5–6 GB).
+
+De installatiescripts controleren de waarden van *Zonder optionele onderdelen* voordat ze iets
+veranderen. Onder het minimum stoppen ze (zet `SKIP_CHECKS=1` om toch door te gaan); tussen
+minimum en aanbevolen waarschuwen ze en gaan ze verder. Het Debian-script zonder Docker
+waarschuwt alleen.
 
 ## Linux met Docker (één regel)
 
