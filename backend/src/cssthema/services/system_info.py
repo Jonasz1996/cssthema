@@ -36,6 +36,10 @@ class DiskInfo(BaseModel):
 
 class SystemInfo(BaseModel):
     version: str
+    commit: str | None = Field(
+        default=None, description="Commit van de draaiende code (BUILD_COMMIT of de checkout)."
+    )
+    commit_short: str | None = Field(default=None, description="De eerste 7 tekens van commit.")
     environment: str
     python: str
     auth_mode: str
@@ -140,8 +144,11 @@ async def collect(
         disk_info("css-files", settings.css_files_dir),
         disk_info("storage", settings.storage_dir),
     ]
+    build = over.build_info(settings)
     return SystemInfo(
         version=__version__,
+        commit=build.commit,
+        commit_short=build.commit_short,
         environment=settings.environment,
         python=platform.python_version(),
         auth_mode=settings.auth_mode,

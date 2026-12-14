@@ -13802,6 +13802,30 @@
             "type": "string",
             "title": "Version"
           },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit",
+            "description": "Commit van de draaiende code (BUILD_COMMIT of de checkout)."
+          },
+          "commit_short": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Short",
+            "description": "De eerste 7 tekens van commit."
+          },
           "environment": {
             "type": "string",
             "title": "Environment"

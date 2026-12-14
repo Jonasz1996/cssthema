@@ -174,6 +174,8 @@ describe("SettingsPage (Beheer)", () => {
       .on("GET", "/api/v1/system", () =>
         json({
           version: "1.4.0",
+          commit: "1daad6fbc357ec61ec6bf51ddaf22d3bda7b139a",
+          commit_short: "1daad6f",
           environment: "production",
           python: "3.13.1",
           auth_mode: "oidc",
@@ -205,7 +207,9 @@ describe("SettingsPage (Beheer)", () => {
       );
     renderPage(<SettingsPage />, { server, path: "/settings" });
     const info = await screen.findByTestId("system-info");
-    expect(info).toHaveTextContent("1.4.0 (production) · Python 3.13.1 · oidc");
+    expect(info).toHaveTextContent("1.4.0 · 1daad6f (production) · Python 3.13.1 · oidc");
+    // Webcheck 13/12: na een update zie je welke build draait, ook bovenaan.
+    expect(screen.getByTestId("app-version")).toHaveTextContent("cssthema test · 1daad6f (test)");
     expect(info).toHaveTextContent("17.2 · database 12");
     expect(info).toHaveTextContent("migratie 0006");
     expect(info).toHaveTextContent("60 thema's, 412 versies");

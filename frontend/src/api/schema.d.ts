@@ -4867,6 +4867,16 @@ export interface components {
         SystemInfo: {
             /** Version */
             version: string;
+            /**
+             * Commit
+             * @description Commit van de draaiende code (BUILD_COMMIT of de checkout).
+             */
+            commit?: string | null;
+            /**
+             * Commit Short
+             * @description De eerste 7 tekens van commit.
+             */
+            commit_short?: string | null;
             /** Environment */
             environment: string;
             /** Python */

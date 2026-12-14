@@ -39,3 +39,22 @@ def test_collect_backup_by_clusterforge(tmp_path: Path) -> None:
         settings = Settings(install_beheer=mode, state_dir=tmp_path, css_files_dir=tmp_path)
         info = asyncio.run(system_info.collect(session, redis, settings, None))
         assert info.backup_clusterforge is expected
+
+
+def test_collect_reports_commit(tmp_path: Path) -> None:
+    """Webcheck 13/12: Beheer toont naast 1.0.0 ook de commit (BUILD_COMMIT of de checkout)."""
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock
+
+    from cssthema.config import Settings
+    from cssthema.services import system_info
+
+    sha = "1daad6fbc357ec61ec6bf51ddaf22d3bda7b139a"
+    settings = Settings(build_commit=sha, state_dir=tmp_path, css_files_dir=tmp_path)
+    session = MagicMock()
+    session.execute = AsyncMock(side_effect=RuntimeError("geen databank"))
+    redis = MagicMock()
+    redis.info = AsyncMock(side_effect=RuntimeError("geen redis"))
+    info = asyncio.run(system_info.collect(session, redis, settings, None))
+    assert info.commit == sha
+    assert info.commit_short == "1daad6f"
