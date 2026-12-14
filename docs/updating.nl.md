@@ -6,7 +6,7 @@ de wijzigingen staan in de
 [changelog](https://github.com/Jonasz1996/cssthema/blob/main/CHANGELOG.md).
 
 
-![About & updates](../assets/about-updates.jpg)
+![About & updates](img/about-updates.jpg)
 
 ## Debian: één klik
 

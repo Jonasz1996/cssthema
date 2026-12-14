@@ -1,13 +1,26 @@
-# Documentation site for GitHub Pages (workflow .github/workflows/pages.yml).
-# Build locally: pip install -r website/requirements.txt && mkdocs serve -f website/mkdocs.yml
-# A new language: copy docs/en to docs/<code>, translate, and add one entry under `languages`.
+# Documentatie (vaste regel publieke release, 14/12): docs/<pagina>.md is Engels,
+# docs/<pagina>.nl.md Nederlands. De publicatie naar docs.jbogaert.be gebeurt centraal via de
+# workflow van de organisatie; deze repo heeft zelf geen Pages-workflow.
+# Lokaal: pip install -r requirements-docs.txt && mkdocs build --strict (of mkdocs serve).
+# Een taal erbij: <pagina>.<code>.md naast elke pagina en één item onder `languages`.
 site_name: cssthema
 site_description: Central CSS theme builder for self-hosted apps behind a reverse proxy
-repo_url: https://github.com/Jonasz1996/cssthema
-edit_uri: edit/main/website/docs/
+site_url: https://docs.jbogaert.be/cssthema/
+repo_url: https://github.com/jbogaert-labs/cssthema
+repo_name: jbogaert-labs/cssthema
+edit_uri: edit/main/docs/
 docs_dir: docs
-site_dir: ../site
 strict: true
+
+# In docs/ staan ook de interne ontwerp- en beheerdocumenten (Nederlands); die horen niet op
+# de publieke site.
+exclude_docs: |
+  /README.md
+  /[0-9][0-9]-*.md
+  /functies.md
+  /ops/
+  /releases/
+  /spikes/
 
 theme:
   name: material
@@ -21,14 +34,15 @@ theme:
       accent: cyan
       toggle: { icon: material/weather-night, name: Dark mode }
   features:
+    # Geen navigation.instant: dat botst met de taalwissel van mkdocs-static-i18n.
     - navigation.sections
+    - search.suggest
     - content.code.copy
-    - search.highlight
 
 plugins:
   - search
   - i18n:
-      docs_structure: folder
+      docs_structure: suffix
       fallback_to_default: true
       reconfigure_material: true
       languages:
@@ -43,8 +57,9 @@ plugins:
             Home: Start
             Install: Installeren
             Configuration: Configuratie
-            Backup and restore: Back-up en terugzetten
             Updating: Bijwerken
+            Backup and restore: Back-up en terugzetten
+            Security: Beveiliging
             Privacy: Privacy
             FAQ: Veelgestelde vragen
 
@@ -52,8 +67,9 @@ nav:
   - Home: index.md
   - Install: install.md
   - Configuration: configuration.md
-  - Backup and restore: backup.md
   - Updating: updating.md
+  - Backup and restore: backup.md
+  - Security: security.md
   - Privacy: privacy.md
   - FAQ: faq.md
 

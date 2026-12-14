@@ -5,7 +5,7 @@ dashboard, met een live voorbeeld van de echte app, en je reverse proxy (bijvoor
 Manager) zet het met één regel in elke app. Geen enkele app hoeft aangepast of opnieuw gebouwd te
 worden.
 
-![Demo](../assets/demo.gif)
+![Demo](img/demo.gif)
 
 ## Wat het doet
 

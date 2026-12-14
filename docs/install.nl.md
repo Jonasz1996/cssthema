@@ -32,7 +32,7 @@ bash /opt/cssthema/deploy/debian/install.sh
 ```
 
 Vóór de laatste regel kun je het netwerk van je pc en het publieke CSS-domein meegeven, bijvoorbeeld
-`TRUSTED_PROXIES=192.168.1.0/24 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh`.
+`TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh`.
 Het script installeert nginx, PostgreSQL, Redis en de app, een nachtelijke back-up en de
 zelfupdate, en toont het adres van het dashboard en een eerste admin-account.
 

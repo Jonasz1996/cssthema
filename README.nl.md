@@ -1,6 +1,8 @@
 # cssthema — Central CSS Theme Builder
 
-[English](README.md) · [Documentatie](docs/) · [Wijzigingen](CHANGELOG.md) · [Beveiliging](SECURITY.md)
+**[Documentation](https://docs.jbogaert.be/cssthema/)**
+
+[English](README.md) · [Wijzigingen](CHANGELOG.md) · [Beveiliging](SECURITY.md)
 
 ![cssthema-demo: thema's, live editor en hosts (demodata)](docs/img/demo.gif)
 
@@ -59,9 +61,11 @@ make test-e2e               # Playwright tegen de productiebuild (frontend/READM
 
 ## Documentatie
 
-De handleiding (installeren, configuratie, back-up, bijwerken, privacy, FAQ) staat in
-[`website/docs`](website/docs/nl/index.md), in het Engels en Nederlands, gebouwd met MkDocs voor
-GitHub Pages. Technische en beheerdocumentatie staat in [`docs/`](docs/).
+De handleiding (installeren, configuratie, bijwerken, back-up, beveiliging, privacy, FAQ) staat
+online op **[docs.jbogaert.be/cssthema](https://docs.jbogaert.be/cssthema/nl/)**. De bron staat in
+[`docs/`](docs/index.nl.md): `pagina.md` in het Engels, `pagina.nl.md` in het Nederlands,
+gebouwd met MkDocs (`pip install -r requirements-docs.txt && mkdocs serve`). De technische en
+interne beheerdocumentatie in `docs/` (ontwerp, `ops/`, `releases/`) komt niet op de site.
 
 ## Structuur
 
