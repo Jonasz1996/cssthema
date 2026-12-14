@@ -37,6 +37,8 @@ function info(mode: string, extra: Record<string, unknown> = {}) {
     docs_url_source: "dashboard",
     coffee_url: "",
     coffee_url_source: "standaard",
+    sponsor_url: "",
+    sponsor_url_source: "standaard",
     prerelease: false,
     ...extra,
   };
@@ -95,15 +97,25 @@ describe("OverSection (Beheer)", () => {
     expect(screen.queryByTestId("over-coffee")).toBeNull();
   });
 
-  it("toont de coffee-link met tekst als er een URL is", async () => {
+  it("toont de sponsor- en coffee-knop met tekst als er een URL is", async () => {
     renderPage(<OverSection />, {
-      server: server("docker", { coffee_url: "https://buymeacoffee.com/x" }),
+      server: server("docker", {
+        coffee_url: "https://buymeacoffee.com/x",
+        sponsor_url: "https://github.com/sponsors/x",
+      }),
     });
     await screen.findByTestId("over-available");
     open();
     const coffee = await screen.findByTestId("over-coffee");
-    expect(coffee).toHaveTextContent("Trakteer me dan op een koffie");
-    expect(within(coffee).getByRole("link")).toHaveAttribute("href", "https://buymeacoffee.com/x");
+    expect(coffee).toHaveTextContent("Koop me een koffie als je updates");
+    expect(screen.getByTestId("over-coffee-link")).toHaveAttribute(
+      "href",
+      "https://buymeacoffee.com/x",
+    );
+    expect(screen.getByTestId("over-sponsor")).toHaveAttribute(
+      "href",
+      "https://github.com/sponsors/x",
+    );
     expect(screen.getByTestId("over-docker")).toHaveTextContent("docker compose");
   });
 

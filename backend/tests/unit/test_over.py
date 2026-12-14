@@ -105,6 +105,8 @@ def _config(**kw: object) -> over.Config:
         "docs_url_source": "standaard",
         "coffee_url": "",
         "coffee_url_source": "standaard",
+        "sponsor_url": "",
+        "sponsor_url_source": "standaard",
         "prerelease": False,
     }
     base.update(kw)

@@ -17,7 +17,7 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `ENCRYPTION_KEY` | leeg | Versleutelt geheimen in de database. Leeg = afgeleid van `SECRET_KEY`. |
 | `HTTP_PORT` | `8080` | Alleen Docker: poort op de host. |
 | `UPDATE_REPO` | deze repository | `eigenaar/naam` op GitHub voor de releasecheck. |
-| `DOCS_URL`, `COFFEE_URL` | leeg | Links op **Over & updates**. Zonder `COFFEE_URL` geen koffielink. |
+| `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | leeg | Links op **Over & updates**. Leeg: de standaardlinks van het project (GitHub Sponsors en Buy me a coffee). Zet de plugin *Over & updates* uit om ze te verbergen. |
 | `NTFY_URL`, `NTFY_TOPIC`, `NTFY_TOKEN` | leeg | Meldingen via ntfy (plugin). Leeg = uit. |
 | `ANTHROPIC_API_KEY` | leeg | Optionele AI-voorstellen in de editor. Leeg = uit. |
 

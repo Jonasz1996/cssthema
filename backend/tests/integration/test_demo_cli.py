@@ -14,6 +14,7 @@ from cssthema.config import Settings
 async def _clean(engine: AsyncEngine) -> None:
     async with engine.begin() as conn:
         await conn.execute(text("DELETE FROM themes WHERE slug LIKE 'demo-%'"))
+        await conn.execute(text("DELETE FROM services WHERE slug LIKE 'demo-%'"))
         await conn.execute(
             text("DELETE FROM host_bindings WHERE hostname LIKE '%.demo.example.com'")
         )
@@ -59,6 +60,16 @@ async def test_demo_seed_publishes_themes_and_hosts(
     assert live == 1 + len(demo_cli.APPS)
     assert len(hosts) == len(demo_cli.APPS)
     assert all(styles for _, styles in hosts)  # geen host zonder thema
+    async with engine.connect() as conn:
+        linked = (
+            await conn.execute(
+                text(
+                    "SELECT count(*) FROM themes t JOIN services s ON s.id = t.service_id"
+                    " WHERE t.slug = s.slug AND s.base_url LIKE 'https://%.demo.example.com/'"
+                )
+            )
+        ).scalar()
+    assert linked == len(demo_cli.APPS)  # elke app een demodienst met zijn thema
     assert ("grafana.demo.example.com", ["demo-huisstijl", "demo-grafana"]) in [
         tuple(h) for h in hosts
     ]
@@ -91,7 +102,7 @@ async def test_demo_seed_opnieuw_resets_demo_data_only(
     capsys.readouterr()
     assert await demo_cli._run(argparse.Namespace(lijst=False, opnieuw=True)) == 0
     out = capsys.readouterr().out
-    assert "demo data wiped" in out and "13 added" in out
+    assert "demo data wiped" in out and "19 added" in out
     async with engine.connect() as conn:
         draft = (
             await conn.execute(text("SELECT draft_css FROM themes WHERE slug = 'demo-grafana'"))

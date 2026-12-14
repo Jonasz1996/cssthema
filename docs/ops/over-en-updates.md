@@ -31,7 +31,8 @@ Per veld wint de omgeving; anders wat een admin in het scherm bewaarde; anders d
 | `UPDATE_REPO` | `origin` van de checkout, anders `Jonasz1996/cssthema` | `eigenaar/naam` op GitHub (ook een toekomstige publieke organisatie) |
 | `UPDATE_API_URL` | `https://api.github.com` | API-basis (GitHub Enterprise kan ook) |
 | `DOCS_URL` | `https://github.com/<repo>/tree/main/docs` | Link naar de documentatie |
-| `COFFEE_URL` | leeg = geen link | Buy me a coffee |
+| `COFFEE_URL` | leeg = https://buymeacoffee.com/jbogaertlabs | Buy me a coffee |
+| `SPONSOR_URL` | leeg = https://github.com/sponsors/Jonasz1996 | GitHub Sponsors |
 | `INSTALL_BEHEER` | leeg = herkennen | `clusterforge`, `debian`, `docker` of `handmatig` |
 
 Geen telemetrie: de enige uitgaande vraag is die naar de releases van de ingestelde repo

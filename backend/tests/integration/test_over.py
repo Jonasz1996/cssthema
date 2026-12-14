@@ -92,7 +92,8 @@ async def test_screen_releases_and_settings(
     assert info["install"]["mode"] == "handmatig"
     assert info["repo"] == "acme/cssthema" and info["repo_source"] == "omgeving"
     assert info["docs_url"] == "https://github.com/acme/cssthema/tree/main/docs"
-    assert info["coffee_url"] == ""
+    assert info["coffee_url"] == "https://buymeacoffee.com/jbogaertlabs"
+    assert info["sponsor_url"] == "https://github.com/sponsors/Jonasz1996"
 
     releases = (await client.get("/api/v1/over/releases")).json()
     assert releases["error"] is None

@@ -57,6 +57,8 @@ plugins:
             Home: Start
             Install: Installeren
             Configuration: Configuratie
+            Reverse proxy: Reverse proxy
+            Themes: Thema's en paletten
             Updating: Bijwerken
             Backup and restore: Back-up en terugzetten
             Security: Beveiliging
@@ -67,6 +69,8 @@ nav:
   - Home: index.md
   - Install: install.md
   - Configuration: configuration.md
+  - Reverse proxy: reverse-proxy.md
+  - Themes: themes.md
   - Updating: updating.md
   - Backup and restore: backup.md
   - Security: security.md

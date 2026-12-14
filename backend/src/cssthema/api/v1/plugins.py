@@ -20,6 +20,7 @@ class PluginState(BaseModel):
     title: str
     description: str
     enabled: bool
+    experimental: bool = Field(default=False, description="Nog niet stabiel (label).")
     source: Literal["standaard", "dashboard", "omgeving"] = Field(
         description="omgeving: vast uit via PLUGINS_UIT (hier niet te wijzigen); dashboard: "
         "door een admin uitgezet; standaard: aan."
@@ -40,6 +41,7 @@ async def _list(request: Request, session: DbSession) -> list[PluginState]:
             title=plugin.title,
             description=plugin.description,
             enabled=plugin.key not in off,
+            experimental=plugin.experimental,
             source="omgeving"
             if plugin.key in forced
             else ("dashboard" if plugin.key in off else "standaard"),

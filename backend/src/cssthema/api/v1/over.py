@@ -28,8 +28,10 @@ class OverInfo(BaseModel):
     api_url_source: over.Source
     docs_url: str
     docs_url_source: over.Source
-    coffee_url: str = Field(description="Leeg = geen link.")
+    coffee_url: str = Field(description="Buy me a coffee-link.")
     coffee_url_source: over.Source
+    sponsor_url: str = Field(default="", description="GitHub Sponsors-link.")
+    sponsor_url_source: over.Source = "standaard"
     prerelease: bool = Field(description="Ook prereleases tonen.")
     updated_at: datetime | None = None
 
@@ -38,7 +40,8 @@ class OverSettingsUpdate(BaseModel):
     repo: str = Field(default="", max_length=201, description="owner/naam; leeg = standaard.")
     api_url: str = Field(default="", max_length=300)
     docs_url: str = Field(default="", max_length=500)
-    coffee_url: str = Field(default="", max_length=500)
+    coffee_url: str = Field(default="", max_length=500, description="Leeg = standaardlink.")
+    sponsor_url: str = Field(default="", max_length=500, description="Leeg = standaardlink.")
     prerelease: bool = False
 
 
@@ -70,6 +73,8 @@ async def _info(request: Request, session: DbSession) -> OverInfo:
         docs_url_source=config.docs_url_source,
         coffee_url=config.coffee_url,
         coffee_url_source=config.coffee_url_source,
+        sponsor_url=config.sponsor_url,
+        sponsor_url_source=config.sponsor_url_source,
         prerelease=config.prerelease,
     )
 
@@ -110,19 +115,21 @@ def _check_url(value: str, code: str) -> None:
 async def update_settings(
     body: OverSettingsUpdate, request: Request, session: DbSession, user: AdminSession
 ) -> OverInfo:
-    """Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint."""
+    """Repo, API-basis, docs-, sponsor- en coffee-link bewaren. Wat in de omgeving staat, wint."""
     repo = body.repo.strip()
     if repo and not over.REPO_RE.match(repo):
         raise ProblemError(422, "invalid_repo", "Ongeldige repository", detail="owner/name")
     _check_url(body.api_url.strip(), "api_url")
     _check_url(body.docs_url.strip(), "docs_url")
     _check_url(body.coffee_url.strip(), "coffee_url")
+    _check_url(body.sponsor_url.strip(), "sponsor_url")
     await over.save_config(
         session,
         repo=repo,
         api_url=body.api_url,
         docs_url=body.docs_url,
         coffee_url=body.coffee_url,
+        sponsor_url=body.sponsor_url,
         prerelease=body.prerelease,
         actor=user.id,
     )

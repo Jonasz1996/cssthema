@@ -12,8 +12,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(r"jbogaert|192\.168\.(?:114|109|105)\.\d+", re.IGNORECASE)
-# Publieke namen van de release (docsregel 14/12): de documentatiesite en de organisatie.
-PUBLIC = re.compile(r"docs\.jbogaert\.be|jbogaert-labs", re.IGNORECASE)
+# Publieke namen van de release (docsregel 14/12): de documentatiesite, de organisatie en de
+# Buy me a coffee-pagina.
+PUBLIC = re.compile(
+    r"docs\.jbogaert\.be|jbogaert-labs|buymeacoffee\.com/jbogaertlabs", re.IGNORECASE
+)
 SKIP_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".zip", ".woff2", ".ico", ".lock")
 
 

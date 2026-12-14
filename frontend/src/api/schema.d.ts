@@ -1777,7 +1777,7 @@ export interface paths {
         get?: never;
         /**
          * Update Settings
-         * @description Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint.
+         * @description Repo, API-basis, docs-, sponsor- en coffee-link bewaren. Wat in de omgeving staat, wint.
          */
         put: operations["over_settings_update"];
         post?: never;
@@ -4215,7 +4215,7 @@ export interface components {
             docs_url_source: "omgeving" | "dashboard" | "git" | "standaard";
             /**
              * Coffee Url
-             * @description Leeg = geen link.
+             * @description Buy me a coffee-link.
              */
             coffee_url: string;
             /**
@@ -4223,6 +4223,18 @@ export interface components {
              * @enum {string}
              */
             coffee_url_source: "omgeving" | "dashboard" | "git" | "standaard";
+            /**
+             * Sponsor Url
+             * @description GitHub Sponsors-link.
+             * @default
+             */
+            sponsor_url: string;
+            /**
+             * Sponsor Url Source
+             * @default standaard
+             * @enum {string}
+             */
+            sponsor_url_source: "omgeving" | "dashboard" | "git" | "standaard";
             /**
              * Prerelease
              * @description Ook prereleases tonen.
@@ -4251,9 +4263,16 @@ export interface components {
             docs_url: string;
             /**
              * Coffee Url
+             * @description Leeg = standaardlink.
              * @default
              */
             coffee_url: string;
+            /**
+             * Sponsor Url
+             * @description Leeg = standaardlink.
+             * @default
+             */
+            sponsor_url: string;
             /**
              * Prerelease
              * @default false
@@ -4413,6 +4432,12 @@ export interface components {
             description: string;
             /** Enabled */
             enabled: boolean;
+            /**
+             * Experimental
+             * @description Nog niet stabiel (label).
+             * @default false
+             */
+            experimental: boolean;
             /**
              * Source
              * @description omgeving: vast uit via PLUGINS_UIT (hier niet te wijzigen); dashboard: door een admin uitgezet; standaard: aan.
