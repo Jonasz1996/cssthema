@@ -1,3 +1,4 @@
+import { addStyleNonces, nonceAttribute } from "@/lib/csp";
 import { escapeHtml } from "./demo-page";
 import { PreviewError } from "./errors";
 import { assertInlineableBridge, previewHeadEnd, previewHeadStart } from "./srcdoc";
@@ -150,7 +151,7 @@ export interface SnapshotStack {
 function stackStyles(position: "before" | "after", parts: readonly StackStyle[]): string[] {
   return parts.map(
     ({ name, css }) =>
-      `<style data-ct-stack="${position}" data-ct-part="${escapeHtml(name)}">` +
+      `<style${nonceAttribute()} data-ct-stack="${position}" data-ct-part="${escapeHtml(name)}">` +
       `${neutraliseStyleText(css)}</style>`,
   );
 }
@@ -201,14 +202,18 @@ export function buildSnapshotDocument({
     media: style.getAttribute("media"),
   }));
   const body = parsed.body;
-  if (body) sanitizeTree(body, linkedStylesheets(html, stylesheets), false);
+  if (body) {
+    sanitizeTree(body, linkedStylesheets(html, stylesheets), false);
+    // De srcdoc erft de CSP van het dashboard: elk `<style>` in de pagina krijgt de nonce.
+    addStyleNonces(body);
+  }
 
   const appStyles = [
     ...stylesheets.map((css) => ({ css, media: null as string | null })),
     ...headStyles,
   ].map(
     ({ css, media }, index) =>
-      `<style data-ct-app="${index + 1}"${media ? ` media="${escapeHtml(media)}"` : ""}>` +
+      `<style${nonceAttribute()} data-ct-app="${index + 1}"${media ? ` media="${escapeHtml(media)}"` : ""}>` +
       `${neutraliseStyleText(css)}</style>`,
   );
 

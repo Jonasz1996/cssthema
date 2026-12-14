@@ -104,6 +104,11 @@ const backendProxy = Object.fromEntries(
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), checkBuiltCss(), monacoLocalOnly()],
+  html: {
+    // CSP zonder 'unsafe-inline' (src/lib/csp.ts): nginx vervangt deze plaatshouder per request
+    // door de nonce uit zijn CSP-header (snippets/dashboard-csp.conf).
+    cspNonce: "__CSP_NONCE__",
+  },
   worker: {
     // Monaco's workers (editor + CSS) als ES-modules; Vite bundelt ze apart (`?worker`).
     format: "es",

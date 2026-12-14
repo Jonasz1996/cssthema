@@ -2,11 +2,15 @@ import { useState } from "react";
 import { useHuisstijlEmails } from "@/api/queries/hosts";
 import { Callout, Dialog, Field, Loading, Select } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
+import { prepareSrcdocHtml } from "@/lib/csp";
 import { useI18n } from "@/lib/i18n";
 
 /**
  * De e-mails van het themapakket (R2-4), ingevuld met voorbeeldgegevens, in een iframe zonder
  * scripts en zonder netwerk (`sandbox=""`). Zo zie je ze voor je ze in Authentik zet.
+ *
+ * De iframe erft de CSP van het dashboard (nonce, `@/lib/csp`): de stijlblokken van de mail
+ * krijgen daarom de nonce.
  */
 export function EmailPreviewDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const i18n = useI18n();
@@ -41,7 +45,7 @@ export function EmailPreviewDialog({ open, onClose }: { open: boolean; onClose: 
               title={t("hosts.emailsFrame", { name: current.name })}
               sandbox=""
               referrerPolicy="no-referrer"
-              srcDoc={current.html}
+              srcDoc={prepareSrcdocHtml(current.html)}
               className="h-[480px] w-full rounded-md border border-line-strong"
             />
           </>
