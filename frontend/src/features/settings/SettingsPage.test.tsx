@@ -229,6 +229,30 @@ describe("SettingsPage (Beheer)", () => {
     await waitFor(() => expect(screen.queryByText("Systeem")).toBeNull());
   });
 
+  it("toont onder ClusterForge geen proefterugzetting (webcheck 13/12)", async () => {
+    const server = createServer()
+      .on("GET", "/api/v1/api-keys", () => json([]))
+      .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
+      .on("GET", "/api/v1/system", () =>
+        json({
+          version: "1.4.0",
+          environment: "production",
+          python: "3.13.1",
+          auth_mode: "lokaal",
+          backup_expected: true,
+          backup_at: "2026-11-30T03:15:00Z",
+          backup_check_at: null,
+          backup_clusterforge: true,
+          sso_enabled: false,
+          disks: [],
+        }),
+      );
+    renderPage(<SettingsPage />, { server, path: "/settings" });
+    const backup = await screen.findByTestId("system-backup");
+    expect(backup).toHaveTextContent("door ClusterForge");
+    expect(backup).not.toHaveTextContent("proefterugzetting nog nooit");
+  });
+
   it("toont je laatste aanmeldingen (R5-4) en meldt overal af na bevestigen (R4-7)", async () => {
     const me = {
       mode: "lokaal",

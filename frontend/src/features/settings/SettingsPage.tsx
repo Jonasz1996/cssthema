@@ -665,12 +665,16 @@ function SystemSection() {
               <>
                 <dt className="text-muted">{t("beheer.systemBackup")}</dt>
                 <dd className="m-0" data-testid="system-backup">
-                  {t("beheer.systemBackupLine", {
-                    backup: data.backup_at ? when(data.backup_at) : t("beheer.systemNever"),
-                    check: data.backup_check_at
-                      ? when(data.backup_check_at)
-                      : t("beheer.systemNever"),
-                  })}
+                  {data.backup_clusterforge && !data.backup_check_at
+                    ? t("beheer.systemBackupLineCf", {
+                        backup: data.backup_at ? when(data.backup_at) : t("beheer.systemNever"),
+                      })
+                    : t("beheer.systemBackupLine", {
+                        backup: data.backup_at ? when(data.backup_at) : t("beheer.systemNever"),
+                        check: data.backup_check_at
+                          ? when(data.backup_check_at)
+                          : t("beheer.systemNever"),
+                      })}
                 </dd>
               </>
             )}

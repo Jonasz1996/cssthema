@@ -19,7 +19,7 @@ from cssthema import __version__
 from cssthema.config import Settings
 from cssthema.db.models import Theme, ThemeVersion
 from cssthema.logging import get_logger
-from cssthema.services import oidc_login
+from cssthema.services import oidc_login, over
 
 log = get_logger(__name__)
 
@@ -54,6 +54,11 @@ class SystemInfo(BaseModel):
     backup_check_at: datetime | None = Field(
         default=None,
         description="Laatste geslaagde proefterugzetting (cssthema-backup controleren).",
+    )
+    backup_clusterforge: bool = Field(
+        default=False,
+        description="ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de"
+        " dump, maar doet geen proefterugzetting.",
     )
     sso_enabled: bool = Field(default=False, description="Authentik staat aan als aanmeldweg.")
     sso_reachable: bool | None = Field(
@@ -145,5 +150,6 @@ async def collect(
         backup_expected=settings.state_dir.is_dir(),
         backup_at=read_marker(settings.state_dir / "laatste-backup"),
         backup_check_at=read_marker(settings.state_dir / "laatste-controle"),
+        backup_clusterforge=over.detect_install(settings).mode == "clusterforge",
         **values,
     )
