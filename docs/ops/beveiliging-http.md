@@ -37,9 +37,6 @@ Op elke host, ook het publieke CSS-domein (RFC 9116). `Contact` komt uit `SECURI
 
 ## HSTS (Strict-Transport-Security)
 
-nginx van cssthema stuurt `Strict-Transport-Security: max-age=31536000` alleen als de browser via
-HTTPS kwam: de reverse proxy zet `X-Forwarded-Proto: https` (NPM doet dat) of nginx doet zelf
-TLS. Over gewoon http, zoals het dashboard op het LAN via het VIP, blijft de header weg: browsers
-negeren hem daar toch. Geen `includeSubDomains` en geen `preload`: die gelden voor meer dan
-cssthema. Zet je in NPM ook *HSTS Enabled* aan, dan krijgt de browser twee keer dezelfde header;
-dat kan geen kwaad, maar één van de twee volstaat.
+cssthema stuurt zelf **geen** HSTS. Alles wat algemeen is (TLS, HSTS, poorten, firewall) regelt de
+reverse proxy (NPM) of ClusterForge centraal voor alle apps tegelijk: zet in NPM bij de host
+*SSL › HSTS Enabled* aan. Zo krijgt de browser één header, van de plek die ook TLS doet.
