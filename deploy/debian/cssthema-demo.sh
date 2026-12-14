@@ -3,7 +3,7 @@
 # deploy/debian/install.sh installeert dit als /usr/local/sbin/cssthema-demo.
 #
 #   cssthema-demo            toevoegen wat ontbreekt
-#   cssthema-demo --lijst    alleen tonen
+#   cssthema-demo --list     alleen tonen (ook: --lijst; --reset of --opnieuw wist eerst de demodata)
 set -euo pipefail
 
 ENV_FILE=/etc/cssthema/cssthema.env
