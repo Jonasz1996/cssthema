@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 import { typeAtEnd, waitForEditor } from "./support/editor";
@@ -13,7 +13,6 @@ import { expect, test } from "./support/fixtures";
  * De GIF vraagt `ffmpeg` op het pad.
  */
 const OUT = resolve(import.meta.dirname, "../../../docs/img");
-const WEBSITE = resolve(import.meta.dirname, "../../../website/docs/assets");
 
 test.skip(!process.env.SCREENSHOTS, "alleen met SCREENSHOTS=1");
 test.describe.configure({ mode: "serial" });
@@ -175,7 +174,4 @@ test("demo-GIF", async ({ browser }) => {
   ]);
   rmSync(frames, { recursive: true, force: true });
   expect(existsSync(gif)).toBe(true);
-  if (existsSync(WEBSITE)) {
-    copyFileSync(gif, resolve(WEBSITE, "demo.gif"));
-  }
 });

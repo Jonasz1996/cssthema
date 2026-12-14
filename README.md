@@ -1,6 +1,8 @@
 # cssthema — Central CSS Theme Builder
 
-[Nederlands](README.nl.md) · [Documentation](docs/) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+**[Documentation](https://docs.jbogaert.be/cssthema/)**
+
+[Nederlands](README.nl.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 One self-hosted place to create, version and distribute custom CSS themes for every web app
 behind your reverse proxy (Nginx Proxy Manager): Proxmox, Nextcloud, Immich, Home Assistant,
@@ -67,9 +69,10 @@ through ClusterForge, never through the self-update.
 
 ## Documentation
 
-The user guide (install, configuration, backup, updating, privacy, FAQ) is in
-[`website/docs`](website/docs/en/index.md), in English and Dutch, built with MkDocs for GitHub
-Pages: `pip install -r website/requirements.txt && mkdocs serve -f website/mkdocs.yml`.
+The user guide (install, configuration, updating, backup, security, privacy, FAQ) is online at
+**[docs.jbogaert.be/cssthema](https://docs.jbogaert.be/cssthema/)**. The source is in
+[`docs/`](docs/index.md): `page.md` in English, `page.nl.md` in Dutch, built with MkDocs
+(`pip install -r requirements-docs.txt && mkdocs serve`).
 
 ## Updating
 

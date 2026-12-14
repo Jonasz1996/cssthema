@@ -10,12 +10,26 @@ volgorde. Elke stap is terug te draaien behalve de tag en de release zelf (stap 
    staan ze niet meer in de code (`git checkout --orphan publiek && git commit` op een kopie).
    De tag `v1.0.0` van de eigen repo gaat niet mee: de publieke reeks begint bij `v0.9.0`.
 3. **Links** naar de nieuwe organisatie: zoek-en-vervang `Jonasz1996/cssthema` en
-   `ghcr.io/jonasz1996` (README's, `deploy/docker/`, `website/`, `docs/releases/v0.9.0.md`,
+   `ghcr.io/jonasz1996` (README's, `deploy/docker/`, `docs/`, `docs/releases/v0.9.0.md`,
    `FALLBACK_REPO` in `backend/src/cssthema/services/over.py`).
 4. **Discussions** aanzetten (Settings → General → Features → Discussions); de link in
    `.github/ISSUE_TEMPLATE/config.yml` wijst er al naartoe (tot dan geeft die link 404).
-5. **GitHub Pages**: Settings → Pages → Source *GitHub Actions*, dan Actions → *Docs-site* →
-   Run workflow met *publiceren* aan.
+5. **Documentatie** (vaste regel publieke release, 14/12): komt centraal online via de workflow
+   van de organisatie op `https://docs.jbogaert.be/cssthema/`; deze repo heeft zelf geen
+   Pages-workflow. Controleer vóór de release:
+   - `docs/` heeft Markdown met Engels als `pagina.md` en Nederlands als `pagina.nl.md`, minstens
+     `index`, `install`, `configuration`, `updating` (Beheer › Over & updates) en `security`;
+   - `mkdocs.yml` in de root: theme `material` met features `navigation.sections`,
+     `search.suggest`, `content.code.copy` (**niet** `navigation.instant`, dat botst met de
+     taalwissel), plugins `search` en `i18n` (mkdocs-static-i18n, `docs_structure: suffix`, `en`
+     standaard + `nl`), `site_url` `https://docs.jbogaert.be/cssthema/` en `repo_url`
+     `https://github.com/jbogaert-labs/cssthema` (orgnaam voorlopig);
+   - `pip install -r requirements-docs.txt && mkdocs build --strict` slaagt;
+   - bovenaan `README.md` staat **[Documentation](https://docs.jbogaert.be/cssthema/)**;
+   - geen interne IP's, hostnamen of geheimen in de publieke pagina's (de releaseworkflow
+     blokkeert ze): voorbeelden met `example.com` en `192.0.2.0/24`. De interne documenten in
+     `docs/` (ontwerp, `ops/`, `releases/`, `spikes/`) staan in `exclude_docs` en komen niet op
+     de site.
 6. **Release v0.9.0**: `bash scripts/release/voorbereiden.sh 0.9.0` op een branch, PR, merge.
    De workflow *Release* maakt de tag en de release met `docs/releases/v0.9.0.md`; *Images*
    bouwt de images. Zet daarna de drie pakketten op GHCR op *Public* (Package settings).
