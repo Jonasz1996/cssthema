@@ -43,7 +43,7 @@ python vastleggen.py login --npm http://IP-VAN-NPM:81
 python vastleggen.py alles
 ```
 
-Dit draait zonder venster, drie diensten tegelijk. Gestopt (Ctrl+C)? Opnieuw starten gaat verder waar het was. Op het einde staan er zip-delen van maximaal 24 MB naast de map: `vastgelegd-deel1.zip`, `vastgelegd-deel2.zip` ...
+Dit draait zonder venster, drie diensten tegelijk. Mislukt een dienst (time-out, lege pagina, 5xx van de proxy), dan probeert het script die nog twee keer, na 5 en 10 s (`--pogingen` zet het aantal). Gestopt (Ctrl+C)? Opnieuw starten gaat verder waar het was, en probeert diensten die de vorige keer mislukten opnieuw. Op het einde staan er zip-delen van maximaal 24 MB naast de map: `vastgelegd-deel1.zip`, `vastgelegd-deel2.zip` ... Wordt een deel te groot, dan begint het script automatisch een nieuw; elke pagina zit met haar CSS in één deel.
 
 Zie je in `overzicht.html` diensten met **authentik-login** of **inlogpagina**? Dan zag het script alleen een loginscherm. Log daar in met stap 1 (zonder `--npm`) en herhaal ze:
 
@@ -83,6 +83,8 @@ Upload de zip-delen in de cssthema-thread.
 | `--alleen a,b` / `--overslaan a,b` | alleen of juist niet de diensten waarvan de naam dat bevat |
 | `--opnieuw` | ook diensten die al klaar zijn opnieuw doen |
 | `--parallel 5` | meer diensten tegelijk |
+| `--pogingen 1` | niet opnieuw proberen (standaard 3: één keer plus twee keer opnieuw) |
+| `--deelgrootte 10` | kleinere zip-delen (standaard 24 MB) |
 | `--zichtbaar` | `alles` met venster, om mee te kijken |
 | `--kleurschema donker` | de browser vraagt een donker thema (prefers-color-scheme) |
 | `--lijst diensten.txt` | in plaats van NPM: één URL per regel |
