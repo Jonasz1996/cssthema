@@ -27,12 +27,14 @@
 # Nothing is sent anywhere except the downloads from GitHub, GHCR and Docker.
 set -euo pipefail
 
-# Minimum requirements; the same values are in the README and on the Install page.
-MIN_RAM_MB=2048      # 2 GB
-REC_RAM_MB=4096      # 4 GB
-MIN_DISK_GB=10
-REC_DISK_GB=20
-REC_CPUS=2
+# Requirements for "Linux with Docker", "Without optional parts" (estimated from the measured
+# Debian install plus the Docker engine and the PostgreSQL, Redis and nginx containers); the same
+# values are in the README and on the Install page. Below the minimum the script stops, between
+# minimum and recommended it warns.
+MIN_RAM_MB=512
+REC_RAM_MB=1024      # 1 GB
+MIN_DISK_GB=3
+REC_DISK_GB=5
 MIN_COMPOSE="2.20.0"
 
 REPO="jbogaert-labs/cssthema"
@@ -108,15 +110,14 @@ case "$(uname -m)" in
 esac
 cpus="$(nproc 2>/dev/null || echo 1)"
 say "CPU: $arch, $cpus core(s)"
-[ "$cpus" -ge "$REC_CPUS" ] || warn "$REC_CPUS CPU cores are recommended; it works with 1, but slower."
 
 ram_mb="$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)"
 say "RAM: ${ram_mb} MB"
-# A machine with 2 GB reports a little less as MemTotal (kernel, firmware): allow 10%.
+# A machine with 512 MB reports a little less as MemTotal (kernel, firmware): allow 10%.
 if [ "$ram_mb" -lt $((MIN_RAM_MB * 9 / 10)) ]; then
-    below_minimum "cssthema needs at least $((MIN_RAM_MB / 1024)) GB RAM, this host has ${ram_mb} MB."
+    below_minimum "cssthema with Docker needs at least ${MIN_RAM_MB} MB RAM, this host has ${ram_mb} MB."
 elif [ "$ram_mb" -lt $((REC_RAM_MB * 9 / 10)) ]; then
-    warn "$((REC_RAM_MB / 1024)) GB RAM is recommended for screenshots and imports."
+    warn "$((REC_RAM_MB / 1024)) GB RAM is recommended; with all plugins and real data 2 GB."
 fi
 
 # --- 2. Docker and Compose v2 ----------------------------------------------------------------
@@ -150,7 +151,7 @@ say "Free disk space for Docker ($docker_root): ${disk_gb} GB"
 if [ "$disk_gb" -lt "$MIN_DISK_GB" ]; then
     below_minimum "cssthema needs at least $MIN_DISK_GB GB free disk space, $docker_root has ${disk_gb} GB."
 elif [ "$disk_gb" -lt "$REC_DISK_GB" ]; then
-    warn "$REC_DISK_GB GB free disk space is recommended (snapshots, screenshots, backups)."
+    warn "$REC_DISK_GB GB free disk space is recommended; with all plugins and real data 10 GB (snapshots, screenshots, backups)."
 fi
 
 # --- 3. compose.yaml -------------------------------------------------------------------------

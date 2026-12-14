@@ -26,8 +26,10 @@
 # Works in Windows PowerShell 5.1 and PowerShell 7.
 
 & {
-    # Minimum requirements; the same values are in the README and on the Install page.
-    # Windows needs more RAM than Linux because Docker Desktop runs its own Linux VM (WSL 2).
+    # Requirements for "Windows with Docker Desktop", the same in both tables of the README and
+    # the Install page. cssthema itself needs far less (about 90 MB measured); these are Docker
+    # Desktop's own minimum (it runs a Linux VM, WSL 2) and room for its disk image.
+    # Below the minimum the script stops, between minimum and recommended it warns.
     $MinRamGB = 4
     $RecRamGB = 8
     $MinDiskGB = 10

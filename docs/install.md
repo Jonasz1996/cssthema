@@ -4,15 +4,61 @@ cssthema runs in Docker on a small Linux host or on a Windows PC. Pick one way.
 
 ## Requirements
 
+Measured on fresh test installs (Debian 13 container, at rest after install and setup):
+cssthema itself uses about 90 MB RAM and 1.0–1.4 GB disk. Minimum is that plus a margin;
+recommended is comfortable with real data and users.
+
+### Without optional parts
+
+Themes, editor, publishing and the Hosts page; plugins off, no demo data.
+
 |  | Minimum | Recommended |
 |---|---|---|
-| CPU | 1 core, 64-bit (amd64 or arm64) | 2 cores |
-| RAM | 2 GB (Windows with Docker Desktop: 4 GB) | 4 GB (Windows: 8 GB) |
-| Disk (free) | 10 GB | 20 GB |
-| Software | Linux with Docker Engine and Docker Compose 2.20, or Windows 10/11 (64-bit) with Docker Desktop | Current Docker release on Debian 12/13 or Ubuntu 24.04 LTS |
+| CPU | 1 core, 64-bit (amd64 or arm64) | 1 core |
+| RAM, Debian without Docker (measured) | 256 MB | 512 MB |
+| RAM, Linux with Docker (estimated) | 512 MB | 1 GB |
+| RAM, Windows with Docker Desktop | 4 GB | 8 GB |
+| Disk (free), Debian without Docker (measured) | 2 GB | 5 GB |
+| Disk (free), Linux with Docker (estimated) | 3 GB | 5 GB |
+| Disk (free), Windows with Docker Desktop | 10 GB | 20 GB |
+| Software | Linux with Docker Engine and Docker Compose 2.20, Debian 12/13 without Docker, or Windows 10/11 (64-bit) with Docker Desktop | Current Docker release on Debian 12/13 or Ubuntu 24.04 LTS |
 
-The install scripts check these values before they change anything. Below the minimum they
-stop; set `SKIP_CHECKS=1` to continue anyway.
+### With everything
+
+All plugins on (NPM integration, importer, palettes, AI proposals, theme set, ntfy
+notifications, About & updates), demo data, and real use: dozens of apps with snapshots,
+screenshots, versions and backups.
+
+|  | Minimum | Recommended |
+|---|---|---|
+| CPU | 1 core | 2 cores |
+| RAM, Debian without Docker | 512 MB | 1 GB |
+| RAM, Linux with Docker (estimated) | 1 GB | 2 GB |
+| RAM, Windows with Docker Desktop | 4 GB | 8 GB |
+| Disk (free), Debian without Docker | 5 GB | 10 GB |
+| Disk (free), Linux with Docker (estimated) | 5 GB | 10 GB |
+| Disk (free), Windows with Docker Desktop | 10 GB | 20 GB |
+
+Notes:
+
+- **Docker is estimated, not measured.** Under Docker, PostgreSQL, Redis and nginx run as their
+  own containers next to the api and worker, plus the Docker engine itself: count on roughly
+  200–300 MB more RAM and 1 GB more disk (images) than without Docker.
+- **Windows**: Docker Desktop runs a Linux VM (WSL 2) and has its own minimum of 4 GB RAM,
+  whatever cssthema needs.
+- **First install and updates on Debian without Docker** build the dashboard on the host:
+  that needs about 2 GB free RAM (RAM plus swap) for a few minutes. The Docker installs download
+  ready-made images and build nothing.
+- **ClusterForge (3 nodes)**: per node the same as Debian without Docker, plus PostgreSQL with
+  Patroni (about 150–250 MB; 210 MB measured per node).
+- **Capture tooling** (`vastleggen.py` with Playwright and Chromium) runs on your own PC, not on
+  the server: about 1 GB disk and 0.5 GB RAM while capturing.
+- **Local AI** for the AI proposals is not included: the model decides the RAM/VRAM (for example
+  qwen3:0.6b about 0.5 GB, 8B models about 5–6 GB).
+
+The install scripts check the values of *Without optional parts* before they change anything.
+Below the minimum they stop (set `SKIP_CHECKS=1` to continue anyway); between minimum and
+recommended they warn and go on. The Debian script without Docker only warns.
 
 ## Linux with Docker (one line)
 

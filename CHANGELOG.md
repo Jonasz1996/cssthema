@@ -12,6 +12,11 @@ bouwt dan de images (docs/ops/release.md).
 
 ## [Unreleased]
 
+- Vereisten op metingen gebaseerd (verse Debian 13-installatie: ~90 MB RAM, 1,0–1,4 GB schijf).
+  Tabel in README en Installeren gesplitst in *Zonder optionele onderdelen* en *Met alles*, per
+  variant (Debian zonder Docker, Linux met Docker, Windows) met kanttekeningen. `docs/install.sh`
+  controleert nu 512 MB / 3 GB (waarschuwt onder 1 GB / 5 GB), het Debian-script waarschuwt onder
+  256 MB / 2 GB en bij minder dan 2 GB RAM+swap voor de build; Windows blijft 4/8 GB, 10/20 GB.
 - Installeren in één regel vanaf de docs-site: `docs/install.sh` (Linux:
   `curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash`) en `docs/install.ps1`
   (Windows: `irm https://docs.jbogaert.be/cssthema/install.ps1 | iex`). Ze controleren CPU, RAM

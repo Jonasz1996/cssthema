@@ -146,6 +146,32 @@ hostnamen_controleren DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 hostnamen_controleren EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
 export DEBIAN_FRONTEND=noninteractive
 
+# Requirements "Debian without Docker", "Without optional parts" (measured: about 90 MB RAM and
+# 1.0-1.4 GB disk at rest); the same values are in the README and on the Install page. Only
+# warnings: this script also runs for every update, which must not stop on a small container.
+MIN_RAM_MB=256
+REC_RAM_MB=512
+BUILD_RAM_MB=2048    # building the dashboard (vite) needs RAM plus swap for a few minutes
+MIN_DISK_GB=2
+REC_DISK_GB=5
+ram_mb=$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
+swap_mb=$(awk '/^SwapTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
+disk_gb=$(df -Pk / | awk 'NR == 2 { printf "%d", $4 / 1048576 }')
+echo "RAM: ${ram_mb} MB (swap ${swap_mb} MB); free disk space on /: ${disk_gb} GB"
+if [ "$ram_mb" -lt $((MIN_RAM_MB * 9 / 10)) ]; then
+    echo "warning: cssthema needs at least ${MIN_RAM_MB} MB RAM, this machine has ${ram_mb} MB" >&2
+elif [ "$ram_mb" -lt $((REC_RAM_MB * 9 / 10)) ]; then
+    echo "warning: ${REC_RAM_MB} MB RAM is recommended; with all plugins and real data 1 GB" >&2
+fi
+if [ $((ram_mb + swap_mb)) -lt $((BUILD_RAM_MB * 9 / 10)) ]; then
+    echo "warning: building the dashboard needs about 2 GB RAM plus swap, this machine has $((ram_mb + swap_mb)) MB; give it more RAM or swap during the install if the build fails" >&2
+fi
+if [ "$disk_gb" -lt "$MIN_DISK_GB" ]; then
+    echo "warning: cssthema needs at least ${MIN_DISK_GB} GB free disk space, / has ${disk_gb} GB" >&2
+elif [ "$disk_gb" -lt "$REC_DISK_GB" ]; then
+    echo "warning: ${REC_DISK_GB} GB free disk space is recommended; with all plugins and real data 10 GB" >&2
+fi
+
 step "Installing packages (nginx, PostgreSQL, Redis, Python)"
 apt_install() { apt-get install -y -qq --no-install-recommends "$@" >/dev/null; }
 apt-get update -qq
