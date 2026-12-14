@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["playwright.config.ts", "tests/e2e"]
+  "include": ["playwright.config.ts", "playwright.themes.config.ts", "tests/e2e", "tests/themes"]
 }

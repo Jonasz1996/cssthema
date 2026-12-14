@@ -166,6 +166,9 @@ jobs:
       - name: Playwright (api :8020 + vite build/preview :4173)
         working-directory: frontend
         run: pnpm e2e
+      - name: Thema-tests (algemeen.js per app-thema, consolefouten)
+        working-directory: frontend
+        run: pnpm e2e:themes
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -133,3 +133,7 @@ script; CI controleert met `--check`). Het script houdt knoppen en statusvlakken
 4.5:1 contrast. Lettertypes en andere bestanden in een thema: gebruik een absolute URL
 (`https://css.example.com/inter.woff2`), want in `/host/<host>.css` wijst een relatieve URL
 naar `/host/`.
+
+## Test
+
+`cd frontend && pnpm e2e:themes` laadt `algemeen.css`, elk `apps/alg-*.css` en `algemeen.js` op een testpagina (zoals de sub_filter van NPM) en faalt bij een consolefout, een JavaScript-fout of een netwerkcanvas dat ontbreekt (behalve waar het app-thema `--alg-netwerk: 0` zet). Een nieuw `alg-<app>.css` wordt vanzelf meegetest.

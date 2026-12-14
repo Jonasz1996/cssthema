@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "e2e:themes": "playwright test -c playwright.themes.config.ts",
     "format": "prettier --write .",
     "openapi": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts"
   },
