@@ -56,7 +56,7 @@ def test_trusted_peers_are_the_proxies_and_localhost(tmp_path: Path) -> None:
 def test_invalid_proxy_is_refused(tmp_path: Path) -> None:
     result = run_script(tmp_path, "192.0.2.10;allow all")
     assert result.returncode != 0
-    assert "ongeldige waarde in TRUSTED_PROXIES" in result.stderr
+    assert "invalid value in TRUSTED_PROXIES" in result.stderr
 
 
 def api_location() -> str:
@@ -148,10 +148,10 @@ def test_invalid_dashboard_host_is_refused(tmp_path: Path) -> None:
     for hosts in ("https://x", "x:80", "default", "foo-.be", "-a.be", "a..b", f"{'a' * 64}.be"):
         result = run_dashboard_script(tmp_path, hosts)
         assert result.returncode == 1, hosts
-        assert "ongeldige hostnaam" in result.stderr
+        assert "invalid host name" in result.stderr
     result = run_dashboard_script(tmp_path, " , ")
     assert result.returncode == 1
-    assert "is leeg" in result.stderr
+    assert "is empty" in result.stderr
 
 
 def location_body(conf: str, header: str) -> str:
@@ -256,7 +256,7 @@ def test_http_allow_from_invalid_is_refused(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert "ongeldige waarde in HTTP_ALLOW_FROM" in result.stderr
+    assert "invalid value in HTTP_ALLOW_FROM" in result.stderr
 
 
 def test_port_80_closes_connections_outside_the_allow_list() -> None:

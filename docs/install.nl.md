@@ -14,7 +14,7 @@ cssthema draait in Docker op een kleine Linux-host of op een Windows-pc. Kies é
 De installatiescripts controleren deze waarden voordat ze iets veranderen. Onder het minimum
 stoppen ze; zet `SKIP_CHECKS=1` om toch door te gaan.
 
-## Linux (één regel)
+## Linux met Docker (één regel)
 
 ```bash
 curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
@@ -56,16 +56,18 @@ opties staan bovenaan [install.ps1](install.ps1).
 
 ## Debian 13 zonder Docker
 
-Als root in een lege container (LXC) of VM:
+Alles rechtstreeks op de host (nginx, PostgreSQL, Redis, geen containers), als root in een lege
+container (LXC) of VM. Dit is een ander script dan de Docker-regel hierboven: het installeert git,
+haalt cssthema binnen in `/opt/cssthema` (branch `main`) en zet alles op. Dezelfde regel opnieuw
+draaien = bijwerken.
 
 ```bash
-apt update && apt install -y git
-git clone https://github.com/jbogaert-labs/cssthema.git /opt/cssthema
-bash /opt/cssthema/deploy/debian/install.sh
+curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
-Vóór de laatste regel kun je het netwerk van je pc en het publieke CSS-domein meegeven, bijvoorbeeld
-`TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh`.
+Vervang `192.0.2.0/24` door het netwerk van je pc en `https://css.example.com` door je publieke
+CSS-domein. Het dashboard staat op `http://<IP van de container>/` (alleen op het LAN);
+`DASHBOARD_HOST` is alleen nodig als je het ook via een naam in je reverse proxy opent.
 Het script installeert nginx, PostgreSQL, Redis en de app, een nachtelijke back-up en de
 zelfupdate, en toont het adres van het dashboard en een eerste admin-account. Dezelfde vereisten
 gelden.

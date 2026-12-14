@@ -24,7 +24,7 @@ geo=""
     for cidr in $proxies; do
         case "$cidr" in
             *[!0-9A-Fa-f.:/]*)
-                echo "40-cssthema-real-ip.sh: ongeldige waarde in TRUSTED_PROXIES: $cidr" >&2
+                echo "40-cssthema-real-ip.sh: invalid value in TRUSTED_PROXIES: $cidr" >&2
                 exit 1
                 ;;
         esac
@@ -57,7 +57,7 @@ geo=""
         for cidr in $allow; do
             case "$cidr" in
                 *[!0-9A-Fa-f.:/]*)
-                    echo "40-cssthema-real-ip.sh: ongeldige waarde in HTTP_ALLOW_FROM: $cidr" >&2
+                    echo "40-cssthema-real-ip.sh: invalid value in HTTP_ALLOW_FROM: $cidr" >&2
                     exit 1
                     ;;
                 127.0.0.1 | 127.0.0.1/32 | ::1 | ::1/128) ;;
