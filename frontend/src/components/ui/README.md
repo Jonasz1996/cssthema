@@ -1,7 +1,7 @@
 # UI-componenten (stijl: aiverslag)
 
 Bouwstenen voor alle schermen van cssthema, in de look van
-[aiverslag](https://github.com/Jonasz1996/aiverslag): donker, alles monospace, glazen kaarten
+aiverslag (een andere app van dezelfde maker): donker, alles monospace, glazen kaarten
 met een draaiende rand en een deeltjesnetwerk op de achtergrond. Alleen dark mode.
 
 ```tsx

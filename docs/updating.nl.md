@@ -3,7 +3,7 @@
 **Beheer › Over & updates** toont de versie die draait, nieuwe releases met hun releasenotities, en
 hoe deze installatie bijgewerkt wordt. Releases volgen [semantic versioning](https://semver.org);
 de wijzigingen staan in de
-[changelog](https://github.com/Jonasz1996/cssthema/blob/main/CHANGELOG.md).
+[changelog](https://github.com/jbogaert-labs/cssthema/blob/main/CHANGELOG.md).
 
 
 ![About & updates](assets/screenshots/about-updates.png)

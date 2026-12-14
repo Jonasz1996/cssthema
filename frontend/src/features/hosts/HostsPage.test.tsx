@@ -906,7 +906,7 @@ describe("HostsPage", () => {
                 id: 1,
                 hostnames: ["jellyfin.example"],
                 enabled: true,
-                forward: "http://10.0.0.5:8096",
+                forward: "http://192.0.2.5:8096",
                 rule: "none",
                 excluded: false,
               },

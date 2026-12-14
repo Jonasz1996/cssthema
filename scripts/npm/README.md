@@ -6,7 +6,7 @@ Nodig: Python 3.9 of nieuwer, verder niets. Draai het op een machine die de behe
 
 ## Voor je begint
 
-`css.example.com` wijst al naar cssthema en de koppeling `*` bestaat (stap 4 en 5 van [docs/ops/uitrol.md](../../docs/ops/uitrol.md)):
+`css.example.com` wijst al naar cssthema en de koppeling `*` bestaat (zie [Reverse proxy](../../docs/reverse-proxy.md)):
 
 ```bash
 curl -sI 'https://css.example.com/host/*.css'   # 200, content-type: text/css
@@ -47,7 +47,7 @@ Met `--host <naam>` zet je er één terug. Dit overschrijft *Advanced* van die h
 
 ## Vaste links per app (`--per-app`)
 
-Met `--per-app` zet het script in elke host geen regel met `$host`, maar een vast blok met een link per thema en script van zijn koppeling op de pagina **Hosts** (eigen rij, anders `*`): hetzelfde blok als de knop **⧉ NPM-config**. Uitleg en voorbeeld in [docs/10-theme-injectie.md § 2.4](../../docs/10-theme-injectie.md#24-alternatief-een-vast-blok-per-app-losse-links).
+Met `--per-app` zet het script in elke host geen regel met `$host`, maar een vast blok met een link per thema en script van zijn koppeling op de pagina **Hosts** (eigen rij, anders `*`): hetzelfde blok als de knop **⧉ NPM-config**. Uitleg in [docs/reverse-proxy.md](../../docs/reverse-proxy.md).
 
 Het script leest de koppelingen bij het dashboard. Draai het op de LXC; het enige wat je moet aanpassen is het adres van NPM op de eerste regel.
 
@@ -99,7 +99,7 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 
 | optie | wat |
 |---|---|
-| `--npm URL` | adres van de NPM-beheerpagina, bv. `http://192.168.1.10:81` |
+| `--npm URL` | adres van de NPM-beheerpagina, bv. `http://192.0.2.10:81` |
 | `--npm-gebruiker` | je NPM-e-mailadres (anders gevraagd). Ook via `NPM_GEBRUIKER`, `NPM_WACHTWOORD` en `NPM_CODE`, zoals bij `vastleggen.py` |
 | `--basis URL` | `PUBLIC_BASE_URL` van cssthema |
 | `--dashboard HOSTS` | `DASHBOARD_HOST` van cssthema (komma's of spaties): het IP van de LXC als je het dashboard op het LAN opent, anders de hostnaam in NPM |

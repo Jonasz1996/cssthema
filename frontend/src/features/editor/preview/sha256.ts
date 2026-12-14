@@ -2,7 +2,7 @@
  * SHA-256 als base64 (voor `script-src 'sha256-…'` in de CSP van de preview).
  *
  * `crypto.subtle` bestaat alleen in een "secure context" (https of localhost). Wie cssthema
- * via gewoon http op het LAN opent (bv. `http://192.168.1.20`), heeft het niet; daarom staat
+ * via gewoon http op het LAN opent (bv. `http://192.0.2.20`), heeft het niet; daarom staat
  * hieronder een kleine eigen implementatie als terugval.
  */
 

@@ -102,7 +102,7 @@ def test_app_version_from_generator_or_asset_urls() -> None:
         d.app_version("WordPress", ["/a.js?ver=3.7.1", "/b.css?ver=6.4.2", "/c.js?ver=6.4.2"])
         == "6.4.2"
     )
-    assert d.app_version(None, ["https://10.0.0.1/web/10.10.3/main.js"]) == "10.10.3"
+    assert d.app_version(None, ["https://192.0.2.1/web/10.10.3/main.js"]) == "10.10.3"
     assert d.app_version(None, ["/static/js/main.4f2a9c.js", "/js/v2/app.js"]) is None
 
 

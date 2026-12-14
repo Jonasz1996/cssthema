@@ -506,7 +506,7 @@ def npm_diensten(npm_url: str, gebruiker: str | None) -> list[dict[str, Any]]:
     except urllib.error.HTTPError as e:
         sys.exit(f"Inloggen bij NPM mislukt ({e.code}). Klopt het adres ({base}) en je wachtwoord?")
     except (urllib.error.URLError, OSError) as e:
-        sys.exit(f"NPM niet bereikbaar op {base}: {e}. Gebruik het adres van de NPM-beheerpagina, bv. http://192.168.1.10:81")
+        sys.exit(f"NPM niet bereikbaar op {base}: {e}. Gebruik het adres van de NPM-beheerpagina, bv. http://192.0.2.10:81")
     if isinstance(tok, dict) and tok.get("requires_2fa"):
         tok = npm_2fa(base, tok.get("challenge_token", ""))
     token = tok.get("token") if isinstance(tok, dict) else None
@@ -1261,10 +1261,10 @@ def main() -> None:
     p = argparse.ArgumentParser(
         description="Legt de webinterface van al je diensten vast voor een thema per dienst.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Voorbeeld:\n  python vastleggen.py login --npm http://192.168.1.10:81\n  python vastleggen.py alles\n  python vastleggen.py handmatig",
+        epilog="Voorbeeld:\n  python vastleggen.py login --npm http://192.0.2.10:81\n  python vastleggen.py alles\n  python vastleggen.py handmatig",
     )
     p.add_argument("commando", choices=["login", "alles", "handmatig", "inpakken"])
-    p.add_argument("--npm", help="adres van de NPM-beheerpagina, bv. http://192.168.1.10:81")
+    p.add_argument("--npm", help="adres van de NPM-beheerpagina, bv. http://192.0.2.10:81")
     p.add_argument("--npm-gebruiker", help="e-mailadres voor NPM (anders gevraagd)")
     p.add_argument("--lijst", type=Path, help="tekstbestand met één URL per regel (in plaats van --npm)")
     p.add_argument("--alleen", help="alleen diensten waarvan de naam dit bevat (komma-gescheiden)")

@@ -17,7 +17,7 @@ def test_temporary_password_shape() -> None:
 
 def test_totp_rfc6238_vector() -> None:
     # RFC 6238 bijlage B, SHA-1: geheim "12345678901234567890", T=59 → 94287082 (8 cijfers).
-    secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+    secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # gitleaks:allow (test-TOTP-geheim)
     assert totp.code_at(secret, now=59) == "287082"
     step = totp.verify(secret, "287082", last_step=None, now=59)
     assert step == 1

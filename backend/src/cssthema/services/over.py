@@ -58,7 +58,7 @@ log = get_logger(__name__)
 
 KEY = "over"
 # De huidige thuis van de code. Een publieke organisatie later: UPDATE_REPO of het scherm.
-FALLBACK_REPO = "Jonasz1996/cssthema"
+FALLBACK_REPO = "jbogaert-labs/cssthema"
 DEFAULT_API_URL = "https://api.github.com"
 # Standaardlinks voor wie het project wil steunen (Beheer > Over & updates; overschrijfbaar).
 DEFAULT_SPONSOR_URL = "https://github.com/sponsors/Jonasz1996"

@@ -32,9 +32,9 @@ describe("copyText", () => {
     document.body.append(button);
     button.focus();
 
-    await expect(copyText("http://192.168.1.5/x.css")).resolves.toBe(true);
+    await expect(copyText("http://192.0.2.5/x.css")).resolves.toBe(true);
     expect(writeText).not.toHaveBeenCalled();
-    expect(copied).toBe("http://192.168.1.5/x.css");
+    expect(copied).toBe("http://192.0.2.5/x.css");
     // Het hulpveld is weg en de focus staat terug.
     expect(document.querySelector("textarea")).toBeNull();
     expect(button).toHaveFocus();

@@ -7,19 +7,18 @@
 #   backend/uv.lock (pakket cssthema) en frontend/package.json;
 # - maakt van "## [Unreleased]" in CHANGELOG.md "## [<versie>] - <datum>" (met daarin ook het
 #   oudere blok "## [Nog niet uitgebracht]") en zet er een lege "## [Unreleased]" boven;
-# - controleert dat docs/releases/v<versie>.md (de releasenotities) bestaat.
+# - schrijf daarna de releasenotities (Engels) in dat blok: het is de tekst van de tag en de
+#   release in de publieke repo.
 #
-# Daarna: commit, PR, merge naar main. Jonas publiceert de release v<versie> zelf in de
-# webinterface van GitHub (tekst uit docs/releases/v<versie>.md); de workflow Release bouwt
-# dan de images.
+# Daarna: commit, PR, merge naar main, en Actions → "Publiceer naar jbogaert-labs" (eerst als
+# dry-run). Jonas publiceert de release v<versie> zelf in de webinterface van de publieke repo;
+# daar bouwt de workflow Release de images en de docs.
 set -euo pipefail
 
 versie="${1:-}"
 printf '%s' "$versie" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' ||
     { echo "gebruik: $0 <versie>, bv. 0.9.0" >&2; exit 2; }
 cd "$(dirname "$0")/../.."
-[ -f "docs/releases/v$versie.md" ] ||
-    { echo "docs/releases/v$versie.md ontbreekt: schrijf eerst de releasenotities" >&2; exit 1; }
 grep -q "^## \[$versie\]" CHANGELOG.md && { echo "CHANGELOG.md heeft al [$versie]" >&2; exit 1; }
 
 sed -i "s/^version = \".*\"/version = \"$versie\"/" backend/pyproject.toml

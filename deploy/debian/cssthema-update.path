@@ -1,6 +1,6 @@
 [Unit]
 Description=cssthema: zelfupdate starten als het dashboard erom vraagt
-Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/over-en-updates.md
+Documentation=https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/over-en-updates.md
 
 [Path]
 # De api (gebruiker cssthema) legt hier de aanvraag neer; cssthema-update haalt hem weg.

@@ -77,8 +77,10 @@ describe("SettingsPage (Beheer)", () => {
     const server = createServer()
       .on("GET", "/api/v1/api-keys", () => json([key]))
       .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
-      .on("POST", "/api/v1/api-keys", () =>
-        json({ ...key, name: "ci", secret: "ct_0123abcd_geheim" }, { status: 201 }),
+      .on(
+        "POST",
+        "/api/v1/api-keys",
+        () => json({ ...key, name: "ci", secret: "ct_0123abcd_geheim" }, { status: 201 }), // gitleaks:allow (testwaarde)
       );
     renderPage(<SettingsPage />, { server, path: "/settings" });
 
@@ -406,7 +408,7 @@ describe("SettingsPage (Beheer)", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Wachtwoord opslaan" }));
       await waitFor(() =>
         expect(server.callsTo("POST", "/api/v1/auth/local/enable")[0]?.body).toEqual({
-          new_password: "Een-Lang-Wachtwoord-2026",
+          new_password: "Een-Lang-Wachtwoord-2026", // gitleaks:allow (testwaarde)
         }),
       );
       await waitFor(() =>

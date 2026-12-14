@@ -1,0 +1,160 @@
+name: Release
+
+# Runs when a release is published in the GitHub web interface (Releases → Draft a new release →
+# choose tag vX.Y.Z → Publish). No workflow creates tags or releases.
+#   1. check: the tag matches the version in the code.
+#   2. images: ghcr.io/<owner>/cssthema-web, -api and -worker (amd64 + arm64), tags vX.Y.Z,
+#      sha-<commit>, and for stable releases also vX.Y and latest.
+#   3. docs: mkdocs (EN + NL) to GitHub Pages.
+# Run again by hand: Actions → Release → Run workflow with the tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.9.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+      date: ${{ steps.version.outputs.date }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - name: Check tag against the version in the code
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || {
+            echo "::error::Release tag '$TAG' is not of the form vX.Y.Z"; exit 1; }
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml | head -n 1)
+          test "$(sed -n 's/^__version__ = "\(.*\)"/\1/p' backend/src/cssthema/__init__.py)" = "$version"
+          test "$(jq -r .version frontend/package.json)" = "$version"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Release $TAG does not match version $version in backend/pyproject.toml"
+            exit 1
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=$version"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "date=$(git log -1 --format=%cI)"
+          } >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: web
+            dockerfile: docker/frontend.Dockerfile
+            target: web
+          - name: api
+            dockerfile: docker/backend.Dockerfile
+            target: api
+          - name: worker
+            dockerfile: docker/backend.Dockerfile
+            target: worker
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      VERSION: ${{ needs.check.outputs.version }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+      - name: Image name and tags
+        id: meta
+        run: |
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/$owner/cssthema-${{ matrix.name }}"
+          tags="$image:$TAG,$image:sha-${COMMIT:0:12}"
+          case "$VERSION" in
+            *-*) ;;  # pre-release: no latest and no major.minor
+            *) tags="$tags,$image:v${VERSION%.*},$image:latest" ;;
+          esac
+          { echo "image=$image"; echo "tags=$tags"; } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            BUILD_COMMIT=${{ needs.check.outputs.commit }}
+            BUILD_DATE=${{ needs.check.outputs.date }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.check.outputs.commit }}
+            org.opencontainers.image.version=${{ needs.check.outputs.version }}
+            org.opencontainers.image.created=${{ needs.check.outputs.date }}
+            org.opencontainers.image.title=cssthema-${{ matrix.name }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.meta.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  docs:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the docs (EN + NL)
+        run: |
+          pip install -r requirements-docs.txt
+          mkdocs build --strict -d site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

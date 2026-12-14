@@ -596,7 +596,7 @@ def npm_login(base: str, gebruiker: str | None) -> str:
     except (urllib.error.URLError, OSError) as e:
         sys.exit(
             f"NPM niet bereikbaar op {base}: {e}. "
-            "Gebruik het adres van de NPM-beheerpagina, bv. http://192.168.1.10:81"
+            "Gebruik het adres van de NPM-beheerpagina, bv. http://192.0.2.10:81"
         )
     if isinstance(tok, dict) and tok.get("requires_2fa"):
         tok = npm_2fa(base, tok.get("challenge_token", ""))
@@ -955,12 +955,12 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Voorbeeld (proefrun, verandert niets):\n"
-            "  python regel.py --npm http://192.168.1.10:81 --basis https://css.example.com \\\n"
+            "  python regel.py --npm http://192.0.2.10:81 --basis https://css.example.com \\\n"
             "      --dashboard cssthema.example.com --uitsluiten authentik.example.com"
         ),
     )
     p.add_argument(
-        "--npm", required=True, help="adres van de NPM-beheerpagina, bv. http://192.168.1.10:81"
+        "--npm", required=True, help="adres van de NPM-beheerpagina, bv. http://192.0.2.10:81"
     )
     p.add_argument("--npm-gebruiker", help="e-mailadres voor NPM (anders gevraagd)")
     p.add_argument("--basis", help="PUBLIC_BASE_URL van cssthema, bv. https://css.example.com")

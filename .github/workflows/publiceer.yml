@@ -1,0 +1,42 @@
+name: Publiceer naar jbogaert-labs
+
+# Zet een schone release van deze (private) repo in de publieke repo jbogaert-labs/cssthema.
+# Start met de hand: Actions → "Publiceer naar jbogaert-labs" → Run workflow, met de versie
+# zonder v (bv. 0.9.0). Standaard een dry-run: niets wordt gepusht, je krijgt een artifact
+# "public-export-v<versie>" met de export en de releasenotities om na te kijken.
+#
+# De echte publicatie (dry_run uit) pusht één commit + tag v<versie> naar de publieke repo.
+# Daarna publiceert Jonas de release zelf in de webinterface van jbogaert-labs/cssthema
+# (Releases → Draft a new release → tag v<versie> → Publish); de workflow release.yml uit
+# .github/public-workflows/ bouwt dan daar de images en de docs.
+#
+# Wat niet meegaat: .publicignore. Bewuste uitzonderingen op de adres-scan: .release-allow.
+# Nodig: variabele RELEASE_APP_ID en geheim RELEASE_APP_PRIVATE_KEY in deze repo.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versie zonder v, bv. 0.9.0 (moet een blok "## [versie]" hebben in CHANGELOG.md)
+        type: string
+        required: true
+      dry_run:
+        description: Dry-run (niets pushen, alleen export + scan + artifact)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publiceer-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publiceer:
+    uses: jbogaert-labs/.github/.github/workflows/publish-to-public.yml@main
+    with:
+      version: ${{ inputs.version }}
+      public_repo: jbogaert-labs/cssthema
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

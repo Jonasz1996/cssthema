@@ -27,7 +27,7 @@ services:
       context: ../..
       dockerfile: docker/frontend.Dockerfile
       target: web
-    image: ghcr.io/jonasz1996/cssthema-web:${CSSTHEMA_VERSION:-latest}
+    image: ghcr.io/jbogaert-labs/cssthema-web:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${HTTP_PORT:-8080}:80"
@@ -62,7 +62,7 @@ services:
       context: ../..
       dockerfile: docker/backend.Dockerfile
       target: api
-    image: ghcr.io/jonasz1996/cssthema-api:${CSSTHEMA_VERSION:-latest}
+    image: ghcr.io/jbogaert-labs/cssthema-api:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
     environment:
       <<: *backend-env
@@ -91,7 +91,7 @@ services:
       context: ../..
       dockerfile: docker/backend.Dockerfile
       target: worker
-    image: ghcr.io/jonasz1996/cssthema-worker:${CSSTHEMA_VERSION:-latest}
+    image: ghcr.io/jbogaert-labs/cssthema-worker:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
     environment:
       <<: *backend-env

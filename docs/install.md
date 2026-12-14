@@ -107,7 +107,7 @@ git, downloads cssthema into `/opt/cssthema` (branch `main`) and sets everything
 line again to update.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
+curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
 Replace `192.0.2.0/24` with the network of your PC and `https://css.example.com` with your public

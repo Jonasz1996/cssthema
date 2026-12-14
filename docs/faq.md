@@ -19,8 +19,8 @@ up MFA again.
 **Can I add a language?**
 Yes. Copy `frontend/src/locales/en` to a folder with the new language code and translate the
 files. For this site, copy `website/docs/en`. See
-[docs/ops/talen.md](https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/talen.md).
+[docs/ops/talen.md](https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/talen.md).
 
 **Where do I report a security issue?**
 Privately, as described in
-[SECURITY.md](https://github.com/Jonasz1996/cssthema/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/jbogaert-labs/cssthema/blob/main/SECURITY.md).
