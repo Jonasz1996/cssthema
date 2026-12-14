@@ -19,7 +19,8 @@ export type PluginKey =
   | "ongetest"
   | "contrastcheck"
   | "ntfy"
-  | "updates";
+  | "updates"
+  | "themaset";
 
 export const pluginKeys = {
   all: ["plugins"] as const,

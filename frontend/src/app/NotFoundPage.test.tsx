@@ -17,6 +17,7 @@ describe("NotFoundPage (R11-8)", () => {
       "/themes",
       "/palettes",
       "/hosts",
+      "/themaset",
       "/services",
       "/import",
       "/settings",

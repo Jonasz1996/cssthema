@@ -20,6 +20,7 @@ scripts, diensten en snapshots bekijken, aanmelden, API-keys en audit) en **plug
 | Meldingen (ntfy) | `ntfy` | Eigen functionele problemen (thema breekt, publicatie bereikt de apps niet, Authentik-koppeling faalt, fout in worker/api) met vaste probleem-ID en "Opgelost"; infra meldt ClusterForge ([meldingen-ntfy.md](meldingen-ntfy.md)) |
 | Over & updates | `updates` | Versie/commit/builddatum, GitHub-releases met release-notes, docs- en coffee-link, zelfupdate zonder ClusterForge ([over-en-updates.md](over-en-updates.md)) |
 | Markering "NIET getest" | `ongetest` | Label en dashboardmelding voor thema's met "NIET getest" in de kop |
+| Gedeelde themaset | `themaset` | ct-tokens en ct-thema's voor al je eigen apps op `/ct/`, per host standaardthema/vast thema/adapter/extra's en het NPM-blok ([themaset.md](themaset.md)) |
 
 Staat een plugin uit:
 

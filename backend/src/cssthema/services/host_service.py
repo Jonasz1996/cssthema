@@ -735,3 +735,8 @@ async def forget_unbound(ctx: ServiceContext, hostnames: list[str] | None = None
         await host_health.migrate_legacy_seen(redis, bound)
         hostnames = sorted((await host_health.seen(redis)).keys() - bound)
     await host_health.forget_seen(redis, hostnames)
+
+
+# Ook gebruikt door de gedeelde themaset (`/ct/eigen/…`, api/ct_public.py).
+style_part = _style_part
+read_file = _read_file

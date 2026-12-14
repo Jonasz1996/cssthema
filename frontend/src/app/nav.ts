@@ -22,6 +22,7 @@ export const mainNav: readonly NavItem[] = [
   { to: "/themes", emoji: "🎨", labelKey: "nav.themes", alsoActiveOn: ["/editor"] },
   { to: "/palettes", emoji: "🖌️", labelKey: "nav.palettes", plugin: "paletten" },
   { to: "/hosts", emoji: "🌐", labelKey: "nav.hosts" },
+  { to: "/themaset", emoji: "🌗", labelKey: "nav.themaset", plugin: "themaset" },
   { to: "/services", emoji: "📸", labelKey: "nav.services" },
   { to: "/import", emoji: "📥", labelKey: "nav.import", plugin: "importer" },
   { to: "/settings", emoji: "🔐", labelKey: "nav.beheer" },

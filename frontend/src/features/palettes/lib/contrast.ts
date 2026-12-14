@@ -54,10 +54,21 @@ export interface ContrastCheck {
   ok: boolean;
 }
 
+/** Voor de gedeelde themaset ook de statuskleuren en info op de achtergrond. */
+export const CT_CONTRAST_PAIRS: readonly (readonly [fg: string, bg: string])[] = [
+  ...CONTRAST_PAIRS,
+  ["success", "bg"],
+  ["warning", "bg"],
+  ["info", "bg"],
+];
+
 /** De controles voor de paren waarvan beide tokens een leesbare kleur zijn. */
-export function contrastChecks(tokens: Readonly<Record<string, string>>): ContrastCheck[] {
+export function contrastChecks(
+  tokens: Readonly<Record<string, string>>,
+  pairs: readonly (readonly [fg: string, bg: string])[] = CONTRAST_PAIRS,
+): ContrastCheck[] {
   const checks: ContrastCheck[] = [];
-  for (const [fg, bg] of CONTRAST_PAIRS) {
+  for (const [fg, bg] of pairs) {
     const a = tokens[fg] !== undefined ? parseColor(tokens[fg]) : null;
     const b = tokens[bg] !== undefined ? parseColor(tokens[bg]) : null;
     if (!a || !b) continue;

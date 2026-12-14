@@ -1,0 +1,147 @@
+/* ct-themas.css — de 6 ingebouwde ct-thema's, gekozen via <html data-ct-thema="...">.
+   Bron: cssthema (plugin "Gedeelde themaset", /ct/ct-themas.css; die versie bevat ook de
+   paletten van cssthema). Laden NA ct-tokens.css. Zonder attribuut geldt de standaard van
+   de app (ct-tokens.css = "donker"). "auto" volgt de systeeminstelling licht/donker. */
+
+/* Donker (en auto bij een donker systeem) */
+:root[data-ct-thema="donker"],
+:root[data-ct-thema="auto"] {
+  color-scheme: dark;
+  --ct-bg: #14161a;
+  --ct-surface: #1d2026;
+  --ct-fg: #e3e6eb;
+  --ct-muted: #9aa3ae;
+  --ct-accent: #6aa8ff;
+  --ct-accent-fg: #0b1220;
+  --ct-success: #5fcf8f;
+  --ct-warning: #e8b55c;
+  --ct-danger: #ef7676;
+  --ct-info: #6ac3e8;
+  --ct-bg-image: none;
+  --ct-panel-alpha: 100%;
+  --ct-blur: 0px;
+  --ct-scheme-max: #fff;
+  --ct-scheme-min: #000;
+}
+
+/* Licht */
+:root[data-ct-thema="licht"] {
+  color-scheme: light;
+  --ct-bg: #f3f4f6;
+  --ct-surface: #ffffff;
+  --ct-fg: #1b1f24;
+  --ct-muted: #5b6470;
+  --ct-accent: #1f63d6;
+  --ct-accent-fg: #ffffff;
+  --ct-success: #1b7f47;
+  --ct-warning: #9a5d00;
+  --ct-danger: #c0352f;
+  --ct-info: #126c94;
+  --ct-bg-image: none;
+  --ct-panel-alpha: 100%;
+  --ct-blur: 0px;
+  --ct-scheme-max: #000;
+  --ct-scheme-min: #fff;
+  --ct-overlay: rgb(15 20 30 / 0.45);
+  --ct-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+/* Hoog contrast */
+:root[data-ct-thema="hoog-contrast"] {
+  color-scheme: dark;
+  --ct-bg: #000000;
+  --ct-surface: #000000;
+  --ct-fg: #ffffff;
+  --ct-muted: #d0d0d0;
+  --ct-accent: #ffd400;
+  --ct-accent-fg: #000000;
+  --ct-success: #3dff8a;
+  --ct-warning: #ffb000;
+  --ct-danger: #ff5c5c;
+  --ct-info: #5cd6ff;
+  --ct-bg-image: none;
+  --ct-panel-alpha: 100%;
+  --ct-blur: 0px;
+  --ct-scheme-max: #fff;
+  --ct-scheme-min: #000;
+  --ct-border: #ffffff;
+  --ct-border-strong: #ffffff;
+  --ct-border-width: 2px;
+  --ct-focus: #ffd400;
+  --ct-motion: 0;
+  --ct-shadow: none;
+}
+
+/* Nachtwolk */
+:root[data-ct-thema="wolk"] {
+  color-scheme: dark;
+  --ct-bg: #060b18;
+  --ct-surface: #0e1730;
+  --ct-fg: #e6eeff;
+  --ct-muted: #93a4c4;
+  --ct-accent: #5cc8ff;
+  --ct-accent-fg: #03121f;
+  --ct-success: #5fe0a8;
+  --ct-warning: #ffc86b;
+  --ct-danger: #ff7a8a;
+  --ct-info: #8fb8ff;
+  --ct-bg-image:
+    radial-gradient(60% 45% at 50% 12%, rgb(92 200 255 / 0.28), transparent 70%),
+    radial-gradient(40% 30% at 30% 20%, rgb(150 120 255 / 0.18), transparent 70%),
+    radial-gradient(120% 80% at 50% 120%, #10306a 0%, transparent 60%),
+    linear-gradient(#060b18, #050914);
+  --ct-panel-alpha: 72%;
+  --ct-blur: 14px;
+  --ct-scheme-max: #fff;
+  --ct-scheme-min: #000;
+  --ct-border: rgb(140 190 255 / 0.14);
+  --ct-border-strong: rgb(140 190 255 / 0.3);
+  --ct-shadow: 0 18px 50px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(92 200 255 / 0.04);
+}
+
+/* Terminal */
+:root[data-ct-thema="terminal"] {
+  color-scheme: dark;
+  --ct-bg: #0d0d0d;
+  --ct-surface: #161616;
+  --ct-fg: #dddddd;
+  --ct-muted: #999999;
+  --ct-accent: #9fd0ff;
+  --ct-accent-fg: #0d0d0d;
+  --ct-success: #8fd6a4;
+  --ct-warning: #e6b56b;
+  --ct-danger: #e58b8b;
+  --ct-info: #9fd0ff;
+  --ct-bg-image: radial-gradient(circle, #3a3a3a, #202020 45%, #0b0b0b 80%, #000);
+  --ct-panel-alpha: 82%;
+  --ct-blur: 14px;
+  --ct-scheme-max: #fff;
+  --ct-scheme-min: #000;
+  --ct-font: var(--ct-font-mono);
+  --ct-radius: 14px;
+  --ct-radius-sm: 8px;
+}
+
+/* Automatisch bij een licht systeem: zelfde waarden als "licht" */
+@media (prefers-color-scheme: light) {
+  :root[data-ct-thema="auto"] {
+    color-scheme: light;
+    --ct-bg: #f3f4f6;
+    --ct-surface: #ffffff;
+    --ct-fg: #1b1f24;
+    --ct-muted: #5b6470;
+    --ct-accent: #1f63d6;
+    --ct-accent-fg: #ffffff;
+    --ct-success: #1b7f47;
+    --ct-warning: #9a5d00;
+    --ct-danger: #c0352f;
+    --ct-info: #126c94;
+    --ct-bg-image: none;
+    --ct-panel-alpha: 100%;
+    --ct-blur: 0px;
+    --ct-scheme-max: #000;
+    --ct-scheme-min: #fff;
+    --ct-overlay: rgb(15 20 30 / 0.45);
+    --ct-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+  }
+}

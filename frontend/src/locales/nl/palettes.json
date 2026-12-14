@@ -45,6 +45,8 @@
   "editPick": "Kleur kiezen voor {name}",
   "editRemove": "{name} weghalen",
   "editAdd": "Token",
+  "editAddCt": "ct-tokens",
+  "editAddCtHint": "De extra tokens van de gedeelde themaset toevoegen (info, achtergrond, glas, lettertype, vorm, beweging)",
   "edit_name": "Ongeldige tokennaam \"{name}\": kleine letters, cijfers en koppeltekens, beginnend met een letter.",
   "edit_double": "Token \"{name}\" staat er twee keer in.",
   "edit_value": "Token \"{name}\" heeft een lege of ongeldige waarde (geen ; { } < > of commentaar).",

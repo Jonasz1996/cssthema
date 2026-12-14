@@ -1855,6 +1855,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/themaset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Themaset
+         * @description Thema's (ingebouwd + paletten), adapters, instellingen en de hosts.
+         */
+        get: operations["themaset_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/themaset/instellingen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Settings
+         * @description Cookie-domein en bronadres (alleen Admin).
+         */
+        put: operations["themaset_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/themaset/hosts/{hostname}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Host
+         * @description Een host instellen (nieuw of wijzigen).
+         */
+        put: operations["themaset_host_put"];
+        post?: never;
+        /**
+         * Delete Host
+         * @description Een host uit de themaset halen (het blok in NPM haal je zelf weg).
+         */
+        delete: operations["themaset_host_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/themaset/hosts/{hostname}/npm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Host Npm
+         * @description Het blok voor NPM > Proxy Host > Advanced van deze host.
+         */
+        get: operations["themaset_host_npm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ct/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gedeelde themaset (ct-tokens, ct-thema's, ct-thema.js, adapters, extra's) */
+        get: operations["public_ct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/{hostname}.css": {
         parameters: {
             query?: never;
@@ -2622,6 +2723,98 @@ export interface components {
              * @description Er zijn meer thema's dan `limit` met de zoekterm.
              */
             truncated: boolean;
+        };
+        /** CtHost */
+        CtHost: {
+            /** Hostname */
+            hostname: string;
+            /**
+             * Standaard
+             * @description Leeg = standaard van de app.
+             * @default
+             */
+            standaard: string;
+            /**
+             * Vast
+             * @description Gebruiker kan niet wisselen (data-vast).
+             * @default false
+             */
+            vast: boolean;
+            /**
+             * Adapter
+             * @default
+             */
+            adapter: string;
+            /** Extra Css */
+            extra_css?: string[];
+            /** Extra Js */
+            extra_js?: string[];
+            /**
+             * Alg
+             * @description Ook de alg-*-stapel van de pagina Hosts.
+             * @default false
+             */
+            alg: boolean;
+        };
+        /** CtHostInput */
+        CtHostInput: {
+            /**
+             * Standaard
+             * @default
+             */
+            standaard: string;
+            /**
+             * Vast
+             * @default false
+             */
+            vast: boolean;
+            /**
+             * Adapter
+             * @default
+             */
+            adapter: string;
+            /** Extra Css */
+            extra_css?: string[];
+            /** Extra Js */
+            extra_js?: string[];
+            /**
+             * Alg
+             * @default false
+             */
+            alg: boolean;
+        };
+        /** CtThemeView */
+        CtThemeView: {
+            /** Slug */
+            slug: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /**
+             * Scheme
+             * @description dark of light
+             */
+            scheme: string;
+            /**
+             * Source
+             * @description ingebouwd of palet
+             */
+            source: string;
+            /**
+             * Tokens
+             * @description --ct-*-waarden zonder voorvoegsel
+             */
+            tokens: {
+                [key: string]: string;
+            };
+            /**
+             * Tokens Light
+             * @description Alleen auto: de waarden bij een licht systeem.
+             */
+            tokens_light?: {
+                [key: string]: string;
+            } | null;
         };
         /** Dashboard */
         Dashboard: {
@@ -3852,6 +4045,13 @@ export interface components {
             /** Hosts */
             hosts: components["schemas"]["NpmProxyHost"][];
         };
+        /** NpmFragment */
+        NpmFragment: {
+            /** Hostname */
+            hostname: string;
+            /** Fragment */
+            fragment: string;
+        };
         /** NpmProxyHost */
         NpmProxyHost: {
             /** Id */
@@ -4942,6 +5142,43 @@ export interface components {
             sso_ms?: number | null;
             /** Sso Error */
             sso_error?: string | null;
+        };
+        /** Themaset */
+        Themaset: {
+            /**
+             * Domein
+             * @description Cookie-domein voor ct_thema (bv. .example.org); leeg = host.
+             */
+            domein: string;
+            /**
+             * Bron
+             * @description Adres waar NPM /ct/ ophaalt; leeg = PUBLIC_BASE_URL.
+             */
+            bron: string;
+            /**
+             * Bron Standaard
+             * @description PUBLIC_BASE_URL van deze installatie.
+             */
+            bron_standaard: string;
+            /** Themes */
+            themes: components["schemas"]["CtThemeView"][];
+            /** Adapters */
+            adapters: string[];
+            /** Hosts */
+            hosts: components["schemas"]["CtHost"][];
+        };
+        /** ThemasetSettings */
+        ThemasetSettings: {
+            /**
+             * Domein
+             * @default
+             */
+            domein: string;
+            /**
+             * Bron
+             * @default
+             */
+            bron: string;
         };
         /** Theme */
         Theme: {
@@ -10827,6 +11064,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themaset_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Themaset"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themaset_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThemasetSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Themaset"];
+                };
+            };
+            /** @description Ongeldig domein of adres */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themaset_host_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hostname: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CtHostInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Themaset"];
+                };
+            };
+            /** @description Onbekend thema, adapter of naam */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themaset_host_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hostname: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Themaset"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themaset_host_npm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hostname: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NpmFragment"];
+                };
+            };
+            /** @description Host staat niet in de themaset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    public_ct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

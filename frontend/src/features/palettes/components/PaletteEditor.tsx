@@ -4,7 +4,8 @@ import type { Palette } from "@/api/types";
 import { Button, Callout, Field, Input, toast } from "@/components/ui";
 import { errorText } from "@/features/themes/lib/errors";
 import { useI18n } from "@/lib/i18n";
-import { orderedTokens, rowError, tokenKind, tokenVar } from "../lib/tokens";
+import { usePluginOn } from "@/api/queries/plugins";
+import { CT_EXTRA_TOKENS, orderedTokens, rowError, tokenKind, tokenVar } from "../lib/tokens";
 import { ContrastReport } from "./ContrastReport";
 import { PalettePreview } from "./PalettePreview";
 
@@ -41,6 +42,11 @@ export function PaletteEditor({ palette, onDone }: PaletteEditorProps) {
   );
   const [nextKey, setNextKey] = useState(rows.length);
   const update = useUpdatePalette();
+  // Plugin themaset: de nieuwe ct-tokens (info, achtergrond, glas, lettertype, vorm, beweging).
+  const ctOn = usePluginOn("themaset");
+  const missingCt = Object.keys(CT_EXTRA_TOKENS).filter(
+    (tokenName) => !rows.some((row) => row.name.trim() === tokenName),
+  );
 
   const problem = rowError(rows);
   const problemText = problem
@@ -131,6 +137,26 @@ export function PaletteEditor({ palette, onDone }: PaletteEditorProps) {
           >
             + {t("palettes.editAdd")}
           </Button>
+          {ctOn && missingCt.length > 0 && (
+            <Button
+              variant="mini"
+              className="ml-1.5"
+              title={t("palettes.editAddCtHint")}
+              onClick={() => {
+                setRows((current) => [
+                  ...current,
+                  ...missingCt.map((tokenName, index) => ({
+                    key: nextKey + index,
+                    name: tokenName,
+                    value: CT_EXTRA_TOKENS[tokenName]!,
+                  })),
+                ]);
+                setNextKey(nextKey + missingCt.length);
+              }}
+            >
+              + {t("palettes.editAddCt")}
+            </Button>
+          )}
         </div>
       </fieldset>
       {problemText && (

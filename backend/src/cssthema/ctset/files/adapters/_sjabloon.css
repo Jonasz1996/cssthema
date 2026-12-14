@@ -1,0 +1,22 @@
+/* Adapter-SJABLOON voor een app (ClusterForge, Vault-X, media, homepage, cssthema,
+   pentest-interface, ModLab). Het project vult links zijn EIGEN variabelenamen in.
+   Regels:
+   1. Alleen actief als er een thema gekozen is (:root[data-ct-thema]); zonder keuze
+      blijft de app 100% zoals nu.
+   2. Geen rgb-drietallen of hardgecodeerde kleuren meer in componenten: altijd een
+      variabele, doorzichtigheid via color-mix(in oklab, var(--x) 20%, transparent).
+   3. Achtergrond: body krijgt var(--ct-bg-image), var(--ct-bg). Panelen: var(--ct-panel)
+      + backdrop-filter: blur(var(--ct-blur)).
+   4. Gloed/animaties vermenigvuldigen met var(--ct-motion) of uitzetten bij 0. */
+:root[data-ct-thema] {
+  /* --app-achtergrond: var(--ct-bg); */
+  /* --app-paneel:      var(--ct-panel); */
+  /* --app-tekst:       var(--ct-fg); */
+  /* --app-tekst-zacht: var(--ct-muted); */
+  /* --app-rand:        var(--ct-border); */
+  /* --app-accent:      var(--ct-accent); */
+  /* --app-ok:          var(--ct-success); */
+  /* --app-waarschuwing:var(--ct-warning); */
+  /* --app-fout:        var(--ct-danger); */
+  /* --app-radius:      var(--ct-radius); */
+}

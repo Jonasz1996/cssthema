@@ -7024,6 +7024,315 @@
         }
       }
     },
+    "/api/v1/themaset": {
+      "get": {
+        "tags": [
+          "themaset"
+        ],
+        "summary": "Get Themaset",
+        "description": "Thema's (ingebouwd + paletten), adapters, instellingen en de hosts.",
+        "operationId": "themaset_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Themaset"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/themaset/instellingen": {
+      "put": {
+        "tags": [
+          "themaset"
+        ],
+        "summary": "Update Settings",
+        "description": "Cookie-domein en bronadres (alleen Admin).",
+        "operationId": "themaset_settings_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemasetSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Themaset"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldig domein of adres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/themaset/hosts/{hostname}": {
+      "put": {
+        "tags": [
+          "themaset"
+        ],
+        "summary": "Put Host",
+        "description": "Een host instellen (nieuw of wijzigen).",
+        "operationId": "themaset_host_put",
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 253,
+              "title": "Hostname"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CtHostInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Themaset"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Onbekend thema, adapter of naam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "themaset"
+        ],
+        "summary": "Delete Host",
+        "description": "Een host uit de themaset halen (het blok in NPM haal je zelf weg).",
+        "operationId": "themaset_host_delete",
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 253,
+              "title": "Hostname"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Themaset"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/themaset/hosts/{hostname}/npm": {
+      "get": {
+        "tags": [
+          "themaset"
+        ],
+        "summary": "Host Npm",
+        "description": "Het blok voor NPM > Proxy Host > Advanced van deze host.",
+        "operationId": "themaset_host_npm",
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 253,
+              "title": "Hostname"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpmFragment"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Host staat niet in de themaset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ct/{path}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Gedeelde themaset (ct-tokens, ct-thema's, ct-thema.js, adapters, extra's)",
+        "operationId": "public_ct",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/host/{hostname}.css": {
       "get": {
         "tags": [
@@ -8870,6 +9179,164 @@
           "truncated"
         ],
         "title": "CssSearchResult"
+      },
+      "CtHost": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "maxLength": 253,
+            "title": "Hostname"
+          },
+          "standaard": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Standaard",
+            "description": "Leeg = standaard van de app.",
+            "default": ""
+          },
+          "vast": {
+            "type": "boolean",
+            "title": "Vast",
+            "description": "Gebruiker kan niet wisselen (data-vast).",
+            "default": false
+          },
+          "adapter": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Adapter",
+            "default": ""
+          },
+          "extra_css": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Extra Css"
+          },
+          "extra_js": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Extra Js"
+          },
+          "alg": {
+            "type": "boolean",
+            "title": "Alg",
+            "description": "Ook de alg-*-stapel van de pagina Hosts.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname"
+        ],
+        "title": "CtHost"
+      },
+      "CtHostInput": {
+        "properties": {
+          "standaard": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Standaard",
+            "default": ""
+          },
+          "vast": {
+            "type": "boolean",
+            "title": "Vast",
+            "default": false
+          },
+          "adapter": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Adapter",
+            "default": ""
+          },
+          "extra_css": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Extra Css"
+          },
+          "extra_js": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Extra Js"
+          },
+          "alg": {
+            "type": "boolean",
+            "title": "Alg",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CtHostInput"
+      },
+      "CtThemeView": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "scheme": {
+            "type": "string",
+            "title": "Scheme",
+            "description": "dark of light"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "ingebouwd of palet"
+          },
+          "tokens": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Tokens",
+            "description": "--ct-*-waarden zonder voorvoegsel"
+          },
+          "tokens_light": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Light",
+            "description": "Alleen auto: de waarden bij een licht systeem."
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "label",
+          "description",
+          "scheme",
+          "source",
+          "tokens"
+        ],
+        "title": "CtThemeView"
       },
       "Dashboard": {
         "properties": {
@@ -11652,6 +12119,24 @@
         ],
         "title": "NpmFetchResult"
       },
+      "NpmFragment": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "fragment": {
+            "type": "string",
+            "title": "Fragment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "fragment"
+        ],
+        "title": "NpmFragment"
+      },
       "NpmProxyHost": {
         "properties": {
           "id": {
@@ -14012,6 +14497,74 @@
           "disks"
         ],
         "title": "SystemInfo"
+      },
+      "Themaset": {
+        "properties": {
+          "domein": {
+            "type": "string",
+            "title": "Domein",
+            "description": "Cookie-domein voor ct_thema (bv. .example.org); leeg = host."
+          },
+          "bron": {
+            "type": "string",
+            "title": "Bron",
+            "description": "Adres waar NPM /ct/ ophaalt; leeg = PUBLIC_BASE_URL."
+          },
+          "bron_standaard": {
+            "type": "string",
+            "title": "Bron Standaard",
+            "description": "PUBLIC_BASE_URL van deze installatie."
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/CtThemeView"
+            },
+            "type": "array",
+            "title": "Themes"
+          },
+          "adapters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Adapters"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/CtHost"
+            },
+            "type": "array",
+            "title": "Hosts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domein",
+          "bron",
+          "bron_standaard",
+          "themes",
+          "adapters",
+          "hosts"
+        ],
+        "title": "Themaset"
+      },
+      "ThemasetSettings": {
+        "properties": {
+          "domein": {
+            "type": "string",
+            "maxLength": 253,
+            "title": "Domein",
+            "default": ""
+          },
+          "bron": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Bron",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "ThemasetSettings"
       },
       "Theme": {
         "properties": {
