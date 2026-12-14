@@ -22,7 +22,7 @@ Vink *Proefdraaien* aan om alleen te controleren of een update zou lukken. Met d
 
 ## Docker
 
-Draai het installatiescript opnieuw, of in de map met `docker-compose.yml`:
+Draai het installatiescript opnieuw, of in de map met `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 docker compose pull && docker compose up -d

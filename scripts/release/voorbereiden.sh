@@ -9,8 +9,9 @@
 #   oudere blok "## [Nog niet uitgebracht]") en zet er een lege "## [Unreleased]" boven;
 # - controleert dat docs/releases/v<versie>.md (de releasenotities) bestaat.
 #
-# Daarna: commit, PR, merge naar main. Pas die merge laat de workflow Release de tag v<versie>,
-# de GitHub-release (met docs/releases/v<versie>.md) en de images maken.
+# Daarna: commit, PR, merge naar main. Jonas publiceert de release v<versie> zelf in de
+# webinterface van GitHub (tekst uit docs/releases/v<versie>.md); de workflow Release bouwt
+# dan de images.
 set -euo pipefail
 
 versie="${1:-}"

@@ -78,15 +78,16 @@ De eerste publieke release, `v0.9.0`, staat zo klaar: [docs/releases/v0.9.0.md](
    `backend/uv.lock` (pakket `cssthema`) en `frontend/package.json`. Een test controleert dat ze
    gelijk zijn.
 2. Voeg bovenaan `CHANGELOG.md` een blok `## [x.y.z] - datum` toe.
-3. Merge naar `main`. De workflow **Release** (`.github/workflows/release.yml`) maakt de tag
-   `vx.y.z` en de GitHub-release met de tekst uit de CHANGELOG. Bestaat de tag al, dan doet hij
-   niets. Opnieuw proberen: Actions → Release → Run workflow.
-4. Meteen daarna bouwt **Images** (`.github/workflows/images.yml`) de Docker-images
+3. Merge naar `main`. Er gebeurt dan nog niets: geen workflow maakt tags of releases.
+   Jonas publiceert de release zelf in de webinterface (Releases → Draft a new release → tag
+   `vx.y.z` op `main`, tekst uit `docs/releases/vx.y.z.md` → Publish release).
+4. Het publiceren start de workflow **Release** (`.github/workflows/release.yml`, op
+   `release: types: [published]`): die controleert dat de tag gelijk is aan de versie in de code
+   en laat **Images** (`.github/workflows/images.yml`) bouwen: de Docker-images
    `ghcr.io/<owner>/cssthema-web`, `-api` en `-worker` (amd64 en arm64) met de tags `vx.y.z`,
    `vx.y`, `latest` (niet bij een pre-release) en `sha-<commit>`, met `BUILD_COMMIT` en
    `BUILD_DATE` erin. Opnieuw: Actions → Images → Run workflow met de tag. Een pakket op GHCR
    is privé zolang de repository privé is; bij de publieke release zet je het pakket op
    *Public* (Package settings → Change visibility).
 
-De release `v1.0.0` ontstaat zo vanzelf zodra deze PR (de laatste in de mergelijst) in `main`
-zit.
+

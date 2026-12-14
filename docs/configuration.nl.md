@@ -1,6 +1,6 @@
 # Configuratie
 
-Instellingen zijn omgevingsvariabelen: in `.env` naast `docker-compose.yml` (Docker) of in
+Instellingen zijn omgevingsvariabelen: in `.env` naast `compose.yaml` (Docker) of in
 `/etc/cssthema/cssthema.env` (Debian). Herstart na een wijziging: `docker compose up -d` of
 `systemctl restart cssthema-api cssthema-worker`. Veel instellingen kun je ook in het dashboard
 onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.

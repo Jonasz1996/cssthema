@@ -70,7 +70,7 @@ Terugdraaien: Versie op de vorige commit (staat erbij), Toepassen, en het comman
 ### Docker: geen knop
 
 Een container werkt zichzelf niet bij (dat zou de Docker-socket vragen). Het scherm toont het
-commando voor de Docker-host. Na de installatie met `deploy/docker/install.sh` staat
+commando voor de Docker-host. Na de installatie met `docs/install.sh` of `docs/install.ps1` (de 1-liners op de docs-site) staat
 `COMPOSE_DIR` in `.env` en wordt dat `cd <die map> && docker compose pull && docker compose up -d`
 (of het script opnieuw draaien). Zonder `COMPOSE_DIR` (stack uit de repo):
 `docker compose -f docker/compose/docker-compose.yml --env-file .env pull && … up -d`.

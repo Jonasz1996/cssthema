@@ -1,6 +1,6 @@
 # Configuration
 
-Settings are environment variables: in `.env` next to `docker-compose.yml` (Docker) or in
+Settings are environment variables: in `.env` next to `compose.yaml` (Docker) or in
 `/etc/cssthema/cssthema.env` (Debian). Restart after a change: `docker compose up -d` or
 `systemctl restart cssthema-api cssthema-worker`. Many settings can also be changed in the
 dashboard under **Admin**; an environment variable always wins over the dashboard.
