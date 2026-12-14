@@ -230,6 +230,32 @@ async def test_failed_first_capture_is_stored_as_is(api: Api) -> None:
     assert snapshot["has_document"] is False
 
 
+@pytest.mark.parametrize("status", ["ok", "leeg"])
+async def test_empty_recapture_keeps_the_previous_snapshot(api: Api, status: str) -> None:
+    # Een lege pagina (SPA nog niet geladen), van een oudere versie van vastleggen.py ("ok")
+    # of van de nieuwe ("leeg"): de goede vorige snapshot blijft staan.
+    name = host()
+    await upload(api, capture_zip(name))
+    before = (await service_of(api, name))["snapshots"][0]
+    info = {"dienst": name, "http_status": 200, "status": status, "titel": "Leeg"}
+    result = (
+        await upload(api, capture_zip(name, info=info, html_body="<script>x</script>"))
+    ).json()
+    assert result["kept_previous"] == [name]
+    assert result["snapshots"] == 0
+    snapshot = (await service_of(api, name))["snapshots"][0]
+    assert snapshot["id"] == before["id"]
+    assert snapshot["status"] == "leeg"
+    assert snapshot["title"] == "App"
+    document = (await api.client.get(f"/api/v1/snapshots/{snapshot['id']}/document")).json()
+    assert "Hoi" in document["html"]
+
+    # Een pagina met alleen een afbeelding of invoerveld is niet leeg.
+    good = capture_zip(name, info={**info, "status": "ok"}, html_body='<input name="q">')
+    assert (await upload(api, good)).json()["kept_previous"] == []
+    assert (await service_of(api, name))["snapshots"][0]["status"] == "ok"
+
+
 async def test_capture_time_without_zone_is_belgian_time(api: Api) -> None:
     summer, winter, with_zone = host(), host(), host()
     for name, moment in (

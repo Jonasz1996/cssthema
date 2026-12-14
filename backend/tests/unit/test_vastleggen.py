@@ -110,3 +110,57 @@ def test_afronden_verwijdert_zips_bij_een_lek(tmp_path: Path) -> None:
 
 def test_wis_tokens_laat_css_heel() -> None:
     assert v.wis_tokens("a{background:url(/i?token=open)}") == "a{background:url(/i?token=xxx)}"
+
+
+@pytest.mark.parametrize(
+    ("html", "leeg"),
+    [
+        ('<html><head><title>App</title></head><body><div id="app"></div></body></html>', True),
+        ("<body><noscript>Zet JavaScript aan</noscript><script>x()</script></body>", True),
+        ("<body><div>&nbsp;</div></body>", True),
+        ("<body><p>Hallo</p></body>", False),
+        ('<body><img src="logo.png"></body>', False),
+        ('<body><x-app><template shadowrootmode="open"><b>Hi</b></template></x-app></body>', False),
+    ],
+)
+def test_is_leeg(html: str, leeg: bool) -> None:
+    assert v.is_leeg(html) is leeg
+
+
+def _opname(map_: Path, status: str) -> Path:
+    map_.mkdir(parents=True)
+    (map_ / "info.json").write_text(json.dumps({"status": status}))
+    (map_ / "snapshot.html").write_text(status)
+    return map_
+
+
+@pytest.mark.parametrize("nieuw_status", ["fout", "leeg", "authentik-login", "http-502"])
+def test_mislukte_opname_houdt_de_goede_vorige(tmp_path: Path, nieuw_status: str) -> None:
+    doel = _opname(tmp_path / "start", "ok")
+    nieuw = _opname(tmp_path / ".start-nieuw", nieuw_status)
+    assert v.opname_vervangen(doel, nieuw) is True
+    assert (doel / "snapshot.html").read_text() == "ok"
+    assert not nieuw.exists()
+
+
+@pytest.mark.parametrize(
+    ("oud", "nieuw_status"), [("ok", "ok"), ("fout", "fout"), ("ok", "http-404")]
+)
+def test_opname_vervangt_anders_de_vorige(tmp_path: Path, oud: str, nieuw_status: str) -> None:
+    doel = _opname(tmp_path / "start", oud)
+    nieuw = _opname(tmp_path / ".start-nieuw", nieuw_status)
+    assert v.opname_vervangen(doel, nieuw) is False
+    assert (doel / "snapshot.html").read_text() == nieuw_status
+    assert not nieuw.exists()
+
+    eerste = _opname(tmp_path / "x" / ".start-nieuw", "fout")
+    assert v.opname_vervangen(tmp_path / "x" / "start", eerste) is False
+    assert (tmp_path / "x" / "start" / "info.json").exists()
+
+
+def test_inpakken_slaat_een_onafgewerkte_opname_over(tmp_path: Path) -> None:
+    uit = tmp_path / "vastgelegd"
+    _maak_capture(uit, "<p>Hallo</p>")
+    _opname(uit / "plex.example.com" / ".start-nieuw", "fout")
+    with zipfile.ZipFile(v.inpakken(uit, 24)[0]) as z:
+        assert not [n for n in z.namelist() if ".start-nieuw" in n]

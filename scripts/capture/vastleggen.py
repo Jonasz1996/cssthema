@@ -37,6 +37,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -831,6 +832,50 @@ def csp_luisteraar(page: Page) -> list[str]:
     return fouten
 
 
+# Opnames waarbij de app niet (goed) antwoordde: een goede vorige opname blijft dan staan.
+MISLUKT = frozenset({"fout", "geen-html", "authentik-login", "leeg"})
+# Een opname die het bewaren waard is: een echte pagina (ook een inlogscherm).
+BRUIKBAAR = frozenset({"ok", "inlogpagina"})
+_HEAD_RE = re.compile(r"<head\b.*?</head\s*>", re.IGNORECASE | re.DOTALL)
+_STYLE_RE = re.compile(r"<(style|script|noscript)\b.*?</\1\s*>", re.IGNORECASE | re.DOTALL)
+_TAG_RE = re.compile(r"<[^>]*>")
+_INHOUD_RE = re.compile(r"<(?:img|svg|canvas|input|button|select|textarea|video|iframe|object)\b", re.IGNORECASE)
+
+
+def is_leeg(snapshot: str) -> bool:
+    """Een pagina zonder zichtbare tekst en zonder beeld of invoerveld (SPA nog niet geladen)."""
+    body = _STYLE_RE.sub("", _HEAD_RE.sub("", snapshot))
+    if _INHOUD_RE.search(body):
+        return False
+    tekst = html.unescape(_TAG_RE.sub(" ", body))
+    return not tekst.strip()
+
+
+def is_mislukt(status: str | None) -> bool:
+    return status in MISLUKT or bool(status and re.fullmatch(r"http-5\d\d", status))
+
+
+def _status_van(map_: Path) -> str | None:
+    try:
+        info = json.loads((map_ / "info.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    status = info.get("status") if isinstance(info, dict) else None
+    return status if isinstance(status, str) else None
+
+
+def opname_vervangen(doel: Path, nieuw: Path) -> bool:
+    """Zet de nieuwe opname op de plaats van de vorige, behalve als de nieuwe mislukt of leeg is
+    en de vorige goed was: dan blijft de vorige staan. True = de vorige is behouden."""
+    if doel.exists() and is_mislukt(_status_van(nieuw)) and _status_van(doel) in BRUIKBAAR:
+        shutil.rmtree(nieuw, ignore_errors=True)
+        return True
+    if doel.exists():
+        shutil.rmtree(doel)
+    nieuw.rename(doel)
+    return False
+
+
 async def dienst_vastleggen(
     ctx: BrowserContext, dienst: dict[str, Any], uit: Path, hosts: list[str],
     args: argparse.Namespace, sem: asyncio.Semaphore,
@@ -842,48 +887,74 @@ async def dienst_vastleggen(
         oud = json.loads((doel / "info.json").read_text(encoding="utf-8"))
         return {**samenvatting, "status": oud.get("status", "ok"), "titel": oud.get("titel", ""),
                 "frameworks": oud.get("frameworks", []), "thema": oud.get("thema", {}), "overgeslagen": True}
+    # Eerst in een aparte map: een mislukte of lege nieuwe opname mag een goede vorige niet
+    # overschrijven. Dezelfde diepte als `start`, zodat de links naar ../../_css/ kloppen.
+    nieuw = uit / slug(naam) / ".start-nieuw"
+    shutil.rmtree(nieuw, ignore_errors=True)
     async with sem:
-        page = await ctx.new_page()
-        csp = csp_luisteraar(page)
-        t0 = time.monotonic()
-        try:
-            resp = await page.goto(dienst["url"], wait_until="load", timeout=45_000)
-            await wacht_rustig(page)
-            headers = resp.headers if resp else {}
-            http_status = resp.status if resp else None
-            ctype = headers.get("content-type", "")
-            extra = {
-                "dienst": naam,
-                "start_url": dienst["url"],
-                "http_status": http_status,
-                "headers": {k: headers[k] for k in ("content-security-policy", "x-frame-options", "server", "x-powered-by", "content-type") if k in headers},
-                "npm": {"authentik": dienst.get("authentik", False), "thema_links": dienst.get("thema_links", [])},
-            }
-            if ctype and "html" not in ctype:
-                status = "geen-html"
-                doel.mkdir(parents=True, exist_ok=True)
-                schrijf_json(doel / "info.json", {**extra, "status": status})
-                return {**samenvatting, "status": status, "titel": ctype}
-            if is_authentik_login(page.url):
-                status = "authentik-login"
-                doel.mkdir(parents=True, exist_ok=True)
-                await screenshot(page, doel / "origineel.jpg")
-                schrijf_json(doel / "info.json", {**extra, "status": status, "url": page.url})
-                return {**samenvatting, "status": status, "titel": await page.title()}
-            info = await pagina_vastleggen(page, doel, uit, hosts, args, csp, extra)
-            status = "inlogpagina" if info.get("inlogpagina") else ("http-" + str(http_status) if http_status and http_status >= 400 else "ok")
-            info["status"] = status
-            info["duur_s"] = round(time.monotonic() - t0, 1)
-            schrijf_json(doel / "info.json", info)
-            return {**samenvatting, "status": status, "titel": info.get("titel", ""),
-                    "frameworks": info.get("frameworks", []), "thema": info.get("thema", {})}
-        except Exception as e:  # noqa: BLE001 - één kapotte dienst mag de rest niet stoppen
+        r = await _dienst_openen(ctx, dienst, nieuw, uit, hosts, args, samenvatting)
+    if opname_vervangen(doel, nieuw):
+        oud = json.loads((doel / "info.json").read_text(encoding="utf-8"))
+        r = {**samenvatting, "status": oud.get("status", "ok"), "titel": oud.get("titel", ""),
+             "frameworks": oud.get("frameworks", []), "thema": oud.get("thema", {}),
+             "fout": f"nieuwe opname {r['status']}, vorige behouden. {r.get('fout', '')}".strip(),
+             "behouden": True}
+    return r
+
+
+async def _dienst_openen(
+    ctx: BrowserContext, dienst: dict[str, Any], doel: Path, uit: Path, hosts: list[str],
+    args: argparse.Namespace, samenvatting: dict[str, Any],
+) -> dict[str, Any]:
+    naam = dienst["naam"]
+    page = await ctx.new_page()
+    csp = csp_luisteraar(page)
+    t0 = time.monotonic()
+    try:
+        resp = await page.goto(dienst["url"], wait_until="load", timeout=45_000)
+        await wacht_rustig(page)
+        headers = resp.headers if resp else {}
+        http_status = resp.status if resp else None
+        ctype = headers.get("content-type", "")
+        extra = {
+            "dienst": naam,
+            "start_url": dienst["url"],
+            "http_status": http_status,
+            "headers": {k: headers[k] for k in ("content-security-policy", "x-frame-options", "server", "x-powered-by", "content-type") if k in headers},
+            "npm": {"authentik": dienst.get("authentik", False), "thema_links": dienst.get("thema_links", [])},
+        }
+        if ctype and "html" not in ctype:
+            status = "geen-html"
             doel.mkdir(parents=True, exist_ok=True)
-            fout = f"{type(e).__name__}: {str(e).splitlines()[0][:300] if str(e) else ''}"
-            schrijf_json(doel / "info.json", {"dienst": naam, "status": "fout", "fout": fout})
-            return {**samenvatting, "status": "fout", "fout": fout}
-        finally:
-            await page.close()
+            schrijf_json(doel / "info.json", {**extra, "status": status})
+            return {**samenvatting, "status": status, "titel": ctype}
+        if is_authentik_login(page.url):
+            status = "authentik-login"
+            doel.mkdir(parents=True, exist_ok=True)
+            await screenshot(page, doel / "origineel.jpg")
+            schrijf_json(doel / "info.json", {**extra, "status": status, "url": page.url})
+            return {**samenvatting, "status": status, "titel": await page.title()}
+        info = await pagina_vastleggen(page, doel, uit, hosts, args, csp, extra)
+        if info.get("inlogpagina"):
+            status = "inlogpagina"
+        elif http_status and http_status >= 400:
+            status = "http-" + str(http_status)
+        elif is_leeg((doel / "snapshot.html").read_text(encoding="utf-8", errors="replace")):
+            status = "leeg"
+        else:
+            status = "ok"
+        info["status"] = status
+        info["duur_s"] = round(time.monotonic() - t0, 1)
+        schrijf_json(doel / "info.json", info)
+        return {**samenvatting, "status": status, "titel": info.get("titel", ""),
+                "frameworks": info.get("frameworks", []), "thema": info.get("thema", {})}
+    except Exception as e:  # noqa: BLE001 - één kapotte dienst mag de rest niet stoppen
+        doel.mkdir(parents=True, exist_ok=True)
+        fout = f"{type(e).__name__}: {str(e).splitlines()[0][:300] if str(e) else ''}"
+        schrijf_json(doel / "info.json", {"dienst": naam, "status": "fout", "fout": fout})
+        return {**samenvatting, "status": "fout", "fout": fout}
+    finally:
+        await page.close()
 
 
 # ---------------------------------------------------------------------------------------
@@ -921,7 +992,7 @@ def overzicht_schrijven(uit: Path, resultaten: list[dict[str, Any]]) -> None:
         "<!doctype html><meta charset=utf-8><title>Vastgelegde diensten</title><style>"
         "body{font:14px system-ui;background:#1b1b1b;color:#ddd;margin:1.5rem}a{color:#9cf}"
         "table{border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:.4rem;vertical-align:top;text-align:left}"
-        "img{width:220px;border:1px solid #444}.s-ok{color:#8d8}.s-fout,.s-authentik-login{color:#f88}.s-inlogpagina{color:#fc6}"
+        "img{width:220px;border:1px solid #444}.s-ok{color:#8d8}.s-fout,.s-authentik-login{color:#f88}.s-inlogpagina{color:#fc6}.s-leeg{color:#f88}"
         "small{color:#999}</style><h1>Vastgelegde diensten</h1>"
         f"<p>{len(alles)} diensten. Status <b>authentik-login</b> of <b>inlogpagina</b>: log in met "
         "<code>python vastleggen.py login</code> en draai <code>alles --opnieuw --alleen naam</code>.</p>"
@@ -936,6 +1007,11 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
     for oud in uit.parent.glob(f"{uit.name}-deel*.zip"):
         oud.unlink()
     diensten = sorted(p for p in uit.iterdir() if p.is_dir() and p.name != "_css")
+
+    def bestanden(d: Path) -> list[Path]:
+        # `.start-nieuw` = een opname die nog liep of afgebroken werd: niet meesturen.
+        return sorted(f for f in d.rglob("*") if f.is_file() and not any(
+            deel.startswith(".") for deel in f.relative_to(d).parts))
     delen: list[Path] = []
     zf: zipfile.ZipFile | None = None
     css_in_deel: set[str] = set()
@@ -963,14 +1039,13 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
             if zf is not None:
                 zf.close()
             zf = nieuw_deel()
-        for f in sorted(d.rglob("*")):
-            if f.is_file():
-                voeg_toe(zf, f, f"{uit.name}/{f.relative_to(uit).as_posix()}")
-                if f.name == "css.json":
-                    for css in json.loads(f.read_text(encoding="utf-8")):
-                        if css not in css_in_deel and (uit / "_css" / css).exists():
-                            voeg_toe(zf, uit / "_css" / css, f"{uit.name}/_css/{css}")
-                            css_in_deel.add(css)
+        for f in bestanden(d):
+            voeg_toe(zf, f, f"{uit.name}/{f.relative_to(uit).as_posix()}")
+            if f.name == "css.json":
+                for css in json.loads(f.read_text(encoding="utf-8")):
+                    if css not in css_in_deel and (uit / "_css" / css).exists():
+                        voeg_toe(zf, uit / "_css" / css, f"{uit.name}/_css/{css}")
+                        css_in_deel.add(css)
     if zf is not None:
         zf.close()
     return delen
@@ -1025,6 +1100,9 @@ async def cmd_alles(args: argparse.Namespace) -> None:
     for r in resultaten:
         tel[r["status"]] = tel.get(r["status"], 0) + 1
     print("\nKlaar: " + ", ".join(f"{v}x {k}" for k, v in sorted(tel.items())))
+    behouden = [r["naam"] for r in resultaten if r.get("behouden")]
+    if behouden:
+        print(f"{len(behouden)} dienst(en) mislukt of leeg; de vorige goede opname bleef staan: " + ", ".join(behouden[:10]))
     if tel.get("authentik-login") or tel.get("inlogpagina"):
         print("Diensten met 'authentik-login' of 'inlogpagina' zagen alleen een loginscherm.")
         print("  Log in met: python vastleggen.py login")
