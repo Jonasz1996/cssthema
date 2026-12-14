@@ -69,6 +69,8 @@ Upload de zip-delen in de cssthema-thread.
 ## Wat er wel en niet in zit
 
 - Geen cookies, wachtwoorden of tokens: wachtwoordvelden en verborgen velden zijn leeg, CSRF-tokens weg, ingevulde velden vervangen door `xxx`.
+- Tokens in URL's worden gewist vóór het opslaan en nog eens bij het inpakken: de waarde van `token`, `api_key`, `X-Plex-Token`, `X-Emby-Token`, `access_token`, `sig`, `code` en dergelijke wordt `xxx`, net als `gebruiker:wachtwoord@` in een URL.
+- Lekscan: na het inpakken kijkt het script elke zip na op tokens in URL's, JWT's, private keys, Bearer-tokens en API-sleutels (GitHub, AWS, Slack). Vindt het iets, dan toont het welk bestand en wat voor geheim (nooit de waarde), verwijdert het de zip-delen en stopt het met code 2. Kijk het bestand na en maak de zips opnieuw met `python vastleggen.py inpakken`; is het vals alarm, dan `inpakken --lekscan-negeren`.
 - De tekst op de pagina's staat er wel in, net als in de screenshots. Wil je dat niet: `--anoniem` vervangt alle tekst door `xxx`, en de structuur en stijl blijven. Een dienst helemaal overslaan: `--overslaan vaultwarden,bitwarden`.
 - Uit NPM komt alleen de lijst: domein, of Authentik ervoor staat, en welke thema-bestanden de `sub_filter` laadt. De rest van je Advanced-config wordt niet bewaard.
 
@@ -83,4 +85,5 @@ Upload de zip-delen in de cssthema-thread.
 | `--kleurschema donker` | de browser vraagt een donker thema (prefers-color-scheme) |
 | `--lijst diensten.txt` | in plaats van NPM: één URL per regel |
 | `--thema-host css.example.com` | als het script je thema-host niet uit NPM haalt |
-| `python vastleggen.py inpakken` | alleen de zip-delen opnieuw maken |
+| `python vastleggen.py inpakken` | alleen de zip-delen opnieuw maken (met lekscan) |
+| `--lekscan-negeren` | de zip-delen houden, ook als de lekscan iets vindt |
