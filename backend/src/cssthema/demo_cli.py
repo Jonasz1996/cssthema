@@ -1,10 +1,11 @@
 """`cssthema-demo`: demodata voor screenshots, een demo-installatie of om rond te kijken.
 
-    cssthema-demo            # demothema's (gepubliceerd) en demohosts toevoegen
-    cssthema-demo --lijst    # tonen wat het zou toevoegen, niets veranderen
-    cssthema-demo --opnieuw  # eerst alle demodata wissen (demo-* en *.demo.example.com)
+    cssthema-demo                       # add demo themes (published) and demo hosts
+    cssthema-demo --list    (--lijst)   # show what it would add, change nothing
+    cssthema-demo --reset   (--opnieuw) # first wipe all demo data (demo-* and *.demo.example.com)
 
-Alles is verzonnen: thema's met slug `demo-*` en hosts onder `demo.example.com` (RFC 2606),
+Alles is verzonnen: thema's met slug `demo-*` (elk met een ingebouwd palet) en hosts onder
+`demo.example.com` (RFC 2606), elk met een thema,
 zonder eigen gegevens, IP's of hostnamen. Opnieuw draaien voegt alleen toe wat ontbreekt; een
 bestaand thema of een bestaande host blijft ongemoeid, en `*` (elke host) raakt het nooit.
 Draait op de server zelf (Docker: `docker compose exec api cssthema-demo`), geen login nodig.
@@ -23,6 +24,7 @@ from cssthema.config import get_settings
 from cssthema.db.models import HostBinding, Theme
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.repositories import hosts as host_repo
+from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.repositories import users as user_repo
 from cssthema.schemas.hosts import HostBindingInput
@@ -41,6 +43,7 @@ class DemoTheme:
     name: str
     description: str
     css: str
+    palette: str = "tokyo-night"  # slug van een ingebouwd palet (migratie 0002)
 
 
 HOUSE = DemoTheme(
@@ -75,43 +78,54 @@ APPS: tuple[DemoTheme, ...] = (
         ".x-panel-header { background: var(--ct-surface); }\n"
         ".x-grid-item-selected {\n"
         "  background: color-mix(in srgb, var(--ct-accent) 25%, transparent);\n}\n",
+        "nord",
     ),
     DemoTheme(
         "demo-grafana",
         "Grafana",
         "Metrics dashboards (demo).",
         ".panel-container { border-radius: var(--ct-radius); background: var(--ct-surface); }\n",
+        "dracula",
     ),
     DemoTheme(
         "demo-jellyfin",
         "Jellyfin",
         "Media server (demo).",
         ".skinHeader { backdrop-filter: blur(8px); background: rgb(15 20 32 / 70%); }\n",
+        "catppuccin-mocha",
     ),
     DemoTheme(
         "demo-uptime-kuma",
         "Uptime Kuma",
         "Status monitoring (demo).",
         ".shadow-box { border: 1px solid #2a3147; background: var(--ct-surface); }\n",
+        "gruvbox-dark",
     ),
     DemoTheme(
         "demo-home-assistant",
         "Home Assistant",
         "Home automation (demo).",
         "ha-card { border-radius: var(--ct-radius); background: var(--ct-surface); }\n",
+        "solarized-dark",
     ),
     DemoTheme(
         "demo-nextcloud",
         "Nextcloud",
         "Files and calendar (demo).",
         "#header { background: var(--ct-surface) !important; }\n",
+        "terminal",
     ),
 )
 
 
+# Oudere versies maakten ook deze host zonder thema; --reset ruimt hem mee op.
+LEGACY_HOSTS = (f"vault.{DEMO_DOMAIN}",)
+
+
 def demo_hosts() -> list[HostBindingInput]:
-    """Per app een host met de huisstijl en het eigen thema erboven, plus een host zonder."""
-    hosts = [
+    """Per app een host met de huisstijl en het eigen thema erboven (geen host zonder thema:
+    het dashboard telt die als 'Hosts without a theme')."""
+    return [
         HostBindingInput(
             hostname=f"{app.slug.removeprefix('demo-')}.{DEMO_DOMAIN}",
             styles=[HOUSE.slug, app.slug],
@@ -120,30 +134,26 @@ def demo_hosts() -> list[HostBindingInput]:
         )
         for app in APPS
     ]
-    hosts.append(
-        HostBindingInput(
-            hostname=f"vault.{DEMO_DOMAIN}",
-            styles=[],
-            scripts=[],
-            enabled=False,
-            note="Demo: a password vault gets no theme",
-        )
-    )
-    return hosts
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cssthema-demo",
-        description="Demothema's en demohosts toevoegen (verzonnen, onder demo.example.com).",
+        description="Add demo themes and demo hosts (made up, under demo.example.com).",
     )
     parser.add_argument(
-        "--lijst", action="store_true", help="alleen tonen wat er zou bijkomen, niets veranderen"
-    )
-    parser.add_argument(
-        "--opnieuw",
+        "--list",
+        "--lijst",
+        dest="lijst",
         action="store_true",
-        help="eerst de demothema's (demo-*) en demohosts wissen, dan opnieuw toevoegen",
+        help="only show what would be added, change nothing",
+    )
+    parser.add_argument(
+        "--reset",
+        "--opnieuw",
+        dest="opnieuw",
+        action="store_true",
+        help="first wipe the demo themes (demo-*) and demo hosts, then add them again",
     )
     return parser
 
@@ -151,14 +161,14 @@ def _parser() -> argparse.ArgumentParser:
 async def _wipe(maker: async_sessionmaker[AsyncSession], delivery: CssDelivery) -> None:
     """Alleen demodata: thema's `demo-*` (met hun versies) en hosts onder DEMO_DOMAIN."""
     slugs = [theme.slug for theme in (HOUSE, *APPS)]
-    hosts = [host.hostname for host in demo_hosts()]
+    hosts = [host.hostname for host in demo_hosts()] + list(LEGACY_HOSTS)
     async with maker() as session:
         await session.execute(delete(HostBinding).where(HostBinding.hostname.in_(hosts)))
         await session.execute(delete(Theme).where(Theme.slug.in_(slugs)))
         await session.commit()
     await delivery.invalidate(slugs)
     await delivery.refresh_hosts(hosts)
-    print(f"- demodata gewist ({len(slugs)} thema's, {len(hosts)} hosts)")
+    print(f"- demo data wiped ({len(slugs)} themes, {len(hosts)} hosts)")
 
 
 async def _run(args: argparse.Namespace) -> int:
@@ -177,12 +187,13 @@ async def _run(args: argparse.Namespace) -> int:
             async with maker() as session:
                 if await theme_repo.active_theme_id_by_slug(session, theme.slug) is not None:
                     skipped += 1
-                    print(f"= thema {theme.slug} bestaat al")
+                    print(f"= theme {theme.slug} already exists")
                     continue
                 if args.lijst:
-                    print(f"+ thema {theme.slug} ({theme.name})")
+                    print(f"+ theme {theme.slug} ({theme.name}, palette {theme.palette})")
                     continue
                 ctx = ServiceContext(session, settings, actor, delivery)
+                palette = await palette_repo.get_palette_by_slug(session, theme.palette)
                 try:
                     created = await theme_service.create_theme(
                         ctx,
@@ -192,6 +203,7 @@ async def _run(args: argparse.Namespace) -> int:
                             description=theme.description,
                             tags=["demo"],
                             css=theme.css,
+                            palette_id=palette.id if palette is not None else None,
                         ),
                     )
                     await publish_service.publish(
@@ -202,18 +214,18 @@ async def _run(args: argparse.Namespace) -> int:
                     )
                 except ServiceError as exc:
                     failed += 1
-                    print(f"✗ thema {theme.slug}: {exc.detail or exc.title}")
+                    print(f"✗ theme {theme.slug}: {exc.detail or exc.title}")
                     continue
                 added += 1
-                print(f"✓ thema {theme.slug} gepubliceerd")
+                print(f"✓ theme {theme.slug} published")
         for host in demo_hosts():
             async with maker() as session:
                 if await host_repo.get_by_hostname(session, host.hostname) is not None:
                     skipped += 1
-                    print(f"= host {host.hostname} bestaat al")
+                    print(f"= host {host.hostname} already exists")
                     continue
                 if args.lijst:
-                    print(f"+ host {host.hostname}: {', '.join(host.styles) or '(geen thema)'}")
+                    print(f"+ host {host.hostname}: {', '.join(host.styles)}")
                     continue
                 try:
                     await host_service.create_binding(
@@ -230,7 +242,7 @@ async def _run(args: argparse.Namespace) -> int:
         await redis.aclose()
         await engine.dispose()
     if not args.lijst:
-        print(f"\n{added} toegevoegd, {skipped} bestond al, {failed} mislukt.")
+        print(f"\n{added} added, {skipped} already existed, {failed} failed.")
     return 1 if failed else 0
 
 

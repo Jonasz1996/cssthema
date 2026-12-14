@@ -57,14 +57,22 @@ async def test_demo_seed_publishes_themes_and_hosts(
             )
         ).all()
     assert live == 1 + len(demo_cli.APPS)
-    assert len(hosts) == len(demo_cli.APPS) + 1
+    assert len(hosts) == len(demo_cli.APPS)
+    assert all(styles for _, styles in hosts)  # geen host zonder thema
     assert ("grafana.demo.example.com", ["demo-huisstijl", "demo-grafana"]) in [
         tuple(h) for h in hosts
     ]
 
     capsys.readouterr()
     assert await demo_cli._run(argparse.Namespace(lijst=False, opnieuw=False)) == 0
-    assert "0 toegevoegd" in capsys.readouterr().out
+    assert "0 added" in capsys.readouterr().out
+    async with engine.connect() as conn:
+        without_palette = (
+            await conn.execute(
+                text("SELECT count(*) FROM themes WHERE slug LIKE 'demo-%' AND palette_id IS NULL")
+            )
+        ).scalar()
+    assert without_palette == 0
 
 
 async def test_demo_seed_opnieuw_resets_demo_data_only(
@@ -73,12 +81,26 @@ async def test_demo_seed_opnieuw_resets_demo_data_only(
     assert await demo_cli._run(argparse.Namespace(lijst=False, opnieuw=False)) == 0
     async with engine.begin() as conn:
         await conn.execute(text("UPDATE themes SET draft_css = 'x{}' WHERE slug = 'demo-grafana'"))
+        # Een oudere versie maakte ook een lege host vault.demo.example.com.
+        await conn.execute(
+            text(
+                "INSERT INTO host_bindings (id, hostname, styles, scripts, enabled, note)"
+                " VALUES (gen_random_uuid(), 'vault.demo.example.com', '[]', '[]', false, 'Demo')"
+            )
+        )
     capsys.readouterr()
     assert await demo_cli._run(argparse.Namespace(lijst=False, opnieuw=True)) == 0
     out = capsys.readouterr().out
-    assert "demodata gewist" in out and "14 toegevoegd" in out
+    assert "demo data wiped" in out and "13 added" in out
     async with engine.connect() as conn:
         draft = (
             await conn.execute(text("SELECT draft_css FROM themes WHERE slug = 'demo-grafana'"))
         ).scalar()
     assert draft is not None and "panel-container" in draft
+    async with engine.connect() as conn:
+        vault = (
+            await conn.execute(
+                text("SELECT count(*) FROM host_bindings WHERE hostname = 'vault.demo.example.com'")
+            )
+        ).scalar()
+    assert vault == 0
