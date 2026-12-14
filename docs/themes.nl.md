@@ -23,6 +23,8 @@ cssthema heeft ingebouwde paletten (Nord, Dracula, Catppuccin, Gruvbox, Solarize
 Terminal) en toont voor elk een WCAG-contrastcontrole. Dupliceer een ingebouwd palet om het aan
 te passen, of importeer er een als JSON.
 
+Je eigen apps kunnen dezelfde `--ct-*`-tokens gebruiken: zie [Gedeelde themaset](theme-set.md).
+
 ## Hosts: welke app krijgt wat
 
 Op de pagina **Hosts** heeft elke proxy host een stapel thema's, in volgorde: meestal eerst een

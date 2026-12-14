@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from cssthema import plugins
+from cssthema import locales, plugins
 from cssthema.api.deps import DbSession, client_ip
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.sso_settings import AdminSession
@@ -38,8 +38,8 @@ async def _list(request: Request, session: DbSession) -> list[PluginState]:
     return [
         PluginState(
             key=plugin.key,
-            title=plugin.title,
-            description=plugin.description,
+            title=locales.translate_current(plugin.title),
+            description=locales.translate_current(plugin.description),
             enabled=plugin.key not in off,
             experimental=plugin.experimental,
             source="omgeving"

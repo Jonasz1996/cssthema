@@ -59,6 +59,7 @@ plugins:
             Configuration: Configuratie
             Reverse proxy: Reverse proxy
             Themes: Thema's en paletten
+            Shared theme set: Gedeelde themaset
             Updating: Bijwerken
             Backup and restore: Back-up en terugzetten
             Security: Beveiliging
@@ -71,6 +72,7 @@ nav:
   - Configuration: configuration.md
   - Reverse proxy: reverse-proxy.md
   - Themes: themes.md
+  - Shared theme set: theme-set.md
   - Updating: updating.md
   - Backup and restore: backup.md
   - Security: security.md

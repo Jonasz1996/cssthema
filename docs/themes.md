@@ -23,6 +23,8 @@ cssthema has built-in palettes (Nord, Dracula, Catppuccin, Gruvbox, Solarized, T
 Terminal) and shows a WCAG contrast check for each. Duplicate a built-in palette to change it,
 or import one as JSON.
 
+Your own apps can use the same `--ct-*` tokens: see [Shared theme set](theme-set.md).
+
 ## Hosts: which app gets what
 
 On the **Hosts** page every proxy host has a stack of themes, applied in order: usually a

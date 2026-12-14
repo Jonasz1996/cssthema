@@ -53,6 +53,21 @@ async def test_set_op_ct(api: Api, clean: None) -> None:
     assert (await api.client.get("/ct/adapters/aiverslag.css")).status_code == 200
     assert (await api.client.get("/ct/ct-base.css")).status_code == 200
 
+    # Demopagina (0.9.1): HTML met een strikte CSP, alleen eigen bestanden van /ct/.
+    demo = await api.client.get("/ct/demo.html")
+    assert demo.status_code == 200
+    assert demo.headers["Content-Type"] == "text/html; charset=utf-8"
+    csp = demo.headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp and "unsafe-inline" not in csp
+    assert 'src="ct-thema.js"' in demo.text and "<style" not in demo.text
+    assert "<script>" not in demo.text and " style=" not in demo.text
+    assert (
+        (await api.client.get("/ct/demo.js")).headers["Content-Type"].startswith("text/javascript")
+    )
+    demo_css = await api.client.get("/ct/demo.css")
+    assert demo_css.headers["Content-Type"].startswith("text/css")
+    assert "Content-Security-Policy" not in demo_css.headers
+
     for bad in ("/ct/../main.py", "/ct/onbekend.css", "/ct/adapters/x.css", "/ct/eigen/a.css"):
         response = await api.client.get(bad)
         assert response.status_code == 404, bad

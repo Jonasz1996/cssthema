@@ -8,6 +8,7 @@ cssthema is de bron. Onder `/ct/` staan:
   terminal) en daarna elk palet van cssthema als extra thema;
 - `themas/<slug>.css` en `themas/index.json`: hetzelfde per thema, plus de lijst;
 - `ct-base.css`: optionele `.ct-*`-klassen voor nieuwe schermen;
+- `demo.html` (+ `demo.css`, `demo.js`): een voorbeeldapp met themakiezer, om de set te proberen;
 - `ct-thema.js`: kiest en onthoudt het thema (cookie `ct_thema`), met de voorrang
   vast > gebruiker > NPM > app;
 - `adapters/<app>.css`: koppelt de eigen variabelen van een app aan de ct-tokens (de
@@ -32,6 +33,7 @@ from typing import Any
 import tinycss2
 from tinycss2.ast import AtRule, Declaration, QualifiedRule
 
+from cssthema import locales
 from cssthema.domain.hosts import HOSTNAME_RE, SCRIPT_NAME_RE, STYLE_NAME_RE
 from cssthema.domain.palettes.builtin import validate_tokens
 
@@ -44,7 +46,7 @@ THEME_INFO: dict[str, tuple[str, str]] = {
     "licht": ("Licht", "Licht thema voor overdag."),
     "hoog-contrast": ("Hoog contrast", "Maximaal leesbaar, dikke randen, geen effecten."),
     "wolk": ("Nachtwolk", "Diep nachtblauw met gloeiende wolk en glazen panelen."),
-    "terminal": ("Terminal", "Zwart en grijs met monospace, zoals cssthema en aiverslag."),
+    "terminal": ("Terminal", "Zwart en grijs met monospace, zoals een terminal."),
 }
 
 # De 9 tokens van een cssthema-palet blijven; info is nieuw en valt terug op accent.
@@ -74,7 +76,7 @@ NEW_TOKENS = (
 # Paletten van vóór de themaset noemen het lettertype `font-sans`.
 PALETTE_ALIASES = {"font-sans": "font"}
 
-STATIC_FILES = ("ct-tokens.css", "ct-base.css")
+STATIC_FILES = ("ct-tokens.css", "ct-base.css", "demo.html", "demo.css", "demo.js")
 ADAPTER_PREFIX = "ct-adapter-"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 DOMAIN_RE = re.compile(
@@ -98,7 +100,7 @@ def _read(name: str) -> str:
 
 
 def static_file(name: str) -> str | None:
-    """`ct-tokens.css` of `ct-base.css`; anders None."""
+    """`ct-tokens.css`, `ct-base.css` of de demopagina (`demo.html|.css|.js`); anders None."""
     return _read(name) if name in STATIC_FILES else None
 
 
@@ -442,6 +444,11 @@ def tags(host: HostSetting, *, domein: str, public_base_url: str) -> str:
     return "".join(out)
 
 
+def _t(text: str) -> str:
+    """Commentaar in het NPM-blok in de taal van het request."""
+    return locales.translate_current(text)
+
+
 def npm_fragment(host: HostSetting, *, domein: str, bron: str, public_base_url: str) -> str:
     """Het Advanced-blok (server-niveau) voor één proxy host in NPM.
 
@@ -451,10 +458,15 @@ def npm_fragment(host: HostSetting, *, domein: str, bron: str, public_base_url: 
     """
     source = (bron or public_base_url).rstrip("/")
     html = tags(host, domein=domein, public_base_url=public_base_url)
+    title = _t("gedeelde themaset")
+    replaces = _t(
+        "Vervangt een bestaand '# cssthema'-blok op deze host (maar één sub_filter op </head>)."
+    )
+    again = _t("Na een wijziging op de pagina Themaset dit blok opnieuw kopiëren.")
     return (
-        f"{FRAGMENT_START}: {host.hostname} (gedeelde themaset)\n"
-        "# Vervangt een bestaand '# cssthema'-blok op deze host (maar één sub_filter op </head>).\n"
-        "# Na een wijziging op de pagina Themaset dit blok opnieuw kopiëren.\n"
+        f"{FRAGMENT_START}: {host.hostname} ({title})\n"
+        f"# {replaces}\n"
+        f"# {again}\n"
         f"location ^~ {PROXY_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
         '    proxy_set_header Cookie "";\n'

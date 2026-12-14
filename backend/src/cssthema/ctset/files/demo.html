@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared theme set: demo</title>
+<link rel="stylesheet" href="ct-tokens.css">
+<link rel="stylesheet" href="ct-themas.css">
+<link rel="stylesheet" href="ct-base.css">
+<link rel="stylesheet" href="demo.css">
+<script src="ct-thema.js"></script>
+</head>
+<body class="ct">
+<!-- Demo of the shared theme set (plugin "Shared theme set", Experimental). Everything on this
+     page uses only the --ct-* tokens and the optional .ct-* classes of ct-base.css; pick a theme
+     at the top right. Your choice is stored like in any app (cookie ct_thema). -->
+<div class="lay">
+  <aside class="ct-panel zij ct-nav">
+    <h3>◈ MyApp</h3>
+    <a class="actief" href="#">▣ Overview</a><a href="#">⚙ Clusters</a><a href="#">⛁ Storage</a>
+    <a href="#">🔔 Alerts <span class="ct-badge fout push">3</span></a><a href="#">👤 Users</a>
+    <div class="vul"></div>
+    <span class="ct-dim klein">theme: <span id="tn"></span></span>
+  </aside>
+  <main>
+    <div class="kop"><h2>Overview</h2><span class="vul"></span>
+      <label class="ct-muted klein" for="kies">Theme</label>
+      <select id="kies" class="ct-input"></select>
+      <button class="ct-btn" type="button">Refresh</button><button class="ct-btn primair" type="button">+ New</button></div>
+    <div class="ct-melding waarsch"><b>Heads up:</b> 2 updates are ready for the media cluster.</div>
+    <div class="kpis">
+      <div class="ct-panel kpi"><span class="ct-muted">Nodes</span><b>5</b><span class="ct-badge ok">all online</span></div>
+      <div class="ct-panel kpi"><span class="ct-muted">Containers</span><b>63</b><span class="ct-badge info">2 new</span></div>
+      <div class="ct-panel kpi"><span class="ct-muted">Storage</span><b>87%</b><span class="ct-badge waarsch">almost full</span></div>
+      <div class="ct-panel kpi"><span class="ct-muted">Alerts</span><b class="rood">3</b><span class="ct-badge fout">critical</span></div>
+    </div>
+    <div class="grid2">
+      <div class="ct-panel"><div class="ct-panel-kop"><span class="ct-stip ok"></span> Services</div>
+        <table class="ct-tabel"><tr><th>Name</th><th>Node</th><th>Status</th><th>CPU</th></tr>
+          <tr><td>vault</td><td>node-1</td><td><span class="ct-badge ok">running</span></td><td class="ct-mono">4%</td></tr>
+          <tr><td>media</td><td>node-2</td><td><span class="ct-badge ok">running</span></td><td class="ct-mono">22%</td></tr>
+          <tr><td>auth</td><td>node-3</td><td><span class="ct-badge waarsch">slow</span></td><td class="ct-mono">61%</td></tr>
+          <tr><td>monitoring</td><td>node-4</td><td><span class="ct-badge fout">down</span></td><td class="ct-mono">–</td></tr>
+        </table></div>
+      <div class="ct-panel"><div class="ct-panel-kop">Settings</div>
+        <p class="ct-muted">Fields, buttons and chart colours.</p>
+        <div class="rij"><input class="ct-input breed" placeholder="Search…" aria-label="Search"><button class="ct-btn gevaar" type="button">Delete</button></div>
+        <div class="balken">
+          <div class="balk"><i class="b1"></i></div>
+          <div class="balk"><i class="b2"></i></div>
+          <div class="balk"><i class="b3"></i></div>
+          <div class="balk"><i class="b4"></i></div>
+          <div class="balk"><i class="b5"></i></div>
+        </div>
+        <p><a href="#">Learn more →</a></p></div>
+    </div>
+  </main>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>
