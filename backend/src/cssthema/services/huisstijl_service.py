@@ -299,6 +299,7 @@ _EMAIL_SAMPLE = {
     "{{ url }}": "https://authentik.voorbeeld.be/if/flow/herstel/?flow_token=voorbeeld",
     "{{ user.name|default:user.username }}": "Jonas",
     "{{ expires|date:'d/m/Y H:i' }}": "01/12/2026 18:30",
+    "{{ expires|date:'Y-m-d H:i' }}": "2026-12-01 18:30",
 }
 
 

@@ -69,6 +69,46 @@ TEMPLATES: list[tuple[str, str, str, str, str, str]] = [
 ]
 
 
+# Dezelfde mails in het Engels (tweetaligheid, 14/12): in Authentik kies je per e-mailstage
+# de template in de taal van je gebruikers.
+TEMPLATES_EN: list[tuple[str, str, str, str, str, str]] = [
+    (
+        "cssthema-password-reset.html",
+        "Reset your password",
+        "Forgot password",
+        "Hello {{ user.name|default:user.username }}, you asked for a new password. "
+        "Click the button to choose one.",
+        "Choose a new password",
+        "The link works until {{ expires|date:'Y-m-d H:i' }}. Did you not ask for this? "
+        "Then you can ignore this email; nothing changes.",
+    ),
+    (
+        "cssthema-confirm-account.html",
+        "Confirm your account",
+        "Confirm account",
+        "Hello {{ user.name|default:user.username }}, confirm your email address to activate "
+        "your account.",
+        "Confirm account",
+        "Did you not create an account? Then you can ignore this email.",
+    ),
+    (
+        "cssthema-invitation.html",
+        "You are invited",
+        "Invitation",
+        "Hello {{ user.name|default:user.username }}, an account is ready for you. "
+        "Click the button to set it up.",
+        "Set up account",
+        "The link is personal: do not forward it.",
+    ),
+]
+
+# Vaste tekst onder elke mail, per taal.
+FALLBACK_LINK = {
+    "nl": "Werkt de knop niet? Kopieer dan deze link:",
+    "en": "Does the button not work? Copy this link:",
+}
+
+
 def _text(value: str) -> str:
     """Escapen, maar Django-tags ({{ }}) heel laten (die escapet Django zelf)."""
     parts = value.split("{{")
@@ -79,11 +119,13 @@ def _text(value: str) -> str:
     return "".join(out)
 
 
-def render(title: str, heading: str, before: str, button: str, after: str) -> str:
+def render(
+    title: str, heading: str, before: str, button: str, after: str, lang: str = "nl"
+) -> str:
     k = KLEUR
     return f"""<!DOCTYPE html>
 <!-- Gemaakt met scripts/themes/emails.py (cssthema, themapakket); pas dat script aan. -->
-<html lang="nl">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -104,7 +146,7 @@ def render(title: str, heading: str, before: str, button: str, after: str) -> st
 <a href="{{{{ url }}}}" style="display:inline-block;padding:12px 22px;font-family:{FONT};font-size:14px;font-weight:700;color:{k["knop_tekst"]};text-decoration:none;border-radius:12px;">{_text(button)}</a>
 </td></tr></table>
 </td></tr>
-<tr><td style="padding:0 28px 22px;font-family:{FONT};font-size:12px;line-height:1.6;color:{k["gedempt"]};">{_text(after)}<br><br>Werkt de knop niet? Kopieer dan deze link:<br><span style="word-break:break-all;color:{k["tekst"]};">{{{{ url }}}}</span></td></tr>
+<tr><td style="padding:0 28px 22px;font-family:{FONT};font-size:12px;line-height:1.6;color:{k["gedempt"]};">{_text(after)}<br><br>{_text(FALLBACK_LINK[lang])}<br><span style="word-break:break-all;color:{k["tekst"]};">{{{{ url }}}}</span></td></tr>
 </table>
 </td></tr>
 </table>
@@ -114,7 +156,9 @@ def render(title: str, heading: str, before: str, button: str, after: str) -> st
 
 
 def expected() -> dict[str, str]:
-    return {name: render(*rest) for name, *rest in TEMPLATES}
+    files = {name: render(*rest) for name, *rest in TEMPLATES}
+    files.update({name: render(*rest, lang="en") for name, *rest in TEMPLATES_EN})
+    return files
 
 
 def main() -> int:

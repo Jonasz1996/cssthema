@@ -183,7 +183,7 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
             value={tags}
             onChange={(event) => setTags(event.target.value)}
             maxLength={900}
-            placeholder="media, licht"
+            placeholder={t("editor.settingsTagsPlaceholder")}
             disabled={busy}
           />
           {tagSuggestions.length > 0 && (

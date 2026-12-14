@@ -11549,6 +11549,17 @@
               }
             ],
             "title": "Errors"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           }
         },
         "type": "object",
@@ -12942,6 +12953,17 @@
             ],
             "title": "Errors"
           },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
           "current": {
             "$ref": "#/components/schemas/EtagState"
           }
@@ -13083,6 +13105,17 @@
               }
             ],
             "title": "Errors"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           }
         },
         "type": "object",

@@ -12,8 +12,8 @@ export interface ImportHostsDialogProps {
   onClose: () => void;
 }
 
-const EXAMPLE = `# proxmox.jouwdomein.be
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.jouwdomein.be/algemeen.css"></head>';`;
+const EXAMPLE = `# proxmox.example.com
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/algemeen.css"></head>';`;
 
 /** "Importeren uit NPM-config": plakken, importeren, daarna een samenvatting. */
 export function ImportHostsDialog({ open, ...props }: ImportHostsDialogProps) {

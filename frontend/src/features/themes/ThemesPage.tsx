@@ -674,7 +674,7 @@ export function ThemesPage() {
 
       <ConfirmDialog
         open={tagOpen}
-        command={`cssthema tag ${selection.size} thema's`}
+        command={`cssthema tag ${tc("themes.commandCount", selection.size)}`}
         title={tc("themes.tagTitle", selection.size)}
         confirmLabel={t("themes.tagSelected")}
         busy={tagging}
@@ -706,7 +706,7 @@ export function ThemesPage() {
       <ConfirmDialog
         open={trashOpen}
         tone="danger"
-        command={`cssthema rm ${selection.size} thema's`}
+        command={`cssthema rm ${tc("themes.commandCount", selection.size)}`}
         title={tc("themes.trashTitle", selection.size)}
         confirmLabel={t("themes.trashSelected")}
         busy={trashing}

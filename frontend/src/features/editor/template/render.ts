@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { generateTemplate } from "./generate";
 
 /** Zo lang wachten we hoogstens tot de verborgen pagina geladen is. */
@@ -27,7 +28,7 @@ export function templateFromDocument(srcdoc: string, source: string): Promise<st
       pointerEvents: "none",
     });
     const timer = window.setTimeout(
-      () => finish(new Error("De pagina laadde niet op tijd.")),
+      () => finish(new Error(t("editor.templateTimeout"))),
       LOAD_TIMEOUT_MS,
     );
     function finish(result: string | Error) {
@@ -40,7 +41,7 @@ export function templateFromDocument(srcdoc: string, source: string): Promise<st
       try {
         const doc = frame.contentDocument;
         const view = frame.contentWindow;
-        if (!doc || !view) throw new Error("De pagina kon niet gelezen worden.");
+        if (!doc || !view) throw new Error(t("editor.templateUnreadable"));
         finish(
           generateTemplate({
             document: doc,

@@ -53,9 +53,10 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from cssthema import plugins
+from cssthema import locales, plugins
 from cssthema.config import Settings
 from cssthema.db.models import Setting
+from cssthema.services import taal
 from cssthema.services.sso_settings import SecretUnreadableError
 
 log = structlog.get_logger(__name__)
@@ -101,6 +102,8 @@ class Config:
     token_ok: bool
     min_priority: Priority
     click_base: str
+    # Taal van de meldingen: de standaardtaal van de installatie (services.taal).
+    language: str = "nl"
 
     @property
     def active(self) -> bool:
@@ -213,6 +216,7 @@ async def load_config(session: AsyncSession, settings: Settings) -> Config:
         token_ok=token_ok,
         min_priority=priority if priority in PRIORITIES else "default",  # type: ignore[arg-type]
         click_base=str(stored.get("click_base") or "").rstrip("/"),
+        language=(await taal.default_language(session, settings))[0],
     )
 
 
@@ -271,6 +275,10 @@ def _header(text: str) -> str:
         return "=?UTF-8?B?" + base64.b64encode(text.encode()).decode() + "?="
 
 
+def _translate(text: str, language: str) -> str:
+    return locales.translate(text, language, domain="meldingen") or text
+
+
 async def send(
     config: Config,
     title: str,
@@ -285,6 +293,9 @@ async def send(
     """Eén melding sturen. Gooit nooit; geeft (gelukt, fout) terug. Fout zonder geheimen."""
     if not config.active:
         return False, "ntfy is niet ingesteld (geen token)"
+    # In de standaardtaal van de installatie (locales/meldingen/<taal>.json), regel per regel.
+    title = _translate(title, config.language)
+    body = "\n".join(_translate(line, config.language) for line in body.split("\n"))
     headers = {
         "Authorization": f"Bearer {config.token}",
         "Title": _header(title[:200]),
@@ -494,7 +505,7 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
     else:
         for item in raises:
             problem = item.problem
-            title = ("Nog steeds: " if item.reminder else "") + problem.title
+            title = f"Nog steeds: {problem.title}" if item.reminder else problem.title
             body = problem.body
             if item.reminder and item.since is not None:
                 body += f"\n\n{item.count} keer sinds {_local(item.since)}."

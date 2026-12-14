@@ -469,5 +469,8 @@
   "contrastLow_one": "{count} element onder 4,5:1",
   "contrastLow_other": "{count} elementen onder 4,5:1",
   "contrastShow": "Toon",
-  "contrastNote": "Alleen wat de preview nu toont; tekst op een afbeelding wordt overgeslagen. Wissel van pagina of kleurmodus en meet opnieuw."
+  "contrastNote": "Alleen wat de preview nu toont; tekst op een afbeelding wordt overgeslagen. Wissel van pagina of kleurmodus en meet opnieuw.",
+  "settingsTagsPlaceholder": "media, licht",
+  "templateTimeout": "De pagina laadde niet op tijd.",
+  "templateUnreadable": "De pagina kon niet gelezen worden."
 }

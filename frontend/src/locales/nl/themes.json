@@ -224,5 +224,7 @@
   "favoriteOff": "{name} niet meer als favoriet",
   "serviceHint": "De app {host} op Services (pagina's, screenshots)",
   "untested": "niet getest",
-  "untestedHint": "De kop van dit thema zegt \"NIET getest\" (bv. alleen de loginpagina vastgelegd)."
+  "untestedHint": "De kop van dit thema zegt \"NIET getest\" (bv. alleen de loginpagina vastgelegd).",
+  "commandCount_one": "{count} thema",
+  "commandCount_other": "{count} thema's"
 }
