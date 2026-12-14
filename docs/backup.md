@@ -11,9 +11,9 @@ its secrets. Store backups outside the host.
 | What | Command |
 | --- | --- |
 | Make a backup now | `cssthema-backup` |
-| List backups | `cssthema-backup lijst` |
-| Restore | `cssthema-backup terugzetten <folder>` |
-| Test-restore into a separate database | `cssthema-backup controleren` |
+| List backups | `cssthema-backup list` |
+| Restore | `cssthema-backup restore <folder>` |
+| Test-restore into a separate database | `cssthema-backup verify` |
 
 ## Docker
 

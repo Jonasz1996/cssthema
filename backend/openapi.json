@@ -14460,6 +14460,19 @@
             "title": "Backup At",
             "description": "Laatste geslaagde back-up."
           },
+          "installed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed At",
+            "description": "Wanneer de installatie begon (oudste gebruiker). Zonder back-up waarschuwt het dashboard pas als de eerste nachtelijke back-up had moeten lopen."
+          },
           "backup_check_at": {
             "anyOf": [
               {

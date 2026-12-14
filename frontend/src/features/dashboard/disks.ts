@@ -20,10 +20,14 @@ export const BACKUP_WARN_HOURS = 36;
 
 /**
  * Is de back-up te oud? Alleen als cssthema-backup hoort te draaien (installatie zonder Docker):
- * nog nooit een back-up, of de laatste is ouder dan `BACKUP_WARN_HOURS`.
+ * de laatste is ouder dan `BACKUP_WARN_HOURS`, of er was nog nooit een back-up terwijl de
+ * installatie al langer dan `BACKUP_WARN_HOURS` bestaat (een vers cluster heeft de eerste
+ * nachtelijke back-up nog niet gehad: dan geen melding).
  */
 export function backupTooOld(info: SystemInfo | undefined, now: Date = new Date()): boolean {
   if (!info?.backup_expected) return false;
-  if (!info.backup_at) return true;
-  return now.getTime() - new Date(info.backup_at).getTime() > BACKUP_WARN_HOURS * 3600_000;
+  const limit = BACKUP_WARN_HOURS * 3600_000;
+  if (info.backup_at) return now.getTime() - new Date(info.backup_at).getTime() > limit;
+  if (!info.installed_at) return true;
+  return now.getTime() - new Date(info.installed_at).getTime() > limit;
 }

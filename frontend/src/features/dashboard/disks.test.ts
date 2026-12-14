@@ -37,6 +37,16 @@ describe("backupTooOld (R6-6)", () => {
     expect(backupTooOld(info({ backup_at: null }), now)).toBe(true);
   });
 
+  it("niet op een verse installatie die de eerste nachtelijke back-up nog niet had", () => {
+    const fresh = { backup_at: null, installed_at: "2026-12-01T06:00:00Z" };
+    expect(backupTooOld(info(fresh), now)).toBe(false);
+    const old = { backup_at: null, installed_at: "2026-11-29T23:00:00Z" };
+    expect(backupTooOld(info(old), now)).toBe(true);
+    // Een oude back-up blijft een melding, ook op een jonge installatie.
+    const stale = { backup_at: "2026-11-29T23:00:00Z", installed_at: "2026-12-01T06:00:00Z" };
+    expect(backupTooOld(info(stale), now)).toBe(true);
+  });
+
   it("niet zonder cssthema-backup (Docker)", () => {
     expect(backupTooOld(info({ backup_expected: false, backup_at: null }), now)).toBe(false);
     expect(backupTooOld(undefined, now)).toBe(false);

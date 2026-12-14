@@ -8,6 +8,7 @@
 #   cssthema-backup terugzetten <map>  een back-up terugzetten (vraagt eerst bevestiging)
 #   cssthema-backup controleren [map]  de nieuwste (of gegeven) back-up proefterugzetten in een
 #                                      aparte database en tellen; raakt cssthema zelf niet
+#   (ook in het Engels: create, list, restore, verify)
 #
 # Instellingen in /etc/cssthema/cssthema.env:
 #   BACKUP_DIR=/var/backups/cssthema   zet dit op een gedeelde map (NFS, SMB, bind mount van
@@ -236,10 +237,11 @@ controleren() {
 
 cmd=${1:-maak}
 case $cmd in
-    maak) shift || true; maak "$@" ;;
-    lijst) lijst ;;
-    terugzetten) shift; terugzetten "$@" ;;
-    controleren) shift; controleren "$@" ;;
-    -h | --help | help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
+    # Engelse namen (create/list/restore/verify) doen hetzelfde als de Nederlandse.
+    maak | create) shift || true; maak "$@" ;;
+    lijst | list) lijst ;;
+    terugzetten | restore) shift; terugzetten "$@" ;;
+    controleren | verify) shift; controleren "$@" ;;
+    -h | --help | help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
     *) maak "$cmd" ;;
 esac

@@ -155,6 +155,8 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert info["sso_enabled"] is False and info["sso_reachable"] is None  # R15-3
     assert info["redis_version"]
     assert info["themes"] >= 0
+    # Testinstallatie 14/12: zonder back-up waarschuwt het dashboard pas 36 uur na de installatie.
+    assert info["installed_at"]
     assert {disk["name"] for disk in info["disks"]} == {"css-files", "storage"}
     for disk in info["disks"]:
         if disk["exists"]:

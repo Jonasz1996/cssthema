@@ -149,7 +149,11 @@ function BackupWarning() {
       {at
         ? t("dashboard.backupOldLast", { time: formatDateTime(at, locale) })
         : t("dashboard.backupNever")}{" "}
-      {t("dashboard.backupOldHelp")}
+      {t(
+        info.data?.backup_clusterforge
+          ? "dashboard.backupOldHelpClusterforge"
+          : "dashboard.backupOldHelp",
+      )}
     </Callout>
   );
 }

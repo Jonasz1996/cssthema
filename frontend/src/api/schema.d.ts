@@ -5120,6 +5120,11 @@ export interface components {
              */
             backup_at?: string | null;
             /**
+             * Installed At
+             * @description Wanneer de installatie begon (oudste gebruiker). Zonder back-up waarschuwt het dashboard pas als de eerste nachtelijke back-up had moeten lopen.
+             */
+            installed_at?: string | null;
+            /**
              * Backup Check At
              * @description Laatste geslaagde proefterugzetting (cssthema-backup controleren).
              */
