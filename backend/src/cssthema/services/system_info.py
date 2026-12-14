@@ -59,6 +59,11 @@ class SystemInfo(BaseModel):
         default=None,
         description="Laatste geslaagde proefterugzetting (cssthema-backup controleren).",
     )
+    backup_clusterforge: bool = Field(
+        default=False,
+        description="ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de"
+        " dump, maar doet geen proefterugzetting.",
+    )
     sso_enabled: bool = Field(default=False, description="Authentik staat aan als aanmeldweg.")
     sso_reachable: bool | None = Field(
         default=None, description="Authentik-discovery bereikbaar (null als Authentik uit staat)."
@@ -152,5 +157,6 @@ async def collect(
         backup_expected=settings.state_dir.is_dir(),
         backup_at=read_marker(settings.state_dir / "laatste-backup"),
         backup_check_at=read_marker(settings.state_dir / "laatste-controle"),
+        backup_clusterforge=over.detect_install(settings).mode == "clusterforge",
         **values,
     )

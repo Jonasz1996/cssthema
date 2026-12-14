@@ -13955,6 +13955,12 @@
             "title": "Backup Check At",
             "description": "Laatste geslaagde proefterugzetting (cssthema-backup controleren)."
           },
+          "backup_clusterforge": {
+            "type": "boolean",
+            "title": "Backup Clusterforge",
+            "description": "ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de dump, maar doet geen proefterugzetting.",
+            "default": false
+          },
           "sso_enabled": {
             "type": "boolean",
             "title": "Sso Enabled",

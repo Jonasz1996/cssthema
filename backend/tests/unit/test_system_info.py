@@ -23,6 +23,24 @@ def test_disk_info_missing_folder(tmp_path: Path) -> None:
     assert info.exists and info.total_bytes and info.free_bytes is not None
 
 
+def test_collect_backup_by_clusterforge(tmp_path: Path) -> None:
+    """Webcheck 13/12: onder ClusterForge geen "proefterugzetting nog nooit"."""
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock
+
+    from cssthema.config import Settings
+    from cssthema.services import system_info
+
+    session = MagicMock()
+    session.execute = AsyncMock(side_effect=RuntimeError("geen databank"))
+    redis = MagicMock()
+    redis.info = AsyncMock(side_effect=RuntimeError("geen redis"))
+    for mode, expected in (("clusterforge", True), ("debian", False)):
+        settings = Settings(install_beheer=mode, state_dir=tmp_path, css_files_dir=tmp_path)
+        info = asyncio.run(system_info.collect(session, redis, settings, None))
+        assert info.backup_clusterforge is expected
+
+
 def test_collect_reports_commit(tmp_path: Path) -> None:
     """Webcheck 13/12: Beheer toont naast 1.0.0 ook de commit (BUILD_COMMIT of de checkout)."""
     import asyncio

@@ -4919,6 +4919,12 @@ export interface components {
              */
             backup_check_at?: string | null;
             /**
+             * Backup Clusterforge
+             * @description ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de dump, maar doet geen proefterugzetting.
+             * @default false
+             */
+            backup_clusterforge: boolean;
+            /**
              * Sso Enabled
              * @description Authentik staat aan als aanmeldweg.
              * @default false
