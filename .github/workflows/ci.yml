@@ -222,7 +222,7 @@ jobs:
           done
           shellcheck -S warning docs/install.sh
           bash docs/install.sh | tee install-docker.log
-          grep -q "Tijdelijk wachtwoord:" install-docker.log
+          grep -q "One-time password:" install-docker.log
           test "$(sudo stat -c %a "$CSSTHEMA_DIR/.env")" = 600
           sudo grep -q '^AUTH_MODE=lokaal$' "$CSSTHEMA_DIR/.env"
           sudo grep -q "^COMPOSE_DIR=$CSSTHEMA_DIR$" "$CSSTHEMA_DIR/.env"
