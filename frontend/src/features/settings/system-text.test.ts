@@ -27,6 +27,7 @@ const info: SystemInfo = {
   backup_expected: true,
   backup_at: "2026-12-01T02:00:00Z",
   backup_check_at: null,
+  backup_clusterforge: false,
   sso_enabled: true,
   sso_reachable: false,
   sso_ms: null,
