@@ -69,9 +69,9 @@ Hieronder staat alles in vier blokken. Elk punt heeft een nummer en een grootte 
 
 | # | Wat | Grootte |
 |---|---|---|
-| A5.1 | Mislukte diensten worden nooit opnieuw geprobeerd (elke bestaande `info.json` telt als klaar, `:772`). Nieuwe optie `--fouten` die alleen niet-ok diensten overdoet; handig als je de 35 uitgevallen diensten weer start. | S |
-| A5.2 | URL's worden met querystring bewaard; daar kunnen tokens in zitten (Plex `X-Plex-Token`, Jellyfin `api_key`). Zulke parameters wegfilteren. | S |
-| A5.3 | Een zip-deel kan één dienst boven 24 MB uitkomen; overzicht.html linkt naar bestanden in andere delen. | S |
+| A5.1 | Mislukte diensten worden nooit opnieuw geprobeerd (elke bestaande `info.json` telt als klaar, `:772`). Nieuwe optie `--fouten` die alleen niet-ok diensten overdoet; handig als je de 35 uitgevallen diensten weer start. **Klaar (14/12): elke dienst krijgt nog twee pogingen bij fout, lege pagina of 5xx, en een nieuwe run probeert mislukte diensten opnieuw.** | S |
+| A5.2 | URL's worden met querystring bewaard; daar kunnen tokens in zitten (Plex `X-Plex-Token`, Jellyfin `api_key`). Zulke parameters wegfilteren. **Klaar (14/12): tokens in URL's worden gewist en de zips krijgen een lekscan.** | S |
+| A5.3 | Een zip-deel kan één dienst boven 24 MB uitkomen; overzicht.html linkt naar bestanden in andere delen. **Klaar (14/12): een deel dat te groot wordt, splitst automatisch; elke pagina zit met haar CSS in één deel.** | S |
 
 ### A6. Documentatie gelijktrekken met de praktijk
 

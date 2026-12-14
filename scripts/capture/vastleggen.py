@@ -851,6 +851,16 @@ def is_leeg(snapshot: str) -> bool:
     return not tekst.strip()
 
 
+# Wat een tweede poging waard is: een time-out, een lege pagina (app nog aan het laden), een
+# 5xx van de proxy. Niet: authentik-login (eerst inloggen) of geen-html.
+POGINGEN = 3  # één keer plus twee keer opnieuw
+WACHT_TUSSEN_POGINGEN = 5  # s; 5 s, dan 10 s
+
+
+def opnieuw_proberen(status: str | None) -> bool:
+    return status in ("fout", "leeg") or bool(status and re.fullmatch(r"http-5\d\d", status))
+
+
 def is_mislukt(status: str | None) -> bool:
     return status in MISLUKT or bool(status and re.fullmatch(r"http-5\d\d", status))
 
@@ -885,14 +895,26 @@ async def dienst_vastleggen(
     samenvatting: dict[str, Any] = {"naam": naam, "url": dienst["url"], "map": f"{slug(naam)}/start"}
     if (doel / "info.json").exists() and not args.opnieuw:
         oud = json.loads((doel / "info.json").read_text(encoding="utf-8"))
-        return {**samenvatting, "status": oud.get("status", "ok"), "titel": oud.get("titel", ""),
-                "frameworks": oud.get("frameworks", []), "thema": oud.get("thema", {}), "overgeslagen": True}
+        # Een vorige keer mislukt (fout, leeg, http-5xx)? Dan nu opnieuw proberen.
+        if not opnieuw_proberen(oud.get("status")):
+            return {**samenvatting, "status": oud.get("status", "ok"), "titel": oud.get("titel", ""),
+                    "frameworks": oud.get("frameworks", []), "thema": oud.get("thema", {}), "overgeslagen": True}
     # Eerst in een aparte map: een mislukte of lege nieuwe opname mag een goede vorige niet
     # overschrijven. Dezelfde diepte als `start`, zodat de links naar ../../_css/ kloppen.
     nieuw = uit / slug(naam) / ".start-nieuw"
     shutil.rmtree(nieuw, ignore_errors=True)
+    pogingen = max(1, getattr(args, "pogingen", POGINGEN))
     async with sem:
-        r = await _dienst_openen(ctx, dienst, nieuw, uit, hosts, args, samenvatting)
+        for poging in range(1, pogingen + 1):
+            shutil.rmtree(nieuw, ignore_errors=True)
+            r = await _dienst_openen(ctx, dienst, nieuw, uit, hosts, args, samenvatting)
+            if poging == pogingen or not opnieuw_proberen(r["status"]):
+                break
+            wacht = WACHT_TUSSEN_POGINGEN * poging
+            print(f"      {naam}: {r['status']}, poging {poging + 1}/{pogingen} over {wacht} s")
+            await asyncio.sleep(wacht)
+        if poging > 1:
+            r["pogingen"] = poging
     if opname_vervangen(doel, nieuw):
         oud = json.loads((doel / "info.json").read_text(encoding="utf-8"))
         r = {**samenvatting, "status": oud.get("status", "ok"), "titel": oud.get("titel", ""),
@@ -1002,19 +1024,25 @@ def overzicht_schrijven(uit: Path, resultaten: list[dict[str, Any]]) -> None:
 
 
 def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
-    """Zip-delen van max. ~deelgrootte_mb; elke dienst met zijn eigen CSS in hetzelfde deel."""
-    limiet = deelgrootte_mb * 1024 * 1024
+    """Zip-delen van max. deelgrootte_mb. Elke pagina (info.json, snapshot, screenshots) zit met
+    haar CSS in één deel; wordt een deel te groot, dan begint er automatisch een nieuw."""
+    limiet = int(deelgrootte_mb * 1024 * 1024 * 0.98)  # marge voor zip-koppen
     for oud in uit.parent.glob(f"{uit.name}-deel*.zip"):
         oud.unlink()
-    diensten = sorted(p for p in uit.iterdir() if p.is_dir() and p.name != "_css")
 
-    def bestanden(d: Path) -> list[Path]:
+    def zichtbaar(f: Path) -> bool:
         # `.start-nieuw` = een opname die nog liep of afgebroken werd: niet meesturen.
-        return sorted(f for f in d.rglob("*") if f.is_file() and not any(
-            deel.startswith(".") for deel in f.relative_to(d).parts))
+        return not any(deel.startswith(".") for deel in f.relative_to(uit).parts)
+
+    # Eenheden: elke paginamap (met info.json), en losse bestanden van een dienst apart.
+    paginas = sorted(
+        {f.parent for f in uit.rglob("info.json") if zichtbaar(f) and f.parent.parent != uit}
+    )
     delen: list[Path] = []
+    te_groot: list[str] = []
     zf: zipfile.ZipFile | None = None
     css_in_deel: set[str] = set()
+    paginas_in_deel = 0
 
     def voeg_toe(z: zipfile.ZipFile, bron: Path, naam: str) -> None:
         # Tekst gaat nog eens door wis_tokens: ook mappen van een oudere versie van dit script.
@@ -1024,30 +1052,54 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
             z.write(bron, naam)
 
     def nieuw_deel() -> zipfile.ZipFile:
-        nonlocal css_in_deel
+        nonlocal css_in_deel, paginas_in_deel
+        if zf is not None:
+            zf.close()
         pad = uit.parent / f"{uit.name}-deel{len(delen) + 1}.zip"
         delen.append(pad)
         css_in_deel = set()
+        paginas_in_deel = 0
         z = zipfile.ZipFile(pad, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6)
         for naam in ("overzicht.html", "overzicht.json"):
             if (uit / naam).exists():
                 voeg_toe(z, uit / naam, f"{uit.name}/{naam}")
         return z
 
-    for d in diensten:
-        if zf is None or (zf.fp is not None and zf.fp.tell() > limiet):
-            if zf is not None:
-                zf.close()
+    def css_van(pagina: Path) -> list[Path]:
+        try:
+            namen = json.loads((pagina / "css.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        return [uit / "_css" / n for n in namen if isinstance(n, str) and (uit / "_css" / n).is_file()]
+
+    for pagina in paginas:
+        bestanden = sorted(f for f in pagina.iterdir() if f.is_file())
+        css = css_van(pagina)
+        if zf is None:
             zf = nieuw_deel()
-        for f in bestanden(d):
+        # Bovengrens: ongecomprimeerd (JPEG's krimpen niet, tekst wel).
+        nodig = sum(f.stat().st_size for f in bestanden) + sum(
+            c.stat().st_size for c in css if c.name not in css_in_deel)
+        if paginas_in_deel and zf.fp is not None and zf.fp.tell() + nodig > limiet:
+            zf = nieuw_deel()
+        for f in bestanden:
             voeg_toe(zf, f, f"{uit.name}/{f.relative_to(uit).as_posix()}")
-            if f.name == "css.json":
-                for css in json.loads(f.read_text(encoding="utf-8")):
-                    if css not in css_in_deel and (uit / "_css" / css).exists():
-                        voeg_toe(zf, uit / "_css" / css, f"{uit.name}/_css/{css}")
-                        css_in_deel.add(css)
+        for c in css:
+            if c.name not in css_in_deel:
+                voeg_toe(zf, c, f"{uit.name}/_css/{c.name}")
+                css_in_deel.add(c.name)
+        paginas_in_deel += 1
+        if zf.fp is not None and zf.fp.tell() > limiet:
+            te_groot.append(pagina.relative_to(uit).as_posix())
+            # Deze pagina staat alleen in haar deel; de volgende krijgt een nieuw.
+            zf = nieuw_deel()
     if zf is not None:
         zf.close()
+    # Een deel met alleen het overzicht (na een te grote pagina) is overbodig.
+    if len(delen) > 1 and paginas_in_deel == 0:
+        delen.pop().unlink()
+    for pagina in te_groot:
+        print(f"Let op: {pagina} alleen is al groter dan {deelgrootte_mb} MB; dat deel blijft groter.")
     return delen
 
 
@@ -1218,6 +1270,7 @@ def main() -> None:
     p.add_argument("--alleen", help="alleen diensten waarvan de naam dit bevat (komma-gescheiden)")
     p.add_argument("--overslaan", help="diensten overslaan waarvan de naam dit bevat (komma-gescheiden)")
     p.add_argument("--opnieuw", action="store_true", help="ook diensten die al vastgelegd zijn opnieuw doen")
+    p.add_argument("--pogingen", type=int, default=POGINGEN, help=f"pogingen per dienst bij fout, lege pagina of 5xx (standaard {POGINGEN})")
     p.add_argument("--parallel", type=int, default=3, help="aantal diensten tegelijk (standaard 3)")
     p.add_argument("--thema-host", action="append", help="host van je thema-bestanden, bv. css.example.com (wordt anders uit NPM gehaald)")
     p.add_argument("--anoniem", action="store_true", help="alle tekst vervangen door xxx (structuur en stijl blijven)")

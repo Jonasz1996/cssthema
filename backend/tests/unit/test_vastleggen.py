@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import sys
 import types
 import zipfile
@@ -164,3 +165,84 @@ def test_inpakken_slaat_een_onafgewerkte_opname_over(tmp_path: Path) -> None:
     _opname(uit / "plex.example.com" / ".start-nieuw", "fout")
     with zipfile.ZipFile(v.inpakken(uit, 24)[0]) as z:
         assert not [n for n in z.namelist() if ".start-nieuw" in n]
+
+
+def test_opnieuw_proberen() -> None:
+    assert [
+        s
+        for s in ("fout", "leeg", "http-502", "http-404", "ok", "authentik-login", None)
+        if v.opnieuw_proberen(s)
+    ] == ["fout", "leeg", "http-502"]
+
+
+def test_twee_keer_opnieuw_proberen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    statussen = iter(["fout", "http-503", "ok", "ok"])
+    pogingen: list[str] = []
+
+    async def openen(ctx, dienst, doel, uit, hosts, args, samenvatting):  # type: ignore[no-untyped-def]
+        status = next(statussen)
+        pogingen.append(status)
+        _opname(doel, status)
+        return {**samenvatting, "status": status}
+
+    async def niet_wachten(_: float) -> None:
+        return None
+
+    monkeypatch.setattr(v, "_dienst_openen", openen)
+    monkeypatch.setattr(v.asyncio, "sleep", niet_wachten)
+    args = types.SimpleNamespace(opnieuw=False, pogingen=3)
+    dienst = {"naam": "app.example.com", "url": "https://app.example.com/"}
+
+    async def run() -> dict[str, object]:
+        uit = tmp_path / "vastgelegd"
+        return await v.dienst_vastleggen(None, dienst, uit, [], args, v.asyncio.Semaphore(1))
+
+    r = v.asyncio.run(run())
+    assert pogingen == ["fout", "http-503", "ok"]
+    assert r["status"] == "ok" and r["pogingen"] == 3
+
+    # Nog altijd mislukt na 3 pogingen: stopt; een volgende run probeert die dienst opnieuw.
+    statussen = iter(["fout"] * 6)
+    pogingen.clear()
+    (tmp_path / "vastgelegd").rename(tmp_path / "oud")
+    assert v.asyncio.run(run())["status"] == "fout"
+    assert len(pogingen) == 3
+    pogingen.clear()
+    assert v.asyncio.run(run())["status"] == "fout"
+    assert len(pogingen) == 3
+
+
+def _grote_dienst(uit: Path, naam: str, mb: float, css: str = "a.css") -> None:
+    doel = uit / naam / "start"
+    doel.mkdir(parents=True)
+    (doel / "info.json").write_text(json.dumps({"dienst": naam, "status": "ok"}))
+    (doel / "css.json").write_text(json.dumps([css]))
+    (doel / "origineel.jpg").write_bytes(os.urandom(int(mb * 1024 * 1024)))
+    (uit / "_css").mkdir(exist_ok=True)
+    (uit / "_css" / css).write_text(".a{color:red}")
+
+
+def test_zip_boven_de_limiet_wordt_gesplitst(tmp_path: Path) -> None:
+    uit = tmp_path / "vastgelegd"
+    for naam in ("a", "b", "c"):
+        _grote_dienst(uit, naam, 0.6)
+    _grote_dienst(uit, "d", 2.5)  # alleen al groter dan het deel
+    (uit / "overzicht.json").write_text("[]")
+    delen = v.inpakken(uit, 1)
+    inhoud = []
+    for deel in delen:
+        with zipfile.ZipFile(deel) as z:
+            namen = z.namelist()
+        inhoud.append(sorted({n.split("/")[1] for n in namen if n.endswith("origineel.jpg")}))
+        # Elk deel heeft het overzicht en de CSS van zijn eigen pagina's.
+        assert "vastgelegd/overzicht.json" in namen
+        assert "vastgelegd/_css/a.css" in namen
+    assert inhoud == [["a"], ["b"], ["c"], ["d"]]
+    assert all(d.stat().st_size <= 1024 * 1024 for d in delen[:3])
+
+
+def test_kleine_diensten_samen_in_een_deel(tmp_path: Path) -> None:
+    uit = tmp_path / "vastgelegd"
+    for naam in ("a", "b", "c"):
+        _grote_dienst(uit, naam, 0.2)
+    assert len(v.inpakken(uit, 1)) == 1
