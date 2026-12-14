@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_seriali
 
 from cssthema import locales
 from cssthema.api.errors import Problem
+from cssthema.repositories.users import shown_name
 
 
 def _no_nul(value: str) -> str:
@@ -37,6 +38,10 @@ class UserRef(BaseModel):
 
     id: uuid.UUID
     display_name: str
+
+    @field_serializer("display_name")
+    def _shown_name(self, name: str) -> str:
+        return shown_name(self.id, name)
 
 
 class EtagState(BaseModel):

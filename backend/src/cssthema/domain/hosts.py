@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 import tinycss2
 from tinycss2.ast import AtRule
 
+from cssthema import locales
 from cssthema.domain.css.compiler import split_leading_statements
 
 DEFAULT_HOST = "*"
@@ -318,6 +319,13 @@ def _names_in_sub_filter(line: str) -> tuple[list[str], list[str]]:
 
 # --- de regel voor NPM ------------------------------------------------------------------------
 
+
+def _t(text: str) -> str:
+    """Commentaar in het NPM-blok in de taal van het request (Nederlands blijft woord voor woord
+    gelijk aan scripts/npm/regel.py)."""
+    return locales.translate_current(text)
+
+
 SNIPPET_START = "# cssthema"
 SNIPPET_END = "# /cssthema"
 OWN_DOMAIN_PREFIX = "/alg-thema"
@@ -349,7 +357,7 @@ def snippet(public_base_url: str) -> str:
     """
     base = public_base_url.rstrip("/")
     return (
-        f"{SNIPPET_START}: zelfde regel in elke proxy host\n"
+        f"{SNIPPET_START}: {_t('zelfde regel in elke proxy host')}\n"
         f"sub_filter '</head>' '{_tags(base, script=True)}';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING_LINES}"
@@ -365,8 +373,9 @@ def snippet_own_domain(public_base_url: str, *, script: bool = False) -> str:
     """
     base = public_base_url.rstrip("/")
     label = "CSS en script" if script else "alleen CSS"
+    comment = _t(f"zelfde regel in elke proxy host (eigen domein, {label})")
     return (
-        f"{SNIPPET_START}: zelfde regel in elke proxy host (eigen domein, {label})\n"
+        f"{SNIPPET_START}: {comment}\n"
         f"sub_filter '</head>' '{_tags(OWN_DOMAIN_PREFIX, script=script)}';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING_LINES}"
@@ -429,8 +438,8 @@ def snippet_per_app(
         "own_domain_script": "vaste links, eigen domein, CSS en script",
     }[variant]
     lines = [
-        f"{SNIPPET_START}: {hostname} ({label})\n",
-        "# Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.\n",
+        f"{SNIPPET_START}: {hostname} ({_t(label)})\n",
+        f"# {_t('Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.')}\n",
         f"sub_filter '</head>' '{''.join(tags)}</head>';\n",
         "sub_filter_once on;\n",
         _ACCEPT_ENCODING_LINES,
