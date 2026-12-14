@@ -1,0 +1,79 @@
+/* ct-base.css — OPTIONELE basisstijl op de ct-tokens (v1).
+   Voor nieuwe plugins/schermen: klassen met prefix .ct- zodat ze nooit botsen met
+   bestaande app-CSS. Bestaande apps hoeven dit niet te laden; zij koppelen hun
+   eigen variabelen via een adapter (zie adapters/). */
+html { background: var(--ct-bg); }
+body.ct, .ct-root {
+  margin: 0; min-height: 100vh;
+  background: var(--ct-bg-image), var(--ct-bg);
+  background-attachment: fixed; background-size: cover;
+  color: var(--ct-fg); font: var(--ct-font-size)/var(--ct-line) var(--ct-font);
+  -webkit-font-smoothing: antialiased;
+}
+.ct ::selection { background: var(--ct-selection); }
+.ct a { color: var(--ct-accent); }
+.ct :focus-visible { outline: 2px solid var(--ct-focus); outline-offset: 2px; }
+.ct h1, .ct h2, .ct h3 { color: var(--ct-fg-strong); margin: 0 0 .4em; }
+.ct-muted { color: var(--ct-muted); } .ct-dim { color: var(--ct-dim); }
+.ct-mono  { font-family: var(--ct-font-mono); }
+
+/* Panelen / kaarten (glas als het thema dat wil) */
+.ct-panel {
+  background: var(--ct-panel);
+  -webkit-backdrop-filter: blur(var(--ct-blur)); backdrop-filter: blur(var(--ct-blur));
+  border: var(--ct-border-width) solid var(--ct-border);
+  border-radius: var(--ct-radius); box-shadow: var(--ct-shadow);
+  padding: calc(var(--ct-space) * 2);
+}
+.ct-panel > .ct-panel-kop { margin: calc(var(--ct-space) * -2) calc(var(--ct-space) * -2) calc(var(--ct-space) * 2);
+  padding: var(--ct-space) calc(var(--ct-space) * 2); border-bottom: var(--ct-border-width) solid var(--ct-border);
+  color: var(--ct-muted); font-size: .85em; display: flex; gap: var(--ct-space); align-items: center; }
+
+/* Menu (zijbalk of bovenbalk) */
+.ct-nav a { display: flex; gap: var(--ct-space); align-items: center; padding: 6px 10px; border-radius: var(--ct-radius-sm);
+  color: var(--ct-fg); text-decoration: none; border: var(--ct-border-width) solid transparent; }
+.ct-nav a:hover { background: var(--ct-surface-2); }
+.ct-nav a[aria-current], .ct-nav a.actief { background: var(--ct-accent-soft); border-color: color-mix(in oklab, var(--ct-accent) 35%, transparent); color: var(--ct-fg-strong); }
+
+/* Knoppen */
+.ct-btn { font: inherit; cursor: pointer; padding: 7px 14px; border-radius: var(--ct-radius-sm);
+  border: var(--ct-border-width) solid var(--ct-border-strong); background: var(--ct-surface-2); color: var(--ct-fg);
+  transition: background var(--ct-duration), border-color var(--ct-duration); }
+.ct-btn:hover { background: var(--ct-surface-3); }
+.ct-btn.primair { background: var(--ct-accent); border-color: var(--ct-accent); color: var(--ct-accent-fg); font-weight: 600; }
+.ct-btn.primair:hover { background: color-mix(in oklab, var(--ct-accent) 85%, var(--ct-fg)); }
+.ct-btn.gevaar { color: var(--ct-danger); border-color: color-mix(in oklab, var(--ct-danger) 50%, transparent); background: var(--ct-danger-soft); }
+.ct-btn:disabled { opacity: .5; cursor: default; }
+
+/* Velden */
+.ct-input, .ct select, .ct textarea { font: inherit; color: var(--ct-fg); background: var(--ct-input-bg);
+  border: var(--ct-border-width) solid var(--ct-border-strong); border-radius: var(--ct-radius-sm); padding: 7px 10px; }
+.ct-input:focus { border-color: var(--ct-focus); outline: none; }
+
+/* Badges / status */
+.ct-badge { display: inline-flex; gap: 5px; align-items: center; font-size: .8em; padding: 1px 8px;
+  border-radius: var(--ct-radius-pill); border: var(--ct-border-width) solid var(--ct-border-strong); color: var(--ct-muted); }
+.ct-badge.ok     { color: var(--ct-success); background: var(--ct-success-soft); border-color: color-mix(in oklab, var(--ct-success) 45%, transparent); }
+.ct-badge.waarsch{ color: var(--ct-warning); background: var(--ct-warning-soft); border-color: color-mix(in oklab, var(--ct-warning) 45%, transparent); }
+.ct-badge.fout   { color: var(--ct-danger);  background: var(--ct-danger-soft);  border-color: color-mix(in oklab, var(--ct-danger) 45%, transparent); }
+.ct-badge.info   { color: var(--ct-info);    background: var(--ct-info-soft);    border-color: color-mix(in oklab, var(--ct-info) 45%, transparent); }
+
+/* Meldingsbalk */
+.ct-melding { padding: 10px 14px; border-radius: var(--ct-radius-sm); border: var(--ct-border-width) solid var(--ct-border);
+  border-left: 3px solid var(--ct-info); background: var(--ct-info-soft); }
+.ct-melding.ok { border-left-color: var(--ct-success); background: var(--ct-success-soft); }
+.ct-melding.waarsch { border-left-color: var(--ct-warning); background: var(--ct-warning-soft); }
+.ct-melding.fout { border-left-color: var(--ct-danger); background: var(--ct-danger-soft); }
+
+/* Tabellen */
+.ct-tabel { width: 100%; border-collapse: collapse; }
+.ct-tabel th { text-align: left; font-size: .78em; letter-spacing: .05em; text-transform: uppercase; color: var(--ct-muted);
+  border-bottom: var(--ct-border-width) solid var(--ct-border-strong); padding: 8px 10px; }
+.ct-tabel td { padding: 8px 10px; border-bottom: var(--ct-border-width) solid var(--ct-border); }
+.ct-tabel tr:hover td { background: var(--ct-surface-2); }
+
+/* Statusstip met gloed (alleen als beweging aan staat) */
+.ct-stip { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--ct-dim); }
+.ct-stip.ok { background: var(--ct-success); box-shadow: 0 0 calc(8px * var(--ct-motion)) var(--ct-success); }
+.ct-stip.fout { background: var(--ct-danger); box-shadow: 0 0 calc(8px * var(--ct-motion)) var(--ct-danger); }
+.ct-stip.waarsch { background: var(--ct-warning); box-shadow: 0 0 calc(8px * var(--ct-motion)) var(--ct-warning); }

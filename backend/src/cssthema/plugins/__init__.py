@@ -155,6 +155,22 @@ PLUGINS: tuple[Plugin, ...] = (
         ),
     ),
     Plugin(
+        "themaset",
+        "Gedeelde themaset",
+        "ct-tokens en ct-thema's (auto, donker, licht, hoog contrast, nachtwolk, terminal en de "
+        "paletten) voor al je eigen apps op /ct/, met per host het standaardthema, een vast "
+        "thema, de adapter en extra CSS/JS, en het NPM-blok dat ze via /_ct/ invoegt.",
+        frozenset(
+            {
+                "themaset_get",
+                "themaset_settings_update",
+                "themaset_host_put",
+                "themaset_host_delete",
+                "themaset_host_npm",
+            }
+        ),
+    ),
+    Plugin(
         "ongetest",
         "Markering 'NIET getest'",
         "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",

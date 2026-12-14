@@ -40,7 +40,7 @@ describe("App-shell", () => {
     expect(terminalCommand()).toBe(command);
   });
 
-  it("heeft zeven navigatieknoppen (Nederlands) en markeert de actieve", () => {
+  it("heeft acht navigatieknoppen (Nederlands) en markeert de actieve", () => {
     renderApp("/themes");
     const links = navLinks();
     expect(links.map((a) => a.textContent)).toEqual([
@@ -48,6 +48,7 @@ describe("App-shell", () => {
       "🎨Thema's",
       "🖌️Paletten",
       "🌐Hosts",
+      "🌗Themaset",
       "📸Services",
       "📥Import",
       "🔐Beheer",
@@ -58,6 +59,7 @@ describe("App-shell", () => {
       "/themes",
       "/palettes",
       "/hosts",
+      "/themaset",
       "/services",
       "/import",
       "/settings",

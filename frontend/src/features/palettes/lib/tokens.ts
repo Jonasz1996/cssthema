@@ -22,6 +22,21 @@ export const TOKEN_ORDER = [
   "font-mono",
 ] as const;
 
+/**
+ * Extra tokens van de gedeelde themaset (14/12): optioneel in een palet. Zonder waarde
+ * gebruikt de set een afgeleide of de standaard (info valt terug op accent).
+ */
+export const CT_EXTRA_TOKENS: Readonly<Record<string, string>> = {
+  info: "#6ac3e8",
+  "bg-image": "none",
+  "panel-alpha": "100%",
+  blur: "0px",
+  font: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  "radius-sm": "6px",
+  shadow: "0 10px 30px rgb(0 0 0 / .35)",
+  motion: "1",
+};
+
 export type KnownToken = (typeof TOKEN_ORDER)[number];
 
 /** Tokens die in een kleine kleurstrook het palet herkenbaar maken. */
@@ -54,9 +69,14 @@ export function orderedTokens(tokens: Readonly<Record<string, string>>): [string
   const known = TOKEN_ORDER.filter((name) => name in tokens).map(
     (name) => [name, tokens[name]!] as [string, string],
   );
+  const ctOrder = Object.keys(CT_EXTRA_TOKENS);
+  const rank = (name: string) => {
+    const index = ctOrder.indexOf(name);
+    return index === -1 ? ctOrder.length : index;
+  };
   const extra = Object.keys(tokens)
     .filter((name) => !(TOKEN_ORDER as readonly string[]).includes(name))
-    .sort()
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
     .map((name) => [name, tokens[name]!] as [string, string]);
   return [...known, ...extra];
 }

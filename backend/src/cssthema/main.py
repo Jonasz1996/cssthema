@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from redis.asyncio import Redis
 
 from cssthema import __version__
-from cssthema.api import health, public, well_known
+from cssthema.api import ct_public, health, public, well_known
 from cssthema.api import v1 as api_v1
 from cssthema.api.errors import Problem, install_error_handlers
 from cssthema.api.middleware import RequestContextMiddleware
@@ -73,6 +73,8 @@ def create_app(
     app.include_router(health.router)
     app.include_router(well_known.router)
     app.include_router(api_v1.router)
+    # Gedeelde themaset /ct/… (plugin themaset; 404 als hij uit staat).
+    app.include_router(ct_public.router)
     # Als laatste: `/{slug}.css` mag geen andere route overschaduwen.
     app.include_router(public.router)
     return app

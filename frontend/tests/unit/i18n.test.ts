@@ -90,6 +90,7 @@ describe("vertaalbestanden", () => {
         "beheer",
         "users",
         "over",
+        "themaset",
       ]),
     );
   });

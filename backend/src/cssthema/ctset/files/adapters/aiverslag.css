@@ -1,0 +1,42 @@
+/* Adapter AI-verslag (v2-UI, main-*.css): koppelt de bestaande variabelen aan ct-tokens.
+   Laden NA main.css + ct-tokens.css + ct-themas.css. Zonder dit bestand ziet de app er
+   exact uit zoals nu.
+   LET OP: AI-verslag gebruikt rgb-drietallen (--acc-rgb, --ok-rgb, --err-rgb, --mid-rgb,
+   --waak-rgb) in rgba(var(--x-rgb), .3). Die kunnen niet uit een kleurvariabele worden
+   afgeleid; het project vervangt ze door color-mix(in oklab, var(--acc) 30%, transparent)
+   (zoekvervang, ~60 plaatsen) voordat deze adapter alles dekt. */
+:root[data-ct-thema] {
+  --bg:        var(--ct-bg-image), var(--ct-bg);
+  --bg-flat:   var(--ct-bg);
+  --s0:        var(--ct-panel);
+  --s1:        color-mix(in oklab, var(--ct-fg) 4%, transparent);
+  --s2:        color-mix(in oklab, var(--ct-fg) 7%, transparent);
+  --s3:        var(--ct-input-bg);
+  --line:      var(--ct-border);
+  --line-h:    var(--ct-border-strong);
+  --text:      var(--ct-fg);
+  --text-h:    var(--ct-fg-strong);
+  --muted:     var(--ct-muted);
+  --dim:       var(--ct-dim);
+  --acc:       var(--ct-accent);
+  --info:      var(--ct-info);
+  --ok:        var(--ct-success);
+  --mid:       var(--ct-warning);
+  --err:       var(--ct-danger);
+  --mono:      var(--ct-font-mono);
+  --r:         var(--ct-radius);
+  --r-s:       var(--ct-radius-sm);
+  --th-bg:     var(--ct-surface);
+  --pop-bg:    var(--ct-surface);
+  --inp-tekst: var(--ct-fg);
+  --btn:       var(--ct-surface-3);
+  --btn-h:     color-mix(in oklab, var(--ct-surface-3) 80%, var(--ct-fg));
+  --btn-tekst: var(--ct-fg);
+  --kaart-sh:  var(--ct-shadow);
+  --ov-bg:     var(--ct-overlay);
+  --c1: var(--ct-chart-1); --c2: var(--ct-chart-2); --c3: var(--ct-chart-3);
+  --c4: var(--ct-chart-4); --c5: var(--ct-chart-5); --c6: var(--ct-chart-6);
+  --scan:      calc(.45 * var(--ct-motion));   /* scanlijnen uit bij hoog contrast */
+}
+/* AI-verslag heeft al een eigen thema-keuze (gui2.thema: donker/licht/auto).
+   Voorstel: die keuze vervangen door CTThema (zelfde waarden + wolk/terminal/hoog-contrast). */

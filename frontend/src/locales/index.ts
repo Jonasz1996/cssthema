@@ -20,6 +20,7 @@ import enNav from "./en/nav.json";
 import enOver from "./en/over.json";
 import enPalettes from "./en/palettes.json";
 import enServices from "./en/services.json";
+import enThemaset from "./en/themaset.json";
 import enThemes from "./en/themes.json";
 import enVersions from "./en/versions.json";
 
@@ -38,6 +39,7 @@ export const en = {
   beheer: enBeheer,
   users: enUsers,
   over: enOver,
+  themaset: enThemaset,
 };
 
 export type Namespaces = typeof en;

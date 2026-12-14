@@ -45,6 +45,8 @@
   "editPick": "Pick a color for {name}",
   "editRemove": "Remove {name}",
   "editAdd": "Token",
+  "editAddCt": "ct tokens",
+  "editAddCtHint": "Add the extra tokens of the shared theme set (info, background, glass, font, shape, motion)",
   "edit_name": "Invalid token name \"{name}\": lowercase letters, digits and hyphens, starting with a letter.",
   "edit_double": "Token \"{name}\" appears twice.",
   "edit_value": "Token \"{name}\" has an empty or invalid value (no ; { } < > or comments).",

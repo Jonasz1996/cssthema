@@ -122,6 +122,10 @@ export const routes: RouteObject[] = [
             path: "hosts",
             element: lazyPage(() => import("@/features/hosts/HostsPage"), "HostsPage"),
           },
+          {
+            path: "themaset",
+            element: lazyPage(() => import("@/features/themaset/ThemasetPage"), "ThemasetPage"),
+          },
           { path: "jobs", element: lazyPage(() => import("@/features/jobs/JobsPage"), "JobsPage") },
           {
             path: "settings",

@@ -1,0 +1,16 @@
+/* Adapter Lokale AI: koppelt de bestaande variabelen aan ct-tokens.
+   Laden NA de app-CSS + ct-tokens.css + ct-themas.css. */
+:root[data-ct-thema] {
+  --bg:     var(--ct-bg);
+  --panel:  var(--ct-panel);
+  --chip:   var(--ct-surface-2);
+  --line:   var(--ct-border);
+  --text:   var(--ct-fg);
+  --muted:  var(--ct-muted);
+  --accent: var(--ct-accent);
+  --ok:     var(--ct-success);
+  --warn:   var(--ct-warning);
+  --bad:    var(--ct-danger);
+  --radius: var(--ct-radius);
+}
+body { background: var(--ct-bg-image), var(--ct-bg); background-attachment: fixed; }

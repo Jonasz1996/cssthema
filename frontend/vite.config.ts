@@ -96,7 +96,7 @@ const PUBLIC_CSS_PATH =
  * productiebuild via `vite preview`, zie `playwright.config.ts`).
  */
 const backendProxy = Object.fromEntries(
-  ["/api", "/healthz", "/readyz", PUBLIC_CSS_PATH].map((path) => [
+  ["/api", "/healthz", "/readyz", "/ct/", PUBLIC_CSS_PATH].map((path) => [
     path,
     { target: backend, changeOrigin: true },
   ]),
@@ -113,6 +113,8 @@ export default defineConfig({
   },
   server: {
     proxy: backendProxy,
+    // De test van ct-thema.js leest de gedeelde set uit de backend (`?raw`); die is publiek.
+    fs: { allow: [".", "../backend/src/cssthema/ctset/files"] },
   },
   preview: {
     proxy: backendProxy,
