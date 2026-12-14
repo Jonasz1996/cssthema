@@ -8,7 +8,7 @@ thema één keer, met live preview van de echte app, en de proxy zet het in elke
 <!-- Vul op de volgende regel de Buy Me a Coffee-pagina in (één URL, verder niets). -->
 [bmc]: https://buymeacoffee.com/BMC_LINK
 
-**Linux** (installeert Docker als dat nodig is, zet alles in `/opt/cssthema`; opnieuw draaien = bijwerken):
+**Linux met Docker** (installeert Docker als dat nodig is, zet alles in `/opt/cssthema`; opnieuw draaien = bijwerken):
 
 ```bash
 curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
@@ -53,17 +53,26 @@ thema's maken met live preview op de echte pagina van je app, publiceren met ver
 
 Nieuw? Volg de [snelstart: je eerste thema in 5 minuten](docs/ops/snelstart.md).
 
-**Debian 13 zonder Docker**, als root in een lege container of VM (volledige uitleg en NPM-config
-in [`docs/ops/installatie-debian.md`](docs/ops/installatie-debian.md)):
+**Debian 13 zonder Docker** (nginx, PostgreSQL en Redis rechtstreeks op de host, geen containers),
+als root in een lege LXC-container of VM. Dit is een ander script dan de Docker-regel bovenaan: het
+installeert git, haalt cssthema binnen in `/opt/cssthema` (branch `main`) en zet alles op.
+Dezelfde regel opnieuw draaien = bijwerken (met eerst een back-up). Volledige uitleg en NPM-config in
+[`docs/ops/installatie-debian.md`](docs/ops/installatie-debian.md).
 
 ```bash
-apt update && apt install -y git
-git clone https://github.com/jbogaert-labs/cssthema.git /opt/cssthema
-TRUSTED_PROXIES=192.0.2.0/24 \
-  PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh
+curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
-Het dashboard staat op `http://<elk IP van de container>/`, alleen op het LAN, ook na een nieuw IP; via NPM geeft het onder elke naam een `404`. Wil je het (ook) via een naam in NPM achter Authentik openen, zet die naam dan in `DASHBOARD_HOST`. `TRUSTED_PROXIES` zegt wie de api mag gebruiken: het netwerk van je pc, of via NPM alleen het IP van NPM. `PUBLIC_BASE_URL` is het publieke CSS-domein (https) waar je apps de thema's vandaan halen. Bijwerken: `git -C /opt/cssthema pull && bash /opt/cssthema/deploy/debian/install.sh` (met eerst een back-up). Overstappen van een oude CSS-server of een oudere versie: volg [`docs/ops/uitrol.md`](docs/ops/uitrol.md).
+Vervang `192.0.2.0/24` door het netwerk van je pc (wie het dashboard mag gebruiken) en
+`https://css.example.com` door het publieke CSS-domein waar je apps de thema's vandaan halen.
+
+- Het dashboard staat op `http://<IP van de container>/`, alleen op het LAN, zonder reverse proxy.
+  `DASHBOARD_HOST=cssthema.example.com` is alleen nodig als je het ook via een naam in je reverse
+  proxy opent. Het publieke CSS-domein toont het dashboard nooit.
+- Op het einde toont het script een eerste admin-account (`admin@cssthema`, of
+  `ADMIN_EMAIL=jij@example.com` vóór `bash`) met een eenmalig wachtwoord. Bij de eerste aanmelding
+  kies je een eigen wachtwoord en stel je MFA in.
+- Overstappen van een oude CSS-server of een oudere versie: volg [`docs/ops/uitrol.md`](docs/ops/uitrol.md).
 
 **Met ClusterForge:** het recept [`deploy/clusterforge/cssthema.cfr`](deploy/clusterforge/README.md) voor één node, of de HA-template van ClusterForge. Updates lopen dan via ClusterForge, nooit via de zelfupdate. Versies en hoe een release uitkomt: [`CHANGELOG.md`](CHANGELOG.md) en [`docs/ops/release.md`](docs/ops/release.md).
 

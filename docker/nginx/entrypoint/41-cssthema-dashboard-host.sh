@@ -38,7 +38,7 @@ entries=""
 set -f # een `*` in DASHBOARD_HOST is geen bestandspatroon
 for host in $hosts; do
     if ! geldige_hostnaam "$host"; then
-        echo "41-cssthema-dashboard-host.sh: ongeldige hostnaam in DASHBOARD_HOST: $host (alleen de naam, zonder schema of poort)" >&2
+        echo "41-cssthema-dashboard-host.sh: invalid host name in DASHBOARD_HOST: $host (only the name, without scheme or port)" >&2
         exit 1
     fi
     case " $entries " in
@@ -47,7 +47,7 @@ for host in $hosts; do
     esac
 done
 if [ -z "$entries" ]; then
-    echo "41-cssthema-dashboard-host.sh: DASHBOARD_HOST is leeg" >&2
+    echo "41-cssthema-dashboard-host.sh: DASHBOARD_HOST is empty" >&2
     exit 1
 fi
 # Host van PUBLIC_BASE_URL, als die een IPv4-adres is.

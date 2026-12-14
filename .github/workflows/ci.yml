@@ -284,7 +284,7 @@ jobs:
           docker exec -e TRUSTED_PROXIES=192.0.2.10 -e DASHBOARD_HOST="localhost 127.0.0.1" deb bash /opt/cssthema/deploy/debian/install.sh | tee install.log
           # Aanmelden is standaard verplicht, ook op het LAN; het script maakt een admin-account.
           docker exec deb grep -q "^AUTH_MODE=lokaal$" /etc/cssthema/cssthema.env
-          grep -qF "Meld je aan op" install.log
+          grep -qF "Sign in at" install.log
           docker exec deb cssthema-account lijst | grep -qF "admin@cssthema"
           test "$(docker exec deb curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/api/v1/themes)" = 401
       - name: Oude versie installeren, met een SQL_ASCII-database en data
@@ -352,8 +352,8 @@ jobs:
             backups=$(ls /var/backups/cssthema 2>/dev/null | wc -l)
             site=$(md5sum < /etc/nginx/sites-available/cssthema)
             if bash /opt/cssthema/deploy/debian/install.sh > /root/ongeldig.log 2>&1; then exit 1; fi
-            grep -qF "ongeldige hostnaam in DASHBOARD_HOST" /root/ongeldig.log
-            grep -qF "nog niet aangepast" /root/ongeldig.log
+            grep -qF "invalid host name in DASHBOARD_HOST" /root/ongeldig.log
+            grep -qF "have not been changed yet" /root/ongeldig.log
             test "$(ls /var/backups/cssthema 2>/dev/null | wc -l)" = "$backups"
             test "$(md5sum < /etc/nginx/sites-available/cssthema)" = "$site"
             # Een naam die alleen de backend weigert (label met een punt ervoor), ook vooraf.
@@ -361,14 +361,14 @@ jobs:
             sed -i "/^EXCLUDED_HOSTS=/d" /etc/cssthema/cssthema.env
             echo "EXCLUDED_HOSTS=.authentik.example.be" >> /etc/cssthema/cssthema.env
             if bash /opt/cssthema/deploy/debian/install.sh > /root/ongeldig.log 2>&1; then exit 1; fi
-            grep -qF "ongeldige hostnaam in EXCLUDED_HOSTS" /root/ongeldig.log
+            grep -qF "invalid host name in EXCLUDED_HOSTS" /root/ongeldig.log
             test "$(ls /var/backups/cssthema 2>/dev/null | wc -l)" = "$backups"
             # PUBLIC_BASE_URL op het IP van het dashboard (dashboard op het LAN): ook vooraf.
             cp /root/cssthema.env.goed /etc/cssthema/cssthema.env
             sed -i -e "s|^PUBLIC_BASE_URL=.*|PUBLIC_BASE_URL=http://192.0.2.7|" \
               -e "s|^DASHBOARD_HOST=.*|DASHBOARD_HOST=localhost,192.0.2.7|" /etc/cssthema/cssthema.env
             if bash /opt/cssthema/deploy/debian/install.sh > /root/ongeldig.log 2>&1; then exit 1; fi
-            grep -qF "is het adres van het dashboard" /root/ongeldig.log
+            grep -qF "is the address of the dashboard" /root/ongeldig.log
             test "$(ls /var/backups/cssthema 2>/dev/null | wc -l)" = "$backups"
             test "$(md5sum < /etc/nginx/sites-available/cssthema)" = "$site"
             cp /root/cssthema.env.goed /etc/cssthema/cssthema.env

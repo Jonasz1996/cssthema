@@ -8,7 +8,7 @@ with a live preview of the real app, and the proxy injects it into every app.
 <!-- Fill in the Buy Me a Coffee page on the next line (one URL, nothing else). -->
 [bmc]: https://buymeacoffee.com/BMC_LINK
 
-**Linux** (installs Docker if needed, sets up `/opt/cssthema`; run again to update):
+**Linux with Docker** (installs Docker if needed, sets up `/opt/cssthema`; run again to update):
 
 ```bash
 curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
@@ -66,16 +66,25 @@ Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer and anything else.
 
 ## Other ways to install
 
-**Debian 13 without Docker**, as root in an empty container or VM:
+**Debian 13 without Docker** (nginx, PostgreSQL and Redis directly on the host, no containers),
+as root in an empty LXC container or VM. This is a different script from the Docker one-liner
+above: it installs git, downloads cssthema into `/opt/cssthema` (branch `main`) and sets
+everything up. Run the same line again to update.
 
 ```bash
-apt update && apt install -y git
-git clone https://github.com/jbogaert-labs/cssthema.git /opt/cssthema
-TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh
+curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
-Replace `192.0.2.0/24` with the network of your PC, and `https://css.example.com` with the
-public CSS domain your apps will load themes from.
+Replace `192.0.2.0/24` with the network of your PC (who may use the dashboard), and
+`https://css.example.com` with the public CSS domain your apps will load themes from.
+
+- The dashboard is on `http://<IP of the container>/`, LAN only, without a reverse proxy.
+  `DASHBOARD_HOST=cssthema.example.com` is only needed when you also open it through a name in
+  your reverse proxy. The public CSS domain never serves the dashboard.
+- At the end the script prints a first admin account (`admin@cssthema`, or `ADMIN_EMAIL=you@example.com`
+  in front of `bash`) with a one-time password. At the first sign-in you choose your own password
+  and set up MFA.
+- Prefer to read the script first: [`deploy/debian/install.sh`](deploy/debian/install.sh).
 
 **Docker Compose by hand:** put [`compose.yaml`](compose.yaml) and a `.env` (see
 [`deploy/docker/env.example`](deploy/docker/env.example)) in one folder and run

@@ -120,7 +120,9 @@ def _print_temp(user: User, temp: str, hours: int, what: str) -> None:
     print(f"  Valid for:           {hours} hours (shown only now)")
     print()
     print("At the first sign-in the user chooses a new password and sets up MFA with an")
-    print("authenticator app. All earlier sessions have been signed out.")
+    print("authenticator app.")
+    if what != "Account created":
+        print("All earlier sessions have been signed out.")
 
 
 async def _run(args: argparse.Namespace) -> int:
