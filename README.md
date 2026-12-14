@@ -1,20 +1,49 @@
 # cssthema — Central CSS Theme Builder
 
-**[Documentation](https://docs.jbogaert.be/cssthema/)**
+cssthema gives every self-hosted web app behind your reverse proxy one look: design a theme once,
+with a live preview of the real app, and the proxy injects it into every app.
+
+**[Documentation](https://docs.jbogaert.be/cssthema/)** · [💬 Questions & ideas](https://github.com/orgs/jbogaert-labs/discussions) · [☕ Buy me a coffee][bmc]
+
+<!-- Fill in the Buy Me a Coffee page on the next line (one URL, nothing else). -->
+[bmc]: https://buymeacoffee.com/BMC_LINK
+
+**Linux** (installs Docker if needed, sets up `/opt/cssthema`; run again to update):
+
+```bash
+curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
+```
+
+**Windows** (PowerShell, with Docker Desktop; installs in `%USERPROFILE%\cssthema`):
+
+```powershell
+irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
+```
+
+## Requirements
+
+|  | Minimum | Recommended |
+|---|---|---|
+| CPU | 1 core, 64-bit (amd64 or arm64) | 2 cores |
+| RAM | 2 GB (Windows with Docker Desktop: 4 GB) | 4 GB (Windows: 8 GB) |
+| Disk (free) | 10 GB | 20 GB |
+| Software | Linux with Docker Engine and Docker Compose 2.20, or Windows 10/11 (64-bit) with Docker Desktop | Current Docker release on Debian 12/13 or Ubuntu 24.04 LTS |
+
+The install scripts check these values first. Read them before running:
+[`docs/install.sh`](docs/install.sh), [`docs/install.ps1`](docs/install.ps1).
 
 [Nederlands](README.nl.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
-
-One self-hosted place to create, version and distribute custom CSS themes for every web app
-behind your reverse proxy (Nginx Proxy Manager): Proxmox, Nextcloud, Immich, Home Assistant,
-Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer and anything else.
 
 ![cssthema demo: themes, live editor and hosts (demo data)](docs/img/demo.gif)
 
 ```
-http://192.168.1.20/                          → dashboard and editor (LAN only)
+http://192.0.2.20:8080/                       → dashboard and editor (LAN only)
 https://css.example.com/proxmox.css           → published Proxmox theme (public)
 https://css.example.com/host/pve.example.com.css → everything that host gets (Hosts page)
 ```
+
+Works with Nginx Proxy Manager and any app behind it: Proxmox, Nextcloud, Immich, Home Assistant,
+Grafana, UniFi, Jellyfin, Authentik, Uptime Kuma, Portainer and anything else.
 
 ## Features
 
@@ -35,33 +64,22 @@ https://css.example.com/host/pve.example.com.css → everything that host gets (
 | ![Themes](docs/img/themes.jpg) | ![Editor](docs/img/editor.jpg) |
 | ![About & updates](docs/img/about-updates.jpg) | |
 
-## Quick start
+## Other ways to install
 
-**Debian 13 (no Docker)**, as root in an empty container or VM:
+**Debian 13 without Docker**, as root in an empty container or VM:
 
 ```bash
 apt update && apt install -y git
-git clone https://github.com/Jonasz1996/cssthema.git /opt/cssthema
-TRUSTED_PROXIES=192.168.0.0/16 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh
+git clone https://github.com/jbogaert-labs/cssthema.git /opt/cssthema
+TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash /opt/cssthema/deploy/debian/install.sh
 ```
 
-Replace `192.168.0.0/16` with the network of your PC, and `https://css.example.com` with the
-public CSS domain your apps will load themes from. The script prints the dashboard address and a
-first admin account. Full guide: [docs/ops/installatie-debian.md](docs/ops/installatie-debian.md)
-(Dutch for now).
+Replace `192.0.2.0/24` with the network of your PC, and `https://css.example.com` with the
+public CSS domain your apps will load themes from.
 
-**Docker Compose**, on a host with Docker and the compose plugin:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/docker/install.sh | bash
-```
-
-The script puts `docker-compose.yml` and a `.env` with random secrets in `/opt/cssthema`
-(`~/cssthema` without root), starts the latest release from GHCR and prints a first admin
-account. Run it again to update; your data and `.env` stay. Prefer to read it first? Download
-[`deploy/docker/install.sh`](deploy/docker/install.sh), or copy
-[`deploy/docker/docker-compose.yml`](deploy/docker/docker-compose.yml) and
-[`env.example`](deploy/docker/env.example) by hand. Building from source:
+**Docker Compose by hand:** put [`compose.yaml`](compose.yaml) and a `.env` (see
+[`deploy/docker/env.example`](deploy/docker/env.example)) in one folder and run
+`docker compose up -d`. Building from source:
 `docker compose -f docker/compose/docker-compose.yml --env-file .env up -d --build`.
 
 **ClusterForge:** use the cssthema template (high availability on three nodes); updates go
@@ -118,3 +136,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Screenshots are made with demo data:
 ## License
 
 The license is still to be chosen; until then all rights are reserved.
+
+## About this project
+
+Built by a sysadmin as a homelab hobby, developed with the help of AI (Claude) and tested daily on a multi-node Proxmox cluster.

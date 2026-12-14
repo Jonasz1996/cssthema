@@ -6,10 +6,21 @@ hoofdversie.
 
 Een nieuwe versie uitbrengen: zet het nummer in `backend/pyproject.toml`,
 `backend/src/cssthema/__init__.py`, `backend/uv.lock` (pakket `cssthema`) en
-`frontend/package.json`, voeg hieronder een blok `## [x.y.z]` toe en merge naar `main`. De
-workflow *Release* maakt dan zelf de tag `vx.y.z` en de GitHub-release (docs/ops/release.md).
+`frontend/package.json`, voeg hieronder een blok `## [x.y.z]` toe en merge naar `main`. Jonas
+publiceert daarna de release `vx.y.z` zelf in de webinterface van GitHub; de workflow *Release*
+bouwt dan de images (docs/ops/release.md).
 
 ## [Unreleased]
+
+- Installeren in één regel vanaf de docs-site: `docs/install.sh` (Linux:
+  `curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash`) en `docs/install.ps1`
+  (Windows: `irm https://docs.jbogaert.be/cssthema/install.ps1 | iex`). Ze controleren CPU, RAM
+  en schijf, bieden Docker aan als het ontbreekt, zetten `compose.yaml` en een `.env` met
+  geheimen klaar (nooit overschreven) en werken ook bij. Vervangt `deploy/docker/install.sh`;
+  `deploy/docker/docker-compose.yml` is nu `compose.yaml` in de root.
+- Vereistentabel (minimum en aanbevolen) in README, README.nl.md en de Install-pagina.
+- Workflow *Release* draait nu op een gepubliceerde GitHub-release en maakt zelf geen tags of
+  releases meer; *Images* niet meer op een losse tag-push.
 
 ### Gewijzigd
 - Geen eigen domein of interne IP's meer in de code, de voorbeelden en de documentatie

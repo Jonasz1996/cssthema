@@ -22,7 +22,7 @@ Tick *Dry run* to only check whether an update would work. By hand:
 
 ## Docker
 
-Run the install script again, or in the folder with `docker-compose.yml`:
+Run the install script again, or in the folder with `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 docker compose pull && docker compose up -d

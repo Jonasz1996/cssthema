@@ -9,8 +9,9 @@ volgorde. Elke stap is terug te draaien behalve de tag en de release zelf (stap 
    frisse geschiedenis is aan te raden: de oude commits bevatten nog interne adressen, ook al
    staan ze niet meer in de code (`git checkout --orphan publiek && git commit` op een kopie).
    De tag `v1.0.0` van de eigen repo gaat niet mee: de publieke reeks begint bij `v0.9.0`.
-3. **Links** naar de nieuwe organisatie: zoek-en-vervang `Jonasz1996/cssthema` en
-   `ghcr.io/jonasz1996` (README's, `deploy/docker/`, `docs/`, `docs/releases/v0.9.0.md`,
+3. **Links** naar de nieuwe organisatie (`compose.yaml`, `docs/install.sh`, `docs/install.ps1` en
+   de README's gebruiken al `jbogaert-labs`; verandert de orgnaam, vervang die dan ook): zoek-en-vervang `Jonasz1996/cssthema` en
+   `ghcr.io/jonasz1996` (README's, `docs/`, `docs/releases/v0.9.0.md`,
    `FALLBACK_REPO` in `backend/src/cssthema/services/over.py`).
 4. **Discussions** aanzetten (Settings → General → Features → Discussions); de link in
    `.github/ISSUE_TEMPLATE/config.yml` wijst er al naartoe (tot dan geeft die link 404).
@@ -31,8 +32,8 @@ volgorde. Elke stap is terug te draaien behalve de tag en de release zelf (stap 
      `docs/` (ontwerp, `ops/`, `releases/`, `spikes/`) staan in `exclude_docs` en komen niet op
      de site.
 6. **Release v0.9.0**: `bash scripts/release/voorbereiden.sh 0.9.0` op een branch, PR, merge.
-   De workflow *Release* maakt de tag en de release met `docs/releases/v0.9.0.md`; *Images*
-   bouwt de images. Zet daarna de drie pakketten op GHCR op *Public* (Package settings).
+   Daarna publiceert Jonas de release `v0.9.0` zelf in de webinterface (tekst uit
+   `docs/releases/v0.9.0.md`); de workflow *Release* (`release: published`) bouwt dan de images. Zet daarna de drie pakketten op GHCR op *Public* (Package settings).
 7. **Eigen installaties**: op Beheer › Over & updates de repository op de nieuwe organisatie
    zetten (of `UPDATE_REPO`). Let op: de eigen cluster draait `1.0.0`, hoger dan `0.9.0`; hij
    ziet de publieke releases pas als nieuwer vanaf de eerste versie boven `1.0.0`.

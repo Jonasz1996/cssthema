@@ -17,7 +17,7 @@ its secrets. Store backups outside the host.
 
 ## Docker
 
-In the folder with `docker-compose.yml`:
+In the folder with `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 mkdir -p backups

@@ -2,9 +2,9 @@ name: Images
 
 # Builds the three images (web, api, worker) and pushes them to GHCR as
 # ghcr.io/<owner>/cssthema-<name>:<tag>, plus <major>.<minor>, latest (stable releases only)
-# and sha-<commit>. Runs from release.yml right after a release is created (a tag made with
-# GITHUB_TOKEN does not trigger other workflows), on a tag pushed by hand, or by hand:
-# Actions → Images → Run workflow (tag).
+# and sha-<commit>. Runs from release.yml when a release is published in the GitHub web
+# interface, or by hand: Actions → Images → Run workflow (tag). Not on a plain tag push, so a
+# published release does not build the images twice.
 on:
   workflow_call:
     inputs:
@@ -17,8 +17,6 @@ on:
         description: Release tag, e.g. v1.2.3
         type: string
         required: true
-  push:
-    tags: ["v*.*.*"]
 
 permissions:
   contents: read

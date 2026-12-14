@@ -1,77 +1,52 @@
 name: Release
 
-# Na een merge naar main met een nieuw versienummer (backend/pyproject.toml) maakt deze
-# workflow de tag v<versie> en een GitHub-release met de notities uit CHANGELOG.md.
-# Bestaat de tag al, dan gebeurt er niets. Met de hand opnieuw: Actions → Release → Run workflow.
+# Runs when a GitHub release is published. Jonas publishes releases himself in the web
+# interface (Releases → Draft a new release → tag vX.Y.Z → Publish); no workflow creates tags
+# or releases. This workflow checks that the tag matches the version in the code and then
+# builds the Docker images for that tag (images.yml). By hand again: Actions → Images → Run
+# workflow with the tag.
 on:
-  push:
-    branches: [main]
-    paths: [backend/pyproject.toml, CHANGELOG.md]
-  workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 concurrency:
-  group: release
+  group: release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.versie.outputs.bestaat == 'nee' && format('v{0}', steps.versie.outputs.versie) || '' }}
+      tag: ${{ steps.versie.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-      - name: Versie lezen en controleren
+          ref: ${{ github.event.release.tag_name }}
+      - name: Tag en versie in de code controleren
         id: versie
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
+          printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || {
+            echo "::error::Release tag '$TAG' is not of the form vX.Y.Z"; exit 1; }
           versie=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml | head -n 1)
-          test -n "$versie"
           test "$(sed -n 's/^__version__ = "\(.*\)"/\1/p' backend/src/cssthema/__init__.py)" = "$versie"
           test "$(jq -r .version frontend/package.json)" = "$versie"
-          grep -q "^## \[$versie\]" CHANGELOG.md
-          echo "versie=$versie" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/v$versie" >/dev/null; then
-            echo "bestaat=ja" >> "$GITHUB_OUTPUT"
-            echo "Tag v$versie bestaat al; niets te doen."
-          else
-            echo "bestaat=nee" >> "$GITHUB_OUTPUT"
+          if [ "v$versie" != "$TAG" ]; then
+            echo "::error::Release $TAG does not match version $versie in backend/pyproject.toml"
+            exit 1
           fi
-      - name: Releasenotities (docs/releases/v<versie>.md, anders uit CHANGELOG.md)
-        if: steps.versie.outputs.bestaat == 'nee'
-        env:
-          VERSIE: ${{ steps.versie.outputs.versie }}
-        run: |
-          if [ -s "docs/releases/v$VERSIE.md" ]; then
-            cp "docs/releases/v$VERSIE.md" notities.md
-            exit 0
-          fi
-          awk -v v="$VERSIE" '
-            $0 ~ "^## \\[" v "\\]" { bezig = 1; next }
-            bezig && /^## \[/ { exit }
-            bezig { print }
-          ' CHANGELOG.md > notities.md
-          test -s notities.md
-      - name: Tag en release maken
-        if: steps.versie.outputs.bestaat == 'nee'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSIE: ${{ steps.versie.outputs.versie }}
-        run: |
-          gh release create "v$VERSIE" --target "$GITHUB_SHA" \
-            --title "cssthema $VERSIE" --notes-file notities.md --latest
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-  # Images voor Docker (ghcr.io/<owner>/cssthema-web|api|worker), alleen bij een nieuwe release.
+  # Images for Docker (ghcr.io/<owner>/cssthema-web|api|worker).
   images:
-    needs: release
-    if: needs.release.outputs.tag != ''
+    needs: check
     uses: ./.github/workflows/images.yml
     with:
-      tag: ${{ needs.release.outputs.tag }}
+      tag: ${{ needs.check.outputs.tag }}
     permissions:
       contents: read
       packages: write

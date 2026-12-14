@@ -17,7 +17,7 @@ laatste 14 blijven in `/var/backups/cssthema/` (aan te passen met `BACKUP_DIR` e
 
 ## Docker
 
-In de map met `docker-compose.yml`:
+In de map met `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 mkdir -p backups
