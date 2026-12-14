@@ -687,6 +687,74 @@ def slug(tekst: str) -> str:
     return s[:60] or "start"
 
 
+# ---------------------------------------------------------------------------------------
+# Geheimen uit URL's halen en de zips nakijken (lekscan)
+# ---------------------------------------------------------------------------------------
+
+# Query-parameters die een sleutel of sessie dragen: Plex (X-Plex-Token), Jellyfin/Emby
+# (api_key, X-Emby-Token), OAuth (access_token, code, state), ondertekende URL's (sig, X-Amz-*).
+GEHEIME_PARAMS = (
+    "token", "access_token", "refresh_token", "id_token", "auth_token", "authtoken",
+    "api_key", "apikey", "api-key", "x-api-key", "key", "x-plex-token", "x-emby-token",
+    "x-emby-authorization", "x-mediabrowser-token", "auth", "authorization", "sig",
+    "signature", "x-amz-signature", "x-amz-credential", "x-amz-security-token", "session",
+    "sessionid", "session_id", "sid", "jwt", "secret", "client_secret", "password", "passwd",
+    "pwd", "code", "state", "ticket", "csrf", "csrf_token", "_csrf", "xsrf", "_token",
+)
+_PARAM_RE = re.compile(
+    r"((?:[?&#;]|&amp;)(?:" + "|".join(re.escape(n) for n in GEHEIME_PARAMS) + r")=)([^&#\s\"'<>;)\\]+)",
+    re.IGNORECASE,
+)
+# Gebruiker en wachtwoord in een URL (https://jonas:geheim@host/).
+_USERINFO_RE = re.compile(r"(\b[a-z][a-z0-9+.-]*://)[^/\s\"'<>@:]+:[^/\s\"'<>@]+@", re.IGNORECASE)
+WEG = "xxx"
+
+
+def wis_tokens(tekst: str) -> str:
+    """Vervangt de waarde van geheime query-parameters en wachtwoorden in URL's door xxx."""
+    tekst = _PARAM_RE.sub(lambda m: m.group(1) + WEG, tekst)
+    return _USERINFO_RE.sub(lambda m: m.group(1) + WEG + "@", tekst)
+
+
+def schrijf_tekst(pad: Path, tekst: str) -> None:
+    pad.write_text(wis_tokens(tekst), encoding="utf-8", errors="replace")
+
+
+def schrijf_json(pad: Path, data: Any, indent: int | None = 1) -> None:
+    schrijf_tekst(pad, json.dumps(data, indent=indent, ensure_ascii=False))
+
+
+# Wat er na het wissen nooit in een zip hoort. De lekscan noemt alleen bestand en soort, nooit
+# de waarde zelf.
+LEK_PATRONEN = (
+    ("token in URL", re.compile(
+        r"(?:[?&#;]|&amp;)(?:" + "|".join(re.escape(n) for n in GEHEIME_PARAMS) + r")=(?!xxx(?![^&#\s\"'<>;)\\]))[^&#\s\"'<>;)\\]+",
+        re.IGNORECASE)),
+    ("wachtwoord in URL", re.compile(r"\b[a-z][a-z0-9+.-]*://(?!xxx@)[^/\s\"'<>@:]+:[^/\s\"'<>@]+@", re.IGNORECASE)),
+    ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("Bearer-token", re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]{20,}")),
+    ("GitHub-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36}\b")),
+    ("AWS-sleutel", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("Slack-token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
+)
+TEKST_EXT = (".html", ".json", ".css", ".txt", ".js", ".svg")
+
+
+def lekscan(zip_pad: Path) -> list[tuple[str, str]]:
+    """(bestand, soort) voor elk geheim dat nog in de zip staat."""
+    vondsten: list[tuple[str, str]] = []
+    with zipfile.ZipFile(zip_pad) as z:
+        for naam in z.namelist():
+            if not naam.lower().endswith(TEKST_EXT):
+                continue
+            tekst = z.read(naam).decode("utf-8", errors="replace")
+            for soort, patroon in LEK_PATRONEN:
+                if patroon.search(tekst):
+                    vondsten.append((naam, soort))
+    return vondsten
+
+
 def is_authentik_login(url: str) -> bool:
     """Doorgestuurd naar de login van Authentik (forward auth)?"""
     return "outpost.goauthentik.io" in url or "/if/flow/" in urlsplit(url).path
@@ -722,15 +790,15 @@ async def pagina_vastleggen(
         h = hashlib.sha256(tekst.encode("utf-8", "replace")).hexdigest()[:16]
         bestand = css_map / f"{h}.css"
         if not bestand.exists():
-            bestand.write_text(tekst, encoding="utf-8", errors="replace")
+            schrijf_tekst(bestand, tekst)
         namen.append(f"{h}.css")
     diepte = len(doel.relative_to(uit).parts)
     prefix = "../" * diepte + "_css/"
     snapshot = re.sub(r"@@CSS:(\d+)@@", lambda m: prefix + namen[int(m.group(1))], data["snapshot"])
-    (doel / "snapshot.html").write_text(snapshot, encoding="utf-8", errors="replace")
-    (doel / "css.json").write_text(json.dumps(sorted(set(namen))), encoding="utf-8")
-    (doel / "elementen.json").write_text(json.dumps(data["elementen"], indent=1, ensure_ascii=False), encoding="utf-8")
-    (doel / "kleuren.json").write_text(json.dumps(data["kleuren"], indent=1, ensure_ascii=False), encoding="utf-8")
+    schrijf_tekst(doel / "snapshot.html", snapshot)
+    schrijf_json(doel / "css.json", sorted(set(namen)), indent=None)
+    schrijf_json(doel / "elementen.json", data["elementen"])
+    schrijf_json(doel / "kleuren.json", data["kleuren"])
 
     vp = page.viewport_size or DESKTOP
     try:
@@ -747,7 +815,7 @@ async def pagina_vastleggen(
         "stats": data["stats"],
         "vastgelegd": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
-    (doel / "info.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
+    schrijf_json(doel / "info.json", info)
     return info
 
 
@@ -794,25 +862,25 @@ async def dienst_vastleggen(
             if ctype and "html" not in ctype:
                 status = "geen-html"
                 doel.mkdir(parents=True, exist_ok=True)
-                (doel / "info.json").write_text(json.dumps({**extra, "status": status}, indent=1), encoding="utf-8")
+                schrijf_json(doel / "info.json", {**extra, "status": status})
                 return {**samenvatting, "status": status, "titel": ctype}
             if is_authentik_login(page.url):
                 status = "authentik-login"
                 doel.mkdir(parents=True, exist_ok=True)
                 await screenshot(page, doel / "origineel.jpg")
-                (doel / "info.json").write_text(json.dumps({**extra, "status": status, "url": page.url}, indent=1), encoding="utf-8")
+                schrijf_json(doel / "info.json", {**extra, "status": status, "url": page.url})
                 return {**samenvatting, "status": status, "titel": await page.title()}
             info = await pagina_vastleggen(page, doel, uit, hosts, args, csp, extra)
             status = "inlogpagina" if info.get("inlogpagina") else ("http-" + str(http_status) if http_status and http_status >= 400 else "ok")
             info["status"] = status
             info["duur_s"] = round(time.monotonic() - t0, 1)
-            (doel / "info.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
+            schrijf_json(doel / "info.json", info)
             return {**samenvatting, "status": status, "titel": info.get("titel", ""),
                     "frameworks": info.get("frameworks", []), "thema": info.get("thema", {})}
         except Exception as e:  # noqa: BLE001 - één kapotte dienst mag de rest niet stoppen
             doel.mkdir(parents=True, exist_ok=True)
             fout = f"{type(e).__name__}: {str(e).splitlines()[0][:300] if str(e) else ''}"
-            (doel / "info.json").write_text(json.dumps({"dienst": naam, "status": "fout", "fout": fout}, indent=1), encoding="utf-8")
+            schrijf_json(doel / "info.json", {"dienst": naam, "status": "fout", "fout": fout})
             return {**samenvatting, "status": "fout", "fout": fout}
         finally:
             await page.close()
@@ -832,7 +900,7 @@ def overzicht_schrijven(uit: Path, resultaten: list[dict[str, Any]]) -> None:
     for r in resultaten:
         oud[r["naam"]] = r
     alles = sorted(oud.values(), key=lambda r: r["naam"])
-    pad.write_text(json.dumps(alles, indent=1, ensure_ascii=False), encoding="utf-8")
+    schrijf_json(pad, alles)
 
     def rij(r: dict[str, Any]) -> str:
         m = r.get("map", "")
@@ -848,7 +916,8 @@ def overzicht_schrijven(uit: Path, resultaten: list[dict[str, Any]]) -> None:
                 f"<td class=s-{html.escape(r['status'])}>{html.escape(r['status'])}<br><small>{html.escape(r.get('fout', ''))}</small></td>"
                 f"<td>{html.escape(', '.join(r.get('frameworks') or []))}</td><td>{thema_txt}</td><td>{img}</td><td>{img2}</td><td>{snap}</td></tr>")
 
-    (uit / "overzicht.html").write_text(
+    schrijf_tekst(
+        uit / "overzicht.html",
         "<!doctype html><meta charset=utf-8><title>Vastgelegde diensten</title><style>"
         "body{font:14px system-ui;background:#1b1b1b;color:#ddd;margin:1.5rem}a{color:#9cf}"
         "table{border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:.4rem;vertical-align:top;text-align:left}"
@@ -858,7 +927,6 @@ def overzicht_schrijven(uit: Path, resultaten: list[dict[str, Any]]) -> None:
         "<code>python vastleggen.py login</code> en draai <code>alles --opnieuw --alleen naam</code>.</p>"
         "<table><tr><th>Dienst</th><th>Status</th><th>Frameworks</th><th>Thema</th><th>Origineel</th><th>Met thema</th><th></th></tr>"
         + "\n".join(rij(r) for r in alles) + "</table>",
-        encoding="utf-8",
     )
 
 
@@ -872,6 +940,13 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
     zf: zipfile.ZipFile | None = None
     css_in_deel: set[str] = set()
 
+    def voeg_toe(z: zipfile.ZipFile, bron: Path, naam: str) -> None:
+        # Tekst gaat nog eens door wis_tokens: ook mappen van een oudere versie van dit script.
+        if bron.suffix.lower() in TEKST_EXT:
+            z.writestr(naam, wis_tokens(bron.read_text(encoding="utf-8", errors="replace")))
+        else:
+            z.write(bron, naam)
+
     def nieuw_deel() -> zipfile.ZipFile:
         nonlocal css_in_deel
         pad = uit.parent / f"{uit.name}-deel{len(delen) + 1}.zip"
@@ -880,7 +955,7 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
         z = zipfile.ZipFile(pad, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6)
         for naam in ("overzicht.html", "overzicht.json"):
             if (uit / naam).exists():
-                z.write(uit / naam, f"{uit.name}/{naam}")
+                voeg_toe(z, uit / naam, f"{uit.name}/{naam}")
         return z
 
     for d in diensten:
@@ -890,11 +965,11 @@ def inpakken(uit: Path, deelgrootte_mb: int) -> list[Path]:
             zf = nieuw_deel()
         for f in sorted(d.rglob("*")):
             if f.is_file():
-                zf.write(f, f"{uit.name}/{f.relative_to(uit).as_posix()}")
+                voeg_toe(zf, f, f"{uit.name}/{f.relative_to(uit).as_posix()}")
                 if f.name == "css.json":
                     for css in json.loads(f.read_text(encoding="utf-8")):
                         if css not in css_in_deel and (uit / "_css" / css).exists():
-                            zf.write(uit / "_css" / css, f"{uit.name}/_css/{css}")
+                            voeg_toe(zf, uit / "_css" / css, f"{uit.name}/_css/{css}")
                             css_in_deel.add(css)
     if zf is not None:
         zf.close()
@@ -997,7 +1072,7 @@ async def cmd_handmatig(args: argparse.Namespace) -> None:
                 info = await pagina_vastleggen(page, doel, args.uit, hosts, args, csp.get(page, []),
                                                {"dienst": naam, "handmatig": True})
                 info["status"] = "inlogpagina" if info.get("inlogpagina") else "ok"
-                (doel / "info.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
+                schrijf_json(doel / "info.json", info)
                 print(f"  Vastgelegd: {doel.relative_to(args.uit)}  ({info.get('titel', '')[:60]})")
                 resultaten.append({"naam": f"{naam} {doel.name}", "url": page.url, "map": doel.relative_to(args.uit).as_posix(),
                                    "status": info["status"], "titel": info.get("titel", ""),
@@ -1033,6 +1108,21 @@ def afronden(args: argparse.Namespace) -> None:
     print(f"\nResultaat: {args.uit.resolve()}  (open overzicht.html)")
     for d in delen:
         print(f"  {d.name}  {d.stat().st_size / 1024 / 1024:.1f} MB")
+    vondsten = [(d, naam, soort) for d in delen for naam, soort in lekscan(d)]
+    if vondsten:
+        print(f"\nLekscan: {len(vondsten)} mogelijk geheim(en) in de zips:")
+        for d, naam, soort in vondsten[:50]:
+            print(f"  {d.name}: {naam}  ({soort})")
+        if not args.lekscan_negeren:
+            for d in delen:
+                d.unlink()
+            print("De zip-delen zijn verwijderd. Kijk die bestanden na (of sla de dienst over met")
+            print("--overslaan) en maak ze opnieuw met: python vastleggen.py inpakken")
+            print("Zeker dat het geen geheim is? python vastleggen.py inpakken --lekscan-negeren")
+            sys.exit(2)
+        print("--lekscan-negeren: de zip-delen blijven staan.")
+    elif delen:
+        print("Lekscan: geen tokens of sleutels gevonden.")
     if delen:
         print("Upload de zip-delen in de cssthema-thread.")
 
@@ -1060,6 +1150,7 @@ def main() -> None:
     p.add_argument("--uit", type=Path, help="resultaatmap (standaard <map>/vastgelegd)")
     p.add_argument("--deelgrootte", type=int, default=DEELGROOTTE_MB, help="max. grootte per zip-deel in MB")
     p.add_argument("--geen-zip", action="store_true", help="geen zip-delen maken")
+    p.add_argument("--lekscan-negeren", action="store_true", help="zip-delen houden, ook als de lekscan iets vindt")
     args = p.parse_args()
     for stroom in (sys.stdout, sys.stderr):
         try:
