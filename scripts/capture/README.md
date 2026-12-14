@@ -52,6 +52,8 @@ python vastleggen.py login
 python vastleggen.py alles --opnieuw --alleen proxmox,homeassistant
 ```
 
+Opnieuw vastleggen (`--opnieuw`) overschrijft een goede opname nooit met een mislukte of lege: lukt de nieuwe niet (status `fout`, `geen-html`, `authentik-login`, `http-5xx`) of is de pagina leeg (geen tekst en geen beeld, typisch een app die nog niet geladen was: status `leeg`), dan blijft de vorige map staan en meldt het script "vorige behouden". De nieuwe opname komt eerst in `.start-nieuw/` en gaat niet mee in de zips. Ook cssthema zelf houdt bij het importeren de vorige snapshot als de nieuwe mislukt of leeg is.
+
 ## 3. Extra pagina's (optioneel)
 
 De startpagina toont niet alles: instellingen, dialogen, open menu's. Leg die met de hand vast:

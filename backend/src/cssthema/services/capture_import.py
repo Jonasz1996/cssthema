@@ -14,6 +14,7 @@ limieten per bestand en in totaal. Imports lopen na elkaar (advisory lock in sto
 """
 
 import hashlib
+import html as html_lib
 import io
 import json
 import lzma
@@ -51,9 +52,16 @@ _CLASS_ATTR_RE = re.compile(r"""\sclass=["']([^"']*)["']""")
 _ID_ATTR_RE = re.compile(r"""\sid=["']([^"']+)["']""")
 _SLUG_CLEAN_RE = re.compile(r"[^a-z0-9-]+")
 _HTTP_5XX_RE = re.compile(r"^http-5\d\d$")
+# Een lege pagina (SPA nog niet geladen): geen tekst en geen beeld of invoerveld in de body.
+_HEAD_RE = re.compile(r"<head\b.*?</head\s*>", re.IGNORECASE | re.DOTALL)
+_NO_TEXT_RE = re.compile(r"<(style|script|noscript)\b.*?</\1\s*>", re.IGNORECASE | re.DOTALL)
+_TAG_RE = re.compile(r"<[^>]*>")
+_CONTENT_RE = re.compile(
+    r"<(?:img|svg|canvas|input|button|select|textarea|video|iframe|object)\b", re.IGNORECASE
+)
 
 # Opnames waarbij de app niet (goed) antwoordde; een goede vorige snapshot blijft dan staan.
-FAILED_STATUSES = frozenset({"fout", "geen-html", "authentik-login"})
+FAILED_STATUSES = frozenset({"fout", "geen-html", "authentik-login", "leeg"})
 # Een vorige snapshot die het bewaren waard is: een echte pagina (ook een inlogscherm).
 USABLE_STATUSES = frozenset({"ok", "inlogpagina"})
 # vastleggen.py schrijft de lokale tijd zonder zone; Jonas legt vast in België.
@@ -232,6 +240,14 @@ def _failed(status: str | None, http_status: int | None) -> bool:
     return status is not None and _HTTP_5XX_RE.fullmatch(status) is not None
 
 
+def _empty_document(raw: bytes) -> bool:
+    """Zoals `is_leeg` in vastleggen.py: ook opnames van een oudere versie van het script."""
+    body = _NO_TEXT_RE.sub("", _HEAD_RE.sub("", raw.decode("utf-8", errors="replace")))
+    if _CONTENT_RE.search(body):
+        return False
+    return not html_lib.unescape(_TAG_RE.sub(" ", body)).strip()
+
+
 def _document_status(snapshot: DomSnapshot) -> str | None:
     """Status van de opname waar het document van komt (ook na een behouden import)."""
     info: dict[str, Any] = snapshot.capture_info or {}
@@ -340,6 +356,14 @@ async def _import_pages(
         http_status = _http_status(info.get("http_status"))
         captured_at = _captured_at(info)
         snapshot = await _previous_snapshot(ctx, service, page_name)
+        snapshot_file = page.files.get("snapshot.html")
+        if (
+            status in USABLE_STATUSES
+            and snapshot_file is not None
+            and _empty_document(_read(archive, snapshot_file))
+        ):
+            # "ok" maar niets te zien: telt als mislukt, zodat een goede vorige blijft staan.
+            status = "leeg"
 
         if (
             snapshot is not None
