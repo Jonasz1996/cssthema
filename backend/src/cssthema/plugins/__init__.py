@@ -44,6 +44,8 @@ class Plugin:
     description: str
     operations: frozenset[str] = field(default_factory=frozenset)
     jobs: frozenset[str] = field(default_factory=frozenset)
+    # Nog niet stabiel: Beheer > Plugins toont het label "Experimental".
+    experimental: bool = False
 
 
 PLUGINS: tuple[Plugin, ...] = (
@@ -118,6 +120,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Merkt een nieuwe app-versie in de agent-snapshots op, toont de nieuwe regels die het "
         "thema nog niet dekt en zet een automatisch voorstel in de draft (nooit gepubliceerd).",
         frozenset({"snapshots_version_proposal"}),
+        experimental=True,
     ),
     Plugin(
         "stapelcontrole",
@@ -130,6 +133,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Contrastcheck",
         "Meet in de editor-preview welke tekst onder 4,5:1 contrast zit (WCAG AA), met de "
         "stapel van de host en de draft.",
+        experimental=True,
     ),
     Plugin(
         "ntfy",
@@ -169,6 +173,7 @@ PLUGINS: tuple[Plugin, ...] = (
                 "themaset_host_npm",
             }
         ),
+        experimental=True,
     ),
     Plugin(
         "ongetest",

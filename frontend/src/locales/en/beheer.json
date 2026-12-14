@@ -154,6 +154,8 @@
   "pluginsHint": "Optional parts. Switch off what you don't use: their buttons disappear and their API routes answer 404. Themes, hosts, scripts and sign-in always keep working. Applies on all nodes within 5 seconds.",
   "pluginOn": "{name} is on",
   "pluginOff": "{name} is off",
+  "pluginExperimental": "Experimental",
+  "pluginExperimentalHint": "Not stable yet: it can change or break after an update.",
   "pluginFromEnv": "(Forced off by PLUGINS_UIT in the env.)",
   "ntfy": "Notifications (ntfy)",
   "ntfyOn": "on",

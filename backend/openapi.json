@@ -6743,7 +6743,7 @@
           "settings"
         ],
         "summary": "Update Settings",
-        "description": "Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint.",
+        "description": "Repo, API-basis, docs-, sponsor- en coffee-link bewaren. Wat in de omgeving staat, wint.",
         "operationId": "over_settings_update",
         "requestBody": {
           "content": {
@@ -12464,7 +12464,7 @@
           "coffee_url": {
             "type": "string",
             "title": "Coffee Url",
-            "description": "Leeg = geen link."
+            "description": "Buy me a coffee-link."
           },
           "coffee_url_source": {
             "type": "string",
@@ -12475,6 +12475,23 @@
               "standaard"
             ],
             "title": "Coffee Url Source"
+          },
+          "sponsor_url": {
+            "type": "string",
+            "title": "Sponsor Url",
+            "description": "GitHub Sponsors-link.",
+            "default": ""
+          },
+          "sponsor_url_source": {
+            "type": "string",
+            "enum": [
+              "omgeving",
+              "dashboard",
+              "git",
+              "standaard"
+            ],
+            "title": "Sponsor Url Source",
+            "default": "standaard"
           },
           "prerelease": {
             "type": "boolean",
@@ -12535,6 +12552,14 @@
             "type": "string",
             "maxLength": 500,
             "title": "Coffee Url",
+            "description": "Leeg = standaardlink.",
+            "default": ""
+          },
+          "sponsor_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Sponsor Url",
+            "description": "Leeg = standaardlink.",
             "default": ""
           },
           "prerelease": {
@@ -12852,6 +12877,12 @@
           "enabled": {
             "type": "boolean",
             "title": "Enabled"
+          },
+          "experimental": {
+            "type": "boolean",
+            "title": "Experimental",
+            "description": "Nog niet stabiel (label).",
+            "default": false
           },
           "source": {
             "type": "string",

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="cssthema">
+  <title>cssthema</title>
+  <rect width="128" height="128" rx="26" fill="#141414"/>
+  <rect x="2" y="2" width="124" height="124" rx="24" fill="none" stroke="#7a7a7a" stroke-width="2"/>
+  <g stroke="#3a3a3a" stroke-width="1.5">
+    <line x1="88" y1="26" x2="108" y2="44"/>
+    <line x1="108" y1="44" x2="96" y2="62"/>
+    <line x1="88" y1="26" x2="96" y2="62"/>
+  </g>
+  <g fill="#5a5a5a">
+    <circle cx="88" cy="26" r="3"/>
+    <circle cx="108" cy="44" r="3"/>
+    <circle cx="96" cy="62" r="3"/>
+  </g>
+  <path d="M30 42l22 22-22 22" fill="none" stroke="#dddddd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="62" y="78" width="38" height="11" rx="4" fill="#8fd6a4"/>
+</svg>

@@ -18,6 +18,7 @@ const list = [
     description: "Een CSS-voorstel van Claude.",
     enabled: false,
     source: "omgeving",
+    experimental: true,
   },
 ];
 
@@ -33,6 +34,8 @@ describe("PluginsSection (Beheer)", () => {
     fireEvent.click(screen.getByText("Plugins"));
     expect(screen.getByTestId("plugin-ai")).toBeDisabled();
     expect(screen.getByText(/PLUGINS_UIT/)).toBeInTheDocument();
+    expect(screen.getByTestId("plugin-experimental-ai")).toHaveTextContent("Experimenteel");
+    expect(screen.queryByTestId("plugin-experimental-huisstijl")).toBeNull();
     fireEvent.click(screen.getByTestId("plugin-huisstijl"));
     await waitFor(() =>
       expect(server.callsTo("PUT", "/api/v1/plugins/huisstijl")[0]?.body).toEqual({

@@ -3,8 +3,8 @@
 Alles hieronder staat klaar in deze repo; niets is gepubliceerd. Pas op Jonas' teken, in deze
 volgorde. Elke stap is terug te draaien behalve de tag en de release zelf (stap 6).
 
-1. **Licentie**: `LICENSE` toevoegen (voorstel AGPL-3.0, zie de open vraag) en de sectie
-   *License* in `README.md` en `README.nl.md` invullen.
+1. **Licentie**: klaar (14/12). `LICENSE` is GNU AGPL-3.0, gekozen door Jonas, ook voor
+   scripts, extensies en clients; de README's vermelden het.
 2. **Repository** in de publieke organisatie aanmaken en deze `main` ernaartoe pushen. Een
    frisse geschiedenis is aan te raden: de oude commits bevatten nog interne adressen, ook al
    staan ze niet meer in de code (`git checkout --orphan publiek && git commit` op een kopie).

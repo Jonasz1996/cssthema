@@ -154,13 +154,38 @@ function Links({ data }: { data: OverInfo }) {
           {t("over.releasesOn")}
         </a>
       </div>
-      {data.coffee_url && (
-        <p className="m-0 text-[12.5px] text-muted" data-testid="over-coffee">
-          {t("over.coffeeText")}{" "}
-          <a href={data.coffee_url} target="_blank" rel="noreferrer">
-            ☕ {t("over.coffeeLink")}
-          </a>
-        </p>
+      {(data.sponsor_url || data.coffee_url) && (
+        <div className="grid gap-1.5" data-testid="over-support">
+          <div className="flex flex-wrap gap-2">
+            {data.sponsor_url && (
+              <a
+                href={data.sponsor_url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] no-underline hover:border-accent"
+                data-testid="over-sponsor"
+              >
+                💖 {t("over.sponsorLink")}
+              </a>
+            )}
+            {data.coffee_url && (
+              <a
+                href={data.coffee_url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] no-underline hover:border-accent"
+                data-testid="over-coffee-link"
+              >
+                ☕ {t("over.coffeeLink")}
+              </a>
+            )}
+          </div>
+          {data.coffee_url && (
+            <p className="m-0 text-[12.5px] text-muted" data-testid="over-coffee">
+              {t("over.coffeeText")}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
@@ -459,6 +484,7 @@ function SettingsForm({ data }: { data: OverInfo }) {
   const [apiUrl, setApiUrl] = useState(own(data.api_url, data.api_url_source));
   const [docsUrl, setDocsUrl] = useState(own(data.docs_url, data.docs_url_source));
   const [coffeeUrl, setCoffeeUrl] = useState(own(data.coffee_url, data.coffee_url_source));
+  const [sponsorUrl, setSponsorUrl] = useState(own(data.sponsor_url, data.sponsor_url_source));
   const [prerelease, setPrerelease] = useState(data.prerelease);
   const env = (source: string) => (source === "omgeving" ? ` ${t("over.fromEnv")}` : "");
 
@@ -470,6 +496,7 @@ function SettingsForm({ data }: { data: OverInfo }) {
         api_url: apiUrl.trim(),
         docs_url: docsUrl.trim(),
         coffee_url: coffeeUrl.trim(),
+        sponsor_url: sponsorUrl.trim(),
         prerelease,
       },
       {
@@ -531,6 +558,15 @@ function SettingsForm({ data }: { data: OverInfo }) {
               data.coffee_url,
               data.coffee_url_source,
               "over-coffee-url",
+              t("over.coffeeUrlHint"),
+            )}
+            {field(
+              t("over.sponsorUrl"),
+              sponsorUrl,
+              setSponsorUrl,
+              data.sponsor_url,
+              data.sponsor_url_source,
+              "over-sponsor-url",
               t("over.coffeeUrlHint"),
             )}
           </div>

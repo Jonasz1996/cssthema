@@ -17,7 +17,7 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `ENCRYPTION_KEY` | empty | Encrypts secrets stored in the database. Empty = derived from `SECRET_KEY`. |
 | `HTTP_PORT` | `8080` | Docker only: port on the host. |
 | `UPDATE_REPO` | this repository | `owner/name` on GitHub for the release check. |
-| `DOCS_URL`, `COFFEE_URL` | empty | Links on **About & updates**. Without `COFFEE_URL` there is no coffee link. |
+| `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | empty | Links on **About & updates**. Empty: the project defaults (GitHub Sponsors and Buy me a coffee). Switch the *About & updates* plugin off to hide them. |
 | `NTFY_URL`, `NTFY_TOPIC`, `NTFY_TOKEN` | empty | Notifications via ntfy (plugin). Empty = off. |
 | `ANTHROPIC_API_KEY` | empty | Optional AI suggestions in the editor. Empty = off. |
 

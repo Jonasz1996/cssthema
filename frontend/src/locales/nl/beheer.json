@@ -154,6 +154,8 @@
   "pluginsHint": "Optionele onderdelen. Zet uit wat je niet gebruikt: hun knoppen verdwijnen en hun API-routes antwoorden 404. Thema's, hosts, scripts en aanmelden blijven altijd werken. Geldt op alle nodes binnen 5 seconden.",
   "pluginOn": "{name} staat aan",
   "pluginOff": "{name} staat uit",
+  "pluginExperimental": "Experimenteel",
+  "pluginExperimentalHint": "Nog niet stabiel: kan na een update veranderen of breken.",
   "pluginFromEnv": "(Vast uit via PLUGINS_UIT in de env.)",
   "ntfy": "Meldingen (ntfy)",
   "ntfyOn": "aan",

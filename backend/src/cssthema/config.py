@@ -140,12 +140,13 @@ class Settings(BaseSettings):
     build_commit: str = ""
     build_date: str = ""
     # Releases: owner/naam op GitHub (leeg = Beheer-scherm, anders de origin van de checkout) en
-    # de API-basis (leeg = https://api.github.com). Docs- en "Buy me a coffee"-link: leeg = wat
-    # een admin in het scherm bewaarde; zonder coffee-URL staat er geen link.
+    # de API-basis (leeg = https://api.github.com). Docs-, sponsor- en "Buy me a coffee"-link:
+    # leeg = wat een admin in het scherm bewaarde, anders de standaardlink (services/over.py).
     update_repo: str = ""
     update_api_url: str = ""
     docs_url: str = ""
     coffee_url: str = ""
+    sponsor_url: str = ""
     # Wie beheert deze installatie: leeg = herkennen (ClusterForge, Docker, install.sh).
     install_beheer: Literal["", "clusterforge", "debian", "docker", "handmatig"] = ""
     # Zelfupdate zonder ClusterForge: de api legt hier een aanvraag neer (aanvraag.json) en

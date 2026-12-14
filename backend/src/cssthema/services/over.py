@@ -60,6 +60,9 @@ KEY = "over"
 # De huidige thuis van de code. Een publieke organisatie later: UPDATE_REPO of het scherm.
 FALLBACK_REPO = "Jonasz1996/cssthema"
 DEFAULT_API_URL = "https://api.github.com"
+# Standaardlinks voor wie het project wil steunen (Beheer > Over & updates; overschrijfbaar).
+DEFAULT_SPONSOR_URL = "https://github.com/sponsors/Jonasz1996"
+DEFAULT_COFFEE_URL = "https://buymeacoffee.com/jbogaertlabs"
 CACHE_SECONDS = 3600.0
 REFRESH_MIN_SECONDS = 30.0
 TIMEOUT_S = 5.0
@@ -248,6 +251,8 @@ class Config:
     docs_url_source: Source
     coffee_url: str
     coffee_url_source: Source
+    sponsor_url: str
+    sponsor_url_source: Source
     prerelease: bool
 
 
@@ -308,7 +313,13 @@ async def load_config(session: AsyncSession, settings: Settings) -> Config:
         "standaard",
     )
     coffee_url, coffee_source = _pick(
-        settings.coffee_url, str(stored.get("coffee_url") or ""), "", "standaard"
+        settings.coffee_url, str(stored.get("coffee_url") or ""), DEFAULT_COFFEE_URL, "standaard"
+    )
+    sponsor_url, sponsor_source = _pick(
+        settings.sponsor_url,
+        str(stored.get("sponsor_url") or ""),
+        DEFAULT_SPONSOR_URL,
+        "standaard",
     )
     return Config(
         repo=repo,
@@ -319,6 +330,8 @@ async def load_config(session: AsyncSession, settings: Settings) -> Config:
         docs_url_source=docs_source,
         coffee_url=coffee_url,
         coffee_url_source=coffee_source,
+        sponsor_url=sponsor_url,
+        sponsor_url_source=sponsor_source,
         prerelease=bool(stored.get("prerelease", False)),
     )
 
@@ -332,6 +345,7 @@ async def save_config(
     coffee_url: str,
     prerelease: bool,
     actor: Any,
+    sponsor_url: str = "",
 ) -> None:
     row = await _row(session)
     value = {
@@ -339,6 +353,7 @@ async def save_config(
         "api_url": api_url.strip().rstrip("/"),
         "docs_url": docs_url.strip(),
         "coffee_url": coffee_url.strip(),
+        "sponsor_url": sponsor_url.strip(),
         "prerelease": prerelease,
     }
     if row is None:

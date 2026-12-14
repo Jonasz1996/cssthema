@@ -12,6 +12,14 @@ bouwt dan de images (docs/ops/release.md).
 
 ## [Unreleased]
 
+- Licentie: GNU AGPL-3.0 (`LICENSE`), ook voor scripts, extensies en clients.
+- Nieuwe README (EN) en README.nl.md voor de publieke startpagina, met logo en screenshots
+  uit de demodata in `docs/assets/screenshots/`; docs-pagina's *Reverse proxy* en *Themes*.
+- Beheer › Over & updates: knoppen "Sponsor on GitHub" en "Buy me a coffee" met standaardlinks
+  (`SPONSOR_URL`, `COFFEE_URL` of het scherm overschrijven ze).
+- Beheer › Plugins: label *Experimental* bij Nieuwe app-versie, Contrastcheck en Gedeelde themaset.
+- `cssthema-demo` maakt ook demodiensten (pagina Services), gekoppeld aan hun thema.
+
 - Vereisten op metingen gebaseerd (verse Debian 13-installatie: ~90 MB RAM, 1,0–1,4 GB schijf).
   Tabel in README en Installeren gesplitst in *Zonder optionele onderdelen* en *Met alles*, per
   variant (Debian zonder Docker, Linux met Docker, Windows) met kanttekeningen. `docs/install.sh`

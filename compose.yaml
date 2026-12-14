@@ -26,6 +26,7 @@ x-backend-env: &backend-env
   UPDATE_REPO: ${UPDATE_REPO:-}
   DOCS_URL: ${DOCS_URL:-}
   COFFEE_URL: ${COFFEE_URL:-}
+  SPONSOR_URL: ${SPONSOR_URL:-}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   LOG_JSON: ${LOG_JSON:-true}
 

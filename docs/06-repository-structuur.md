@@ -7,7 +7,7 @@
 ```
 cssthema/
 ├── README.md                         # Wat, quickstart (docker compose up), links naar docs
-├── LICENSE                         # nog te kiezen door de eigenaar
+├── LICENSE                         # GNU AGPL-3.0 (gekozen 14/12)
 ├── .env.example                      # Alle variabelen met uitleg (zie 02 § 6)
 ├── Makefile                          # make dev | test | lint | fmt | migrate | openapi | build
 ├── .editorconfig

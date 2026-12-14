@@ -4,8 +4,8 @@
     cssthema-demo --list    (--lijst)   # show what it would add, change nothing
     cssthema-demo --reset   (--opnieuw) # first wipe all demo data (demo-* and *.demo.example.com)
 
-Alles is verzonnen: thema's met slug `demo-*` (elk met een ingebouwd palet) en hosts onder
-`demo.example.com` (RFC 2606), elk met een thema,
+Alles is verzonnen: diensten en thema's met slug `demo-*` (elk thema met een ingebouwd palet en
+gekoppeld aan zijn dienst) en hosts onder `demo.example.com` (RFC 2606), elk met een thema,
 zonder eigen gegevens, IP's of hostnamen. Opnieuw draaien voegt alleen toe wat ontbreekt; een
 bestaand thema of een bestaande host blijft ongemoeid, en `*` (elke host) raakt het nooit.
 Draait op de server zelf (Docker: `docker compose exec api cssthema-demo`), geen login nodig.
@@ -14,14 +14,16 @@ Draait op de server zelf (Docker: `docker compose exec api cssthema-demo`), geen
 import argparse
 import asyncio
 import sys
+import uuid
 from dataclasses import dataclass
 
 from redis.asyncio import Redis
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from cssthema.config import get_settings
-from cssthema.db.models import HostBinding, Theme
+from cssthema.db.models import HostBinding, Service, Theme
+from cssthema.db.models.enums import ServiceType
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.repositories import hosts as host_repo
 from cssthema.repositories import palettes as palette_repo
@@ -122,6 +124,26 @@ APPS: tuple[DemoTheme, ...] = (
 LEGACY_HOSTS = (f"vault.{DEMO_DOMAIN}",)
 
 
+def _service_type(app: DemoTheme) -> ServiceType:
+    value = app.slug.removeprefix("demo-").replace("-", "_")
+    return ServiceType(value) if value in ServiceType._value2member_map_ else ServiceType.GENERIC
+
+
+def demo_services() -> list[Service]:
+    """Per app een dienst op https://<app>.demo.example.com (pagina Services)."""
+    return [
+        Service(
+            slug=app.slug,
+            name=app.name,
+            type=_service_type(app),
+            base_url=f"https://{app.slug.removeprefix('demo-')}.{DEMO_DOMAIN}/",
+            tags=["demo"],
+            notes=app.description,
+        )
+        for app in APPS
+    ]
+
+
 def demo_hosts() -> list[HostBindingInput]:
     """Per app een host met de huisstijl en het eigen thema erboven (geen host zonder thema:
     het dashboard telt die als 'Hosts without a theme')."""
@@ -165,6 +187,7 @@ async def _wipe(maker: async_sessionmaker[AsyncSession], delivery: CssDelivery) 
     async with maker() as session:
         await session.execute(delete(HostBinding).where(HostBinding.hostname.in_(hosts)))
         await session.execute(delete(Theme).where(Theme.slug.in_(slugs)))
+        await session.execute(delete(Service).where(Service.slug.in_(slugs)))
         await session.commit()
     await delivery.invalidate(slugs)
     await delivery.refresh_hosts(hosts)
@@ -183,6 +206,29 @@ async def _run(args: argparse.Namespace) -> int:
     try:
         if args.opnieuw and not args.lijst:
             await _wipe(maker, delivery)
+        service_ids: dict[str, uuid.UUID] = {}
+        for service in demo_services():
+            async with maker() as session:
+                existing = (
+                    await session.execute(
+                        select(Service.id).where(
+                            Service.slug == service.slug, Service.deleted_at.is_(None)
+                        )
+                    )
+                ).scalar_one_or_none()
+                if existing is not None:
+                    service_ids[service.slug] = existing
+                    skipped += 1
+                    print(f"= service {service.slug} already exists")
+                    continue
+                if args.lijst:
+                    print(f"+ service {service.slug} ({service.base_url})")
+                    continue
+                session.add(service)
+                await session.commit()
+                service_ids[service.slug] = service.id
+                added += 1
+                print(f"✓ service {service.slug}")
         for theme in (HOUSE, *APPS):
             async with maker() as session:
                 if await theme_repo.active_theme_id_by_slug(session, theme.slug) is not None:
@@ -204,6 +250,7 @@ async def _run(args: argparse.Namespace) -> int:
                             tags=["demo"],
                             css=theme.css,
                             palette_id=palette.id if palette is not None else None,
+                            service_id=service_ids.get(theme.slug),
                         ),
                     )
                     await publish_service.publish(

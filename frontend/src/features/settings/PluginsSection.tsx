@@ -40,26 +40,37 @@ export function PluginsSection() {
         ) : (
           query.data.map((plugin) => (
             <div key={plugin.key} className="grid gap-0.5">
-              <Checkbox
-                label={plugin.title}
-                checked={plugin.enabled}
-                disabled={plugin.source === "omgeving" || save.isPending}
-                onChange={(event) =>
-                  save.mutate(
-                    { key: plugin.key, enabled: event.target.checked },
-                    {
-                      onSuccess: () =>
-                        toast.ok(
-                          event.target.checked
-                            ? t("beheer.pluginOn", { name: plugin.title })
-                            : t("beheer.pluginOff", { name: plugin.title }),
-                        ),
-                      onError: (error) => toast.err(errorText(error)),
-                    },
-                  )
-                }
-                data-testid={`plugin-${plugin.key}`}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Checkbox
+                  label={plugin.title}
+                  checked={plugin.enabled}
+                  disabled={plugin.source === "omgeving" || save.isPending}
+                  onChange={(event) =>
+                    save.mutate(
+                      { key: plugin.key, enabled: event.target.checked },
+                      {
+                        onSuccess: () =>
+                          toast.ok(
+                            event.target.checked
+                              ? t("beheer.pluginOn", { name: plugin.title })
+                              : t("beheer.pluginOff", { name: plugin.title }),
+                          ),
+                        onError: (error) => toast.err(errorText(error)),
+                      },
+                    )
+                  }
+                  data-testid={`plugin-${plugin.key}`}
+                />
+                {plugin.experimental && (
+                  <Tag
+                    tone="mid"
+                    title={t("beheer.pluginExperimentalHint")}
+                    data-testid={`plugin-experimental-${plugin.key}`}
+                  >
+                    {t("beheer.pluginExperimental")}
+                  </Tag>
+                )}
+              </div>
               <span className="pl-6 text-[12px] text-muted">
                 {plugin.description}
                 {plugin.source === "omgeving" && ` ${t("beheer.pluginFromEnv")}`}

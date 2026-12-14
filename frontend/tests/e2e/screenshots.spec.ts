@@ -7,12 +7,13 @@ import { LOGIN_API_ENV } from "./support/env";
 import { expect, test } from "./support/fixtures";
 
 /**
- * Screenshots en de demo-GIF voor de README en de docs (`docs/img/`), met de demodata van
- * `cssthema-demo` (verzonnen thema's en hosts onder demo.example.com) en in het Engels. Draait
+ * Screenshots en de demo-GIF voor de README en de docs (`docs/assets/screenshots/`), met de
+ * demodata van `cssthema-demo` (verzonnen diensten, thema's en hosts onder demo.example.com) en
+ * in het Engels. De README gebruikt dashboard, themes, palettes, hosts en services (.png). Draait
  * alleen met `SCREENSHOTS=1 pnpm e2e tests/e2e/screenshots.spec.ts`; nooit met eigen data.
  * De GIF vraagt `ffmpeg` op het pad.
  */
-const OUT = resolve(import.meta.dirname, "../../../docs/img");
+const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
 
 test.skip(!process.env.SCREENSHOTS, "alleen met SCREENSHOTS=1");
 test.describe.configure({ mode: "serial" });
@@ -65,7 +66,7 @@ test.describe("README", () => {
     const shot = async (name: string) => {
       await hideBanner(page);
       await page.waitForTimeout(600);
-      await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 82 });
+      await page.screenshot({ path: `${OUT}/${name}.png` });
     };
 
     await page.goto("/");
@@ -75,6 +76,18 @@ test.describe("README", () => {
     await page.goto("/themes");
     await expect(page.getByText("Grafana").first()).toBeVisible();
     await shot("themes");
+
+    await page.goto("/palettes");
+    await expect(page.getByText("Nord").first()).toBeVisible();
+    await shot("palettes");
+
+    await page.goto("/services");
+    await expect(page.getByText("Uptime Kuma").first()).toBeAttached();
+    // De uitleg en de URL-import dichtklappen, zodat de demodiensten in beeld staan.
+    await page.getByText("Import a page by URL").click();
+    await page.getByTestId("services-sort").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, -120));
+    await shot("services");
 
     await page.goto(`/editor/${await demoThemeId(page, "demo-grafana")}`);
     await waitForEditor(page);
