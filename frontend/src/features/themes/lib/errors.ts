@@ -2,9 +2,10 @@ import { AUTH_EXPIRED, isApiError, NETWORK_ERROR } from "@/api/client";
 import type { I18n, MessageKey } from "@/lib/i18n";
 
 /**
- * Leesbare foutmelding voor een fout uit de API-laag. De server stuurt specifieke Nederlandse
- * teksten (bv. "Slug 'proxmox' is al in gebruik."): in het Nederlands tonen we die. In het
- * Engels vertalen we op `code`; onbekende codes houden de servertekst.
+ * Leesbare foutmelding voor een fout uit de API-laag. De api schrijft zijn tekst in de taal van
+ * de gebruiker (`Accept-Language`, zie `api/client.ts`) en zegt welke (`problem.language`): is
+ * dat de taal van het dashboard, dan tonen we die specifieke tekst. Anders (bv. een fout van
+ * nginx, altijd Nederlands) vertalen we op `code`; onbekende codes houden de servertekst.
  */
 const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
   slug_conflict: "themes.errorSlugConflict",
@@ -40,6 +41,7 @@ export function errorText(
       status: error.status,
       message: error.message,
       fromServer: error.problem !== null,
+      language: error.problem?.language ?? null,
     },
     i18n,
     keys,
@@ -57,11 +59,13 @@ export interface ApiErrorParts {
    * we een eigen melding.
    */
   fromServer: boolean;
+  /** Taal van `message` volgens de server (`problem.language`); ontbreekt bij nginx. */
+  language?: string | null;
 }
 
 /** Zoals `errorText`, voor een fout die al ontleed is (bv. de foutstatus van de autosave). */
 export function apiErrorText(
-  { code, status, message, fromServer }: ApiErrorParts,
+  { code, status, message, fromServer, language }: ApiErrorParts,
   { t, locale }: Pick<I18n, "t" | "locale">,
   keys?: ErrorKeys,
 ): string {
@@ -73,7 +77,7 @@ export function apiErrorText(
     if (status >= 500) return t("themes.errorServer");
     return status > 0 ? t("themes.errorHttp", { status }) : t("themes.errorUnknown");
   }
-  if (locale === "nl") return message;
+  if (language === locale || locale === "nl") return message;
   const key = keys?.[code] ?? ERROR_KEYS[code];
   return key ? t(key) : message;
 }

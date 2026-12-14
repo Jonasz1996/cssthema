@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from cssthema import locales
 from cssthema.api.middleware import REQUEST_ID_HEADER
 from cssthema.logging import get_logger
 from cssthema.services.errors import ServiceError
@@ -28,6 +29,8 @@ class Problem(BaseModel):
     instance: str | None = None
     request_id: str | None = None
     errors: list[dict[str, Any]] | None = None
+    # Taal van title/detail (locales: Accept-Language); het dashboard kiest daarop zijn tekst.
+    language: str | None = None
 
 
 class ProblemError(Exception):
@@ -68,6 +71,16 @@ _STATUS_CODES = {
 }
 
 
+def _translate_item(err: dict[str, Any], language: str) -> dict[str, Any]:
+    """Veldfout (`msg`) of lintmelding (`message`) in de taal van het request."""
+    out = dict(err)
+    if isinstance(out.get("msg"), str):
+        out["msg"] = locales.translate(out["msg"], language)
+    if isinstance(out.get("message"), str):
+        out["message"] = locales.translate(out["message"], language, "teksten")
+    return out
+
+
 def problem_response(
     request: Request,
     *,
@@ -80,7 +93,13 @@ def problem_response(
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     request_id = getattr(request.state, "request_id", None)
+    language = locales.request_language(request.headers.get("accept-language"))
+    title = locales.translate(title, language) or title
+    detail = locales.translate(detail, language)
+    if errors:
+        errors = [_translate_item(err, language) for err in errors]
     response_headers = dict(headers or {})
+    response_headers.setdefault("Content-Language", language)
     if request_id:
         # Ook voor responses die buiten de request-ID-middleware worden verstuurd (500).
         response_headers.setdefault(REQUEST_ID_HEADER, request_id)
@@ -93,6 +112,7 @@ def problem_response(
         instance=request.url.path,
         request_id=request_id,
         errors=errors,
+        language=language,
     ).model_dump(exclude_none=True)
     body.update(extra or {})
     return JSONResponse(

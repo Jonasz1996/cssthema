@@ -469,5 +469,8 @@
   "contrastLow_one": "{count} element below 4.5:1",
   "contrastLow_other": "{count} elements below 4.5:1",
   "contrastShow": "Show",
-  "contrastNote": "Only what the preview shows now; text on an image is skipped. Switch page or colour mode and measure again."
+  "contrastNote": "Only what the preview shows now; text on an image is skipped. Switch page or colour mode and measure again.",
+  "settingsTagsPlaceholder": "media, light",
+  "templateTimeout": "The page did not load in time.",
+  "templateUnreadable": "The page could not be read."
 }

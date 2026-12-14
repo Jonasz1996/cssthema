@@ -24,6 +24,26 @@ describe("errorText", () => {
     expect(errorText(error, { t, locale: "en" })).toBe(t("themes.errorSlugConflict"));
   });
 
+  it("toont de specifieke tekst als de server hem al in de taal van de gebruiker stuurde", () => {
+    const error = new ApiError({
+      status: 409,
+      code: "slug_conflict",
+      title: "Slug already in use",
+      detail: "A theme with the slug 'proxmox' already exists.",
+      problem: {
+        type: "about:blank",
+        title: "Slug already in use",
+        status: 409,
+        code: "slug_conflict",
+        detail: "A theme with the slug 'proxmox' already exists.",
+        language: "en",
+      } as Problem,
+    });
+    expect(errorText(error, { t, locale: "en" })).toBe(
+      "A theme with the slug 'proxmox' already exists.",
+    );
+  });
+
   it("houdt de servertekst bij een onbekende code", () => {
     const error = apiError(400, "iets_nieuws", "Server says no");
     expect(errorText(error, { t, locale: "en" })).toBe("Server says no");

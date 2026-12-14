@@ -51,9 +51,14 @@ async def clean(engine: AsyncEngine) -> AsyncIterator[None]:
     await _clear(engine)
 
 
-def _with_token(settings: Settings) -> Settings:
+def _with_token(settings: Settings, language: str = "nl") -> Settings:
+    # De meldingen volgen de standaardtaal van de installatie; deze tests lezen Nederlands.
     return settings.model_copy(
-        update={"ntfy_token": SecretStr(TOKEN), "ntfy_url": "http://ntfy.test"}
+        update={
+            "ntfy_token": SecretStr(TOKEN),
+            "ntfy_url": "http://ntfy.test",
+            "default_language": language,
+        }
     )
 
 
@@ -108,6 +113,30 @@ async def test_problem_once_then_resolved_and_no_flapping(
     # Binnen het uur weer stuk: klapperen, geen nieuwe melding.
     assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 0
     assert len(fake.requests) == 2
+
+
+async def test_english_installation_gets_english_notifications(
+    settings: Settings, engine: AsyncEngine, clean: None
+) -> None:
+    s = _with_token(settings, "en")
+    fake = FakeNtfy()
+    assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 1
+    assert fake.titles == ["cssthema: theme of a.example.be breaks"]
+    body = fake.requests[0].content.decode()
+    assert body.startswith("After an app update the theme no longer finds 1 selector(s).")
+    assert "Problem ID: cssthema-thema-a-example-be" in body
+    assert await _update(engine, s, fake, resolved=["thema:a.example.be"]) == 1
+    assert fake.titles[-1] == "Resolved: cssthema: theme of a.example.be breaks"
+    assert fake.requests[-1].content.decode().startswith("Back to normal.")
+    # Een reden in de zin wordt mee vertaald.
+    assert await _update(engine, s, fake, problems=ntfy.sso_failed("provider_onbereikbaar")) == 1
+    assert (
+        fake.requests[-1]
+        .content.decode()
+        .startswith(
+            "Authentik is unreachable (issuer or network). Sign-in with Authentik does not work"
+        )
+    )
 
 
 async def test_plugin_off_sends_nothing(

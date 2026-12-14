@@ -1,5 +1,6 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
+import { getLocale } from "@/lib/i18n";
 import type { EtagState, LintIssue, Locked, Problem } from "./types";
 
 /**
@@ -57,6 +58,18 @@ const csrfMiddleware: Middleware = {
   },
 };
 api.use(csrfMiddleware);
+
+/**
+ * De taal van de gebruiker als `Accept-Language`: de api schrijft zijn foutmeldingen dan in die
+ * taal (backend `cssthema.locales`), en zet die taal in `problem.language`.
+ */
+const languageMiddleware: Middleware = {
+  onRequest({ request }) {
+    request.headers.set("Accept-Language", getLocale());
+    return undefined;
+  },
+};
+api.use(languageMiddleware);
 
 // --- sessie verlopen (login van de reverse proxy) ----------------------------------------------
 

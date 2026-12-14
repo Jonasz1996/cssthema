@@ -96,7 +96,7 @@ def _check_url(value: str, code: str) -> None:
         raise ProblemError(
             422,
             "invalid_url",
-            "Invalid address",
+            "Ongeldig adres",
             detail=f"{code}: http(s)://…",
         )
 
@@ -113,7 +113,7 @@ async def update_settings(
     """Repo, API-basis, docs- en coffee-link bewaren. Wat in de omgeving staat, wint."""
     repo = body.repo.strip()
     if repo and not over.REPO_RE.match(repo):
-        raise ProblemError(422, "invalid_repo", "Invalid repository", detail="owner/name")
+        raise ProblemError(422, "invalid_repo", "Ongeldige repository", detail="owner/name")
     _check_url(body.api_url.strip(), "api_url")
     _check_url(body.docs_url.strip(), "docs_url")
     _check_url(body.coffee_url.strip(), "coffee_url")
@@ -169,24 +169,25 @@ async def start_update(
         raise ProblemError(
             409,
             "self_update_unavailable",
-            "No self-update here",
+            "Hier geen zelfupdate",
             detail=f"mode={install.mode}",
         )
     tag = body.tag.strip()
     if not over.TAG_RE.match(tag):
-        raise ProblemError(422, "invalid_tag", "Invalid tag", detail="v1.2.3")
+        raise ProblemError(422, "invalid_tag", "Ongeldige tag", detail="v1.2.3")
     await accounts.confirm_identity(session, user, body.password, body.code, ip=client_ip(request))
     try:
         status = await over.request_update_async(
             settings, tag=tag, dry_run=body.dry_run, by=user.email or ""
         )
     except over.UpdateBusyError as exc:
-        raise ProblemError(
-            409, "update_busy", "An update is already running", detail=str(exc)
-        ) from exc
+        raise ProblemError(409, "update_busy", "Er loopt al een update", detail=str(exc)) from exc
     except OSError as exc:
         raise ProblemError(
-            409, "update_dir_unwritable", "Cannot write the update request", detail=str(exc)
+            409,
+            "update_dir_unwritable",
+            "Updateverzoek kan niet geschreven worden",
+            detail=str(exc),
         ) from exc
     session.add(
         AuditLog(

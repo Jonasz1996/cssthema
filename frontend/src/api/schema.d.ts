@@ -3800,6 +3800,8 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             }[] | null;
+            /** Language */
+            language?: string | null;
         };
         /** LintIssueOut */
         LintIssueOut: {
@@ -4443,6 +4445,8 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             }[] | null;
+            /** Language */
+            language?: string | null;
             current: components["schemas"]["EtagState"];
         };
         /** PreviewStack */
@@ -4501,6 +4505,8 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             }[] | null;
+            /** Language */
+            language?: string | null;
         };
         /** PublishRequest */
         PublishRequest: {

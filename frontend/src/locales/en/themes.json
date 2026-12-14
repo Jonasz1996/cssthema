@@ -224,5 +224,7 @@
   "favoriteOff": "Remove {name} from favourites",
   "serviceHint": "The app {host} on Services (pages, screenshots)",
   "untested": "not tested",
-  "untestedHint": "This theme's header says \"NIET getest\" (for example only the login page was captured)."
+  "untestedHint": "This theme's header says \"NIET getest\" (for example only the login page was captured).",
+  "commandCount_one": "{count} theme",
+  "commandCount_other": "{count} themes"
 }

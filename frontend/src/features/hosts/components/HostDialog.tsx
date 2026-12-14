@@ -121,7 +121,7 @@ function HostDialogContent({
             maxLength={300}
             autoComplete="off"
             spellCheck={false}
-            placeholder="proxmox.jouwdomein.be"
+            placeholder="proxmox.example.com"
             disabled={busy}
           />
         </Field>

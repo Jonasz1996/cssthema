@@ -13,6 +13,7 @@ import structlog
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from cssthema import locales
 from cssthema.logging import get_logger
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -34,6 +35,8 @@ class RequestContextMiddleware:
         request_id = incoming if _VALID_REQUEST_ID.match(incoming) else uuid.uuid4().hex
         # Gedeeld met request.state, ook in de exception handlers buiten deze middleware.
         scope.setdefault("state", {})["request_id"] = request_id
+        # Taal voor vertaalde velden in het antwoord (cssthema.locales).
+        locales.set_current(locales.request_language(Headers(scope=scope).get("accept-language")))
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id)
 

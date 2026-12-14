@@ -4,8 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_serializer
 
+from cssthema import locales
 from cssthema.api.errors import Problem
 
 
@@ -57,6 +58,10 @@ class LintIssueOut(BaseModel):
     rule: str = Field(examples=["external-url"])
     severity: str = Field(examples=["error"])
     message: str
+
+    @field_serializer("message")
+    def _message_in_language(self, value: str) -> str:
+        return locales.translate_current(value)
 
 
 class LintFailedProblem(Problem):

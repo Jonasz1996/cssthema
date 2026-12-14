@@ -34,7 +34,7 @@ class DefaultLanguageUpdate(BaseModel):
 
 def _check(code: str) -> None:
     if not taal.valid(code):
-        raise ProblemError(422, "invalid_language", "Invalid language", detail=code)
+        raise ProblemError(422, "invalid_language", "Ongeldige taal", detail=code)
 
 
 @router.put(
@@ -79,7 +79,7 @@ async def update_default(
     _check(code)
     if settings.default_language.strip():
         raise ProblemError(
-            409, "language_from_env", "Set by DEFAULT_LANGUAGE", detail="DEFAULT_LANGUAGE"
+            409, "language_from_env", "Ingesteld via DEFAULT_LANGUAGE", detail="DEFAULT_LANGUAGE"
         )
     before, _source = await taal.default_language(session, settings)
     await taal.save_default(session, code, actor=user.id)

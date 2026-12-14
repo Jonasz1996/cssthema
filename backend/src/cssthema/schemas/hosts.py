@@ -4,8 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_serializer, field_validator, model_validator
 
+from cssthema import locales
 from cssthema.domain import hosts as domain
 from cssthema.domain.host_lint import LintCode
 
@@ -159,6 +160,11 @@ class HostCheck(BaseModel):
         "http_error, unreachable"
     )
     detail: str
+
+    @field_serializer("detail")
+    def _detail_in_language(self, value: str) -> str:
+        return locales.translate_current(value)
+
     http_status: int | None
     checked_at: datetime
     content_encoding: str | None = Field(
