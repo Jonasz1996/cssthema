@@ -1,7 +1,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "@/features/themes/testing";
-import { LoginScreen } from "./AuthScreens";
+import { setLocale } from "@/lib/i18n";
+import { LoginScreen, SetupScreen } from "./AuthScreens";
+import type { AuthState } from "./queries";
 
 describe("LoginScreen (S3: SSO is een toevoeging)", () => {
   it("toont met Authentik erbij meteen ook het lokale formulier, zonder extra klik", () => {
@@ -35,5 +37,28 @@ describe("LoginScreen (S3: SSO is een toevoeging)", () => {
       "Authentik-account nog niet gekoppeld",
     );
     expect(screen.getByRole("form", { name: "Lokaal aanmelden" })).toBeInTheDocument();
+  });
+});
+
+describe("SetupScreen (testinstallatie 14/12: geen Nederlands in de Engelse UI)", () => {
+  const state = (extra: Partial<AuthState>) =>
+    ({ must_change_password: false, ...extra }) as AuthState;
+
+  it("wachtwoord en MFA instellen in het Engels", () => {
+    setLocale("en");
+    const view = renderPage(<SetupScreen state={state({ must_change_password: true })} />);
+    expect(screen.getByText(/account setup/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Choose a new password" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/instellen|wachtwoord/i);
+    view.unmount();
+    renderPage(<SetupScreen state={state({})} />);
+    expect(screen.getByText(/account setup/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Set up MFA" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/instellen|code tonen/i);
+  });
+
+  it("in het Nederlands", () => {
+    renderPage(<SetupScreen state={state({ must_change_password: true })} />);
+    expect(screen.getByText(/account instellen/)).toBeInTheDocument();
   });
 });
