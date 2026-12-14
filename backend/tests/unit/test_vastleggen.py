@@ -78,7 +78,7 @@ def test_inpakken_wist_tokens_ook_in_oude_mappen(tmp_path: Path) -> None:
 
 
 def test_lekscan_vindt_jwt_en_sleutels(tmp_path: Path) -> None:
-    jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb25hcyJ9.c2lnbmF0dXJlLXZhbg"
+    jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb25hcyJ9.c2lnbmF0dXJlLXZhbg"  # gitleaks:allow (nep-JWT)
     pad = tmp_path / "x.zip"
     with zipfile.ZipFile(pad, "w") as z:
         z.writestr("a/snapshot.html", f"<p>{jwt}</p>")

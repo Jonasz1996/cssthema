@@ -1,6 +1,6 @@
 [Unit]
 Description=cssthema back-up (database, css-files, configuratie)
-Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/installatie-debian.md
+Documentation=https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/installatie-debian.md
 After=postgresql.service
 
 [Service]

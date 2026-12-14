@@ -1,6 +1,6 @@
 # Documentatie (vaste regel publieke release, 14/12): docs/<pagina>.md is Engels,
-# docs/<pagina>.nl.md Nederlands. De publicatie naar docs.jbogaert.be gebeurt centraal via de
-# workflow van de organisatie; deze repo heeft zelf geen Pages-workflow.
+# docs/<pagina>.nl.md Nederlands. De publicatie naar de docs-site gebeurt centraal via de
+# workflow .github/public-workflows/release.yml van de publieke repo (bij een gepubliceerde release).
 # Lokaal: pip install -r requirements-docs.txt && mkdocs build --strict (of mkdocs serve).
 # Een taal erbij: <pagina>.<code>.md naast elke pagina en één item onder `languages`.
 site_name: cssthema

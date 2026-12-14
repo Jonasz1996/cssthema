@@ -1,6 +1,6 @@
 [Unit]
 Description=cssthema worker (arq)
-Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/installatie-debian.md
+Documentation=https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/installatie-debian.md
 After=network-online.target redis-server.service valkey-server.service cssthema-api.service
 Wants=network-online.target
 # Volgt de api: een herstart of stop van cssthema-api neemt de worker mee

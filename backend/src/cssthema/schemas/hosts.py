@@ -497,7 +497,7 @@ class NpmFetchRequest(BaseModel):
 
     base_url: str = Field(
         max_length=300,
-        examples=["http://192.168.1.10:81"],
+        examples=["http://192.0.2.10:81"],
         description="Adres van de beheerpagina van NPM.",
     )
     identity: str = Field(default="", max_length=300, description="E-mailadres in NPM.")

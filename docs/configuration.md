@@ -22,7 +22,7 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `ANTHROPIC_API_KEY` | empty | Optional AI suggestions in the editor. Empty = off. |
 
 The full list with comments is in
-[`.env.example`](https://github.com/Jonasz1996/cssthema/blob/main/.env.example).
+[`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).
 
 ## Authentik (optional)
 

@@ -22,7 +22,7 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `ANTHROPIC_API_KEY` | leeg | Optionele AI-voorstellen in de editor. Leeg = uit. |
 
 De volledige lijst met uitleg staat in
-[`.env.example`](https://github.com/Jonasz1996/cssthema/blob/main/.env.example).
+[`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).
 
 ## Authentik (optioneel)
 

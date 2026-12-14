@@ -17,10 +17,10 @@ scripts, diensten en snapshots bekijken, aanmelden, API-keys en audit) en **plug
 | Nieuwe app-versie | `versiedetectie` | Versiewissel in agent-snapshots, nieuwe regels die het thema niet dekt, automatisch voorstel in de draft |
 | Stapelcontrole | `stapelcontrole` | Waarschuwing op Hosts voor scanlijnen, een tweede overlay of twee basisthema's |
 | Contrastcheck | `contrastcheck` | Knop *Contrast* in de editor-preview: tekst onder 4,5:1 (WCAG AA) met selector en kleuren |
-| Meldingen (ntfy) | `ntfy` | Eigen functionele problemen (thema breekt, publicatie bereikt de apps niet, Authentik-koppeling faalt, fout in worker/api) met vaste probleem-ID en "Opgelost"; infra meldt ClusterForge ([meldingen-ntfy.md](meldingen-ntfy.md)) |
-| Over & updates | `updates` | Versie/commit/builddatum, GitHub-releases met release-notes, docs- en coffee-link, zelfupdate zonder ClusterForge ([over-en-updates.md](over-en-updates.md)) |
+| Meldingen (ntfy) | `ntfy` | Eigen functionele problemen (thema breekt, publicatie bereikt de apps niet, Authentik-koppeling faalt, fout in worker/api) met vaste probleem-ID en "Opgelost"; infra meldt ClusterForge |
+| Over & updates | `updates` | Versie/commit/builddatum, GitHub-releases met release-notes, docs- en coffee-link, zelfupdate zonder ClusterForge |
 | Markering "NIET getest" | `ongetest` | Label en dashboardmelding voor thema's met "NIET getest" in de kop |
-| Gedeelde themaset | `themaset` | ct-tokens en ct-thema's voor al je eigen apps op `/ct/`, per host standaardthema/vast thema/adapter/extra's en het NPM-blok ([themaset.md](themaset.md)) |
+| Gedeelde themaset | `themaset` | ct-tokens en ct-thema's voor al je eigen apps op `/ct/`, per host standaardthema/vast thema/adapter/extra's en het NPM-blok |
 
 Staat een plugin uit:
 

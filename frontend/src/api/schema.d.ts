@@ -4009,7 +4009,7 @@ export interface components {
             /**
              * Base Url
              * @description Adres van de beheerpagina van NPM.
-             * @example http://192.168.1.10:81
+             * @example http://192.0.2.10:81
              */
             base_url: string;
             /**

@@ -8,7 +8,7 @@
    Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
    knoppen met gloed, geen scanlijnen.
 
-   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de repo Jonasz1996/ClusterForge):
+   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de ClusterForge-repo):
    elke kleur is een CSS-variabele (--color-slate-900, --color-brand-600 ...). Dit bestand zet
    die om naar de grijzen van aiverslag. Het donkere thema van ClusterForge hoort aan te staan
    (knop rechtsboven of Instellingen: "Donker"; "Systeem" volstaat op een donker toestel); in

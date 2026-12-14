@@ -73,7 +73,7 @@ async def test_first_login_then_mfa_then_reset(client: AsyncClient, engine: Asyn
     assert blocked.status_code == 403
     assert blocked.json()["code"] == "account_setup_required"
 
-    new_password = "Een-nieuw-wachtwoord-7"
+    new_password = "Een-nieuw-wachtwoord-7"  # gitleaks:allow (testwaarde)
     response = await client.post(
         "/api/v1/auth/password",
         json={"current_password": temp, "new_password": new_password},

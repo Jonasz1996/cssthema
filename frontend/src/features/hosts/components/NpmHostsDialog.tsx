@@ -119,7 +119,7 @@ function NpmHostsContent({ onClose, onHuisstijl }: Omit<NpmHostsDialogProps, "op
                 ref={firstRef}
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
-                placeholder="http://192.168.1.10:81"
+                placeholder="http://192.0.2.10:81"
                 spellCheck={false}
                 autoComplete="url"
                 disabled={busy}

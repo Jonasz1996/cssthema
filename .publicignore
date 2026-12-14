@@ -1,0 +1,28 @@
+# Paths that stay in the private dev repo and never go to jbogaert-labs/cssthema.
+# Read by publish-to-public.yml as an rsync --exclude-from file ("+ " lines keep a path).
+
+# Internal design documents, runbooks and rollout notes (Dutch, homelab-specific).
+docs/README.md
+docs/0*.md
+docs/1*.md
+docs/functies.md
+docs/spikes/
+docs/releases/
+# docs/ops: only the contributor guides that CONTRIBUTING.md links stay public.
++ docs/ops/talen.md
++ docs/ops/plugins.md
+docs/ops/*
+
+# Own backlog and the ClusterForge-specific deployment and its CI contract (homelab).
+BACKLOG.md
+BACKLOG-clusterforge.md
+deploy/clusterforge/
+scripts/ci/clusterforge-contract.sh
+scripts/ci/clusterforge_recept_test.go
+frontend/tests/e2e/clusterforge.spec.ts
+
+# Local test data and editor/OS leftovers, should they ever be committed.
+zabbix-test/
+storage/
+backups/
+css-files/

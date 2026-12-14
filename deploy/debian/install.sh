@@ -3,7 +3,7 @@
 # PostgreSQL and Redis from Debian, systemd services.
 #
 # One line, as root in an empty container or VM (installs git, clones into /opt/cssthema, main):
-#   curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | bash
 # Settings go in front of `bash`, for example:
 #   curl -fsSL .../deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 # From a checkout: bash /opt/cssthema/deploy/debian/install.sh
@@ -34,7 +34,7 @@ set -euo pipefail
 # download runs nothing.
 cssthema_bootstrap() {
     local dir=${CSSTHEMA_DIR:-/opt/cssthema}
-    local repo=${CSSTHEMA_REPO:-https://github.com/Jonasz1996/cssthema.git}
+    local repo=${CSSTHEMA_REPO:-https://github.com/jbogaert-labs/cssthema.git}
     local branch=${CSSTHEMA_BRANCH:-main}
     fail() { printf 'cssthema-install: %s\n' "$*" >&2; exit 1; }
     [ "$(id -u)" -eq 0 ] || fail "run this as root (for example after: su -)"
@@ -214,7 +214,7 @@ DASHBOARD_HOST=
 EXCLUDED_HOSTS=
 
 # Who may use the api, comma-separated IPs or networks: the network of your PC when you open the
-# dashboard on the LAN (e.g. 192.168.10.0/24), or the IP of your reverse proxy. nginx also takes
+# dashboard on the LAN (e.g. 192.0.2.0/24), or the IP of your reverse proxy. nginx also takes
 # the client IP from X-Forwarded-For from these addresses (rate limit, audit).
 TRUSTED_PROXIES=127.0.0.1
 
@@ -665,7 +665,7 @@ if [ -n "${TRUSTED_PROXIES:-}" ] && [ "$ander_adres" = 0 ]; then
     echo "(themes, Hosts) gives every browser a 403."
     case ${DASHBOARD_HOST:-} in
         "" | *,* | *[0-9])
-            netwerk=192.168.1.0/24
+            netwerk=192.0.2.0/24
             case $ip in *.*.*.*) netwerk=${ip%.*}.0/24 ;; esac
             echo "Dashboard on the LAN: set the network of your PC (look it up with ipconfig or ip addr), e.g.:"
             echo "  TRUSTED_PROXIES=$netwerk bash $APP_DIR/deploy/debian/install.sh"

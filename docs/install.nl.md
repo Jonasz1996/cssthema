@@ -109,7 +109,7 @@ haalt cssthema binnen in `/opt/cssthema` (branch `main`) en zet alles op. Dezelf
 draaien = bijwerken.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jonasz1996/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
+curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
 Vervang `192.0.2.0/24` door het netwerk van je pc en `https://css.example.com` door je publieke

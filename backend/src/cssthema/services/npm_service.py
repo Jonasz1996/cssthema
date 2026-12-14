@@ -39,7 +39,7 @@ def _base(raw: str) -> str:
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise NpmError(
             "Ongeldig NPM-adres",
-            detail="Geef het adres van de beheerpagina van NPM, bv. http://192.168.1.10:81",
+            detail="Geef het adres van de beheerpagina van NPM, bv. http://192.0.2.10:81",
         )
     if parts.username or parts.password:
         raise NpmError(

@@ -4,8 +4,8 @@
    clusterforge is)
    Stapel: de stapel van * (alg-kern, huisstijl, frameworks), dan dit.
 
-   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de repo
-   Jonasz1996/ClusterForge). Tailwind 4 tekent elke kleur via een
+   ClusterForge is een Next.js-app met Tailwind 4 (web/ in de
+   ClusterForge-repo). Tailwind 4 tekent elke kleur via een
    CSS-variabele (--color-slate-900, --color-brand-600 ...), dus dit bestand
    zet vooral die variabelen om naar de grijzen van de homepage:
    - slate (blauwgrijs) wordt neutraal grijs, brand (blauw) wordt de grijze

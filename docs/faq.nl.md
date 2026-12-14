@@ -19,8 +19,8 @@ stelt MFA opnieuw in.
 **Kan ik een taal toevoegen?**
 Ja. Kopieer `frontend/src/locales/en` naar een map met de nieuwe taalcode en vertaal de bestanden.
 Voor deze site kopieer je `website/docs/en`. Zie
-[docs/ops/talen.md](https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/talen.md).
+[docs/ops/talen.md](https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/talen.md).
 
 **Waar meld ik een beveiligingsprobleem?**
 Privé, zoals beschreven in
-[SECURITY.md](https://github.com/Jonasz1996/cssthema/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/jbogaert-labs/cssthema/blob/main/SECURITY.md).

@@ -3,7 +3,7 @@
 **Admin › About & updates** shows the running version, new releases with their release notes,
 and how this installation is updated. Releases follow [semantic versioning](https://semver.org);
 the changes are in the
-[changelog](https://github.com/Jonasz1996/cssthema/blob/main/CHANGELOG.md).
+[changelog](https://github.com/jbogaert-labs/cssthema/blob/main/CHANGELOG.md).
 
 
 ![About & updates](assets/screenshots/about-updates.png)

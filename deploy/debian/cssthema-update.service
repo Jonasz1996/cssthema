@@ -1,6 +1,6 @@
 [Unit]
 Description=cssthema: zelfupdate (back-up, bijwerken, gezondheid, terugzetten bij een fout)
-Documentation=https://github.com/Jonasz1996/cssthema/blob/main/docs/ops/over-en-updates.md
+Documentation=https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/over-en-updates.md
 After=network-online.target postgresql.service
 Wants=network-online.target
 
