@@ -18,6 +18,7 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import oidc
+from cssthema.repositories import users as user_repo
 from cssthema.services import accounts, oidc_login
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -85,7 +86,7 @@ def _out(user: User, me: User) -> UserOut:
     return UserOut(
         id=user.id,
         email=user.email,
-        display_name=user.display_name,
+        display_name=user_repo.shown_name(user.id, user.display_name),
         role=user.role,
         source=source,
         follows_groups=source == "oidc" and not user.role_override,

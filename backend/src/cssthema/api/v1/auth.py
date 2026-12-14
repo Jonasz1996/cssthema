@@ -96,7 +96,7 @@ def _state(mode: Mode, user: User | None, *, sso: bool = False) -> AuthState:
         mode=mode,
         user=AuthUser(
             email=user.email,
-            display_name=user.display_name,
+            display_name=user_repo.shown_name(user.id, user.display_name),
             role=user.role.value,
             language=user.language,
         ),

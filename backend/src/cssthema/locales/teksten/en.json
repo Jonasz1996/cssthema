@@ -34,5 +34,14 @@
   "De app antwoordt met {status}.": "The app responds with {status}.",
   "Het vaste blok voor deze host (NPM-config kopiëren) is actief.": "The fixed block for this host (copy NPM config) is active.",
   "Eigen sub_filter met losse bestanden: werkt, maar volgt de Hosts-pagina niet. Vervang hem door de regel voor alle hosts.": "Own sub_filter with separate files: works, but does not follow the Hosts page. Replace it with the rule for all hosts.",
-  "Geen thema in de pagina. Staat de regel van de Hosts-pagina (met more_set_input_headers) bij Advanced van deze proxy host?": "No theme in the page. Is the rule from the Hosts page (with more_set_input_headers) in Advanced of this proxy host?"
+  "Geen thema in de pagina. Staat de regel van de Hosts-pagina (met more_set_input_headers) bij Advanced van deze proxy host?": "No theme in the page. Is the rule from the Hosts page (with more_set_input_headers) in Advanced of this proxy host?",
+  "Beheerder": "System",
+  "zelfde regel in elke proxy host": "same rule in every proxy host",
+  "zelfde regel in elke proxy host (eigen domein, {label})": "same rule in every proxy host (own domain, {label})",
+  "alleen CSS": "CSS only",
+  "CSS en script": "CSS and script",
+  "vaste links": "fixed links",
+  "vaste links, eigen domein, alleen CSS": "fixed links, own domain, CSS only",
+  "vaste links, eigen domein, CSS en script": "fixed links, own domain, CSS and script",
+  "Na een wijziging op de pagina Hosts dit blok opnieuw kopiëren.": "Copy this block again after a change on the Hosts page."
 }

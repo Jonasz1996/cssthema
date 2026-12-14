@@ -444,7 +444,8 @@ def _nieuwe_config(
             return Resultaat(None, f"handmatig nakijken: '{MARKER_BEGIN}' zonder '{MARKER_EINDE}'")
         blokken.append((begin.begin, eind.einde))
         tekst = oud[begin.begin : eind.einde]
-        if "eigen domein" in begin.tekst or re.search(r"location\s+\S*\s*/alg-thema", tekst):
+        eigen_label = "eigen domein" in begin.tekst or "own domain" in begin.tekst
+        if eigen_label or re.search(r"location\s+\S*\s*/alg-thema", tekst):
             eigen = True
             script_behouden = script_behouden or "<script" in tekst
 

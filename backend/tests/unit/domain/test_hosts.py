@@ -321,3 +321,22 @@ def test_docs_show_the_exact_rule() -> None:
     themes = (root / "themes/README.md").read_text()
     assert hosts.snippet("https://css.example.com") in themes
     assert hosts.snippet_own_domain("https://css.example.com") in themes
+
+
+def test_snippet_comments_follow_the_request_language() -> None:
+    """Testinstallatie 14/12: in een Engelse UI geen Nederlands commentaar in het NPM-blok."""
+    from cssthema import locales
+
+    locales.set_current("en")
+    try:
+        main = hosts.snippet("https://css.example.com")
+        own = hosts.snippet_own_domain("https://css.example.com", script=True)
+        app = hosts.snippet_per_app("https://css.example.com", "pve.example.com", ["a"], [])
+    finally:
+        locales.set_current(locales.SOURCE_LANGUAGE)
+    assert main.startswith("# cssthema: same rule in every proxy host\n")
+    assert own.startswith(
+        "# cssthema: same rule in every proxy host (own domain, CSS and script)\n"
+    )
+    assert app.startswith("# cssthema: pve.example.com (fixed links)\n# Copy this block again")
+    assert hosts.snippet("https://css.example.com") == MAIN_RULE
