@@ -1,0 +1,146 @@
+/* ==========================================================================
+   eigen-lokale-ai.css - eigen thema voor Lokale AI (Jonas' eigen app)
+   Host: lokaleai.<domein>, of het adres waarop je Lokale AI opent
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-lokale-ai (eventueel gevolgd door een eigen-var-*)
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen.
+
+   Lokale AI (lokaleai/static/app.css) kleurt alles met tien variabelen op :root (--bg,
+   --panel, --text, --accent, --chip ...), licht of donker naar het toestel. Dit bestand geeft
+   ze onze waarden, altijd donker. Klassen: .nav (zijbalk), .card, .stat, .chip, .seg, dialog.
+   Gebouwd op de broncode, niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/lokale-ai.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+@tokens;
+@basis;
+/* ---------- Variabelen van Lokale AI ------------------------------------- */
+/* :root:root:root wint ook van de @media (prefers-color-scheme: dark)-regel van de app. */
+:root:root:root {
+  color-scheme: dark;
+  --eigen-gloed: ".card, .nav a, button.primary";
+  --bg: var(--eigen-vlak);
+  --panel: var(--eigen-glas);
+  --text: var(--eigen-tekst);
+  --muted: var(--eigen-gedempt);
+  --line: var(--eigen-rand-sterk);
+  --accent: rgb(var(--eigen-accent));
+  --ok: var(--eigen-ok);
+  --warn: var(--eigen-waarschuwing);
+  --bad: var(--eigen-fout);
+  --chip: var(--eigen-rij-actief);
+  --radius: var(--eigen-radius-groot);
+}
+
+body {
+  color: var(--eigen-tekst);
+}
+
+a {
+  color: var(--eigen-link);
+}
+
+a:hover {
+  color: var(--eigen-tekst-sterk);
+}
+
+/* ---------- Zijbalk, kaarten, dialoog: glas ------------------------------ */
+.nav,
+.card,
+dialog {
+  @rol glas;
+}
+
+.card {
+  box-shadow: var(--eigen-schaduw-klein);
+}
+
+dialog {
+  background: var(--eigen-glas-sterk);
+  box-shadow: var(--eigen-schaduw);
+}
+
+dialog::backdrop {
+  background: var(--eigen-overlay);
+}
+
+.nav a.active {
+  @rol actief;
+}
+
+.nav a:hover {
+  background: var(--eigen-rij-hover);
+}
+
+h1 {
+  @rol titel;
+}
+
+.card.warn {
+  border-color: var(--eigen-waarschuwing-rand);
+  background-color: var(--eigen-waarschuwing-tint);
+}
+
+/* ---------- Velden ------------------------------------------------------- */
+input,
+select,
+textarea {
+  @rol veld;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  @rol veld-focus;
+}
+
+/* ---------- Knoppen ------------------------------------------------------ */
+button,
+.btn {
+  @rol knop-zacht;
+}
+
+button:hover:not(:disabled),
+.btn:hover {
+  background: var(--eigen-knop-zacht-hover);
+}
+
+button.primary {
+  @rol knop;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--eigen-knop-hover);
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+button.danger {
+  @rol knop-gevaar;
+}
+
+.seg button {
+  background: transparent;
+}
+
+.seg button.on {
+  background: var(--eigen-rij-actief);
+}
+
+/* ---------- Tabellen, melding -------------------------------------------- */
+tbody tr:hover > td {
+  background-color: var(--eigen-rij-hover);
+}
+
+.toast {
+  background: var(--eigen-glas-sterk);
+  color: var(--eigen-tekst-sterk);
+  border: 1px solid var(--eigen-rand-sterk);
+  box-shadow: var(--eigen-schaduw);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}

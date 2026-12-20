@@ -147,13 +147,17 @@ PLUGINS: tuple[Plugin, ...] = (
         "Over & updates",
         "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de "
         "documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch "
-        "terugzetten) voor installaties zonder ClusterForge.",
+        "terugzetten) voor installaties zonder ClusterForge, en het crashlog om een bug te melden.",
         frozenset(
             {
                 "over_get",
                 "over_releases",
                 "over_settings_update",
                 "over_update_status",
+                "over_crashlog",
+                "over_crashlog_update",
+                "over_crashlog_clear",
+                "over_crashlog_export",
                 "over_update_start",
             }
         ),

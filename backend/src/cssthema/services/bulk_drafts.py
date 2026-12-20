@@ -14,6 +14,7 @@ er zou gebeuren; de dashboardknop toont dat als bevestiging.
 import uuid
 from collections.abc import Sequence
 
+from cssthema import locales
 from cssthema.domain.css.linter import LintResult
 from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
@@ -174,7 +175,8 @@ async def run(ctx: ServiceContext, request: schemas.BulkDraftRequest) -> schemas
 
     items: list[schemas.BulkDraftItem] = []
     found = {row.id for row in rows}
-    message = request.message or DEFAULT_MESSAGE
+    # Het versiebericht in de taal van wie de actie deed (het blijft zo in de geschiedenis).
+    message = request.message or locales.translate_current(DEFAULT_MESSAGE)
     for row in rows:
         reason = _precheck(row, request.action, expected.get(row.id))
         if reason is not None:

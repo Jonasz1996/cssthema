@@ -16,7 +16,9 @@ export const CAPTURE_MAX_BYTES = 25 * 1024 * 1024;
 export const CAPTURE_ACCEPT = ".zip,application/zip,application/x-zip-compressed";
 
 /** Een opgeslagen webpagina: `.html`, of een `.zip` met de pagina en haar map `<naam>_files`. */
-export const PAGE_ACCEPT = ".html,.htm,.xhtml,text/html,.zip,application/zip";
+// `.json`: het bestand van de bladwijzer (Kloon met je browser, `<host>-<pagina>.cssthema.json`).
+export const PAGE_ACCEPT =
+  ".html,.htm,.xhtml,text/html,.zip,application/zip,.json,application/json";
 
 // --- filteren -------------------------------------------------------------------------------
 
@@ -274,6 +276,7 @@ export function statusTone(status: string | null | undefined): TagTone {
   if (!status) return "default";
   if (status === "ok") return "ok";
   if (status === "fout" || /^http-5\d\d$/.test(status)) return "err";
+  if (status === "leeg") return "mid";
   if (/^http-\d+$/.test(status)) return "mid";
   return "default";
 }
@@ -300,6 +303,7 @@ const STATUS_LABELS: Readonly<Partial<Record<string, MessageKey>>> = {
   "authentik-login": "services.statusAuthentik",
   "geen-html": "services.statusNotHtml",
   fout: "services.statusError",
+  leeg: "services.statusEmpty",
 };
 
 const STATUS_HINTS: Readonly<Partial<Record<string, MessageKey>>> = {
@@ -308,6 +312,7 @@ const STATUS_HINTS: Readonly<Partial<Record<string, MessageKey>>> = {
   "authentik-login": "services.statusHintAuthentik",
   "geen-html": "services.statusHintNotHtml",
   fout: "services.statusHintError",
+  leeg: "services.statusHintEmpty",
 };
 
 // --- screenshots ----------------------------------------------------------------------------

@@ -10,6 +10,12 @@ uploaden en het thema in de editor-preview op precies die pagina zien, met dezel
   (zoals `_css/<sha16>.css` in een capture), en afbeeldingen en fonts uit de zip worden
   `data:`-URL's in de HTML en de CSS, zodat ze ook in de preview (CSP `img-src data:`) staan.
 
+- `.cssthema.json`: een pagina die de browser zelf vastlegde ("Kloon met je browser": de
+  bladwijzer of de console-snippet van het dashboard, `frontend/public/kloon/pagina.js`). Daar
+  staat de DOM na JavaScript in, met de CSS zoals de app ze schreef en de afbeeldingen en fonts
+  al als `data:`-URL's. Het venster `/kloon/ontvang.html` stuurt dat bestand hierheen, en wie
+  het downloadde uploadt het bij "Webpagina uploaden".
+
 Het resultaat is een gewone snapshot van een dienst (hostnaam), met als pagina de naam van
 het bestand; dezelfde pagina opnieuw uploaden werkt die snapshot bij (zelfde id).
 """
@@ -17,10 +23,12 @@ het bestand; dezelfde pagina opnieuw uploaden werkt die snapshot bij (zelfde id)
 import base64
 import hashlib
 import io
+import json
 import mimetypes
 import posixpath
 import re
 import zipfile
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -40,6 +48,7 @@ from cssthema.services.capture_import import (
     MAX_FILE_BYTES,
     MAX_TOTAL_BYTES,
     _clean,
+    _empty_document,
     _previous_snapshot,
     _safe_name,
     _text,
@@ -268,6 +277,152 @@ def page_name(value: str) -> str:
             break
     cleaned = _PAGE_CLEAN_RE.sub("-", stem.lower()).strip("-")[:60].rstrip("-")
     return cleaned or "pagina"
+
+
+BROWSER_SOURCE = "browser"
+# Sleutel in het bestand van de bladwijzer (`bladwijzer.js`): de versie van `pagina.js`.
+BROWSER_CAPTURE_KEY = "cssthema_kloon"
+MAX_BROWSER_SHEETS = 400
+# Het document moet in de preview passen (service_catalog.MAX_DOCUMENT_BYTES).
+MAX_BROWSER_HTML_BYTES = 16 * 1024 * 1024
+_SHEET_TOKEN_RE = re.compile(r"@@CSS:(\d{1,4})@@")
+_HASH_ROUTE_RE = re.compile(r"^!?/")
+
+
+@dataclass(frozen=True, slots=True)
+class BrowserCapture:
+    """Een pagina die de browser zelf vastlegde (`frontend/public/kloon/pagina.js`)."""
+
+    html: str
+    # De stylesheets als bestanden naast de pagina (`_kloon/<n>.css`), zoals in een zip.
+    files: dict[str, bytes]
+    url: str | None
+    page: str | None
+    version: int
+    captured_at: datetime | None = None
+    login_page: bool = False
+    frameworks: list[str] = field(default_factory=list)
+    variables: dict[str, str] = field(default_factory=dict)
+    colors: dict[str, Any] = field(default_factory=dict)
+    # Afbeeldingen en fonts die de browser al als `data:`-URL in de pagina zette.
+    inlined: int = 0
+    unreadable: int = 0
+
+
+def url_page_name(url: str | None) -> str:
+    """Paginanaam uit een adres: `start` voor `/`, anders het pad; een hash-route telt mee.
+
+    `https://app/#/nodes` en `https://app/#/settings` zijn in een single-page app twee
+    pagina's, dus twee snapshots (`nodes`, `settings`).
+    """
+    try:
+        parts = urlsplit(url or "")
+    except ValueError:
+        return "start"
+    path = unquote(parts.path).strip("/")
+    if _HASH_ROUTE_RE.match(parts.fragment):
+        route = _HASH_ROUTE_RE.sub("", parts.fragment).split("?", 1)[0].strip("/")
+        path = f"{path}/{route}".strip("/")
+    if not path:
+        return "start"
+    name = page_name(path.replace("/", "-"))
+    return "start" if name == "pagina" else name
+
+
+def read_browser_capture(data: bytes) -> BrowserCapture | None:
+    """Het bestand van de bladwijzer, of None als `data` iets anders is.
+
+    Gooit `InvalidInputError` als het wel zo'n bestand is maar niet bruikbaar.
+    """
+    if data.lstrip(b"\xef\xbb\xbf \t\r\n")[:1] != b"{":
+        return None
+    try:
+        # utf-8-sig: een BOM vooraan (een teksteditor) is voor json geen geldig begin.
+        payload = json.loads(
+            data.decode("utf-8-sig", errors="replace"), parse_constant=lambda _: None
+        )
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(payload, dict) or BROWSER_CAPTURE_KEY not in payload:
+        return None
+    version = payload.get(BROWSER_CAPTURE_KEY)
+    snapshot = payload.get("snapshot")
+    sheets = payload.get("sheets")
+    if (
+        not isinstance(version, int)
+        or isinstance(version, bool)
+        or not isinstance(snapshot, str)
+        or "<" not in snapshot
+        or not isinstance(sheets, list)
+        or not all(isinstance(sheet, str) for sheet in sheets)
+    ):
+        raise _invalid("Dit bestand van de cssthema-bladwijzer is onvolledig of beschadigd.")
+    if len(sheets) > MAX_BROWSER_SHEETS:
+        raise _invalid(
+            f"De pagina heeft {len(sheets)} stylesheets; de limiet is {MAX_BROWSER_SHEETS}."
+        )
+    files = {
+        f"_kloon/{index}.css": sheet.encode("utf-8", errors="replace")
+        for index, sheet in enumerate(sheets)
+    }
+
+    def link(match: re.Match[str]) -> str:
+        name = f"_kloon/{int(match.group(1))}.css"
+        return name if name in files else match.group(0)
+
+    html = _SHEET_TOKEN_RE.sub(link, snapshot)
+    if len(html.encode("utf-8", errors="replace")) > MAX_BROWSER_HTML_BYTES:
+        raise _invalid(
+            "De pagina is met haar afbeeldingen groter dan 16 MB en past niet in de preview. "
+            "Leg ze opnieuw vast op een pagina met minder of kleinere afbeeldingen."
+        )
+    raw_info = payload.get("info")
+    info: dict[str, Any] = raw_info if isinstance(raw_info, dict) else {}
+    raw_stats = payload.get("stats")
+    stats: dict[str, Any] = raw_stats if isinstance(raw_stats, dict) else {}
+    raw_files = stats.get("bestanden")
+    counted: dict[str, Any] = raw_files if isinstance(raw_files, dict) else {}
+    raw_variables = info.get("variabelen")
+    variables: dict[str, Any] = raw_variables if isinstance(raw_variables, dict) else {}
+    raw_colors = payload.get("kleuren")
+    url = payload.get("url") if isinstance(payload.get("url"), str) else info.get("url")
+    page = payload.get("pagina")
+    moment: datetime | None = None
+    if isinstance(payload.get("vastgelegd"), str):
+        try:
+            moment = datetime.fromisoformat(payload["vastgelegd"].replace("Z", "+00:00"))
+            moment = moment.astimezone(UTC) if moment.tzinfo else None
+        except (ValueError, OverflowError):
+            moment = None
+    return BrowserCapture(
+        html=html,
+        files=files,
+        url=_text(url)[:2048] if isinstance(url, str) and _hostname_from(url) else None,
+        page=_text(page)[:100] if isinstance(page, str) and page.strip() else None,
+        version=version,
+        captured_at=moment,
+        login_page=info.get("inlogpagina") is True,
+        frameworks=[
+            _text(name)[:40] for name in _list(info.get("frameworks")) if isinstance(name, str)
+        ][:20],
+        variables={
+            _text(str(name))[:200]: _text(str(value))[:500]
+            for name, value in list(variables.items())[:2000]
+            if str(name).startswith("--")
+        },
+        colors=_clean(raw_colors) if isinstance(raw_colors, dict) else {},
+        inlined=_count(counted.get("ingesloten")),
+        unreadable=len(_list(stats.get("onleesbareCss"))),
+    )
+
+
+def _list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
+
+
+def _count(value: Any) -> int:
+    ok = isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 100_000
+    return value if ok else 0
 
 
 class _Files:
@@ -499,17 +654,26 @@ async def import_page(
     if len(data) > ctx.settings.capture_max_bytes:
         raise _invalid("Het bestand is groter dan 25 MB.")
     filename = _text(filename)[:200] or "pagina.html"
-    if data[:4] == b"PK\x03\x04":
-        html_path, raw, files = _read_zip(data)
-    elif filename.lower().endswith(HTML_SUFFIXES) or b"<" in data[:2048]:
-        html_path, raw, files = PurePosixPath(filename).name, data, {}
+    # Een agent levert altijd een zip; het bestand van de bladwijzer komt van een mens.
+    browser = read_browser_capture(data) if agent is None else None
+    if browser is not None:
+        # De tekst is al Unicode: een `<meta charset>` van de app mag hem niet anders lezen.
+        html_path, files, html = "index.html", browser.files, _text(browser.html)
     else:
-        raise _invalid("Kies een .html-bestand of een .zip met de pagina en zijn bestanden.")
-    html = _text(_decode(raw))
+        if data[:4] == b"PK\x03\x04":
+            html_path, raw, files = _read_zip(data)
+        elif filename.lower().endswith(HTML_SUFFIXES) or b"<" in data[:2048]:
+            html_path, raw, files = PurePosixPath(filename).name, data, {}
+        else:
+            raise _invalid(
+                "Kies een .html-bestand, een .zip met de pagina en zijn bestanden, of het "
+                ".cssthema.json-bestand van de bladwijzer."
+            )
+        html = _text(_decode(raw))
     if "<" not in html:
         raise _invalid("Het bestand bevat geen HTML.")
 
-    source_url = _page_url(html)
+    source_url = (browser.url if browser is not None else None) or _page_url(html)
     host = normalise_hostname(hostname or "") if hostname else None
     if hostname and host is None:
         raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. portainer.example.com).")
@@ -519,7 +683,12 @@ async def import_page(
             "Niet gevonden van welke app deze pagina is. Vul de hostnaam in "
             "(bv. portainer.example.com)."
         )
-    name = page_name(page) if page and page.strip() else page_name(html_path)
+    if page and page.strip():
+        name = page_name(page)
+    elif browser is not None:
+        name = page_name(browser.page) if browser.page else url_page_name(browser.url)
+    else:
+        name = page_name(html_path)
     return await store_page(
         ctx,
         html=html,
@@ -530,8 +699,9 @@ async def import_page(
         filename=filename,
         source_url=source_url,
         origin=SnapshotOrigin.UPLOAD,
-        bron="html-upload",
+        bron=BROWSER_SOURCE if browser is not None else "html-upload",
         agent=agent,
+        browser=browser,
     )
 
 
@@ -549,8 +719,13 @@ async def store_page(
     bron: str,
     extra_info: dict[str, object] | None = None,
     agent: dict[str, str] | None = None,
+    browser: BrowserCapture | None = None,
 ) -> schemas.AgentSnapshotResult:
-    """Herschrijft de pagina (CSS en afbeeldingen erin, scripts eruit) en slaat de snapshot op."""
+    """Herschrijft de pagina (CSS en afbeeldingen erin, scripts eruit) en slaat de snapshot op.
+
+    `browser`: de pagina komt uit de browser zelf; die mat ook de frameworks, de waarden van de
+    CSS-variabelen en de meest gebruikte kleuren.
+    """
     html, sheets, missing = _rewrite_html(html, base_dir, found)
     html = _text(html)
     encoded = html.encode("utf-8")
@@ -564,6 +739,10 @@ async def store_page(
                 break
             if not value.lstrip().startswith('url("data:'):
                 variables.setdefault(var, _text(value.strip())[:500])
+    if browser is not None and browser.variables:
+        # De browser kent de berekende waarde op :root; de CSS alleen wat er geschreven staat.
+        variables = dict(browser.variables)
+    inlined = len(found.inlined) + (browser.inlined if browser is not None else 0)
 
     await storage.lock(ctx.session)
     created: list[Path] = []
@@ -639,7 +818,13 @@ async def store_page(
             snapshot = DomSnapshot(service_id=service.id)
             ctx.session.add(snapshot)
         url = source_url if source_url and _hostname_from(source_url) == host else None
-        snapshot.page_kind = PageKind.HOME if name == "start" else PageKind.CUSTOM
+        snapshot.page_kind = (
+            PageKind.LOGIN
+            if browser is not None and browser.login_page
+            else PageKind.HOME
+            if name == "start"
+            else PageKind.CUSTOM
+        )
         snapshot.url = (url or f"https://{host}/")[:2048]
         snapshot.final_url = url[:2048] if url else None
         snapshot.http_status = None
@@ -649,9 +834,9 @@ async def store_page(
         snapshot.title = title or None
         snapshot.css_variables = _clean(variables)
         snapshot.components = []
-        snapshot.framework_hints = []
+        snapshot.framework_hints = list(browser.frameworks) if browser is not None else []
         snapshot.stylesheets = stylesheets
-        snapshot.colors = {}
+        snapshot.colors = dict(browser.colors) if browser is not None else {}
         snapshot.class_count = len({c for m in _CLASS_ATTR_RE.findall(html) for c in m.split()})
         snapshot.id_count = len(set(_ID_ATTR_RE.findall(html)))
         snapshot.has_shadow_dom = "shadowrootmode" in html
@@ -667,6 +852,22 @@ async def store_page(
             "bron": bron,
             **(extra_info or {}),
         }
+        if browser is None and snapshot.capture_info["status"] == "ok" and _empty_document(encoded):
+            # Zonder browser opgehaald en niets te zien: een app die haar pagina met JavaScript
+            # opbouwt. De status zegt dat, en Services wijst naar "Kloon met je browser".
+            snapshot.capture_info = {**snapshot.capture_info, "status": "leeg"}
+        if browser is not None:
+            captured = browser.captured_at or imported_at
+            snapshot.capture_info = {
+                **snapshot.capture_info,
+                "status": "inlogpagina" if browser.login_page else "ok",
+                "vastgelegd": min(captured, imported_at).isoformat(timespec="seconds"),
+                "kloon": {
+                    "versie": browser.version,
+                    "bestanden": browser.inlined,
+                    "onleesbare_css": browser.unreadable,
+                },
+            }
         if agent is not None:
             moment = imported_at.isoformat(timespec="seconds")
             snapshot.capture_info = {
@@ -680,7 +881,12 @@ async def store_page(
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
         await snapshot_analysis.analyse_and_store(
-            ctx.session, snapshot, html, [css for _, css in sheets], service=service
+            ctx.session,
+            snapshot,
+            html,
+            [css for _, css in sheets],
+            keep_frameworks=browser is not None,
+            service=service,
         )
         audit.record(
             ctx,
@@ -715,7 +921,7 @@ async def store_page(
         page=name,
         service_created=bool(dummy.services_created),
         stylesheets=len(stylesheets),
-        inlined_files=len(found.inlined),
+        inlined_files=inlined,
         missing_stylesheets=missing[:50],
         detected_url=source_url,
         version_changed=change is not None and new_change,

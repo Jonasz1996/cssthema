@@ -1,3 +1,4 @@
+import { toEnglish } from "./english";
 import { cssEscapeIdent } from "../lib/snapshot-symbols";
 
 /**
@@ -33,6 +34,8 @@ export interface TemplateInput {
   source: string;
   /** Datum in de kop (ISO, standaard vandaag). */
   date?: string;
+  /** Taal van het dashboard: anders dan `nl` wordt het template Engels (`english.ts`). */
+  language?: string;
 }
 
 interface Rgba {
@@ -473,7 +476,13 @@ const important = (property: string, variable: string) =>
   `${property}: var(--tpl-${variable}) !important;`;
 
 /** Bouwt het template; zie de uitleg bovenaan. */
-export function generateTemplate({ document, getStyle, source, date }: TemplateInput): string {
+export function generateTemplate({
+  document,
+  getStyle,
+  source,
+  date,
+  language = "nl",
+}: TemplateInput): string {
   const elements = Array.from(document.body?.querySelectorAll("*") ?? []).slice(0, MAX_ELEMENTS);
   const background = pageBackground(document, getStyle);
   const text = (document.body && visible(getStyle(document.body).color)) ?? "#000000";
@@ -671,7 +680,7 @@ export function generateTemplate({ document, getStyle, source, date }: TemplateI
   );
 
   const today = date ?? new Date().toISOString().slice(0, 10);
-  return [
+  const css = [
     `/* CSS-template uit ${source.replace(/\*\//g, "* /")} (${today})`,
     " *",
     " * Pas alleen de kleuren in :root aan: alle regels hieronder verwijzen ernaar.",
@@ -694,4 +703,5 @@ export function generateTemplate({ document, getStyle, source, date }: TemplateI
       : []),
     "",
   ].join("\n");
+  return language === "nl" ? css : toEnglish(css);
 }

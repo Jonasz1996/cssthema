@@ -1,0 +1,53 @@
+/* alg-var-rosepine.css: kleurvariant Rosé Pine (rosepinetheme.com) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 10.9:1, knop 4.5:1, knop-hover 4.6:1, ok-vlak 4.9:1, fout-vlak 4.6:1, waarschuwing-vlak 11.5:1, info-vlak 9.0:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #2a2740, #26233a, #1f1d2e, #191724) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #1f1d2e;
+  --alg-glas: rgba(38, 35, 58, 0.8);
+  --alg-glas-sterk: rgba(38, 35, 58, 0.95);
+  --alg-vlak: #26233a;
+  --alg-vlak-2: #2a2740;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(235, 188, 186, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(25, 23, 36, 0.85);
+  --alg-autofill: #1f1d2e;
+  --alg-rand: rgba(224, 222, 244, 0.1);
+  --alg-rand-sterk: rgba(224, 222, 244, 0.17);
+  --alg-rand-hover: rgba(235, 188, 186, 0.45);
+  --alg-tekst: #e0def4;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #9793af;
+  --alg-zwak: #737088;
+  --alg-placeholder: #9793af;
+  --alg-link: #9ccfd8;
+  --alg-link-hover: #ffffff;
+  --alg-code: #9ccfd8;
+  --alg-knop: #826e99;
+  --alg-knop-hover: #7e6e91;
+  --alg-gloed: 0 0 22px rgba(235, 188, 186, 0.3);
+  --alg-accent: 235, 188, 186;
+  --alg-focus-rand: #ebbcba;
+  --alg-ok: #9ccfd8;
+  --alg-fout: #eb6f92;
+  --alg-waarschuwing: #f6c177;
+  --alg-info: #c4a7e7;
+  --alg-ok-vlak: #59767b;
+  --alg-fout-vlak: #b55671;
+  --alg-waarschuwing-vlak: #f6c177;
+  --alg-info-vlak: #c4a7e7;
+  --alg-ok-tint: rgba(156, 207, 216, 0.12);
+  --alg-fout-tint: rgba(235, 111, 146, 0.12);
+  --alg-waarschuwing-tint: rgba(246, 193, 119, 0.12);
+  --alg-info-tint: rgba(196, 167, 231, 0.12);
+  --alg-ok-rand: rgba(156, 207, 216, 0.35);
+  --alg-fout-rand: rgba(235, 111, 146, 0.35);
+  --alg-waarschuwing-rand: rgba(246, 193, 119, 0.35);
+  --alg-info-rand: rgba(196, 167, 231, 0.35);
+  --alg-scrollbar: #58556d;
+}

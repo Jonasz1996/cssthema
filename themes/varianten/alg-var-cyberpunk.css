@@ -1,0 +1,53 @@
+/* alg-var-cyberpunk.css: kleurvariant Cyberpunk (cyaan en geel op zwartblauw) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 13.0:1, knop 6.9:1, knop-hover 6.3:1, ok-vlak 4.8:1, fout-vlak 4.8:1, waarschuwing-vlak 15.6:1, info-vlak 13.4:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #102c36, #0a1f27, #05141a, #000b0e) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #05141a;
+  --alg-glas: rgba(10, 31, 39, 0.8);
+  --alg-glas-sterk: rgba(10, 31, 39, 0.95);
+  --alg-vlak: #0a1f27;
+  --alg-vlak-2: #102c36;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(252, 238, 10, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(0, 11, 14, 0.85);
+  --alg-autofill: #05141a;
+  --alg-rand: rgba(214, 247, 255, 0.1);
+  --alg-rand-sterk: rgba(214, 247, 255, 0.17);
+  --alg-rand-hover: rgba(252, 238, 10, 0.45);
+  --alg-tekst: #d6f7ff;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #7fb7c4;
+  --alg-zwak: #5a8691;
+  --alg-placeholder: #7fb7c4;
+  --alg-link: #00f0ff;
+  --alg-link-hover: #ffffff;
+  --alg-code: #00f0ff;
+  --alg-knop: #b0006b;
+  --alg-knop-hover: #b61477;
+  --alg-gloed: 0 0 22px rgba(252, 238, 10, 0.3);
+  --alg-accent: 252, 238, 10;
+  --alg-focus-rand: #fcee0a;
+  --alg-ok: #00ff9f;
+  --alg-fout: #ff4f79;
+  --alg-waarschuwing: #fcee0a;
+  --alg-info: #00f0ff;
+  --alg-ok-vlak: #008352;
+  --alg-fout-vlak: #e60036;
+  --alg-waarschuwing-vlak: #fcee0a;
+  --alg-info-vlak: #00f0ff;
+  --alg-ok-tint: rgba(0, 255, 159, 0.12);
+  --alg-fout-tint: rgba(255, 0, 60, 0.12);
+  --alg-waarschuwing-tint: rgba(252, 238, 10, 0.12);
+  --alg-info-tint: rgba(0, 240, 255, 0.12);
+  --alg-ok-rand: rgba(0, 255, 159, 0.35);
+  --alg-fout-rand: rgba(255, 0, 60, 0.35);
+  --alg-waarschuwing-rand: rgba(252, 238, 10, 0.35);
+  --alg-info-rand: rgba(0, 240, 255, 0.35);
+  --alg-scrollbar: #425f68;
+}

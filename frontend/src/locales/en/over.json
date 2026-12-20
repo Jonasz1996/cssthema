@@ -85,5 +85,19 @@
   "err_update_dir_unwritable": "The update request cannot be written ({detail}). Run install.sh once.",
   "err_invalid_tag": "That is not a release tag.",
   "err_invalid_url": "Use an http(s) address.",
-  "err_invalid_repo": "Use owner/name, for example acme/cssthema."
+  "err_invalid_repo": "Use owner/name, for example acme/cssthema.",
+  "live": "live",
+  "cfNote": "Using ClusterForge? Then do not update here and not by hand on a node: set the new version in ClusterForge (Clusters › cssthema › Specification › Edit…, the exact commit) and click Apply. That keeps all nodes in step and lets ClusterForge roll back.",
+  "crashTitle": "Crash log",
+  "crashIntro": "cssthema keeps the errors of the api and the worker, with passwords, tokens and keys masked. Nothing leaves your server: export the file and attach it to your bug report.",
+  "crashOn": "Keep errors",
+  "crashNone": "No errors kept.",
+  "crashCount_one": "{count} error kept.",
+  "crashCount_other": "{count} errors kept.",
+  "crashExport": "Export",
+  "crashIssue": "Report a bug on GitHub",
+  "crashClear": "Clear",
+  "crashRefresh": "Refresh",
+  "crashIssueHint": "The report on GitHub opens with your version filled in. Look over the exported file and drag it into the Logs box.",
+  "err_crashlog_unwritable": "The crash log cannot be turned on or off: {detail}"
 }

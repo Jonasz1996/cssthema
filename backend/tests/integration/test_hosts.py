@@ -676,6 +676,7 @@ async def test_huisstijl_package_has_authentik_css_and_emails(api: Api) -> None:
     names = set(zipfile.ZipFile(io.BytesIO(response.content)).namelist())
     assert {
         "LEESMIJ.txt",
+        "README.txt",
         "authentik/custom.css",
         "nginx-proxy-manager/stylus.css",
         "authentik/email/cssthema-wachtwoord-vergeten.html",

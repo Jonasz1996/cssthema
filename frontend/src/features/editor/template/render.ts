@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n";
+import { getLocale, t } from "@/lib/i18n";
 import { generateTemplate } from "./generate";
 
 /** Zo lang wachten we hoogstens tot de verborgen pagina geladen is. */
@@ -47,6 +47,7 @@ export function templateFromDocument(srcdoc: string, source: string): Promise<st
             document: doc,
             getStyle: (element) => view.getComputedStyle(element),
             source,
+            language: getLocale(),
           }),
         );
       } catch (error) {

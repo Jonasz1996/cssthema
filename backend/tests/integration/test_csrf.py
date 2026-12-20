@@ -29,6 +29,8 @@ FOREIGN: list[dict[str, str]] = [
 ]
 OWN: list[dict[str, str]] = [
     {},  # curl, scripts
+    # Rechtstreeks via http://<ip>:<poort>: geen Fetch Metadata, Origin en Host hebben de poort.
+    {"Host": "192.0.2.10:8080", "Origin": "http://192.0.2.10:8080"},
     {"Sec-Fetch-Site": "same-origin", "Origin": "https://css.example.be"},
     {"Sec-Fetch-Site": "none"},
     {"Origin": "https://css.example.be"},  # PUBLIC_BASE_URL

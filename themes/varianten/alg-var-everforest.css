@@ -1,0 +1,53 @@
+/* alg-var-everforest.css: kleurvariant Everforest dark (github.com/sainnhe/everforest) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 7.2:1, knop 4.8:1, knop-hover 4.8:1, ok-vlak 4.7:1, fout-vlak 4.8:1, waarschuwing-vlak 10.4:1, info-vlak 8.7:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #374145, #2e383c, #272e33, #1e2326) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #272e33;
+  --alg-glas: rgba(46, 56, 60, 0.8);
+  --alg-glas-sterk: rgba(46, 56, 60, 0.95);
+  --alg-vlak: #2e383c;
+  --alg-vlak-2: #374145;
+  --alg-paneel: rgba(253, 246, 227, 0.04);
+  --alg-rij: rgba(253, 246, 227, 0.05);
+  --alg-rij-hover: rgba(253, 246, 227, 0.09);
+  --alg-rij-actief: rgba(167, 192, 128, 0.18);
+  --alg-zebra: rgba(253, 246, 227, 0.025);
+  --alg-veld: rgba(30, 35, 38, 0.85);
+  --alg-autofill: #272e33;
+  --alg-rand: rgba(211, 198, 170, 0.1);
+  --alg-rand-sterk: rgba(211, 198, 170, 0.17);
+  --alg-rand-hover: rgba(167, 192, 128, 0.45);
+  --alg-tekst: #ded5c0;
+  --alg-tekst-sterk: #fdf6e3;
+  --alg-gedempt: #a3aea6;
+  --alg-zwak: #7e8884;
+  --alg-placeholder: #a3aea6;
+  --alg-link: #7fbbb3;
+  --alg-link-hover: #fdf6e3;
+  --alg-code: #7fbbb3;
+  --alg-knop: #5c7a5e;
+  --alg-knop-hover: #5f7861;
+  --alg-gloed: 0 0 22px rgba(167, 192, 128, 0.3);
+  --alg-accent: 167, 192, 128;
+  --alg-focus-rand: #a7c080;
+  --alg-ok: #a7c080;
+  --alg-fout: #ea9496;
+  --alg-waarschuwing: #dbbc7f;
+  --alg-info: #7fbbb3;
+  --alg-ok-vlak: #697951;
+  --alg-fout-vlak: #a95d5e;
+  --alg-waarschuwing-vlak: #dbbc7f;
+  --alg-info-vlak: #7fbbb3;
+  --alg-ok-tint: rgba(167, 192, 128, 0.12);
+  --alg-fout-tint: rgba(230, 126, 128, 0.12);
+  --alg-waarschuwing-tint: rgba(219, 188, 127, 0.12);
+  --alg-info-tint: rgba(127, 187, 179, 0.12);
+  --alg-ok-rand: rgba(167, 192, 128, 0.35);
+  --alg-fout-rand: rgba(230, 126, 128, 0.35);
+  --alg-waarschuwing-rand: rgba(219, 188, 127, 0.35);
+  --alg-info-rand: rgba(127, 187, 179, 0.35);
+  --alg-scrollbar: #5e625e;
+}

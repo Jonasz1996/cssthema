@@ -1,4 +1,5 @@
 import type { Palette } from "@/api/types";
+import { getLocale } from "@/lib/i18n";
 import { tokenValue } from "@/features/palettes/lib/tokens";
 
 /**
@@ -12,12 +13,19 @@ export function starterTemplate(
 ): string {
   const v = (token: Parameters<typeof tokenValue>[1]) =>
     `var(--ct-${token}, ${tokenValue(palette, token)})`;
-  const title = name.trim().replace(/\*\//g, "* /") || "Nieuw thema";
+  // De commentaar in de taal van het dashboard (Nederlands of Engels).
+  const nl = getLocale() === "nl";
+  const title = name.trim().replace(/\*\//g, "* /") || (nl ? "Nieuw thema" : "New theme");
+  const paletteName = palette ? palette.name.replace(/\*\//g, "* /") : "";
   const source = palette
-    ? `Palet: ${palette.name.replace(/\*\//g, "* /")} (--ct-* komen uit het palet).`
-    : "Zonder palet: de waarden achter de komma's in var() gelden.";
+    ? nl
+      ? `Palet: ${paletteName} (--ct-* komen uit het palet).`
+      : `Palette: ${paletteName} (--ct-* come from the palette).`
+    : nl
+      ? "Zonder palet: de waarden achter de komma's in var() gelden."
+      : "Without a palette: the values after the commas in var() apply.";
 
-  return `/* ${title} — basissjabloon
+  return `/* ${title} — ${nl ? "basissjabloon" : "starter template"}
  * ${source}
  */
 

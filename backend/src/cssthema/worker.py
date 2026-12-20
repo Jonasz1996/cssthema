@@ -16,7 +16,7 @@ from cssthema import __version__, plugins
 from cssthema.config import get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import audit, host_health, ntfy
+from cssthema.services import audit, crashlog, host_health, ntfy
 
 log = get_logger(__name__)
 
@@ -70,7 +70,14 @@ async def prune_audit(ctx: dict[str, Any]) -> int:
 
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
-    configure_logging(settings.log_level, json=settings.log_json)
+    configure_logging(
+        settings.log_level,
+        json=settings.log_json,
+        crash_dir=None
+        if settings.environment == "test"
+        else crashlog.directory(settings.storage_dir),
+        role="worker",
+    )
     ctx["settings"] = settings
     ctx["engine"] = create_engine(settings)
     ctx["sessionmaker"] = create_sessionmaker(ctx["engine"])

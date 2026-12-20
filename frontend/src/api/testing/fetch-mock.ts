@@ -65,10 +65,65 @@ function compile(pattern: string): { regex: RegExp; names: string[] } {
   return { regex: new RegExp(`^${source}$`), names };
 }
 
+const CR = 13;
+const LF = 10;
+
+function indexOf(bytes: Uint8Array, needle: Uint8Array, from: number): number {
+  outer: for (let i = from; i <= bytes.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (bytes[i + j] !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
+/**
+ * multipart/form-data zelf lezen. `Request.formData()` van Node 24.20+ weigert onder jsdom: undici
+ * controleert zijn eigen File tegen de `File` van jsdom en faalt met een assert, waardoor elke
+ * upload in de tests "server niet bereikbaar" werd.
+ */
+async function readMultipart(request: Request, type: string): Promise<FormData> {
+  const form = new FormData();
+  const match = /boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(type);
+  const boundary = match?.[1] ?? match?.[2];
+  if (!boundary) return form;
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  const marker = new TextEncoder().encode(`--${boundary}`);
+  const blank = new Uint8Array([CR, LF, CR, LF]);
+  const decoder = new TextDecoder();
+  let start = indexOf(bytes, marker, 0);
+  while (start !== -1) {
+    const from = start + marker.length;
+    // `--` na de grens: het einde.
+    if (bytes[from] === 45 && bytes[from + 1] === 45) break;
+    const next = indexOf(bytes, marker, from);
+    if (next === -1) break;
+    const headEnd = indexOf(bytes, blank, from);
+    if (headEnd !== -1 && headEnd < next) {
+      const head = decoder.decode(bytes.subarray(from + 2, headEnd));
+      // Zonder de CRLF vóór de volgende grens.
+      const body = bytes.slice(headEnd + 4, next - 2);
+      const name = /[;\s]name="([^"]*)"/i.exec(head)?.[1];
+      const filename = /filename="([^"]*)"/i.exec(head)?.[1];
+      if (name !== undefined) {
+        if (filename === undefined) {
+          form.append(name, decoder.decode(body));
+        } else {
+          const fileType = /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() ?? "";
+          form.append(name, new File([body], filename, { type: fileType }));
+        }
+      }
+    }
+    start = next;
+  }
+  return form;
+}
+
 async function readBody(request: Request): Promise<unknown> {
   const type = request.headers.get("Content-Type") ?? "";
   if (request.method === "GET" || request.method === "HEAD") return null;
-  if (type.includes("multipart/form-data")) return request.formData();
+  if (type.includes("multipart/form-data")) return readMultipart(request, type);
   const text = await request.text();
   if (!text) return null;
   if (type.includes("json")) {

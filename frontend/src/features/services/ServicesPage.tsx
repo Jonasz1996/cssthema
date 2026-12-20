@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
+import { usePluginOn } from "@/api/queries/plugins";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
 import { downloadCsv } from "@/lib/csv";
 import { useUrlText } from "@/lib/use-url-text";
@@ -22,6 +23,7 @@ import { errorText } from "@/features/themes/lib/errors";
 import { listOf } from "@/features/themes/lib/list";
 import { type MessageKey, useI18n } from "@/lib/i18n";
 import { AgentQuietCallout } from "./components/AgentQuietCallout";
+import { BrowserClone } from "./components/BrowserClone";
 import { VersionChangeCallout } from "./components/VersionChangeCallout";
 import { CaptureHelp } from "./components/CaptureHelp";
 import { CaptureUpload } from "./components/CaptureUpload";
@@ -64,7 +66,8 @@ const SORT_LABELS: Record<ServiceSort, MessageKey> = {
 };
 
 /**
- * Services (`/services`): de apps uit de zips van `vastleggen.py`. Bovenaan de zips uploaden;
+ * Services (`/services`): de apps met hun vastgelegde pagina's. Bovenaan de wegen om een pagina
+ * binnen te halen (kloon met je browser, URL, opgeslagen pagina, de zips van `vastleggen.py`);
  * daaronder per service de status van de laatste snapshot, frameworks, wanneer vastgelegd en
  * de screenshots (origineel, met thema, mobiel). Zoeken op naam en hostnaam, filteren op met of
  * zonder snapshot, en verwijderen.
@@ -76,6 +79,8 @@ export function ServicesPage() {
   // R17-7: welke diensten ook als host bestaan (link naar Hosts).
   const hostNames = new Set((useHosts().data ?? []).map((host) => host.hostname.toLowerCase()));
   const remove = useDeleteService();
+  // De kloon bewaart via "Webpagina uploaden", dat bij de plugin Importer hoort.
+  const importerOn = usePluginOn("importer");
   const listTitleId = useId();
 
   // Zoekterm en filter staan in de URL (`?q=…&filter=clusterforge`): zo linkt ClusterForge
@@ -148,6 +153,14 @@ export function ServicesPage() {
       <Callout className="max-w-[90ch]">{t("services.intro")}</Callout>
       <AgentQuietCallout />
       <VersionChangeCallout />
+
+      {importerOn && (
+        <Category title={t("services.cloneTitle")} storageKey="services.clone" className="mb-4">
+          <div className="px-1 pt-1 pb-1">
+            <BrowserClone />
+          </div>
+        </Category>
+      )}
 
       <Category title={t("services.urlTitle")} storageKey="services.url" className="mb-4">
         <div className="px-1 pt-1 pb-1">

@@ -20,6 +20,7 @@ from typing import Any
 import anthropic
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import locales
 from cssthema.db.models import Asset, DomSnapshot, Palette, Theme
 from cssthema.domain import dom_analysis, fingerprints
 from cssthema.logging import get_logger
@@ -60,9 +61,19 @@ terugval, bv. `var(--ct-bg, #1b1b1b)`. Zet anders zelf variabelen op :root.
 - Overschrijf waar mogelijk de CSS-variabelen van de app zelf; dat is robuuster dan selectors.
 - Gebruik `!important` alleen waar de app inline stijlen of zeer specifieke selectors heeft.
 - Geen @import, geen url() naar externe adressen, geen expression() of behavior.
-- Schrijf compacte, leesbare CSS met korte commentaren per blok (in het Nederlands).
+- Schrijf compacte, leesbare CSS met korte commentaren per blok.
 - Bouw je verder op een bestaande draft, behoud dan wat werkt en vul aan.
 """
+
+# De taal van de commentaren in de CSS en van de uitleg: die van de gebruiker (Accept-Language).
+LANGUAGE_NAMES = {"nl": "het Nederlands", "en": "het Engels"}
+
+
+def system_prompt(language: str) -> str:
+    """De systeemprompt, met de taal waarin het model commentaren en uitleg schrijft."""
+    name = LANGUAGE_NAMES.get(language, f"de taal met code '{language}'")
+    return SYSTEM + f"- Schrijf de commentaren in de CSS en de uitleg in {name}.\n"
+
 
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -183,7 +194,7 @@ async def propose(
         async with _client(key.get_secret_value()).beta.messages.stream(
             model=ctx.settings.ai_model,
             max_tokens=64000,
-            system=SYSTEM,
+            system=system_prompt(locales.current()),
             messages=messages,
             output_config={
                 "effort": "medium",

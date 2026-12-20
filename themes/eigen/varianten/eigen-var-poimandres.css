@@ -1,0 +1,49 @@
+/* eigen-var-poimandres.css: kleurvariant Poimandres (github.com/drcmda/poimandres-theme) van de eigen thema's.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,
+ * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens; het netwerk blijft grijs.
+ * Contrast (WCAG): tekst/vlak-2 7.1:1, gedempt/vlak-2 4.8:1, link/vlak-2 8.3:1, knop 6.3:1, knop-hover 5.3:1
+ */
+:root {
+  --eigen-achtergrond: radial-gradient(circle, #303340, #1b1e28, #171922, #13151c) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #171922;
+  --eigen-vlak: #1b1e28;
+  --eigen-vlak-2: #303340;
+  --eigen-glas: rgba(23, 26, 34, 0.8);
+  --eigen-glas-sterk: rgba(27, 30, 40, 0.95);
+  --eigen-paneel: rgba(228, 240, 251, 0.04);
+  --eigen-rij-hover: rgba(228, 240, 251, 0.09);
+  --eigen-rij-actief: rgba(93, 228, 199, 0.18);
+  --eigen-veld: rgba(19, 21, 28, 0.85);
+  --eigen-overlay: rgba(19, 21, 28, 0.7);
+  --eigen-rand: rgba(166, 172, 205, 0.1);
+  --eigen-rand-sterk: rgba(166, 172, 205, 0.17);
+  --eigen-tekst: #bdc2da;
+  --eigen-tekst-sterk: #e4f0fb;
+  --eigen-gedempt: #9a9fb8;
+  --eigen-link: #add7ff;
+  --eigen-accent: 93, 228, 199;
+  --eigen-focus: #5de4c7;
+  --eigen-knop: #42675a;
+  --eigen-knop-hover: #517367;
+  --eigen-knop-tekst: #ffffff;
+  --eigen-knop-zacht: rgba(228, 240, 251, 0.06);
+  --eigen-knop-zacht-hover: rgba(228, 240, 251, 0.12);
+  --eigen-pre: rgba(19, 21, 28, 0.55);
+  --eigen-selectie: rgba(93, 228, 199, 0.3);
+  --eigen-ok: #5de4c7;
+  --eigen-fout: #d881ae;
+  --eigen-waarschuwing: #fffac2;
+  --eigen-info: #89ddff;
+  --eigen-ok-tint: rgba(93, 228, 199, 0.12);
+  --eigen-fout-tint: rgba(208, 103, 157, 0.12);
+  --eigen-waarschuwing-tint: rgba(255, 250, 194, 0.12);
+  --eigen-info-tint: rgba(137, 221, 255, 0.12);
+  --eigen-ok-rand: rgba(93, 228, 199, 0.35);
+  --eigen-fout-rand: rgba(208, 103, 157, 0.35);
+  --eigen-waarschuwing-rand: rgba(255, 250, 194, 0.35);
+  --eigen-info-rand: rgba(137, 221, 255, 0.35);
+  --eigen-gloed-knop: 0 0 22px rgba(93, 228, 199, 0.35);
+  --eigen-titel-gloed: 0 0 18px rgba(93, 228, 199, 0.3);
+  --eigen-gloed-kleur: rgba(93, 228, 199, 0.09);
+}

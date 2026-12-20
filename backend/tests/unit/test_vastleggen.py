@@ -246,3 +246,20 @@ def test_kleine_diensten_samen_in_een_deel(tmp_path: Path) -> None:
     for naam in ("a", "b", "c"):
         _grote_dienst(uit, naam, 0.2)
     assert len(v.inpakken(uit, 1)) == 1
+
+
+def test_het_vastlegscript_is_dat_van_het_dashboard() -> None:
+    """vastleggen.py draagt een kopie van frontend/public/kloon/pagina.js (zie sync.py)."""
+    sync_pad = SCRIPT.with_name("sync.py")
+    spec = importlib.util.spec_from_file_location("capture_sync", sync_pad)
+    assert spec is not None and spec.loader is not None
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    bron = sync.BRON.read_text(encoding="utf-8")
+    doel = SCRIPT.read_text(encoding="utf-8")
+    assert sync.bijgewerkt(doel, bron) == doel, "draai: python3 scripts/capture/sync.py"
+    assert v.VERZAMEL_JS.strip() == bron.strip()
+    # Playwright roept de functie aan met de opties van vastleggen.py.
+    assert v.VERZAMEL_AANROEP.startswith("(opts) => {")
+    assert v.VERZAMEL_AANROEP.rstrip().endswith("return cssthemaVastleggen(opts);\n}")
+    assert "async function cssthemaVastleggen(opts) {" in v.VERZAMEL_JS

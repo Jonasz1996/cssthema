@@ -20,6 +20,7 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | empty | Links on **About & updates**. Empty: the project defaults (GitHub Sponsors and Buy me a coffee). Switch the *About & updates* plugin off to hide them. |
 | `NTFY_URL`, `NTFY_TOPIC`, `NTFY_TOKEN` | empty | Notifications via ntfy (plugin). Empty = off. |
 | `ANTHROPIC_API_KEY` | empty | Optional AI suggestions in the editor. Empty = off. |
+| `BUNDLED_THEMES` | `true` | On startup, publish every bundled theme (`alg-*`, `alg-var-*`, `eigen-*`, `eigen-var-*`, house style) and script (`algemeen.js`, `eigen-gloed.js`, `eff-*.js`) that does not exist yet, so they can be picked on **Hosts** right away. Each name only once: a deleted theme does not come back. `false` = off. |
 
 The full list with comments is in
 [`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).

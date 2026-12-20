@@ -1,0 +1,53 @@
+/* alg-var-poimandres.css: kleurvariant Poimandres (github.com/drcmda/poimandres-theme) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 7.1:1, knop 6.3:1, knop-hover 5.3:1, ok-vlak 4.6:1, fout-vlak 4.5:1, waarschuwing-vlak 17.7:1, info-vlak 12.5:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #303340, #1b1e28, #171922, #13151c) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #171922;
+  --alg-glas: rgba(27, 30, 40, 0.8);
+  --alg-glas-sterk: rgba(27, 30, 40, 0.95);
+  --alg-vlak: #1b1e28;
+  --alg-vlak-2: #303340;
+  --alg-paneel: rgba(228, 240, 251, 0.04);
+  --alg-rij: rgba(228, 240, 251, 0.05);
+  --alg-rij-hover: rgba(228, 240, 251, 0.09);
+  --alg-rij-actief: rgba(93, 228, 199, 0.18);
+  --alg-zebra: rgba(228, 240, 251, 0.025);
+  --alg-veld: rgba(19, 21, 28, 0.85);
+  --alg-autofill: #171922;
+  --alg-rand: rgba(166, 172, 205, 0.1);
+  --alg-rand-sterk: rgba(166, 172, 205, 0.17);
+  --alg-rand-hover: rgba(93, 228, 199, 0.45);
+  --alg-tekst: #bdc2da;
+  --alg-tekst-sterk: #e4f0fb;
+  --alg-gedempt: #9a9fb8;
+  --alg-zwak: #73778b;
+  --alg-placeholder: #9a9fb8;
+  --alg-link: #add7ff;
+  --alg-link-hover: #e4f0fb;
+  --alg-code: #add7ff;
+  --alg-knop: #42675a;
+  --alg-knop-hover: #517367;
+  --alg-gloed: 0 0 22px rgba(93, 228, 199, 0.3);
+  --alg-accent: 93, 228, 199;
+  --alg-focus-rand: #5de4c7;
+  --alg-ok: #5de4c7;
+  --alg-fout: #d881ae;
+  --alg-waarschuwing: #fffac2;
+  --alg-info: #89ddff;
+  --alg-ok-vlak: #358271;
+  --alg-fout-vlak: #b35887;
+  --alg-waarschuwing-vlak: #fffac2;
+  --alg-info-vlak: #89ddff;
+  --alg-ok-tint: rgba(93, 228, 199, 0.12);
+  --alg-fout-tint: rgba(208, 103, 157, 0.12);
+  --alg-waarschuwing-tint: rgba(255, 250, 194, 0.12);
+  --alg-info-tint: rgba(137, 221, 255, 0.12);
+  --alg-ok-rand: rgba(93, 228, 199, 0.35);
+  --alg-fout-rand: rgba(208, 103, 157, 0.35);
+  --alg-waarschuwing-rand: rgba(255, 250, 194, 0.35);
+  --alg-info-rand: rgba(137, 221, 255, 0.35);
+  --alg-scrollbar: #4e5163;
+}

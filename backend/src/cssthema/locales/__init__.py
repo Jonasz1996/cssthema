@@ -45,8 +45,13 @@ def current() -> str:
 
 
 def translate_current(text: str, domain: Domain = "teksten") -> str:
-    """`text` in de taal van het lopende request."""
-    return translate(text, current(), domain) or text
+    """`text` in de taal van het lopende request. Een tekst uit `teksten` die daar niet staat,
+    wordt ook in `problems` gezocht (een reden in een antwoord is soms ook een foutmelding)."""
+    language = current()
+    translated = translate(text, language, domain) or text
+    if translated == text and domain == "teksten":
+        translated = translate(text, language, "problems") or text
+    return translated
 
 
 @dataclass(frozen=True)

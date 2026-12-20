@@ -2,7 +2,8 @@ name: Release
 
 # Runs when a release is published in the GitHub web interface (Releases → Draft a new release →
 # choose tag vX.Y.Z → Publish). No workflow creates tags or releases.
-#   1. check: the tag matches the version in the code.
+#   1. check: the tag matches the version in the code, and the generated themes match their
+#      scripts (all themes are in the api image and offered on first start: BUNDLED_THEMES).
 #   2. images: ghcr.io/<owner>/cssthema-web, -api and -worker (amd64 + arm64), tags vX.Y.Z,
 #      sha-<commit>, and for stable releases also vX.Y and latest.
 #   3. docs: mkdocs (EN + NL) to GitHub Pages.
@@ -56,6 +57,11 @@ jobs:
             echo "commit=$(git rev-parse HEAD)"
             echo "date=$(git log -1 --format=%cI)"
           } >> "$GITHUB_OUTPUT"
+      - name: Generated themes match their scripts
+        run: |
+          for s in varianten effecten modules eigen; do
+            python3 "scripts/themes/$s.py" --check
+          done
 
   images:
     needs: check

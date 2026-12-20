@@ -1,0 +1,253 @@
+/* ==========================================================================
+   eigen-media.css - eigen thema voor het mediaplatform (Jonas' eigen app)
+   Host: media.<domein>, of het adres waarop je het mediaplatform opent
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-media (eventueel gevolgd door een eigen-var-*)
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen.
+
+   Het mediaplatform (web/ in de media-repo, React) zet elke kleur in web/src/tokens.css
+   (--bg, --surface, --fg, --accent ...), licht en donker. Dit bestand geeft die tokens onze
+   waarden, in licht, donker en "systeem", zodat ook de pagina's die hier niet genoemd worden
+   (foto's, boeken, agenda ...) meekleuren. Een eigen achtergrond uit /beheer blijft werken.
+   Gebouwd op de broncode (web/src/tokens.css, base.css), niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/media.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+/* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */
+/* Een kleurvariant (eigen-var-*.css, als laatste geladen) overschrijft alleen dit blok. */
+:root {
+  color-scheme: dark;
+  --eigen-achtergrond: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #141414;
+  --eigen-vlak: #1c1c1c;
+  --eigen-vlak-2: #262626;
+  --eigen-glas: rgba(16, 16, 16, .78);
+  --eigen-glas-sterk: rgba(20, 20, 20, .94);
+  --eigen-paneel: rgba(255, 255, 255, .04);
+  --eigen-rij-hover: rgba(255, 255, 255, .09);
+  --eigen-rij-actief: rgba(255, 255, 255, .14);
+  --eigen-veld: rgba(8, 8, 8, .82);
+  --eigen-overlay: rgba(0, 0, 0, .6);
+  --eigen-rand: rgba(255, 255, 255, .08);
+  --eigen-rand-sterk: rgba(255, 255, 255, .14);
+  --eigen-tekst: #ddd;
+  --eigen-tekst-sterk: #fff;
+  --eigen-gedempt: #999;
+  --eigen-link: #b5b5b5;
+  --eigen-accent: 170, 170, 170;
+  --eigen-focus: #fff;
+  --eigen-knop: #6a6a6a;
+  --eigen-knop-hover: #767676;
+  --eigen-knop-tekst: #fff;
+  --eigen-knop-zacht: rgba(255, 255, 255, .06);
+  --eigen-knop-zacht-hover: rgba(255, 255, 255, .12);
+  --eigen-pre: rgba(0, 0, 0, .45);
+  --eigen-selectie: rgba(255, 255, 255, .22);
+  --eigen-ok: #8fd6a4;
+  --eigen-fout: #e58b8b;
+  --eigen-waarschuwing: #e6b56b;
+  --eigen-info: #9cc9ff;
+  --eigen-ok-tint: rgba(143, 214, 164, .12);
+  --eigen-fout-tint: rgba(229, 139, 139, .12);
+  --eigen-waarschuwing-tint: rgba(230, 181, 107, .12);
+  --eigen-info-tint: rgba(156, 201, 255, .12);
+  --eigen-ok-rand: rgba(143, 214, 164, .35);
+  --eigen-fout-rand: rgba(229, 139, 139, .35);
+  --eigen-waarschuwing-rand: rgba(230, 181, 107, .35);
+  --eigen-info-rand: rgba(156, 201, 255, .35);
+  --eigen-radius: 10px;
+  --eigen-radius-groot: 16px;
+  --eigen-blur: blur(10px) saturate(120%);
+  --eigen-schaduw: 0 18px 50px rgba(0, 0, 0, .55);
+  --eigen-schaduw-klein: 0 4px 14px rgba(0, 0, 0, .35);
+  --eigen-gloed-knop: 0 0 22px rgba(255, 255, 255, .22);
+  --eigen-titel-gloed: 0 0 18px rgba(255, 255, 255, .18);
+  /* muisgloed (eigen-gloed.js): kleur en grootte */
+  --eigen-gloed-kleur: rgba(255, 255, 255, .07);
+  --eigen-gloed-maat: 260px;
+}
+
+/* Achtergrond: het verloop op html, de rest doorzichtig zodat het netwerk van algemeen.js
+   (canvas op z-index -1) overal zichtbaar is. Geen scanlijnen. */
+html {
+  background: var(--eigen-achtergrond);
+  background-color: var(--eigen-achtergrond-kleur);
+}
+
+body {
+  background: transparent !important;
+}
+
+/* De muisgloed: een zachte vlek onder de muis, boven de achtergrond van het element. */
+[data-eigen-gloed] {
+  background-image: radial-gradient(var(--eigen-gloed-maat) circle at var(--eigen-mx, -999px) var(--eigen-my, -999px),
+      var(--eigen-gloed-kleur), transparent 70%) !important;
+}
+
+::selection {
+  background: var(--eigen-selectie);
+  color: var(--eigen-tekst-sterk);
+}
+
+/* ---------- Tokens van het mediaplatform --------------------------------- */
+/* :root:root:root wint van :root[data-theme="dark"] en van de systeemregel in tokens.css. */
+:root:root:root {
+  color-scheme: dark;
+  --eigen-gloed: ".card, button.primary, .topbar nav a, .topbar .nav-group-button, .topbar .nav-favorites a";
+  --bg: var(--eigen-vlak);
+  --surface: var(--eigen-glas);
+  --surface-2: var(--eigen-vlak-2);
+  --fg: var(--eigen-tekst);
+  --muted: var(--eigen-gedempt);
+  --line: var(--eigen-rand-sterk);
+  --line-strong: color-mix(in srgb, var(--eigen-tekst) 45%, transparent);
+  --accent: var(--eigen-link);
+  --accent-fg: var(--eigen-achtergrond-kleur);
+  --ok: var(--eigen-ok);
+  --warn: var(--eigen-waarschuwing);
+  --bad: var(--eigen-fout);
+  --hover: var(--eigen-rij-hover);
+  --selected: var(--eigen-rij-actief);
+  --selected-fg: var(--eigen-tekst-sterk);
+  --danger-bg: var(--eigen-fout);
+  --backdrop: var(--eigen-overlay);
+  --focus: var(--eigen-focus);
+  --radius-l: var(--eigen-radius-groot);
+  --shadow-1: var(--eigen-schaduw-klein);
+  --shadow-2: var(--eigen-schaduw);
+  background: transparent;
+}
+
+/* tokens.css zet de achtergrond op html zelf (:root { background: var(--bg) }). */
+:root:root:root:not(.brand-bg) {
+  background: var(--eigen-achtergrond);
+  background-color: var(--eigen-achtergrond-kleur);
+}
+
+/* ---------- Bovenbalk en menu's: glas ----------------------------------- */
+.topbar,
+:root.brand-bg .topbar {
+  background: var(--eigen-glas);
+  border-color: var(--eigen-rand);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.topbar .nav-panel {
+  background: var(--eigen-glas-sterk);
+  border-color: var(--eigen-rand-sterk);
+  box-shadow: var(--eigen-schaduw);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.topbar nav a[aria-current="page"],
+.topbar .nav-group-button.current {
+  background: var(--eigen-rij-actief);
+  color: var(--eigen-tekst-sterk);
+}
+
+:root.brand-bg main:not(.login) {
+  background: var(--eigen-glas);
+}
+
+/* ---------- Kaarten en dialogen ------------------------------------------ */
+.card {
+  background: var(--eigen-glas);
+  border-color: var(--eigen-rand);
+  box-shadow: var(--eigen-schaduw-klein);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.dialog,
+.toolbar {
+  background: var(--eigen-glas-sterk);
+  border-color: var(--eigen-rand-sterk);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+h1 {
+  color: var(--eigen-tekst-sterk);
+  text-shadow: var(--eigen-titel-gloed);
+}
+
+/* ---------- Velden ------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,
+textarea {
+  background-color: var(--eigen-veld);
+  color: var(--eigen-tekst);
+  border-color: var(--eigen-rand-sterk);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--eigen-focus);
+  box-shadow: 0 0 0 4px rgba(var(--eigen-accent), .14);
+  outline: none;
+}
+
+/* ---------- Knoppen ------------------------------------------------------ */
+button {
+  background: var(--eigen-knop-zacht);
+  border-color: var(--eigen-rand-sterk);
+  color: var(--eigen-tekst);
+}
+
+button:hover {
+  background: var(--eigen-knop-zacht-hover);
+  border-color: var(--eigen-rand-sterk);
+}
+
+button.primary {
+  background: var(--eigen-knop);
+  border-color: var(--eigen-knop);
+  color: var(--eigen-knop-tekst);
+}
+
+button.primary:hover {
+  background: var(--eigen-knop-hover);
+  border-color: var(--eigen-knop-hover);
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+button.danger {
+  background: var(--eigen-fout-tint);
+  border-color: var(--eigen-fout-rand);
+  color: var(--eigen-fout);
+}
+
+button.ghost,
+button.link,
+.topbar .nav-group-button {
+  background: transparent;
+  border-color: transparent;
+}
+
+button.ghost:hover,
+.topbar .nav-group-button:hover,
+.topbar .nav-group-button[aria-expanded="true"] {
+  background: var(--eigen-rij-hover);
+}
+
+/* ---------- Tabellen en code --------------------------------------------- */
+th {
+  color: var(--eigen-gedempt);
+}
+
+tbody tr:hover > td {
+  background-color: var(--eigen-rij-hover);
+}
+
+pre,
+code {
+  background-color: var(--eigen-pre);
+}

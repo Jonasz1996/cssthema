@@ -5,6 +5,7 @@ import logging.config
 import re
 import sys
 from collections.abc import MutableMapping
+from pathlib import Path
 from typing import Any
 
 import structlog
@@ -68,7 +69,10 @@ def redact_secrets(
     return event_dict
 
 
-def configure_logging(level: str = "INFO", *, json: bool = True) -> None:
+def configure_logging(
+    level: str = "INFO", *, json: bool = True, crash_dir: Path | None = None, role: str = "api"
+) -> None:
+    """`crash_dir`: daar komen ook de fouten als JSON-regels (services/crashlog.py)."""
     level = level.upper()
     shared: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
@@ -106,16 +110,42 @@ def configure_logging(level: str = "INFO", *, json: bool = True) -> None:
                         renderer,
                     ],
                     "foreign_pre_chain": shared,
-                }
+                },
+                # Altijd JSON: het crashlog leest elke regel terug.
+                "crashlog": {
+                    "()": structlog.stdlib.ProcessorFormatter,
+                    "processors": [
+                        structlog.stdlib.ProcessorFormatter.remove_processors_meta,
+                        structlog.processors.format_exc_info,
+                        _redact_exception,
+                        structlog.processors.JSONRenderer(),
+                    ],
+                    "foreign_pre_chain": shared,
+                },
             },
             "handlers": {
                 "stdout": {
                     "class": "logging.StreamHandler",
                     "stream": sys.stdout,
                     "formatter": "structlog",
-                }
+                },
+                **(
+                    {
+                        "crashlog": {
+                            "()": "cssthema.services.crashlog.CrashLogHandler",
+                            "folder": crash_dir,
+                            "role": role,
+                            "formatter": "crashlog",
+                        }
+                    }
+                    if crash_dir is not None
+                    else {}
+                ),
             },
-            "root": {"level": level, "handlers": ["stdout"]},
+            "root": {
+                "level": level,
+                "handlers": ["stdout", *(["crashlog"] if crash_dir is not None else [])],
+            },
             "loggers": {
                 **{
                     name: {"handlers": [], "propagate": True, "level": level}

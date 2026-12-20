@@ -1,0 +1,160 @@
+/* ==========================================================================
+   eigen-vaultx.css - eigen thema voor Vault-X (Jonas' eigen app)
+   Host: vaultx.example.com
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-vaultx
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen.
+
+   Vault-X (React) kleurt alles via variabelen op :root (--bg, --surface, --text, --primary,
+   statusparen --good-bg/--good-fg ...); die krijgen hier onze waarden, zodat ook de delen die
+   niet vastgelegd zijn meekleuren. Klassen uit de stylesheet van Vault-X (login-card, card,
+   stat, sidebar, btn, modal).
+   CSP: style-src 'self' weigert css.example.com; via /alg-thema/ laden (zie alg-vaultx.css).
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/vaultx.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+@tokens;
+@basis;
+/* ---------- Variabelen van Vault-X --------------------------------------- */
+:root {
+  --eigen-gloed: ".card, .stat, .login-card, .btn, .sidebar nav a";
+  --bg: transparent;
+  --surface: var(--eigen-glas);
+  --surface-2: var(--eigen-rij-hover);
+  --border: var(--eigen-rand-sterk);
+  --text: var(--eigen-tekst);
+  --muted: var(--eigen-gedempt);
+  --primary: var(--eigen-knop);
+  --primary-text: var(--eigen-knop-tekst);
+  --danger: var(--eigen-fout);
+  --good-bg: var(--eigen-ok-tint);
+  --good-fg: var(--eigen-ok);
+  --warn-bg: var(--eigen-waarschuwing-tint);
+  --warn-fg: var(--eigen-waarschuwing);
+  --bad-bg: var(--eigen-fout-tint);
+  --bad-fg: var(--eigen-fout);
+  --info-bg: var(--eigen-info-tint);
+  --info-fg: var(--eigen-info);
+  --neutral-bg: var(--eigen-knop-zacht);
+  --neutral-fg: var(--eigen-tekst);
+  --radius: var(--eigen-radius);
+  --shadow: var(--eigen-schaduw-klein);
+}
+
+body {
+  color: var(--eigen-tekst);
+}
+
+a {
+  color: var(--eigen-link);
+}
+
+a:hover {
+  color: var(--eigen-tekst-sterk);
+}
+
+/* ---------- Kaarten, loginvak, zijbalk: glas ---------------------------- */
+.login-card,
+.card,
+.stat,
+.sidebar {
+  background-color: var(--eigen-glas);
+  border: 1px solid var(--eigen-rand);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.login-card {
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw);
+}
+
+.login-card h1,
+.card h2,
+.card h3 {
+  color: var(--eigen-tekst-sterk);
+}
+
+.sidebar nav a.active {
+  @rol actief;
+}
+
+.sidebar nav a:hover {
+  background-color: var(--eigen-rij-hover);
+}
+
+/* ---------- Velden ------------------------------------------------------ */
+input,
+select,
+textarea {
+  @rol veld;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  @rol veld-focus;
+}
+
+/* ---------- Knoppen ----------------------------------------------------- */
+.btn {
+  background-color: var(--eigen-knop-zacht);
+  color: var(--eigen-tekst);
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--eigen-knop-zacht-hover);
+}
+
+.btn-primary {
+  background-color: var(--eigen-knop);
+  color: var(--eigen-knop-tekst);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--eigen-knop-hover);
+  filter: none;
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+.btn-danger {
+  background-color: var(--eigen-fout-tint);
+  border-color: var(--eigen-fout-rand);
+  color: var(--eigen-fout);
+}
+
+.btn-ghost,
+.btn-icon {
+  background-color: transparent;
+}
+
+/* ---------- Details, statistiek, dialoog, code -------------------------- */
+details summary {
+  color: var(--eigen-link);
+}
+
+.stat-button.selected {
+  outline-color: rgb(var(--eigen-accent));
+}
+
+.modal {
+  background: var(--eigen-glas-sterk);
+  color: var(--eigen-tekst);
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.modal::backdrop {
+  background: var(--eigen-overlay);
+}
+
+pre {
+  background: var(--eigen-pre);
+}

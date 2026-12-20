@@ -1,55 +1,61 @@
-# API-laag
+# API layer
 
-Getypeerde toegang tot `/api/v1` voor de features. `schema.d.ts` is gegenereerd (`make openapi`), nooit met de
-hand wijzigen; `types.ts` geeft er korte namen voor (`Theme`, `Draft`, `Version`, `Palette`, `Locked<T>`, …).
+[Nederlands](README.nl.md)
+
+Typed access to `/api/v1` for the features. `schema.d.ts` is generated (`make openapi`), never edit
+it by hand; `types.ts` gives short names for it (`Theme`, `Draft`, `Version`, `Palette`, `Locked<T>`, …).
 
 ## `client.ts`
 
-| Export                                                                           | Wat                                                                                                                   |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `api`                                                                            | openapi-fetch-client (stuurt bij POST/PUT/PATCH/DELETE `X-CSRF-Token` uit cookie `cssthema_csrf` mee, als die er is)  |
-| `send(api.GET(…))`                                                               | `{ data, response }`; elke fout wordt `ApiError` (een `AbortError` blijft een `AbortError`)                           |
-| `sendLocked(call, fallback?)`                                                    | `Locked<T> = { data, etag, lockVersion }` uit `ETag: "lv-<n>"` (anders `lock_version` uit de body)                    |
-| `lockEtag(n)`, `parseLockEtag(s)`, `ifMatch(n)`, `readLock(res, body)`           | `"lv-<n>"`-helpers (`W/"lv-n"` telt ook)                                                                              |
-| `ApiError`                                                                       | `status` (0 = netwerk), `code`, `title`, `detail`, `message`, `errors[]`, `current` (bij 412), `requestId`, `problem` |
-| `isApiError`, `isPreconditionFailed`, `isNetworkError`, `isAbortError`           | type guards                                                                                                           |
-| `lintIssuesOf(err)`, `fieldErrorsOf(err)`                                        | lint-fouten uit 422 `theme_lint_failed`; veldfouten uit 422 `validation_error`                                        |
-| `toFormData`, `multipart<B>(fields)`                                             | multipart-upload (`{ blob, filename }` voor een expliciete bestandsnaam)                                              |
-| `sendDownload(call, fallbackName)`, `filenameFromContentDisposition`, `saveBlob` | downloads                                                                                                             |
-| `shouldRetry`                                                                    | `retry` voor queries: alleen netwerk/502/503/504, max. 2 keer                                                         |
+| Export                                                                           | What                                                                                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `api`                                                                            | openapi-fetch client (on POST/PUT/PATCH/DELETE it sends `X-CSRF-Token` from cookie `cssthema_csrf`, if present)      |
+| `send(api.GET(…))`                                                               | `{ data, response }`; every error becomes `ApiError` (an `AbortError` stays an `AbortError`)                         |
+| `sendLocked(call, fallback?)`                                                    | `Locked<T> = { data, etag, lockVersion }` from `ETag: "lv-<n>"` (otherwise `lock_version` from the body)             |
+| `lockEtag(n)`, `parseLockEtag(s)`, `ifMatch(n)`, `readLock(res, body)`           | `"lv-<n>"` helpers (`W/"lv-n"` counts too)                                                                           |
+| `ApiError`                                                                       | `status` (0 = network), `code`, `title`, `detail`, `message`, `errors[]`, `current` (on 412), `requestId`, `problem` |
+| `isApiError`, `isPreconditionFailed`, `isNetworkError`, `isAbortError`           | type guards                                                                                                          |
+| `lintIssuesOf(err)`, `fieldErrorsOf(err)`                                        | lint errors from 422 `theme_lint_failed`; field errors from 422 `validation_error`                                   |
+| `toFormData`, `multipart<B>(fields)`                                             | multipart upload (`{ blob, filename }` for an explicit file name)                                                    |
+| `sendDownload(call, fallbackName)`, `filenameFromContentDisposition`, `saveBlob` | downloads                                                                                                            |
+| `shouldRetry`                                                                    | `retry` for queries: only network/502/503/504, at most 2 times                                                       |
 
-Teksten: `message` is de (Nederlandse) tekst van de server. Wil je een eigen tekst, vertaal dan op `code`
-(`network_error`, `precondition_failed`, `slug_conflict`, `state_conflict`, `theme_lint_failed`, …).
+Texts: `message` is the server's text, in the user's language (`Accept-Language`). For a text of
+your own, translate on `code` (`network_error`, `precondition_failed`, `slug_conflict`,
+`state_conflict`, `theme_lint_failed`, …).
 
 ## Hooks (`queries/`)
 
-Query-keys staan in `queries/keys.ts` (`themeKeys`, `paletteKeys`, `scriptKeys`, `dashboardKeys`); mutaties werken de cache zelf
-bij (`queries/cache.ts`). Elke muterende call die de lock verschuift geeft `Locked<T>` terug: bewaar `lockVersion`
-en stuur hem mee bij de volgende wijziging. Lees-hooks nemen optioneel `{ enabled, staleTime, refetchInterval }`;
-een `null`/`undefined`-id betekent "nog niet laden".
+Query keys live in `queries/keys.ts` (`themeKeys`, `paletteKeys`, `scriptKeys`, `dashboardKeys`);
+mutations update the cache themselves (`queries/cache.ts`). Every mutating call that moves the lock
+returns `Locked<T>`: keep `lockVersion` and send it with the next change. Read hooks optionally
+take `{ enabled, staleTime, refetchInterval }`; a `null`/`undefined` id means "do not load yet".
 
-- `themes.ts`: `useThemes`, `useThemesInfinite` (+ `flattenPages` uit `options.ts`), `useTheme`, `useCreateTheme`,
-  `useUpdateTheme`, `useDeleteTheme`, `useRestoreTheme`, `useDuplicateTheme`, `useExportTheme`, `useImportTheme`,
-  `useLocalFiles`, `useImportLocalFiles`.
-- `editor.ts`: `useDraft`, `useSaveDraft`, `useLint`, `usePublishTheme`, `useVersions`, `useVersionsInfinite`,
-  `useVersion`, `useDiff`, `useRollback`, `useResetDraft`.
+- `themes.ts`: `useThemes`, `useThemesInfinite` (+ `flattenPages` from `options.ts`), `useTheme`,
+  `useCreateTheme`, `useUpdateTheme`, `useDeleteTheme`, `useRestoreTheme`, `useDuplicateTheme`,
+  `useExportTheme`, `useImportTheme`, `useLocalFiles`, `useImportLocalFiles`.
+- `editor.ts`: `useDraft`, `useSaveDraft`, `useLint`, `usePublishTheme`, `useVersions`,
+  `useVersionsInfinite`, `useVersion`, `useDiff`, `useRollback`, `useResetDraft`.
 - `palettes.ts`: `usePalettes`, `usePalette`. `dashboard.ts`: `useDashboard`. `health.ts`: `useHealth`.
-- `scripts.ts` (thema-scripts, `/<naam>.js` uit de css-files-map): `useScripts`, `useScriptContent` (tekst),
-  `useUploadScript` (`{ data, created }`; 409 `script_conflict` zonder `replace`), `useDeleteScript`,
-  `useDownloadScript`. Geven `useScriptContent`, `useDeleteScript` of `useDownloadScript` 404
-  (`isScriptGone`: bv. met de hand verwijderd), dan verdwijnt het script ook uit de lijst.
+- `scripts.ts` (theme scripts, `/<name>.js` from the css-files folder): `useScripts`,
+  `useScriptContent` (text), `useUploadScript` (`{ data, created }`; 409 `script_conflict` without
+  `replace`), `useDeleteScript`, `useDownloadScript`. If `useScriptContent`, `useDeleteScript` or
+  `useDownloadScript` returns 404 (`isScriptGone`: for example deleted by hand), the script also
+  disappears from the list.
 
-Elke hook heeft ook een gewone async functie (`fetchTheme`, `saveDraft`, `lintTheme`, …) en waar nuttig
-query-opties (`themeQueries`, `editorQueries`, `paletteQueries`, `dashboardQueries`) voor `prefetchQuery`/
-`ensureQueryData`.
+Every hook also has a plain async function (`fetchTheme`, `saveDraft`, `lintTheme`, …) and, where
+useful, query options (`themeQueries`, `editorQueries`, `paletteQueries`, `dashboardQueries`) for
+`prefetchQuery`/`ensureQueryData`.
 
-Editor-afspraken: `useDraft` herlaadt nooit vanzelf (`staleTime: Infinity`); na een autosave staat de opgeslagen
-draft in de cache. Gebruik `data.css` dus als beginwaarde, niet als gecontroleerde waarde. Alleen rollback en
-een import met `new_version` laden de draft opnieuw. `useSaveDraft` draait ook offline (`networkMode: "always"`)
-en faalt dan meteen met `network_error`, zodat de editor zelf kan bufferen.
+Editor conventions: `useDraft` never reloads by itself (`staleTime: Infinity`); after an autosave
+the saved draft is in the cache. So use `data.css` as the initial value, not as a controlled
+value. Only rollback and an import with `new_version` reload the draft. `useSaveDraft` also runs
+offline (`networkMode: "always"`) and then fails right away with `network_error`, so the editor
+can buffer itself.
 
 ## Tests (`testing/`)
 
-Alleen voor tests: `createFetchMock()` (routes per methode/pad, `calls`, `callsTo`, `unhandled`), `json`,
-`problem`, `etag`, `noContent`; fixtures `makeTheme`, `makeDraft`, `makeVersion`, `makePalette`, `makeScript`, `makeDashboard`,
-… en `createTestQueryClient` / `createQueryWrapper` voor `renderHook`. Voorbeelden: `tests/unit/api-*.test.tsx`.
+Tests only: `createFetchMock()` (routes per method/path, `calls`, `callsTo`, `unhandled`), `json`,
+`problem`, `etag`, `noContent`; fixtures `makeTheme`, `makeDraft`, `makeVersion`, `makePalette`,
+`makeScript`, `makeDashboard`, … and `createTestQueryClient` / `createQueryWrapper` for
+`renderHook`. Examples: `tests/unit/api-*.test.tsx`.

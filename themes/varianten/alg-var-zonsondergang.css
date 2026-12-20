@@ -1,0 +1,53 @@
+/* alg-var-zonsondergang.css: kleurvariant Zonsondergang (oranje en roze op wijnrood) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 12.5:1, knop 6.4:1, knop-hover 5.5:1, ok-vlak 4.5:1, fout-vlak 4.8:1, waarschuwing-vlak 12.0:1, info-vlak 11.0:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #3a1b30, #2a1424, #1d0f1a, #140a12) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #1d0f1a;
+  --alg-glas: rgba(42, 20, 36, 0.8);
+  --alg-glas-sterk: rgba(42, 20, 36, 0.95);
+  --alg-vlak: #2a1424;
+  --alg-vlak-2: #3a1b30;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(255, 122, 89, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(20, 10, 18, 0.85);
+  --alg-autofill: #1d0f1a;
+  --alg-rand: rgba(251, 227, 234, 0.1);
+  --alg-rand-sterk: rgba(251, 227, 234, 0.17);
+  --alg-rand-hover: rgba(255, 122, 89, 0.45);
+  --alg-tekst: #fbe3ea;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #c79aae;
+  --alg-zwak: #947082;
+  --alg-placeholder: #c79aae;
+  --alg-link: #ff9e7a;
+  --alg-link-hover: #ffffff;
+  --alg-code: #ff9e7a;
+  --alg-knop: #a8325a;
+  --alg-knop-hover: #af4267;
+  --alg-gloed: 0 0 22px rgba(255, 122, 89, 0.3);
+  --alg-accent: 255, 122, 89;
+  --alg-focus-rand: #ff7a59;
+  --alg-ok: #8fd6a4;
+  --alg-fout: #ff6b81;
+  --alg-waarschuwing: #ffc46b;
+  --alg-info: #9cc9ff;
+  --alg-ok-vlak: #568063;
+  --alg-fout-vlak: #bb4f5f;
+  --alg-waarschuwing-vlak: #ffc46b;
+  --alg-info-vlak: #9cc9ff;
+  --alg-ok-tint: rgba(143, 214, 164, 0.12);
+  --alg-fout-tint: rgba(255, 107, 129, 0.12);
+  --alg-waarschuwing-tint: rgba(255, 196, 107, 0.12);
+  --alg-info-tint: rgba(156, 201, 255, 0.12);
+  --alg-ok-rand: rgba(143, 214, 164, 0.35);
+  --alg-fout-rand: rgba(255, 107, 129, 0.35);
+  --alg-waarschuwing-rand: rgba(255, 196, 107, 0.35);
+  --alg-info-rand: rgba(156, 201, 255, 0.35);
+  --alg-scrollbar: #6a4d5e;
+}

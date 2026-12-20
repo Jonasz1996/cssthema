@@ -8,6 +8,8 @@
  *
  * Laden: via dezelfde sub_filter als de CSS, na de stylesheet-link, met defer.
  * Uitzetten per app (zonder NPM aan te passen): in CSS  :root { --alg-netwerk: 0; }
+ * Kleur: standaard grijs, ook met een kleurvariant. Wil je het toch in een kleur:
+ * :root { --alg-netwerk-kleur: 136, 192, 208; } (r, g, b), wordt elke KIJK_MS opnieuw gelezen.
  * Bij prefers-reduced-motion: één stilstaand beeld, geen muiseffect.
  * Draait niet in iframes. Staat stil en leeg zolang de app een eigen vaste canvas over het
  * hele venster heeft (allow, aiverslag), en stil als het tabblad verborgen is of de app het
@@ -45,6 +47,24 @@
   ];
   var MEDIA = /^(IMG|VIDEO|IFRAME|OBJECT|EMBED)$/;
 
+  // De kleur van het netwerk uit --alg-netwerk-kleur ("r, g, b"), anders het vaste grijs.
+  function kleuren() {
+    var v = getComputedStyle(root).getPropertyValue("--alg-netwerk-kleur").trim();
+    var m = /^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/.exec(v);
+    if (!m) return { teken: "200,200,200", punt: "220,220,220", muis: "255,255,255" };
+    var c = [+m[1], +m[2], +m[3]].map(function (x) {
+      return Math.min(255, x);
+    });
+    function licht(f) {
+      return c
+        .map(function (x) {
+          return Math.round(x + (255 - x) * f);
+        })
+        .join(",");
+    }
+    return { teken: c.join(","), punt: licht(0.15), muis: licht(0.45) };
+  }
+
   function uit() {
     var v = getComputedStyle(root).getPropertyValue("--alg-netwerk").trim();
     return v === "0" || v === "uit" || v === "none";
@@ -53,11 +73,14 @@
   // Een vaste canvas van de app zelf over (bijna) het hele venster: allow en aiverslag tekenen
   // hetzelfde netwerk, dan geen tweede erbij. Alleen position: fixed telt: een grote canvas in
   // de pagina (pdf.js, een grafiek, een kaart) scrolt mee en valt hoogstens onder bedekt().
+  // De effecten van cssthema (themes/effecten/, data-cssthema-laag) tellen niet: die komen
+  // erbij, het netwerk blijft.
   function eigenCanvas(mijn) {
     var lijst = document.getElementsByTagName("canvas");
     for (var i = 0; i < lijst.length; i++) {
+      if (lijst[i] === mijn || lijst[i].hasAttribute("data-cssthema-laag")) continue;
       var stijl = getComputedStyle(lijst[i]);
-      if (lijst[i] === mijn || stijl.position !== "fixed" || stijl.visibility === "hidden") continue;
+      if (stijl.position !== "fixed" || stijl.visibility === "hidden") continue;
       var r = lijst[i].getBoundingClientRect();
       var w = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
       var h = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
@@ -115,6 +138,7 @@
     var frame = 0;
     var vorige = 0;
     var kijker = 0;
+    var kleur = kleuren();
 
     function deeltje(i) {
       return {
@@ -182,12 +206,12 @@
       for (i = 0; i < P.length; i++) {
         a = P[i];
         if (a.ch) {
-          ctx.fillStyle = "rgba(200,200,200,.35)";
+          ctx.fillStyle = "rgba(" + kleur.teken + ",.35)";
           ctx.fillText(a.ch, a.x, a.y);
         } else {
           ctx.beginPath();
           ctx.arc(a.x, a.y, a.r, 0, 6.283);
-          ctx.fillStyle = "rgba(220,220,220,.55)";
+          ctx.fillStyle = "rgba(" + kleur.punt + ",.55)";
           ctx.fill();
         }
       }
@@ -200,7 +224,7 @@
           dy = a.y - b.y;
           d = Math.sqrt(dx * dx + dy * dy);
           if (d < LINK) {
-            ctx.strokeStyle = "rgba(200,200,200," + (1 - d / LINK) * 0.22 + ")";
+            ctx.strokeStyle = "rgba(" + kleur.teken + "," + (1 - d / LINK) * 0.22 + ")";
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -212,7 +236,7 @@
           dy = a.y - mouse.y;
           d = Math.sqrt(dx * dx + dy * dy);
           if (d < POINTER_LINK) {
-            ctx.strokeStyle = "rgba(255,255,255," + (1 - d / POINTER_LINK) * 0.5 + ")";
+            ctx.strokeStyle = "rgba(" + kleur.muis + "," + (1 - d / POINTER_LINK) * 0.5 + ")";
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(mouse.x, mouse.y);
@@ -257,6 +281,11 @@
         clearInterval(kijker);
         root.removeChild(canvas);
         return;
+      }
+      var nieuw = kleuren();
+      if (nieuw.teken !== kleur.teken) {
+        kleur = nieuw;
+        if (still) draai();
       }
       var naast = eigenCanvas(canvas);
       // naast het netwerk van de app ook geen stilstaand beeld van het onze

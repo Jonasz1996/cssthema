@@ -47,7 +47,7 @@ def lint_stack(styles: Sequence[str], contents: Mapping[str, str | None]) -> lis
             LintFinding(
                 "dubbele_basis",
                 bases[-1],
-                f"{' en '.join(dict.fromkeys(bases))} samen: kies één basisthema.",
+                f"{' + '.join(dict.fromkeys(bases))} samen: kies één basisthema.",
             )
         )
     for name in dict.fromkeys(styles):

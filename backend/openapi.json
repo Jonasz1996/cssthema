@@ -3,7 +3,7 @@
   "info": {
     "title": "cssthema API",
     "description": "Central CSS Theme Builder — zie docs/05-api-specificatie.md",
-    "version": "1.0.0"
+    "version": "0.12.0"
   },
   "paths": {
     "/healthz": {
@@ -6881,6 +6881,146 @@
         }
       }
     },
+    "/api/v1/over/crashlog": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Crashlog",
+        "description": "De fouten die api en worker logden (geheimen gemaskeerd), nieuwste eerst.",
+        "operationId": "over_crashlog",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrashLog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Crashlog",
+        "description": "Het crashlog aan of uit zetten (voor api en worker samen).",
+        "operationId": "over_crashlog_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrashLogUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrashLog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Clear Crashlog",
+        "description": "Alle bewaarde fouten weggooien (bv. na een bugmelding).",
+        "operationId": "over_crashlog_clear",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrashLog"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/over/crashlog/export": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Export Crashlog",
+        "description": "Het crashlog als bestand voor een bugmelding: versie, installatie en alle fouten.",
+        "operationId": "over_crashlog_export",
+        "responses": {
+          "200": {
+            "description": "Het crashlog",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/account/taal": {
       "put": {
         "tags": [
@@ -9094,6 +9234,134 @@
         ],
         "title": "CaptureSkipped"
       },
+      "CrashEntry": {
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level",
+            "default": "error"
+          },
+          "logger": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logger"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "exception": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exception",
+            "description": "Traceback, geheimen gemaskeerd."
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "rol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rol",
+            "description": "api of worker."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "extra": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Extra",
+            "description": "Overige logvelden."
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "event"
+        ],
+        "title": "CrashEntry"
+      },
+      "CrashLog": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Fouten van api en worker worden bijgehouden."
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Aantal bewaarde fouten (hoogstens 500 per proces)."
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CrashEntry"
+            },
+            "type": "array",
+            "title": "Entries",
+            "description": "De nieuwste fouten (hoogstens 100)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "total",
+          "entries"
+        ],
+        "title": "CrashLog"
+      },
+      "CrashLogUpdate": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "CrashLogUpdate"
+      },
       "CssSearchHit": {
         "properties": {
           "id": {
@@ -9704,7 +9972,7 @@
           "version": {
             "type": "string",
             "title": "Version",
-            "default": "1.0.0"
+            "default": "0.12.0"
           }
         },
         "type": "object",

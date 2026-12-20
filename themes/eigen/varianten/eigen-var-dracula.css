@@ -1,0 +1,49 @@
+/* eigen-var-dracula.css: kleurvariant Dracula (draculatheme.com) van de eigen thema's.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,
+ * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens; het netwerk blijft grijs.
+ * Contrast (WCAG): tekst/vlak-2 11.1:1, gedempt/vlak-2 6.0:1, link/vlak-2 4.9:1, knop 4.7:1, knop-hover 4.8:1
+ */
+:root {
+  --eigen-achtergrond: radial-gradient(circle, #343746, #282a36, #21222c, #191a21) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #21222c;
+  --eigen-vlak: #282a36;
+  --eigen-vlak-2: #343746;
+  --eigen-glas: rgba(32, 34, 44, 0.8);
+  --eigen-glas-sterk: rgba(40, 42, 54, 0.95);
+  --eigen-paneel: rgba(255, 255, 255, 0.04);
+  --eigen-rij-hover: rgba(255, 255, 255, 0.09);
+  --eigen-rij-actief: rgba(189, 147, 249, 0.18);
+  --eigen-veld: rgba(25, 26, 33, 0.85);
+  --eigen-overlay: rgba(25, 26, 33, 0.7);
+  --eigen-rand: rgba(248, 248, 242, 0.1);
+  --eigen-rand-sterk: rgba(248, 248, 242, 0.17);
+  --eigen-tekst: #f8f8f2;
+  --eigen-tekst-sterk: #ffffff;
+  --eigen-gedempt: #b2b8d6;
+  --eigen-link: #bd93f9;
+  --eigen-accent: 189, 147, 249;
+  --eigen-focus: #bd93f9;
+  --eigen-knop: #6272a4;
+  --eigen-knop-hover: #64719a;
+  --eigen-knop-tekst: #ffffff;
+  --eigen-knop-zacht: rgba(255, 255, 255, 0.06);
+  --eigen-knop-zacht-hover: rgba(255, 255, 255, 0.12);
+  --eigen-pre: rgba(25, 26, 33, 0.55);
+  --eigen-selectie: rgba(189, 147, 249, 0.3);
+  --eigen-ok: #50fa7b;
+  --eigen-fout: #ff7a7a;
+  --eigen-waarschuwing: #f1fa8c;
+  --eigen-info: #8be9fd;
+  --eigen-ok-tint: rgba(80, 250, 123, 0.12);
+  --eigen-fout-tint: rgba(255, 85, 85, 0.12);
+  --eigen-waarschuwing-tint: rgba(241, 250, 140, 0.12);
+  --eigen-info-tint: rgba(139, 233, 253, 0.12);
+  --eigen-ok-rand: rgba(80, 250, 123, 0.35);
+  --eigen-fout-rand: rgba(255, 85, 85, 0.35);
+  --eigen-waarschuwing-rand: rgba(241, 250, 140, 0.35);
+  --eigen-info-rand: rgba(139, 233, 253, 0.35);
+  --eigen-gloed-knop: 0 0 22px rgba(189, 147, 249, 0.35);
+  --eigen-titel-gloed: 0 0 18px rgba(189, 147, 249, 0.3);
+  --eigen-gloed-kleur: rgba(189, 147, 249, 0.09);
+}

@@ -34,7 +34,7 @@ over bij de volgende keer laden. Hosts zonder eigen rij volgen de rij `*`.
 `scripts/npm/regel.py` zet de regel via de NPM-api in de Advanced-tab van al je proxy hosts:
 eerst als proefrun met een diff per host, daarna echt met `--toepassen`. De rest van Advanced
 blijft staan, het maakt eerst een back-up en zet een host terug als nginx de nieuwe config
-afkeurt. Lees [scripts/npm/README.md](https://github.com/jbogaert-labs/cssthema/blob/main/scripts/npm/README.md)
+afkeurt. Lees [scripts/npm/README.nl.md](https://github.com/jbogaert-labs/cssthema/blob/main/scripts/npm/README.nl.md)
 voor je het gebruikt.
 
 ## Controleren

@@ -6,7 +6,7 @@ COMPOSE_DEV  := $(COMPOSE) -f docker/compose/docker-compose.dev.yml
 ENV_FILE     := $(if $(wildcard .env),--env-file ../.env)
 
 .PHONY: help install dev up down logs lint fmt typecheck test test-backend test-frontend \
-        test-e2e migrate migration openapi build
+        test-e2e migrate migration openapi build themes themes-check
 
 help: ## Toon deze hulp
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -27,9 +27,17 @@ down: ## Stop de stack
 logs: ## Volg de logs van de stack
 	$(COMPOSE) logs -f
 
-lint: ## Lint backend en frontend
+lint: themes-check ## Lint backend en frontend (en de gegenereerde thema's)
 	cd backend && uv run ruff check . && uv run ruff format --check .
 	cd frontend && pnpm lint && pnpm exec prettier --check .
+
+THEME_SCRIPTS := varianten effecten modules eigen
+
+themes: ## Alle gegenereerde thema's opnieuw maken (varianten, effecten, modules, eigen thema's)
+	@for s in $(THEME_SCRIPTS); do python3 scripts/themes/$$s.py || exit 1; done
+
+themes-check: ## Kloppen de gegenereerde thema's met hun scripts?
+	@for s in $(THEME_SCRIPTS); do python3 scripts/themes/$$s.py --check || exit 1; done
 
 fmt: ## Formatteer alle code
 	cd backend && uv run ruff check --fix . && uv run ruff format .

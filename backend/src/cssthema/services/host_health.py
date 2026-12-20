@@ -27,7 +27,7 @@ import httpx
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from cssthema import __version__
+from cssthema import __version__, locales
 from cssthema.config import Settings
 from cssthema.domain import host_health as domain
 from cssthema.domain import theme_drift
@@ -39,7 +39,7 @@ from cssthema.domain.hosts import (
 )
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
-from cssthema.services import ntfy
+from cssthema.services import ntfy, taal
 
 log = get_logger(__name__)
 
@@ -305,7 +305,8 @@ async def run_check(
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
             results = await apply_drift(redis, results, themes, bundles, versions)
-            await notify(settings, previous, results, http=webhook_client)
+            language = await _installation_language(sessionmaker, settings)
+            await notify(settings, previous, results, http=webhook_client, language=language)
             await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
             await record_history(redis, drift_changes(previous, results))
         pipe = redis.pipeline(transaction=True)
@@ -654,12 +655,26 @@ def drift_changes(
     return changes
 
 
+async def _installation_language(
+    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings
+) -> str:
+    """De standaardtaal van de installatie, voor de webhook (zoals de ntfy-meldingen)."""
+    if not settings.host_check_webhook_url:
+        return locales.SOURCE_LANGUAGE
+    try:
+        async with sessionmaker() as session:
+            return (await taal.default_language(session, settings))[0]
+    except Exception:  # de taal mag de controle nooit laten vallen
+        return locales.SOURCE_LANGUAGE
+
+
 async def notify(
     settings: Settings,
     previous: dict[str, dict[str, Any]],
     results: list[tuple[str, dict[str, Any]]],
     *,
     http: httpx.AsyncClient | None = None,
+    language: str = locales.SOURCE_LANGUAGE,
 ) -> int:
     """POST naar HOST_CHECK_WEBHOOK_URL bij nieuwe meldingen; geeft het aantal terug.
 
@@ -677,10 +692,13 @@ async def notify(
         )
     if not url or not changes:
         return len(changes)
-    lines = [theme_drift.summary_text(name, drift) for name, drift in changes]
+    lines = [
+        locales.translate(theme_drift.summary_text(name, drift), language, "meldingen") or ""
+        for name, drift in changes
+    ]
     text = "cssthema: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
     body = {
-        "title": "cssthema: thema-controle",
+        "title": locales.translate("cssthema: thema-controle", language, "meldingen"),
         "text": text,
         "content": text[:1900],
         "message": text,

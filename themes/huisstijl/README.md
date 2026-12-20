@@ -1,57 +1,61 @@
-# Huisstijl
+# House style
 
-Eén huisstijl voor alle hosts, in de stijl van de homepage (www.example.com): donker radiaal
-verloop met het netwerk van `algemeen.js`, kaarten #242424 met ronde hoeken, lichtere tegels,
-koppen in HOOFDLETTERS, lichtgrijze knoppen met gloed, Courier New.
+[Nederlands](README.nl.md)
 
-| Bestand | Voor | Stapel op de host |
+One house style for all hosts, in the style of the homepage (www.example.com): a dark radial
+gradient with the network of `algemeen.js`, #242424 cards with rounded corners, lighter tiles,
+headings in CAPITALS, light grey buttons with a glow, Courier New.
+
+| File | For | Stack on the host |
 |---|---|---|
-| `huisstijl.css` | basis, alleen tokens: elke module tekent ermee | direct na `alg-kern` |
+| `huisstijl.css` | base, tokens only: every module draws with them | right after `alg-kern` |
 | `hs-proxmox.css` | Proxmox VE (proxmox100/150/200) | `alg-kern`, `huisstijl`, `alg-fw-extjs`, `alg-proxmox`, `hs-proxmox` |
 | `hs-proxmox-backup.css` | Proxmox Backup Server | ... `alg-proxmox-backup`, `hs-proxmox`, `hs-proxmox-backup` |
 | `hs-opnsense.css` | OPNsense (firewall) | ... `alg-opnsense`, `hs-opnsense` |
-| `hs-authentik.css` | Authentik | **niet via de regel**: plakken in Authentik bij *System > Brands > Custom CSS* |
-| `hs-nginx-proxy-manager.css` | NPM-beheer (nginx, nginx01) | **niet via de regel**: met Stylus in je browser (uitleg in het bestand) |
+| `hs-authentik.css` | Authentik | **not through the rule**: paste it in Authentik under *System > Brands > Custom CSS* |
+| `hs-nginx-proxy-manager.css` | NPM admin (nginx, nginx01) | **not through the rule**: with Stylus in your browser (explained in the file) |
 | `hs-uptime-kuma.css` | Uptime Kuma | ... `alg-uptime-kuma`, `hs-uptime-kuma` |
-| `hs-vaultx.css` | Vault-X | ... `alg-vaultx`, `hs-vaultx`, **geen script** |
+| `hs-vaultx.css` | Vault-X | ... `alg-vaultx`, `hs-vaultx`, **no script** |
 | `hs-media.css` | Plex, Jellyfin, Emby, Tautulli, Jellyseerr, Overseerr | ... `alg-<app>`, `hs-media` |
-| `hs-clusterforge.css` | ClusterForge (nog niet vastgelegd: brede regels) | stapel van `*`, `hs-clusterforge` |
-| `hs-www.css` | de homepage zelf | `alg-kern`, `huisstijl`, `alg-www`, `hs-www` |
+| `hs-clusterforge.css` | ClusterForge (not captured yet: broad rules) | stack of `*`, `hs-clusterforge` |
+| `hs-www.css` | the homepage itself | `alg-kern`, `huisstijl`, `alg-www`, `hs-www` |
 
-## Op alle hosts zetten
+## Putting it on every host
 
-Uitleg: [docs/themes.md](../../docs/themes.md).
+More: [docs/themes.md](../../docs/themes.md).
 
-Dashboard, pagina *Hosts*, knop **Huisstijl op alle hosts**. Die doet eerst een droge run: per host
-wat er verandert (`+naam` nieuw, `−naam` weg, scripts), welke thema's nog gepubliceerd worden uit
-deze map en wat ontbreekt. Pas na **Toepassen** verandert er iets. Opnieuw klikken verandert niets
-meer (de knop haalt `huisstijl` en `hs-*` eerst weg en zet ze dan op hun plaats).
+Dashboard, *Hosts* page, **House style on all hosts** button. It first does a dry run: per host
+what changes (`+name` new, `−name` removed, scripts), which themes will still be published from
+this folder and what is missing. Nothing changes until **Apply**. Clicking again changes
+nothing more (the button first removes `huisstijl` and `hs-*` and then puts them in place).
 
-**Alle hosts uit NPM:** *Hosts* → **Uit NPM**: log in met je NPM-account (adres van de beheerpagina,
-e-mail, wachtwoord, dan de code uit je authenticator-app). Je ziet elke proxy host met of de
-cssthema-regel erin staat (*regel*, *oude regel*, *geen regel*). Met **Huisstijl-droge run met deze
-hosts** neemt de knop ook die hosts mee: zo krijgt bv. een Jellyfin die nog nergens in cssthema
-stond meteen een koppeling. Alleen lezen: in NPM verandert niets, en cssthema bewaart je
-wachtwoord, code en token niet (ook niet in de logs).
+**All hosts from NPM:** *Hosts* → **From NPM**: log in with your NPM account (address of the
+admin page, email, password, then the code from your authenticator app). You see every proxy
+host and whether the cssthema rule is in it (*rule*, *old rule*, *no rule*). With **House style
+dry run with these hosts** the button includes those hosts too: that way, for example, a
+Jellyfin that was not in cssthema yet gets a link right away. Read only: nothing changes in NPM,
+and cssthema does not store your password, code or token (not in the logs either).
 
-Wat de knop doet (`backend/src/cssthema/domain/huisstijl.py`):
+What the button does (`backend/src/cssthema/domain/huisstijl.py`):
 
-- Hosts: elke eigen koppeling, elke host uit `themes/hosts-modules.conf` (die zonder koppeling
-  krijgen er een) en elke dienst van de pagina *Diensten* met een huisstijl-app (bv. jellyfin).
-- `huisstijl` komt na `alg-kern` (of na `algemeen`); zonder beide komen `alg-kern` en
-  `huisstijl` vooraan. `algemeen` (de volledige, trage stylesheet) komt er nooit bij, ook niet op `*`.
-- Een herkende app krijgt haar `hs-*` achteraan, Proxmox en PBS ook `alg-fw-extjs`.
-- Vaultwarden en Vault-X krijgen geen script.
-- Overgeslagen, met reden: Authentik, NPM-beheer, allow/aiverslag/cssthema, hosts in
-  `EXCLUDED_HOSTS` of `DASHBOARD_HOST`, een koppeling die uit staat of bewust leeg is.
-- Ontbreekt een thema op de server (geen bestand in css-files en niet gepubliceerd), dan publiceert
-  de knop het uit `themes/huisstijl`, `themes/modules`, `themes/apps` of `themes/varianten`, en
-  `algemeen.js` naar css-files. Een thema dat al bestaat, laat hij met rust (ook als je het in de
-  editor aanpaste).
+- Hosts: every link of its own, every host from `themes/hosts-modules.conf` (those without a
+  link get one) and every service on the *Services* page with a house-style app (for example
+  jellyfin).
+- `huisstijl` comes after `alg-kern` (or after `algemeen`); without both, `alg-kern` and
+  `huisstijl` go first. `algemeen` (the full, slow stylesheet) is never added, not on `*` either.
+- A recognised app gets its `hs-*` at the end, Proxmox and PBS also `alg-fw-extjs`.
+- Vaultwarden and Vault-X get no script.
+- Skipped, with a reason: Authentik, NPM admin, allow/aiverslag/cssthema, hosts in
+  `EXCLUDED_HOSTS` or `DASHBOARD_HOST`, a link that is off or deliberately empty.
+- If a theme is missing on the server (no file in css-files and not published), the button
+  publishes it from `themes/huisstijl`, `themes/modules`, `themes/apps`, `themes/varianten`,
+  `themes/eigen` or `themes/eigen/varianten`, and a script (`algemeen.js`, `eigen-gloed.js`, an
+  effect from `themes/effecten`) to css-files. A theme that already exists is left alone (also
+  if you changed it in the editor).
 
-Een kleur of vorm voor alle apps tegelijk aanpassen: in de editor het thema `huisstijl` openen en de
-tokens bovenaan veranderen (`--hs-kaart`, `--hs-knop`, `--hs-kop` ...).
+To change a color or shape for all apps at once: open the `huisstijl` theme in the editor and
+change the tokens at the top (`--hs-kaart`, `--hs-knop`, `--hs-kop` ...).
 
-Getest op de vastgelegde loginpagina's (Proxmox, PBS, OPNsense, Uptime Kuma, Vault-X, Tautulli,
-NPM, homepage), zonder netwerk of iconen. Authentik, Jellyfin en ClusterForge zijn niet in beeld
-getest (shadow DOM, offline, niet vastgelegd).
+Tested on the captured login pages (Proxmox, PBS, OPNsense, Uptime Kuma, Vault-X, Tautulli, NPM,
+homepage), without network or icons. Authentik, Jellyfin and ClusterForge were not tested on
+screen (shadow DOM, offline, not captured).

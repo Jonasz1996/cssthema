@@ -24,5 +24,12 @@
   "cssthema: testmelding": "cssthema: test notification",
   "Meldingen van cssthema komen aan. Je krijgt alleen nog iets bij een probleem.": "Notifications from cssthema arrive. From now on you only get a message when there is a problem.",
   "Testmelding vanaf de server (cssthema-melding test).": "Test notification from the server (cssthema-melding test).",
-  "Probleem-ID: {problem_id(solved.key)}": "Problem ID: {problem_id(solved.key)}"
+  "Probleem-ID: {problem_id(solved.key)}": "Problem ID: {problem_id(solved.key)}",
+  "cssthema: thema-controle": "cssthema: theme check",
+  "{hostname}: {label} breekt het thema ({names})": "{hostname}: {label} breaks the theme ({names})",
+  "{hostname}: {done}, het thema vindt nog alles terug": "{hostname}: {done}, the theme still finds everything",
+  "app-update {change}": "app update {change}",
+  "app-update": "app update",
+  "app bijgewerkt ({change})": "app updated ({change})",
+  "app bijgewerkt": "app updated"
 }

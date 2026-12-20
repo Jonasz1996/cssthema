@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_serializer, field_validator, model_
 from cssthema import locales
 from cssthema.domain import hosts as domain
 from cssthema.domain.host_lint import LintCode
+from cssthema.schemas.text import Translated
 
 
 class HostBindingInput(BaseModel):
@@ -78,7 +79,7 @@ class HostImportRequest(BaseModel):
 
 class HostImportSkipped(BaseModel):
     line: int
-    reason: str
+    reason: Translated
 
 
 class HostImportResult(BaseModel):
@@ -186,7 +187,7 @@ class HostLint(BaseModel):
 
     code: LintCode
     style: str = Field(description="Naam in de stapel.")
-    detail: str
+    detail: Translated
 
 
 class HostHealth(BaseModel):
@@ -332,7 +333,7 @@ class HostBulkRequest(BaseModel):
 
 class HostBulkSkipped(BaseModel):
     hostname: str
-    reason: str
+    reason: Translated
 
 
 class HostBulkResult(BaseModel):
@@ -365,7 +366,7 @@ class HostNpmConfig(BaseModel):
         description="Het blok voor Advanced (server-niveau), tussen `# cssthema…` en "
         "`# /cssthema`. Leeg als de host niets krijgt (zie `reason`)."
     )
-    reason: str = ""
+    reason: Translated = ""
     missing: list[str] = Field(
         default_factory=list,
         description="Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).",
@@ -457,10 +458,10 @@ class HuisstijlHost(BaseModel):
     action: HuisstijlAction = Field(
         description="`create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden)."
     )
-    app: str | None = Field(description="Herkende app (bv. Proxmox VE), anders null.")
+    app: Translated | None = Field(description="Herkende app (bv. Proxmox VE), anders null.")
     before: HuisstijlStack | None = Field(description="Nu; null zonder eigen koppeling.")
     after: HuisstijlStack | None = Field(description="Met de huisstijl; null bij `skip`.")
-    reason: str | None = None
+    reason: Translated | None = None
 
 
 class RepoThemeUpdate(BaseModel):

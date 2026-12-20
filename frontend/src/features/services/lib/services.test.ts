@@ -29,6 +29,7 @@ describe("services", () => {
     ["http-500", "err"],
     ["fout", "err"],
     ["http-404", "mid"],
+    ["leeg", "mid"],
     ["iets-nieuws", "default"],
     [null, "default"],
   ] as const)("statusTone(%s) = %s", (status, tone) => {
@@ -37,6 +38,7 @@ describe("services", () => {
 
   it("vertaalt bekende statussen en laat de rest zoals hij is", () => {
     expect(statusLabelKey("inlogpagina")).toBe("services.statusLogin");
+    expect(statusLabelKey("leeg")).toBe("services.statusEmpty");
     expect(statusLabelKey("http-502")).toBeNull();
     expect(statusLabelKey(null)).toBe("services.statusNone");
     expect(statusHintKey("http-502")).toBe("services.statusHintHttp");

@@ -1,0 +1,53 @@
+/* alg-var-tokyonight.css: kleurvariant Tokyo Night (github.com/folke/tokyonight.nvim) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 8.3:1, knop 6.7:1, knop-hover 5.5:1, ok-vlak 4.7:1, fout-vlak 4.7:1, waarschuwing-vlak 9.4:1, info-vlak 11.0:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #292e42, #1f2335, #1a1b26, #16161e) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #1a1b26;
+  --alg-glas: rgba(31, 35, 53, 0.8);
+  --alg-glas-sterk: rgba(31, 35, 53, 0.95);
+  --alg-vlak: #1f2335;
+  --alg-vlak-2: #292e42;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(122, 162, 247, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(22, 22, 30, 0.85);
+  --alg-autofill: #1a1b26;
+  --alg-rand: rgba(192, 202, 245, 0.1);
+  --alg-rand-sterk: rgba(192, 202, 245, 0.17);
+  --alg-rand-hover: rgba(122, 162, 247, 0.45);
+  --alg-tekst: #c0caf5;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #a9b1d6;
+  --alg-zwak: #7e84a1;
+  --alg-placeholder: #a9b1d6;
+  --alg-link: #7aa2f7;
+  --alg-link-hover: #ffffff;
+  --alg-code: #7aa2f7;
+  --alg-knop: #3d59a1;
+  --alg-knop-hover: #4d66a9;
+  --alg-gloed: 0 0 22px rgba(122, 162, 247, 0.3);
+  --alg-accent: 122, 162, 247;
+  --alg-focus-rand: #7aa2f7;
+  --alg-ok: #9ece6a;
+  --alg-fout: #f7768e;
+  --alg-waarschuwing: #e0af68;
+  --alg-info: #7dcfff;
+  --alg-ok-vlak: #5e7c3f;
+  --alg-fout-vlak: #b55668;
+  --alg-waarschuwing-vlak: #e0af68;
+  --alg-info-vlak: #7dcfff;
+  --alg-ok-tint: rgba(158, 206, 106, 0.12);
+  --alg-fout-tint: rgba(247, 118, 142, 0.12);
+  --alg-waarschuwing-tint: rgba(224, 175, 104, 0.12);
+  --alg-info-tint: rgba(125, 207, 255, 0.12);
+  --alg-ok-rand: rgba(158, 206, 106, 0.35);
+  --alg-fout-rand: rgba(247, 118, 142, 0.35);
+  --alg-waarschuwing-rand: rgba(224, 175, 104, 0.35);
+  --alg-info-rand: rgba(125, 207, 255, 0.35);
+  --alg-scrollbar: #4f556f;
+}

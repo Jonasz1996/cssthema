@@ -224,6 +224,19 @@ describe("kleurvariant per host (R3-4)", () => {
     expect(withColorVariant(["huisstijl"], "gruvbox")).toEqual(["huisstijl", "alg-var-gruvbox"]);
     expect(withColorVariant(["alg-var-oceaan", "x"], null)).toEqual(["x"]);
   });
+
+  it("geeft een eigen thema de eigen-var-variant", () => {
+    expect(colorVariantOf(["eigen-vaultx", "eigen-var-tokyonight"])).toBe("tokyonight");
+    expect(withColorVariant(["eigen-vaultx"], "matrix")).toEqual([
+      "eigen-vaultx",
+      "eigen-var-matrix",
+    ]);
+    expect(withColorVariant(["eigen-media", "eigen-var-nord"], "sakura")).toEqual([
+      "eigen-media",
+      "eigen-var-sakura",
+    ]);
+    expect(withColorVariant(["eigen-media", "eigen-var-nord"], null)).toEqual(["eigen-media"]);
+  });
 });
 
 describe("hostsToCsv", () => {

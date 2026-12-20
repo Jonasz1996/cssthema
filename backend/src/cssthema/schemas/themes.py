@@ -16,6 +16,7 @@ from pydantic import (
 
 from cssthema.db.models.enums import ThemeStatus, VersionSource
 from cssthema.schemas.common import MAX_INT4, LintIssueOut, Page, SafeText, UserRef
+from cssthema.schemas.text import Translated
 
 MAX_TAGS = 20
 
@@ -257,7 +258,7 @@ class LocalCssFile(BaseModel):
     size_bytes: int
     modified_at: datetime
     importable: bool
-    reason: str | None = Field(default=None, description="Waarom niet importeerbaar.")
+    reason: Translated | None = Field(default=None, description="Waarom niet importeerbaar.")
     theme_id: uuid.UUID | None = Field(
         default=None, description="Bestaand thema met dezelfde slug."
     )
@@ -309,7 +310,7 @@ class UploadedTheme(Theme):
 
 class SkippedFile(BaseModel):
     name: str
-    reason: str
+    reason: Translated
 
 
 class LocalImportResult(BaseModel):
@@ -399,7 +400,7 @@ class BulkDraftItem(BaseModel):
             "doen of intussen gewijzigd) of `failed` (bv. lint-fouten)."
         )
     )
-    reason: str | None = None
+    reason: Translated | None = None
     lock_version: int | None = Field(
         default=None, description="Huidige lock_version (na de actie), voor een volgende stap."
     )

@@ -1,0 +1,53 @@
+/* alg-var-koraal.css: kleurvariant Koraal (koraalroze en turkoois op diepzeegroen) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 10.7:1, knop 4.8:1, knop-hover 4.6:1, ok-vlak 4.6:1, fout-vlak 4.8:1, waarschuwing-vlak 13.3:1, info-vlak 11.4:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #103a44, #0a2a32, #061c22, #031216) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #061c22;
+  --alg-glas: rgba(10, 42, 50, 0.8);
+  --alg-glas-sterk: rgba(10, 42, 50, 0.95);
+  --alg-vlak: #0a2a32;
+  --alg-vlak-2: #103a44;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(255, 138, 115, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(3, 18, 22, 0.85);
+  --alg-autofill: #061c22;
+  --alg-rand: rgba(223, 243, 242, 0.1);
+  --alg-rand-sterk: rgba(223, 243, 242, 0.17);
+  --alg-rand-hover: rgba(255, 138, 115, 0.45);
+  --alg-tekst: #dff3f2;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #8fb9bb;
+  --alg-zwak: #668a8d;
+  --alg-placeholder: #8fb9bb;
+  --alg-link: #5fe0d0;
+  --alg-link-hover: #ffffff;
+  --alg-code: #5fe0d0;
+  --alg-knop: #157f7a;
+  --alg-knop-hover: #26827e;
+  --alg-gloed: 0 0 22px rgba(255, 138, 115, 0.3);
+  --alg-accent: 255, 138, 115;
+  --alg-focus-rand: #ff8a73;
+  --alg-ok: #a3e07a;
+  --alg-fout: #ff7489;
+  --alg-waarschuwing: #ffd27a;
+  --alg-info: #7cd4ff;
+  --alg-ok-vlak: #5d7f45;
+  --alg-fout-vlak: #bb4f5f;
+  --alg-waarschuwing-vlak: #ffd27a;
+  --alg-info-vlak: #7cd4ff;
+  --alg-ok-tint: rgba(163, 224, 122, 0.12);
+  --alg-fout-tint: rgba(255, 107, 129, 0.12);
+  --alg-waarschuwing-tint: rgba(255, 210, 122, 0.12);
+  --alg-info-tint: rgba(124, 212, 255, 0.12);
+  --alg-ok-rand: rgba(163, 224, 122, 0.35);
+  --alg-fout-rand: rgba(255, 107, 129, 0.35);
+  --alg-waarschuwing-rand: rgba(255, 210, 122, 0.35);
+  --alg-info-rand: rgba(124, 212, 255, 0.35);
+  --alg-scrollbar: #446870;
+}

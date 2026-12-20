@@ -266,21 +266,84 @@ export function withLightMode(styles: readonly string[], mode: LightMode): strin
   return mode === "uit" ? rest : [...rest, LIGHT_STYLES[mode]];
 }
 
-/** Kleurvarianten van het algemene thema (`themes/varianten/alg-var-*.css`, zonder licht). */
-export const COLOR_VARIANTS = ["nord", "dracula", "catppuccin", "gruvbox", "oceaan"] as const;
+/**
+ * Kleurvarianten (`themes/varianten/alg-var-*.css` en `themes/eigen/varianten/eigen-var-*.css`,
+ * zonder licht; zelfde paletten, zelfde volgorde als `PALETTES` in `scripts/themes/varianten.py`).
+ */
+export const COLOR_VARIANTS = [
+  "nord",
+  "dracula",
+  "catppuccin",
+  "gruvbox",
+  "oceaan",
+  "tokyonight",
+  "solarized",
+  "onedark",
+  "monokai",
+  "rosepine",
+  "everforest",
+  "kanagawa",
+  "ayu",
+  "github",
+  "material",
+  "nightowl",
+  "palenight",
+  "horizon",
+  "cobalt",
+  "zenburn",
+  "oxocarbon",
+  "poimandres",
+  "flexoki",
+  "synthwave",
+  "cyberpunk",
+  "matrix",
+  "amber",
+  "bos",
+  "zonsondergang",
+  "sakura",
+  "vulkaan",
+  "amethist",
+  "ijs",
+  "oled",
+  "kosmos",
+  "noorderlicht",
+  "kerst",
+  "woestijn",
+  "storm",
+  "koffie",
+  "middernacht",
+  "koraal",
+  "robijn",
+  "limoen",
+  "printplaat",
+  "halloween",
+] as const;
 export type ColorVariant = (typeof COLOR_VARIANTS)[number];
 
-const COLOR_NAMES: readonly string[] = COLOR_VARIANTS.map((name) => `alg-var-${name}`);
+const VARIANT_PREFIXES = ["alg-var-", "eigen-var-"] as const;
+const COLOR_NAMES: readonly string[] = VARIANT_PREFIXES.flatMap((prefix) =>
+  COLOR_VARIANTS.map((name) => `${prefix}${name}`),
+);
+
+/** Een eigen thema (`themes/eigen/eigen-<app>.css`) krijgt de `eigen-var-*`, de rest `alg-var-*`. */
+function variantPrefix(styles: readonly string[]): (typeof VARIANT_PREFIXES)[number] {
+  return styles.some((name) => name.startsWith("eigen-") && !name.startsWith("eigen-var-"))
+    ? "eigen-var-"
+    : "alg-var-";
+}
 
 /** De kleurvariant van een host, of null (standaardkleuren). */
 export function colorVariantOf(styles: readonly string[] | null | undefined): ColorVariant | null {
   const found = styles?.find((name) => COLOR_NAMES.includes(name));
-  return found ? (found.slice("alg-var-".length) as ColorVariant) : null;
+  if (!found) return null;
+  const prefix = VARIANT_PREFIXES.find((p) => found.startsWith(p)) ?? "alg-var-";
+  return found.slice(prefix.length) as ColorVariant;
 }
 
 /**
  * De thema's met kleurvariant `variant` (null: geen). Hij komt achteraan, maar vóór een lichte
- * variant: licht/donker moet het laatste woord hebben (R3-4).
+ * variant: licht/donker moet het laatste woord hebben (R3-4). Een host met een eigen thema krijgt
+ * `eigen-var-<variant>`, de andere `alg-var-<variant>`.
  */
 export function withColorVariant(
   styles: readonly string[],
@@ -290,7 +353,7 @@ export function withColorVariant(
   if (!variant) return rest;
   const light = rest.findIndex((name) => LIGHT_NAMES.includes(name));
   const at = light < 0 ? rest.length : light;
-  return [...rest.slice(0, at), `alg-var-${variant}`, ...rest.slice(at)];
+  return [...rest.slice(0, at), `${variantPrefix(rest)}${variant}`, ...rest.slice(at)];
 }
 
 /**

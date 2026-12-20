@@ -1,6 +1,6 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
-import { getLocale } from "@/lib/i18n";
+import { getLocale, t } from "@/lib/i18n";
 import type { EtagState, LintIssue, Locked, Problem } from "./types";
 
 /**
@@ -119,8 +119,8 @@ export function sessionExpiredError(response: Response): ApiError {
   return new ApiError({
     status: 401,
     code: AUTH_EXPIRED,
-    title: "Sessie verlopen",
-    detail: "Je sessie is verlopen: laad de pagina opnieuw om opnieuw in te loggen.",
+    title: t("common.sessionExpiredTitle"),
+    detail: t("themes.errorAuthExpired"),
     requestId: response.headers.get("X-Request-ID"),
   });
 }
@@ -381,8 +381,10 @@ export function toRequestError(error: unknown): unknown {
   return new ApiError({
     status: 0,
     code: NETWORK_ERROR,
-    title: "Server niet bereikbaar",
-    detail: error instanceof Error ? error.message : null,
+    // In de taal van de gebruiker: schermen die `detail ?? title` tonen, krijgen zo geen
+    // "Failed to fetch" van de browser.
+    title: t("themes.errorNetwork"),
+    detail: null,
     cause: error,
   });
 }
