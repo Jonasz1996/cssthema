@@ -120,7 +120,8 @@ export default defineConfig({
         {
           name: "web-login",
           // Zelfde build als "web" (die is dan al klaar); alleen de proxy wijst naar api-login.
-          command: `pnpm exec vite preview --port ${E2E.loginWebPort} --strictPort`,
+          // --bypass-lock: sinds vite 8.4 weigert een tweede preview van hetzelfde project.
+          command: `pnpm exec vite preview --port ${E2E.loginWebPort} --strictPort --bypass-lock`,
           url: E2E.loginBaseURL,
           reuseExistingServer: !process.env.CI,
           timeout: 60_000,

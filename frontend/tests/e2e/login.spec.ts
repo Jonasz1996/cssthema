@@ -12,12 +12,12 @@ import { LOGIN_API_ENV } from "./support/env";
 
 /** Maakt een account zoals de beheerder op de server; geeft het tijdelijke wachtwoord. */
 function newAccount(email: string): string {
-  const out = execFileSync("uv", ["run", "cssthema-account", "nieuw", email], {
+  const out = execFileSync("uv", ["run", "cssthema-account", "new", email], {
     cwd: "../backend",
     env: { ...process.env, ...LOGIN_API_ENV },
     encoding: "utf8",
   });
-  const temp = /Tijdelijk wachtwoord:\s+(\S+)/.exec(out)?.[1];
+  const temp = /(?:One-time password|Tijdelijk wachtwoord):\s+(\S+)/.exec(out)?.[1];
   if (!temp) throw new Error(`geen tijdelijk wachtwoord in:\n${out}`);
   return temp;
 }
