@@ -16,7 +16,7 @@
 set -euo pipefail
 
 versie="${1:-}"
-printf '%s' "$versie" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' ||
+grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$versie" ||
     { echo "gebruik: $0 <versie>, bv. 0.9.0" >&2; exit 2; }
 cd "$(dirname "$0")/../.."
 grep -q "^## \[$versie\]" CHANGELOG.md && { echo "CHANGELOG.md heeft al [$versie]" >&2; exit 1; }
