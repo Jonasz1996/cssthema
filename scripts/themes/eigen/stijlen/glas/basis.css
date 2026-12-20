@@ -1,0 +1,23 @@
+
+/* Achtergrond: het verloop op html, de rest doorzichtig zodat het netwerk van algemeen.js
+   (canvas op z-index -1) overal zichtbaar is. Geen scanlijnen. */
+html {
+  background: var(--eigen-achtergrond);
+  background-color: var(--eigen-achtergrond-kleur);
+}
+
+body {
+  background: transparent !important;
+}
+
+/* De muisgloed: een zachte vlek onder de muis, boven de achtergrond van het element. */
+[data-eigen-gloed] {
+  background-image: radial-gradient(var(--eigen-gloed-maat) circle at var(--eigen-mx, -999px) var(--eigen-my, -999px),
+      var(--eigen-gloed-kleur), transparent 70%) !important;
+}
+
+::selection {
+  background: var(--eigen-selectie);
+  color: var(--eigen-tekst-sterk);
+}
+

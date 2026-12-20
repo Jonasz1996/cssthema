@@ -5,11 +5,11 @@ set -eu
 run_migrations=$(printf %s "${RUN_MIGRATIONS_ON_START:-true}" | tr '[:upper:]' '[:lower:]')
 case "$run_migrations" in
     true | 1 | yes | on)
-        echo "cssthema: database migreren..."
+        echo "cssthema: migrating the database..."
         alembic upgrade head
         ;;
     *)
-        echo "cssthema: migraties overgeslagen (RUN_MIGRATIONS_ON_START=${RUN_MIGRATIONS_ON_START})"
+        echo "cssthema: migrations skipped (RUN_MIGRATIONS_ON_START=${RUN_MIGRATIONS_ON_START})"
         ;;
 esac
 exec "$@"

@@ -12,8 +12,8 @@ set -euo pipefail
 ENV_FILE=/etc/cssthema/cssthema.env
 VENV=@VENV@
 
-[ "$(id -u)" -eq 0 ] || { echo "cssthema-account: draai dit als root" >&2; exit 1; }
-[ -r "$ENV_FILE" ] || { echo "cssthema-account: $ENV_FILE niet gevonden" >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || { echo "cssthema-account: run this as root" >&2; exit 1; }
+[ -r "$ENV_FILE" ] || { echo "cssthema-account: $ENV_FILE not found" >&2; exit 1; }
 set -a
 # shellcheck disable=SC1090
 . "$ENV_FILE"

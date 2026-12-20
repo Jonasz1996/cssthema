@@ -6,10 +6,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from cssthema.schemas.text import Translated, TranslatedList
+
 
 class CaptureSkipped(BaseModel):
     path: str
-    reason: str
+    reason: Translated
 
 
 class CaptureImportResult(BaseModel):
@@ -273,7 +275,7 @@ class AppDetection(BaseModel):
     key: str = Field(description="proxmox, pbs, opnsense, authentik, nextcloud, …")
     name: str
     score: int = Field(description="Hoe zeker: punten van de herkenning (minstens 3).")
-    pitfalls: list[str] = Field(description="Bekende valkuilen bij een thema voor deze app.")
+    pitfalls: TranslatedList = Field(description="Bekende valkuilen bij een thema voor deze app.")
     root_selectors: list[str] = Field(description="Goede startpunten voor selectors.")
 
 

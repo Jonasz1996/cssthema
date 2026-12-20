@@ -283,7 +283,7 @@ def read_request(path: Path) -> dict[str, object] | None:
         return None
     except OSError as exc:
         # Een symlink (ELOOP) of iets anders vreemds: weg ermee, niet volgen.
-        print(f"aanvraag geweigerd: {exc}", file=sys.stderr)
+        print(f"request refused: {exc}", file=sys.stderr)
         path.unlink(missing_ok=True)
         return None
     try:
@@ -303,23 +303,32 @@ def read_request(path: Path) -> dict[str, object] | None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="cssthema-update", description=__doc__.split("\n")[0])
-    parser.add_argument("tag", nargs="?", help="release-tag, bv. v1.2.0")
-    parser.add_argument("--dry-run", action="store_true", help="alleen controleren")
-    parser.add_argument("--aanvraag", action="store_true", help="aanvraag van het dashboard")
-    parser.add_argument("--status", action="store_true", help="laatste status tonen")
+    parser = argparse.ArgumentParser(
+        prog="cssthema-update",
+        description="Self-update of an installation without Docker and without ClusterForge.",
+    )
+    parser.add_argument("tag", nargs="?", help="release tag, e.g. v1.2.0")
+    parser.add_argument("--dry-run", action="store_true", help="only check")
+    parser.add_argument(
+        "--aanvraag",
+        "--request",
+        dest="aanvraag",
+        action="store_true",
+        help="carry out the request from the dashboard",
+    )
+    parser.add_argument("--status", action="store_true", help="show the last status")
     args = parser.parse_args(argv)
     if args.status:
         path = STATUS_DIR / "status.json"
-        print(path.read_text(encoding="utf-8") if path.exists() else "nog geen update")
+        print(path.read_text(encoding="utf-8") if path.exists() else "no update yet")
         return 0
     if os.geteuid() != 0:
-        print("cssthema-update: draai dit als root", file=sys.stderr)
+        print("cssthema-update: run this as root", file=sys.stderr)
         return 1
     if args.aanvraag:
         request = read_request(UPDATE_DIR / "aanvraag.json")
         if request is None:
-            print("geen (geldige) aanvraag")
+            print("no (valid) request")
             return 0
         state = Updater().run(
             str(request.get("tag") or ""),

@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { isApiError } from "@/api/client";
 import {
   type OverInfo,
@@ -10,6 +10,10 @@ import {
   useSaveOverSettings,
   useStartUpdate,
   useUpdateStatus,
+  CRASHLOG_EXPORT_URL,
+  useClearCrashLog,
+  useCrashLog,
+  useSetCrashLog,
 } from "@/api/queries/over";
 import { useDisabledPlugins } from "@/api/queries/plugins";
 import {
@@ -39,6 +43,7 @@ const ERROR_CODES = [
   "invalid_tag",
   "invalid_url",
   "invalid_repo",
+  "crashlog_unwritable",
 ] as const;
 
 /** Een fout van de api: vertaald op de code als we die kennen, anders de tekst van de server. */
@@ -53,8 +58,9 @@ function errorText(error: unknown, t: T): string {
 
 /**
  * Beheer > Over & updates (plugin `updates`, alleen Admin): versie, releases met hun notes,
- * links naar de documentatie en "Buy me a coffee", en de zelfupdate zonder ClusterForge.
- * Onder ClusterForge geen knop, wel de exacte stappen in ClusterForge.
+ * links naar de documentatie en "Buy me a coffee", de zelfupdate zonder ClusterForge (met live
+ * log) en het crashlog om een bug te melden. Onder ClusterForge geen knop, wel de exacte stappen
+ * in ClusterForge.
  */
 export function OverSection() {
   const { t } = useI18n();
@@ -92,6 +98,7 @@ export function OverSection() {
             <Links data={query.data} />
             <ReleasesBlock data={query.data} check={releases.data} loading={releases.isPending} />
             <UpdateBlock data={query.data} check={releases.data} />
+            <CrashLogBlock data={query.data} />
             <SettingsForm data={query.data} />
           </>
         )}
@@ -302,11 +309,21 @@ function UpdateBlock({ data, check }: { data: OverInfo; check: ReleaseCheck | un
         <b className="text-heading">{t("over.selfUpdate")}</b>
         <p className="m-0">{t("over.dockerHint")}</p>
         <Pre>{install.update_command}</Pre>
+        <p className="m-0 text-[12.5px] text-muted" data-testid="over-cf-note">
+          {t("over.cfNote")}
+        </p>
       </section>
     );
   if (install.mode !== "debian")
     return <p className="m-0 text-[13px] text-muted">{t("over.manualHint")}</p>;
-  return <SelfUpdate data={data} check={check} />;
+  return (
+    <>
+      <SelfUpdate data={data} check={check} />
+      <p className="m-0 -mt-2 text-[12.5px] text-muted" data-testid="over-cf-note">
+        {t("over.cfNote")}
+      </p>
+    </>
+  );
 }
 
 function ClusterForgeSteps({ data, check }: { data: OverInfo; check: ReleaseCheck | undefined }) {
@@ -464,12 +481,15 @@ function SelfUpdate({ data, check }: { data: OverInfo; check: ReleaseCheck | und
           {status.data.backup && (
             <p className="m-0 text-muted">{t("over.backup", { path: status.data.backup })}</p>
           )}
-          {(status.data.log ?? []).length > 0 && (
-            <details>
-              <summary>{t("over.log")}</summary>
-              <Pre className="max-h-72 overflow-auto">{(status.data.log ?? []).join("\n")}</Pre>
-            </details>
-          )}
+          {(status.data.log ?? []).length > 0 &&
+            (running ? (
+              <LiveLog lines={status.data.log ?? []} />
+            ) : (
+              <details>
+                <summary>{t("over.log")}</summary>
+                <Pre className="max-h-72 overflow-auto">{(status.data.log ?? []).join("\n")}</Pre>
+              </details>
+            ))}
         </div>
       )}
     </section>
@@ -583,5 +603,128 @@ function SettingsForm({ data }: { data: OverInfo }) {
         </fieldset>
       </form>
     </details>
+  );
+}
+
+/** Het log van een lopende update: open, en altijd onderaan (elke 3 s nieuwe regels). */
+function LiveLog({ lines }: { lines: readonly string[] }) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [lines]);
+  return (
+    <div className="grid gap-1" data-testid="over-live-log">
+      <b className="text-[12.5px]">
+        {t("over.log")} <Tag tone="ok">{t("over.live")}</Tag>
+      </b>
+      <Pre ref={ref} className="max-h-72 overflow-auto" aria-live="polite">
+        {lines.join("\n")}
+      </Pre>
+    </div>
+  );
+}
+
+/** Link naar een nieuwe bugmelding op GitHub, met de versie al ingevuld. */
+function bugReportUrl(repo: string, version: string): string {
+  const query = new URLSearchParams({ template: "bug_report.yml", version });
+  return `https://github.com/${repo}/issues/new?${query.toString()}`;
+}
+
+/**
+ * Crashlog: de fouten die api en worker logden (geheimen gemaskeerd), aan/uit, exporteren als
+ * bestand voor een bugmelding, en de link naar een nieuwe melding op GitHub.
+ */
+function CrashLogBlock({ data }: { data: OverInfo }) {
+  const { t, tc, locale } = useI18n();
+  const log = useCrashLog();
+  const toggle = useSetCrashLog();
+  const clear = useClearCrashLog();
+  const fail = (error: unknown) => toast.err(errorText(error, t));
+  const entries = log.data?.entries ?? [];
+  return (
+    <section className="grid gap-2 text-[13px]" data-testid="over-crashlog">
+      <b className="text-heading">{t("over.crashTitle")}</b>
+      <p className="m-0 text-muted">{t("over.crashIntro")}</p>
+      {log.isPending ? (
+        <Loading />
+      ) : !log.data ? (
+        <p className="m-0 text-err">{errorText(log.error, t)}</p>
+      ) : (
+        <>
+          <Checkbox
+            label={t("over.crashOn")}
+            checked={log.data.enabled}
+            disabled={toggle.isPending}
+            onChange={(e) => toggle.mutate(e.target.checked, { onError: fail })}
+            data-testid="over-crash-toggle"
+          />
+          <p className="m-0" data-testid="over-crash-count">
+            {log.data.total === 0 ? t("over.crashNone") : tc("over.crashCount", log.data.total)}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={CRASHLOG_EXPORT_URL}
+              download
+              className="rounded-md border border-line px-3 py-1.5 no-underline"
+              data-testid="over-crash-export"
+            >
+              ⬇ {t("over.crashExport")}
+            </a>
+            <a
+              href={bugReportUrl(data.repo, data.build.version)}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-line px-3 py-1.5 no-underline"
+              data-testid="over-crash-issue"
+            >
+              🐞 {t("over.crashIssue")}
+            </a>
+            <Button
+              variant="mini"
+              disabled={clear.isPending || log.data.total === 0}
+              onClick={() => clear.mutate(undefined, { onError: fail })}
+              data-testid="over-crash-clear"
+            >
+              {t("over.crashClear")}
+            </Button>
+            <Button variant="mini" onClick={() => void log.refetch()} disabled={log.isFetching}>
+              ⟳ {t("over.crashRefresh")}
+            </Button>
+          </div>
+          <p className="m-0 text-[12.5px] text-muted">{t("over.crashIssueHint")}</p>
+          {entries.length > 0 && (
+            <ul className="m-0 grid list-none gap-1.5 p-0" data-testid="over-crash-entries">
+              {entries.slice(0, 20).map((entry, index) => (
+                <li key={`${entry.timestamp}-${index}`}>
+                  <details>
+                    <summary className="cursor-pointer">
+                      <span className="text-muted">
+                        {entry.timestamp ? formatDateTime(entry.timestamp, locale) : "–"}
+                      </span>{" "}
+                      <Code>{entry.event}</Code>{" "}
+                      <span className="text-[12px] text-muted">
+                        {[entry.rol, entry.host, entry.logger].filter(Boolean).join(" · ")}
+                      </span>
+                    </summary>
+                    <Pre className="mt-1 max-h-60 overflow-auto">
+                      {[
+                        entry.exception ?? "",
+                        Object.keys(entry.extra ?? {}).length
+                          ? JSON.stringify(entry.extra, null, 1)
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join("\n\n") || entry.event}
+                    </Pre>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
   );
 }

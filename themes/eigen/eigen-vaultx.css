@@ -13,13 +13,19 @@
    niet vastgelegd zijn meekleuren. Klassen uit de stylesheet van Vault-X (login-card, card,
    stat, sidebar, btn, modal).
    CSP: style-src 'self' weigert css.example.com; via /alg-thema/ laden (zie alg-vaultx.css).
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/vaultx.css:
+   pas die aan en draai het script, niet dit bestand.
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */
+/* Een kleurvariant (eigen-var-*.css, als laatste geladen) overschrijft alleen dit blok. */
 :root {
   color-scheme: dark;
   --eigen-achtergrond: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000) center / cover no-repeat fixed;
   --eigen-achtergrond-kleur: #141414;
+  --eigen-vlak: #1c1c1c;
+  --eigen-vlak-2: #262626;
   --eigen-glas: rgba(16, 16, 16, .78);
   --eigen-glas-sterk: rgba(20, 20, 20, .94);
   --eigen-paneel: rgba(255, 255, 255, .04);
@@ -33,11 +39,15 @@
   --eigen-tekst-sterk: #fff;
   --eigen-gedempt: #999;
   --eigen-link: #b5b5b5;
+  --eigen-accent: 170, 170, 170;
+  --eigen-focus: #fff;
   --eigen-knop: #6a6a6a;
   --eigen-knop-hover: #767676;
+  --eigen-knop-tekst: #fff;
   --eigen-knop-zacht: rgba(255, 255, 255, .06);
   --eigen-knop-zacht-hover: rgba(255, 255, 255, .12);
   --eigen-pre: rgba(0, 0, 0, .45);
+  --eigen-selectie: rgba(255, 255, 255, .22);
   --eigen-ok: #8fd6a4;
   --eigen-fout: #e58b8b;
   --eigen-waarschuwing: #e6b56b;
@@ -46,13 +56,17 @@
   --eigen-fout-tint: rgba(229, 139, 139, .12);
   --eigen-waarschuwing-tint: rgba(230, 181, 107, .12);
   --eigen-info-tint: rgba(156, 201, 255, .12);
+  --eigen-ok-rand: rgba(143, 214, 164, .35);
   --eigen-fout-rand: rgba(229, 139, 139, .35);
+  --eigen-waarschuwing-rand: rgba(230, 181, 107, .35);
+  --eigen-info-rand: rgba(156, 201, 255, .35);
   --eigen-radius: 10px;
   --eigen-radius-groot: 16px;
   --eigen-blur: blur(10px) saturate(120%);
   --eigen-schaduw: 0 18px 50px rgba(0, 0, 0, .55);
   --eigen-schaduw-klein: 0 4px 14px rgba(0, 0, 0, .35);
   --eigen-gloed-knop: 0 0 22px rgba(255, 255, 255, .22);
+  --eigen-titel-gloed: 0 0 18px rgba(255, 255, 255, .18);
   /* muisgloed (eigen-gloed.js): kleur en grootte */
   --eigen-gloed-kleur: rgba(255, 255, 255, .07);
   --eigen-gloed-maat: 260px;
@@ -76,8 +90,8 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, .22);
-  color: #fff;
+  background: var(--eigen-selectie);
+  color: var(--eigen-tekst-sterk);
 }
 
 /* ---------- Variabelen van Vault-X --------------------------------------- */
@@ -90,7 +104,7 @@ body {
   --text: var(--eigen-tekst);
   --muted: var(--eigen-gedempt);
   --primary: var(--eigen-knop);
-  --primary-text: #fff;
+  --primary-text: var(--eigen-knop-tekst);
   --danger: var(--eigen-fout);
   --good-bg: var(--eigen-ok-tint);
   --good-fg: var(--eigen-ok);
@@ -162,8 +176,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #fff;
-  box-shadow: 0 0 0 4px rgba(170, 170, 170, .14);
+  border-color: var(--eigen-focus);
+  box-shadow: 0 0 0 4px rgba(var(--eigen-accent), .14);
 }
 
 /* ---------- Knoppen ----------------------------------------------------- */
@@ -178,7 +192,7 @@ textarea:focus {
 
 .btn-primary {
   background-color: var(--eigen-knop);
-  color: #fff;
+  color: var(--eigen-knop-tekst);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -204,7 +218,7 @@ details summary {
 }
 
 .stat-button.selected {
-  outline-color: #aaa;
+  outline-color: rgb(var(--eigen-accent));
 }
 
 .modal {

@@ -53,6 +53,7 @@ from cssthema import __version__
 from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.logging import get_logger
+from cssthema.schemas.text import Translated
 
 log = get_logger(__name__)
 
@@ -546,8 +547,12 @@ class UpdateStatus(BaseModel):
     id: str | None = None
     tag: str | None = None
     dry_run: bool = False
-    step: str | None = Field(default=None, description="De stap die nu loopt of het laatst liep.")
-    message: str | None = None
+    # cssthema-update (root, buiten de api) schrijft stap en melding in het Nederlands; de api
+    # geeft ze in de taal van de gebruiker (locales/teksten). Het log blijft zoals het is.
+    step: Translated | None = Field(
+        default=None, description="De stap die nu loopt of het laatst liep."
+    )
+    message: Translated | None = None
     by: str | None = None
     requested_at: datetime | None = None
     started_at: datetime | None = None

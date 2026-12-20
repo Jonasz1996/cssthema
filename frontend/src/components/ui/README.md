@@ -1,141 +1,143 @@
-# UI-componenten (stijl: aiverslag)
+# UI components (style: aiverslag)
 
-Bouwstenen voor alle schermen van cssthema, in de look van
-aiverslag (een andere app van dezelfde maker): donker, alles monospace, glazen kaarten
-met een draaiende rand en een deeltjesnetwerk op de achtergrond. Alleen dark mode.
+[Nederlands](README.nl.md)
+
+Building blocks for every screen of cssthema, in the look of aiverslag (another app by the same
+maker): dark, everything monospace, glass cards with a rotating border and a particle network in
+the background. Dark mode only.
 
 ```tsx
 import { Button, Card, PageHeader, Tag, toast } from "@/components/ui";
 ```
 
-Een levend overzicht van alles hieronder staat in de dev-server op **`/dev/ui`**
-(`pnpm dev`; de route bestaat niet in een productie-build).
+A live overview of everything below is on the dev server at **`/dev/ui`** (`pnpm dev`; the route
+does not exist in a production build).
 
-## Ontwerptokens
+## Design tokens
 
-Op `:root` in `src/styles/globals.css` als `--ui-*`, in Tailwind beschikbaar als:
+On `:root` in `src/styles/globals.css` as `--ui-*`, available in Tailwind as:
 
-| Tailwind                             | Waarde                             | Gebruik                     |
-| ------------------------------------ | ---------------------------------- | --------------------------- |
-| `text-fg`                            | `#ddd`                             | gewone tekst                |
-| `text-heading`                       | `#fff`                             | koppen, nadruk              |
-| `text-muted` / `text-dim`            | `#999` / `#8c8c8c`                 | hints, labels / meta        |
-| `bg-btn` / `bg-btn-hover`            | `#7a7a7a` / `#9b9b9b`              | primaire knop               |
-| `text-ok` / `text-err` / `text-mid`  | `#8fd6a4` / `#e58b8b` / `#e6b56b`  | status (alleen voor status) |
-| `text-code` / `text-term`            | `#d6e6ff` / `#9cffb0`              | code / terminal             |
-| `border-line` / `border-line-strong` | wit 8 % / 14 %                     | randen                      |
-| `shadow-glow` / `shadow-card`        |                                    | knop-hover / kaart          |
-| `font-mono` (= `font-sans`)          | `ui-monospace, "Cascadia Code", …` | alles                       |
+| Tailwind                             | Value                              | Use                  |
+| ------------------------------------ | ---------------------------------- | -------------------- |
+| `text-fg`                            | `#ddd`                             | normal text          |
+| `text-heading`                       | `#fff`                             | headings, emphasis   |
+| `text-muted` / `text-dim`            | `#999` / `#8c8c8c`                 | hints, labels / meta |
+| `bg-btn` / `bg-btn-hover`            | `#7a7a7a` / `#9b9b9b`              | primary button       |
+| `text-ok` / `text-err` / `text-mid`  | `#8fd6a4` / `#e58b8b` / `#e6b56b`  | status (status only) |
+| `text-code` / `text-term`            | `#d6e6ff` / `#9cffb0`              | code / terminal      |
+| `border-line` / `border-line-strong` | white 8 % / 14 %                   | borders              |
+| `shadow-glow` / `shadow-card`        |                                    | button hover / card  |
+| `font-mono` (= `font-sans`)          | `ui-monospace, "Cascadia Code", …` | everything           |
 
-z-index: achtergrond 0 · app 1 · dialoog 65 · toasts 66 · effecten 70 · flits 75.
-De `--ct-*`-variabelen horen bij de thema's van gebruikers, niet bij deze UI.
+z-index: background 0 · app 1 · dialog 65 · toasts 66 · effects 70 · flash 75. The `--ct-*`
+variables belong to users' themes, not to this UI.
 
-## Componenten
+## Components
 
-### Knoppen — `button.tsx`
+### Buttons — `button.tsx`
 
-- `Button` — `variant`: `primary` (grijs, standaard) · `alt` (glas) · `danger` (glas, rode
-  hover) · `mini` (klein, voor rijen en tabs). `size`: `default` · `sm` · `icon`. `tone` (vooral
-  voor `mini`): `ok` (groene hover) · `danger` (rode hover). Ripple bij klik (niet bij `mini`,
-  uit te zetten met `ripple={false}`, nooit bij reduced motion). `type="button"` is standaard.
-  De "aan"-stijl volgt uit `aria-pressed`, `aria-selected` of `aria-current="page"`.
-- `ButtonLink` — router-`Link` in knopstijl (standaard `alt`); `active` zet `aria-current="page"`.
-- `buttonVariants(...)` — de klassen zelf, voor andere elementen.
-- `useRipple(enabled)` — de ripple voor eigen klikbare elementen.
+- `Button` — `variant`: `primary` (grey, default) · `alt` (glass) · `danger` (glass, red hover)
+  · `mini` (small, for rows and tabs). `size`: `default` · `sm` · `icon`. `tone` (mainly for
+  `mini`): `ok` (green hover) · `danger` (red hover). Ripple on click (not on `mini`, can be
+  turned off with `ripple={false}`, never with reduced motion). `type="button"` is the default.
+  The "on" style follows from `aria-pressed`, `aria-selected` or `aria-current="page"`.
+- `ButtonLink` — router `Link` in button style (default `alt`); `active` sets
+  `aria-current="page"`.
+- `buttonVariants(...)` — the classes themselves, for other elements.
+- `useRipple(enabled)` — the ripple for your own clickable elements.
 
-### Kaart — `card.tsx`
+### Card — `card.tsx`
 
-- `Card` — glazen kaart met draaiende rand (`<section>`); `tilt` = licht meekantelen met de muis.
-- `TerminalBar command="cssthema themes"` — drie bolletjes + `root@cssthema:~# <command>`;
-  `children` komen rechts. `TERMINAL_PROMPT` is de prompt.
-- `CardBody` — binnenmarge (smaller onder 520 px).
-- `CardTitle` — titel met glanzende `shine`-animatie (`as="h2"` mogelijk).
-- `Hint cursor` — grijze toelichting, optioneel met knipperende `Cursor`.
-- `PageHeader title hint actions` — standaardkop van een pagina; zet ook `document.title`.
+- `Card` — glass card with a rotating border (`<section>`); `tilt` = tilts slightly with the mouse.
+- `TerminalBar command="cssthema themes"` — three dots + `root@cssthema:~# <command>`; `children`
+  go on the right. `TERMINAL_PROMPT` is the prompt.
+- `CardBody` — inner padding (narrower below 520 px).
+- `CardTitle` — title with a shiny `shine` animation (`as="h2"` possible).
+- `Hint cursor` — grey explanation, optionally with a blinking `Cursor`.
+- `PageHeader title hint actions` — standard page header; also sets `document.title`.
 
-De app-shell rendert al één `Card` met terminalbalk en navigatie: een pagina begint gewoon met
-`<PageHeader>` en zet zo nodig het commando met `useShellCommand("cssthema edit proxmox")`
+The app shell already renders one `Card` with terminal bar and navigation: a page simply starts
+with `<PageHeader>` and sets the command if needed with `useShellCommand("cssthema edit proxmox")`
 (`src/app/shell-command.ts`).
 
-### Status en lijsten
+### Status and lists
 
-- `Tag tone` — pil. `default` grijs · `ok` groen · `warn` rode rand ("actie nodig") · `err`
-  rood gevuld (fout) · `mid` oranje (gewijzigd / gemiddeld).
-- `ItemRow severity title label tags meta actions` — lijstrij met gekleurde linkerrand
-  (`default` · `ok` · `mid` · `err`); `children` = toelichting. Geef een `ref` door voor
-  `fx.remove(el)`.
-- `Category title count meta storageKey` — uitklapbare groep met rand (▸/▾), standaard open.
-  `Details summary` — lichte uitklapper zonder rand, standaard dicht. Beide: gecontroleerd met
-  `open` + `onOpenChange`, of zelfstandig met `defaultOpen`; `storageKey` bewaart open/dicht.
-- `KpiGrid` + `Kpi label value sub tone` — tegels (`tone`: `ok` · `mid` · `bad`), als `<dl>`.
-- `Table columns rows rowKey empty caption scroll` — compacte tabel; `null`/`""` → `-`;
-  `scroll` begrenst de hoogte (42vh) met een vaste kop.
-- `Callout tone title actions` — opvallend blok (samenvatting, oproep tot actie).
-- `Empty` — lege toestand · `Loading label` — "Laden…" (standaard) met cursor (`role="status"`).
+- `Tag tone` — pill. `default` grey · `ok` green · `warn` red border ("action needed") · `err`
+  filled red (error) · `mid` orange (changed / medium).
+- `ItemRow severity title label tags meta actions` — list row with a colored left border
+  (`default` · `ok` · `mid` · `err`); `children` = explanation. Pass a `ref` for `fx.remove(el)`.
+- `Category title count meta storageKey` — collapsible group with border (▸/▾), open by default.
+  `Details summary` — light collapsible without border, closed by default. Both: controlled with
+  `open` + `onOpenChange`, or standalone with `defaultOpen`; `storageKey` remembers open/closed.
+- `KpiGrid` + `Kpi label value sub tone` — tiles (`tone`: `ok` · `mid` · `bad`), as `<dl>`.
+- `Table columns rows rowKey empty caption scroll` — compact table; `null`/`""` → `-`; `scroll`
+  limits the height (42vh) with a fixed header.
+- `Callout tone title actions` — prominent block (summary, call to action).
+- `Empty` — empty state · `Loading label` — "Loading…" (default) with cursor (`role="status"`).
 
-### Formulieren — `field.tsx`
+### Forms — `field.tsx`
 
-- `Field label hint error id` — koppelt label, hint en fout automatisch aan het veld erin
+- `Field label hint error id` — links label, hint and error to the field inside automatically
   (`id`, `aria-describedby`, `aria-invalid`).
-- `Input`, `Textarea`, `Select` — donkere velden; werken ook los van `Field`.
-- `Checkbox label` — klein grijs label, het hele label is klikbaar.
-- `Label` — los label in hoofdletters.
+- `Input`, `Textarea`, `Select` — dark fields; also work without `Field`.
+- `Checkbox label` — small grey label, the whole label is clickable.
+- `Label` — standalone label in capitals.
 
-### Navigatie en overlays
+### Navigation and overlays
 
-- `Tabs id items value onValueChange label` + `TabPanel id value selected` — tabs als
-  mini-knoppen; pijltjes, Home en End (WAI-ARIA tabs-patroon). `tabIds()` geeft de ids.
-- `Dialog open onClose title command description footer size initialFocus dismissible` —
-  modale kaart met terminalbalk (`size`: `sm` 520 · `md` 760 · `lg` 980). Focus blijft binnen,
-  Esc/overlay/✕ sluiten (niet als `dismissible={false}`), focus gaat terug naar de opener, de
-  rest van de app is `inert`. Geneste dialogen: Esc sluit alleen de bovenste.
-- `ConfirmDialog open title confirmLabel tone busy onConfirm onCancel` — vervangt
-  `window.confirm`; focus start op "Annuleren".
-- `toast(msg)`, `toast.ok`, `toast.err`, `toast.mid` (optie `duration`, 0 = blijft) — meldingen
-  rechtsonder; `<Toaster />` staat al in de app-shell. Hoogstens 5, hover pauzeert. Ze staan in
-  vaste `aria-live`-regio's (fouten `assertive`, de rest `polite`); geef een toast geen eigen
-  `role`.
+- `Tabs id items value onValueChange label` + `TabPanel id value selected` — tabs as mini
+  buttons; arrows, Home and End (WAI-ARIA tabs pattern). `tabIds()` returns the ids.
+- `Dialog open onClose title command description footer size initialFocus dismissible` — modal
+  card with terminal bar (`size`: `sm` 520 · `md` 760 · `lg` 980). Focus stays inside,
+  Esc/overlay/✕ close it (not with `dismissible={false}`), focus returns to the opener, the rest
+  of the app is `inert`. Nested dialogs: Esc only closes the top one.
+- `ConfirmDialog open title confirmLabel tone busy onConfirm onCancel` — replaces
+  `window.confirm`; focus starts on "Cancel".
+- `toast(msg)`, `toast.ok`, `toast.err`, `toast.mid` (option `duration`, 0 = stays) —
+  notifications bottom right; `<Toaster />` is already in the app shell. At most 5, hover pauses.
+  They live in fixed `aria-live` regions (errors `assertive`, the rest `polite`); do not give a
+  toast its own `role`.
 
 ### Code — `code.tsx`
 
-- `Pre` — codeblok in lichtblauw · `Code` — inline code.
-- `Terminal lines label` — zwart venster met groene tekst; `lines: { text, kind }[]` met
-  `kind`: `out` · `cmd` (wit) · `dim` · `ok` · `err`. Scrolt mee, `role="log"`.
+- `Pre` — code block in light blue · `Code` — inline code.
+- `Terminal lines label` — black window with green text; `lines: { text, kind }[]` with `kind`:
+  `out` · `cmd` (white) · `dim` · `ok` · `err`. Scrolls along, `role="log"`.
 
-## Effecten — `src/lib/fx.ts`
+## Effects — `src/lib/fx.ts`
 
 ```ts
 import { fx } from "@/lib/fx";
 
-await fx.remove(rowElement); // verwijderen: bliksem + flits, dan shake + vonken + zap
-fx.publish(buttonElement); // publiceren: vonken + kleine explosie
-fx.rollback(buttonElement); // rollback: blauwe vonken
+await fx.remove(rowElement); // delete: lightning + flash, then shake + sparks + zap
+fx.publish(buttonElement); // publish: sparks + small explosion
+fx.rollback(buttonElement); // rollback: blue sparks
 fx.bolt(x, y);
 fx.sparkle(x, y);
 fx.explode(x, y, k);
 fx.flash(color);
 fx.shake();
 await fx.zap(el);
-fx.unzap(el); // als verwijderen toch mislukte
+fx.unzap(el); // if deleting failed after all
 ```
 
-Eén canvas `#fx-top` en een flitslaag `#fx-flash` worden bij het eerste effect aangemaakt; de
-lus draait alleen zolang er iets beweegt. Bij `prefers-reduced-motion` doet alles niets (en
-resolven `zap`/`remove` meteen).
+One canvas `#fx-top` and a flash layer `#fx-flash` are created on the first effect; the loop only
+runs while something moves. With `prefers-reduced-motion` everything does nothing (and
+`zap`/`remove` resolve right away).
 
-## Achtergrond — `src/lib/particles.ts`
+## Background — `src/lib/particles.ts`
 
-`<BackgroundCanvas mode>` (in de shell): `running` (beweegt), `paused` (stilstaand beeld,
-gedimd; standaard op de editorroute zodat Monaco de CPU krijgt) of `off` (schakelaar in de
-navigatiebalk, bewaard in `localStorage`, en altijd bij reduced motion). Pauzeert vanzelf als
-het tabblad verborgen is.
+`<BackgroundCanvas mode>` (in the shell): `running` (moves), `paused` (still image, dimmed;
+default on the editor route so Monaco gets the CPU) or `off` (switch in the navigation bar,
+stored in `localStorage`, and always with reduced motion). Pauses by itself when the tab is
+hidden.
 
-## Teksten
+## Texts
 
-Alle UI-teksten via `t("<namespace>.<sleutel>")` uit `src/lib/i18n.ts`; de bestanden staan in
-`src/locales/{nl,en}/<namespace>.json` (Nederlands is standaard). Meervoud met `tc()` en
-sleutels `<basis>_one` / `<basis>_other`.
+All UI texts through `t("<namespace>.<key>")` from `src/lib/i18n.ts`; the files are in
+`src/locales/{nl,en}/<namespace>.json` (`en` is the source of the keys). Plurals with `tc()` and
+keys `<base>_one` / `<base>_other`.
 
-In een component: `const { t, tc, locale } = useI18n();`. Zo rendert de component opnieuw bij
-een taalwissel, zonder remount: focus, ingevulde velden, open dialogen en de editor blijven
-staan. De losse `t()` / `tc()` zijn voor code buiten het renderen (event-handlers, `toast(…)`).
+In a component: `const { t, tc, locale } = useI18n();`. That way the component re-renders on a
+language switch, without a remount: focus, filled-in fields, open dialogs and the editor stay.
+The plain `t()` / `tc()` are for code outside rendering (event handlers, `toast(…)`).

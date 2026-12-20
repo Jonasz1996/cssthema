@@ -20,6 +20,7 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | leeg | Links op **Over & updates**. Leeg: de standaardlinks van het project (GitHub Sponsors en Buy me a coffee). Zet de plugin *Over & updates* uit om ze te verbergen. |
 | `NTFY_URL`, `NTFY_TOPIC`, `NTFY_TOKEN` | leeg | Meldingen via ntfy (plugin). Leeg = uit. |
 | `ANTHROPIC_API_KEY` | leeg | Optionele AI-voorstellen in de editor. Leeg = uit. |
+| `BUNDLED_THEMES` | `true` | Bij het starten alle meegeleverde thema's (`alg-*`, `alg-var-*`, `eigen-*`, `eigen-var-*`, huisstijl) en scripts (`algemeen.js`, `eigen-gloed.js`, `eff-*.js`) publiceren die nog niet bestaan, zodat ze meteen te kiezen zijn op **Hosts**. Elke naam maar één keer: een verwijderd thema komt niet terug. `false` = uit. |
 
 De volledige lijst met uitleg staat in
 [`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).

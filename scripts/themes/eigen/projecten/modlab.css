@@ -1,0 +1,144 @@
+/* ==========================================================================
+   eigen-modlab.css - eigen thema voor ModLab (Jonas' eigen app)
+   Host: modlab.<domein>, of het adres waarop je ModLab opent (achter NPM)
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-modlab (eventueel gevolgd door een eigen-var-*)
+     scripts  algemeen.js (het netwerk met de muis), eigen-gloed.js (gloed op kaarten)
+   Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
+   knoppen met gloed, geen scanlijnen. Het oranje van ModLab wordt het accent van het thema.
+
+   ModLab (ui/*.html) heeft per pagina een eigen <style> met variabelen op :root, in twee
+   generaties: --bg/--panel/--panel2/--line/--ac (de meeste pagina's) en --bg/--pnl/--ln/--ac
+   (de startpagina en enkele oudere), plus --accent, --p, --a op een paar pagina's. Dit bestand
+   geeft ze allemaal onze waarden, en de vaste kleuren (#eee, #0d0b12, #211e2b ...) via de
+   elementen. Gebouwd op de broncode, niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/modlab.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+@tokens;
+@basis;
+/* ---------- Variabelen van ModLab (alle generaties) ---------------------- */
+:root:root:root {
+  color-scheme: dark;
+  --eigen-gloed: ".panel, .section, .plugin-card, button.pri, button.primary, .btnlink";
+  --bg: transparent;
+  --panel: var(--eigen-glas);
+  --pnl: var(--eigen-glas);
+  --p: var(--eigen-glas);
+  --panel2: var(--eigen-veld);
+  --line: var(--eigen-rand-sterk);
+  --ln: var(--eigen-rand-sterk);
+  --ac: rgb(var(--eigen-accent));
+  --accent: rgb(var(--eigen-accent));
+  --a: rgb(var(--eigen-accent));
+  --muted: var(--eigen-gedempt);
+  --ok: var(--eigen-ok);
+  --warn: var(--eigen-waarschuwing);
+  --bad: var(--eigen-fout);
+  --info: var(--eigen-info);
+  --sky: var(--eigen-info);
+  --blue: var(--eigen-info);
+}
+
+body {
+  color: var(--eigen-tekst);
+}
+
+a {
+  color: var(--eigen-link);
+}
+
+a:hover {
+  color: var(--eigen-tekst-sterk);
+}
+
+h1 {
+  @rol titel;
+}
+
+h2,
+h3 {
+  color: var(--eigen-tekst-sterk);
+}
+
+small,
+.plugin-card p,
+.feat,
+label {
+  color: var(--eigen-gedempt);
+}
+
+/* ---------- Panelen en kaarten: glas ------------------------------------- */
+.panel,
+.section,
+.plugin-card,
+.tile {
+  @rol glas-kaart;
+}
+
+.plugin-card:hover {
+  border-color: var(--eigen-rand-sterk);
+}
+
+.note,
+.tip {
+  background: var(--eigen-paneel);
+  border-color: rgb(var(--eigen-accent));
+}
+
+/* ---------- Velden en knoppen -------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,
+textarea {
+  @rol veld;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  @rol veld-focus;
+}
+
+button,
+.btnlink {
+  background: var(--eigen-knop-zacht);
+  color: var(--eigen-tekst);
+  border-color: var(--eigen-rand-sterk);
+}
+
+button:hover:not(:disabled),
+.btnlink:hover {
+  @rol knop-zacht-hover;
+}
+
+button.pri,
+button.primary {
+  @rol knop;
+}
+
+button.pri:hover:not(:disabled),
+button.primary:hover:not(:disabled) {
+  @rol knop-hover;
+}
+
+/* ---------- Tabellen, code, balken --------------------------------------- */
+th {
+  color: var(--eigen-gedempt);
+}
+
+tbody tr:hover > td {
+  background-color: var(--eigen-rij-hover);
+}
+
+pre,
+.bar {
+  background: var(--eigen-pre);
+}
+
+.pill,
+.badge {
+  border-color: var(--eigen-rand-sterk);
+}

@@ -1,0 +1,49 @@
+/* eigen-var-kanagawa.css: kleurvariant Kanagawa (github.com/rebelot/kanagawa.nvim) van de eigen thema's.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,
+ * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens; het netwerk blijft grijs.
+ * Contrast (WCAG): tekst/vlak-2 8.2:1, gedempt/vlak-2 4.8:1, link/vlak-2 4.6:1, knop 7.3:1, knop-hover 5.9:1
+ */
+:root {
+  --eigen-achtergrond: radial-gradient(circle, #363646, #2a2a37, #1f1f28, #16161d) center / cover no-repeat fixed;
+  --eigen-achtergrond-kleur: #1f1f28;
+  --eigen-vlak: #2a2a37;
+  --eigen-vlak-2: #363646;
+  --eigen-glas: rgba(32, 32, 42, 0.8);
+  --eigen-glas-sterk: rgba(42, 42, 55, 0.95);
+  --eigen-paneel: rgba(255, 255, 255, 0.04);
+  --eigen-rij-hover: rgba(255, 255, 255, 0.09);
+  --eigen-rij-actief: rgba(149, 127, 184, 0.18);
+  --eigen-veld: rgba(22, 22, 29, 0.85);
+  --eigen-overlay: rgba(22, 22, 29, 0.7);
+  --eigen-rand: rgba(220, 215, 186, 0.1);
+  --eigen-rand-sterk: rgba(220, 215, 186, 0.17);
+  --eigen-tekst: #dcd7ba;
+  --eigen-tekst-sterk: #ffffff;
+  --eigen-gedempt: #a6a69c;
+  --eigen-link: #86a2da;
+  --eigen-accent: 149, 127, 184;
+  --eigen-focus: #957fb8;
+  --eigen-knop: #54546d;
+  --eigen-knop-hover: #626279;
+  --eigen-knop-tekst: #ffffff;
+  --eigen-knop-zacht: rgba(255, 255, 255, 0.06);
+  --eigen-knop-zacht-hover: rgba(255, 255, 255, 0.12);
+  --eigen-pre: rgba(22, 22, 29, 0.55);
+  --eigen-selectie: rgba(149, 127, 184, 0.3);
+  --eigen-ok: #98bb6c;
+  --eigen-fout: #ff797c;
+  --eigen-waarschuwing: #e6c384;
+  --eigen-info: #7fb4ca;
+  --eigen-ok-tint: rgba(152, 187, 108, 0.12);
+  --eigen-fout-tint: rgba(255, 93, 98, 0.12);
+  --eigen-waarschuwing-tint: rgba(230, 195, 132, 0.12);
+  --eigen-info-tint: rgba(127, 180, 202, 0.12);
+  --eigen-ok-rand: rgba(152, 187, 108, 0.35);
+  --eigen-fout-rand: rgba(255, 93, 98, 0.35);
+  --eigen-waarschuwing-rand: rgba(230, 195, 132, 0.35);
+  --eigen-info-rand: rgba(127, 180, 202, 0.35);
+  --eigen-gloed-knop: 0 0 22px rgba(149, 127, 184, 0.35);
+  --eigen-titel-gloed: 0 0 18px rgba(149, 127, 184, 0.3);
+  --eigen-gloed-kleur: rgba(149, 127, 184, 0.09);
+}

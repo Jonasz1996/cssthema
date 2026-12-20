@@ -1,12 +1,14 @@
-"""Beheer > Over & updates (plugin `updates`): versie, releases, links en zelfupdate (alleen Admin).
+"""Beheer > Over & updates (plugin `updates`): versie, releases, links, zelfupdate en het
+crashlog om een bug te melden (alleen Admin).
 
 Zie cssthema.services.over en docs/ops/over-en-updates.md.
 """
 
-from datetime import datetime
+import json
+from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 
 from cssthema.api.deps import DbSession, client_ip
@@ -14,7 +16,7 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.sso_settings import AdminSession
 from cssthema.config import Settings
 from cssthema.db.models import AuditLog
-from cssthema.services import accounts, over
+from cssthema.services import accounts, crashlog, over
 
 router = APIRouter(prefix="/over", tags=["settings"])
 
@@ -207,3 +209,107 @@ async def start_update(
     )
     await session.commit()
     return status
+
+
+# --- crashlog ---------------------------------------------------------------------------------
+
+# Zoveel fouten toont het dashboard; de export heeft ze allemaal.
+CRASHLOG_SHOWN = 100
+
+
+class CrashLog(BaseModel):
+    enabled: bool = Field(description="Fouten van api en worker worden bijgehouden.")
+    total: int = Field(description="Aantal bewaarde fouten (hoogstens 500 per proces).")
+    entries: list[crashlog.CrashEntry] = Field(description="De nieuwste fouten (hoogstens 100).")
+
+
+class CrashLogUpdate(BaseModel):
+    enabled: bool
+
+
+def _crashlog(settings: Settings) -> CrashLog:
+    entries = crashlog.read_entries(settings.storage_dir)
+    return CrashLog(
+        enabled=crashlog.enabled(settings.storage_dir),
+        total=len(entries),
+        entries=entries[:CRASHLOG_SHOWN],
+    )
+
+
+@router.get("/crashlog", response_model=CrashLog, operation_id="over_crashlog")
+async def get_crashlog(request: Request, _: AdminSession) -> CrashLog:
+    """De fouten die api en worker logden (geheimen gemaskeerd), nieuwste eerst."""
+    return _crashlog(request.app.state.settings)
+
+
+@router.put("/crashlog", response_model=CrashLog, operation_id="over_crashlog_update")
+async def update_crashlog(
+    body: CrashLogUpdate, request: Request, session: DbSession, user: AdminSession
+) -> CrashLog:
+    """Het crashlog aan of uit zetten (voor api en worker samen)."""
+    settings: Settings = request.app.state.settings
+    try:
+        crashlog.set_enabled(settings.storage_dir, body.enabled)
+    except OSError as exc:
+        raise ProblemError(
+            409, "crashlog_unwritable", "Crashlog niet te wijzigen", detail=str(exc)
+        ) from exc
+    session.add(
+        AuditLog(
+            actor_user_id=user.id,
+            action="settings.crashlog_updated",
+            entity_type="setting",
+            ip=client_ip(request),
+            changes={"enabled": body.enabled},
+        )
+    )
+    await session.commit()
+    return _crashlog(settings)
+
+
+@router.delete("/crashlog", response_model=CrashLog, operation_id="over_crashlog_clear")
+async def clear_crashlog(request: Request, session: DbSession, user: AdminSession) -> CrashLog:
+    """Alle bewaarde fouten weggooien (bv. na een bugmelding)."""
+    settings: Settings = request.app.state.settings
+    removed = crashlog.clear(settings.storage_dir)
+    session.add(
+        AuditLog(
+            actor_user_id=user.id,
+            action="settings.crashlog_cleared",
+            entity_type="setting",
+            ip=client_ip(request),
+            changes={"files": removed},
+        )
+    )
+    await session.commit()
+    return _crashlog(settings)
+
+
+@router.get(
+    "/crashlog/export",
+    response_class=Response,
+    operation_id="over_crashlog_export",
+    responses={200: {"content": {"application/json": {}}, "description": "Het crashlog"}},
+)
+async def export_crashlog(request: Request, _: AdminSession) -> Response:
+    """Het crashlog als bestand voor een bugmelding: versie, installatie en alle fouten."""
+    settings: Settings = request.app.state.settings
+    build = over.build_info(settings)
+    install = over.detect_install(settings, _root(request))
+    now = datetime.now(UTC)
+    body = {
+        "cssthema_crashlog": 1,
+        "exported_at": now.isoformat(timespec="seconds"),
+        "build": build.model_dump(mode="json"),
+        "install": {"mode": install.mode},
+        "entries": [e.model_dump(mode="json") for e in crashlog.read_entries(settings.storage_dir)],
+    }
+    name = f"cssthema-crashlog-{now:%Y%m%d-%H%M}.json"
+    return Response(
+        json.dumps(body, ensure_ascii=False, indent=1),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+        },
+    )

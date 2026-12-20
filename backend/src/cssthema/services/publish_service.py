@@ -13,6 +13,7 @@ from typing import Any
 
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import locales
 from cssthema.db.base import new_id
 from cssthema.db.models import Theme, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus, VersionSource
@@ -237,7 +238,7 @@ async def rollback(
         theme,
         css_source=target.css_source,
         source=VersionSource.ROLLBACK,
-        message=message or f"Rollback naar v{version_number}",
+        message=message or locales.translate_current(f"Rollback naar v{version_number}"),
         palette_id=palette_id,
         tokens=tokens,
         lint_warnings=result.warnings,

@@ -8,12 +8,18 @@ export type Release = components["schemas"]["Release"];
 export type UpdateStatus = components["schemas"]["UpdateStatus"];
 export type OverSettingsUpdate = components["schemas"]["OverSettingsUpdate"];
 export type UpdateStart = components["schemas"]["UpdateStart"];
+export type CrashLog = components["schemas"]["CrashLog"];
+export type CrashEntry = components["schemas"]["CrashEntry"];
 
 export const overKeys = {
   info: ["over"] as const,
   releases: ["over", "releases"] as const,
   update: ["over", "update"] as const,
+  crashlog: ["over", "crashlog"] as const,
 };
+
+/** Het crashlog downloaden: een gewone link (de sessie-cookie gaat mee). */
+export const CRASHLOG_EXPORT_URL = "/api/v1/over/crashlog/export";
 
 /** Beheer › Over & updates (403 voor wie geen Admin is, 404 als de plugin uit staat). */
 export function useOver(enabled = true) {
@@ -77,5 +83,33 @@ export function useSaveOverSettings() {
       client.setQueryData(overKeys.info, data);
       void client.invalidateQueries({ queryKey: overKeys.releases });
     },
+  });
+}
+
+/** Beheer › Over & updates › Crashlog: de fouten van api en worker. */
+export function useCrashLog(enabled = true) {
+  return useQuery({
+    queryKey: overKeys.crashlog,
+    queryFn: async ({ signal }) => (await send(api.GET("/api/v1/over/crashlog", { signal }))).data,
+    retry: shouldRetry,
+    enabled,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useSetCrashLog() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (enabled: boolean) =>
+      (await send(api.PUT("/api/v1/over/crashlog", { body: { enabled } }))).data,
+    onSuccess: (data) => client.setQueryData(overKeys.crashlog, data),
+  });
+}
+
+export function useClearCrashLog() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await send(api.DELETE("/api/v1/over/crashlog"))).data,
+    onSuccess: (data) => client.setQueryData(overKeys.crashlog, data),
   });
 }

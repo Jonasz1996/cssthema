@@ -1814,6 +1814,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/over/crashlog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Crashlog
+         * @description De fouten die api en worker logden (geheimen gemaskeerd), nieuwste eerst.
+         */
+        get: operations["over_crashlog"];
+        /**
+         * Update Crashlog
+         * @description Het crashlog aan of uit zetten (voor api en worker samen).
+         */
+        put: operations["over_crashlog_update"];
+        post?: never;
+        /**
+         * Clear Crashlog
+         * @description Alle bewaarde fouten weggooien (bv. na een bugmelding).
+         */
+        delete: operations["over_crashlog_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/over/crashlog/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Crashlog
+         * @description Het crashlog als bestand voor een bugmelding: versie, installatie en alle fouten.
+         */
+        get: operations["over_crashlog_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/taal": {
         parameters: {
             query?: never;
@@ -2677,6 +2725,64 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CrashEntry */
+        CrashEntry: {
+            /** Timestamp */
+            timestamp: string;
+            /**
+             * Level
+             * @default error
+             */
+            level: string;
+            /** Logger */
+            logger?: string | null;
+            /** Event */
+            event: string;
+            /**
+             * Exception
+             * @description Traceback, geheimen gemaskeerd.
+             */
+            exception?: string | null;
+            /** Host */
+            host?: string | null;
+            /**
+             * Rol
+             * @description api of worker.
+             */
+            rol?: string | null;
+            /** Request Id */
+            request_id?: string | null;
+            /**
+             * Extra
+             * @description Overige logvelden.
+             */
+            extra?: {
+                [key: string]: unknown;
+            };
+        };
+        /** CrashLog */
+        CrashLog: {
+            /**
+             * Enabled
+             * @description Fouten van api en worker worden bijgehouden.
+             */
+            enabled: boolean;
+            /**
+             * Total
+             * @description Aantal bewaarde fouten (hoogstens 500 per proces).
+             */
+            total: number;
+            /**
+             * Entries
+             * @description De nieuwste fouten (hoogstens 100).
+             */
+            entries: components["schemas"]["CrashEntry"][];
+        };
+        /** CrashLogUpdate */
+        CrashLogUpdate: {
+            /** Enabled */
+            enabled: boolean;
+        };
         /** CssSearchHit */
         CssSearchHit: {
             /**
@@ -2973,7 +3079,7 @@ export interface components {
             };
             /**
              * Version
-             * @default 1.0.0
+             * @default 0.12.0
              */
             version: string;
         };
@@ -10978,6 +11084,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_crashlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrashLog"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_crashlog_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrashLogUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrashLog"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_crashlog_clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrashLog"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    over_crashlog_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Het crashlog */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Interne fout */

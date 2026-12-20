@@ -40,9 +40,34 @@ def _text(node: ast.AST) -> str | None:
     return None
 
 
+def _call_name(func: ast.AST) -> str:
+    if isinstance(func, ast.Name):
+        return func.id
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return ""
+
+
+def error_helpers() -> set[str]:
+    """Hulpfuncties die een fout maken (`def _invalid(message) -> InvalidInputError`): hun
+    argumenten komen ook als title/detail of veldfout in een Problem."""
+    found = {"field_error"}
+    for path in SRC.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+                and node.returns
+                and ast.unparse(node.returns).split(".")[-1].endswith("Error")
+            ):
+                found.add(node.name)
+    return found
+
+
 def error_texts() -> set[str]:
     """Elke tekst (met een spatie) die de code als title/detail aan een fout meegeeft."""
     found: set[str] = set()
+    helpers = error_helpers()
     for path in SRC.rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -58,6 +83,7 @@ def error_texts() -> set[str]:
             )
             if not (
                 name.endswith("Error")
+                or name in helpers
                 or name in {"HTTPException", "problem_response", "InvalidSlug", "_name_error"}
             ):
                 continue
@@ -213,3 +239,87 @@ def test_elke_plugin_heeft_een_engelse_naam_en_uitleg() -> None:
             translated = locales.translate(text, "en", "teksten")
             assert translated is not None
             assert translated != text or text in same, f"{plugin.key}: {text}"
+
+
+# Teksten die als reden, opmerking of valkuil in een antwoord staan (geen Problem): de schema's
+# vertalen ze met `translate_current` (teksten, dan problems). Per bestand de aanroepen waarvan
+# de tekstargumenten zo'n reden zijn, en de namen van constanten met een reden.
+REASON_CALLS = {
+    "CaptureSkipped",
+    "HostBulkSkipped",
+    "SkippedLine",
+    "SkippedFile",
+    "LintFinding",
+    "Verdict",
+    "skip",
+}
+REASON_FILES = (
+    "domain/fingerprints.py",
+    "domain/host_lint.py",
+    "domain/hosts.py",
+    "domain/huisstijl.py",
+    "services/bulk_drafts.py",
+    "services/capture_import.py",
+    "services/host_health.py",
+    "services/host_service.py",
+    "services/import_export.py",
+)
+
+
+def reason_texts() -> set[str]:
+    found: set[str] = set()
+    for name in REASON_FILES:
+        tree = ast.parse((SRC / name).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            values: list[ast.AST] = []
+            if isinstance(node, ast.Call) and _call_name(node.func) in REASON_CALLS:
+                values = list(node.args) + [k.value for k in node.keywords]
+            elif (isinstance(node, ast.keyword) and node.arg in ("pitfalls", "skip", "reason")) or (
+                isinstance(node, ast.Assign)
+                and any(
+                    isinstance(t, ast.Name) and (t.id.startswith("REASON_") or t.id == "reason")
+                    for t in node.targets
+                )
+            ):
+                values = [node.value]
+            stack = list(values)
+            while stack:
+                value = stack.pop()
+                text = _text(value)
+                if text is None:
+                    # Een keuze (`a if x else b`), een lijst of een samenstelling: de delen.
+                    if isinstance(value, ast.IfExp):
+                        stack += [value.body, value.orelse]
+                    elif isinstance(value, ast.Tuple | ast.List):
+                        stack += value.elts
+                    elif isinstance(value, ast.BinOp):
+                        stack += [value.left, value.right]
+                    continue
+                if " " in text.strip() and re.search(r"[a-z]{3}", text):
+                    found.add(text.strip())
+    return found
+
+
+def test_reasons_in_responses_have_english_translations() -> None:
+    """Redenen (overgeslagen, niet te publiceren, valkuilen) staan in het Engels in het
+    dashboard als de gebruiker Engels kiest."""
+    found = reason_texts()
+    assert "Koppeling staat uit." in found
+    texts: dict[str, str] = {}
+    for domain in ("teksten", "problems"):
+        texts.update(json.loads((SRC / f"locales/{domain}/en.json").read_text(encoding="utf-8")))
+    missing = sorted(text for text in found if text not in texts)
+    assert missing == [], (
+        "Redenen zonder Engelse vertaling; zet ze in "
+        "backend/src/cssthema/locales/teksten/en.json:\n" + "\n".join(missing)
+    )
+
+
+def test_translate_current_falls_back_to_the_error_texts() -> None:
+    locales.set_current("en")
+    try:
+        assert locales.translate_current("Thema niet gevonden.") == "Theme not found."
+        assert locales.translate_current("Koppeling staat uit.") == "Binding is off."
+    finally:
+        locales.set_current("nl")
+    assert locales.translate_current("Koppeling staat uit.") == "Koppeling staat uit."

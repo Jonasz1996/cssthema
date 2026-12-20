@@ -1,10 +1,10 @@
-## Wat verandert er
+## What changes / Wat verandert er
 
-## Waarom
+## Why / Waarom
 
-## Hoe getest
+## How it was tested / Hoe getest
 
-- [ ] `make lint typecheck test` groen
-- [ ] Migratie up/down getest (indien van toepassing)
-- [ ] `make openapi` gedraaid (indien de API wijzigt)
-- [ ] Docs bijgewerkt (indien van toepassing)
+- [ ] `make lint typecheck test` green / groen
+- [ ] Migration up/down tested (if applicable) / Migratie up/down getest (indien van toepassing)
+- [ ] `make openapi` run (if the API changes) / gedraaid (indien de API wijzigt)
+- [ ] Docs updated, English and Dutch (if applicable) / Docs bijgewerkt, Engels en Nederlands (indien van toepassing)

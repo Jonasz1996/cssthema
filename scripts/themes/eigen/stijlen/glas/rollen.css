@@ -1,0 +1,71 @@
+@rol glas {
+  background: var(--eigen-glas);
+  border-color: var(--eigen-rand);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+@rol glas-kaart {
+  background: var(--eigen-glas);
+  border-color: var(--eigen-rand);
+  border-radius: var(--eigen-radius-groot);
+  box-shadow: var(--eigen-schaduw-klein);
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+@rol selectie {
+  background: var(--eigen-selectie);
+  color: var(--eigen-tekst-sterk);
+}
+
+@rol titel {
+  color: var(--eigen-tekst-sterk);
+  text-shadow: var(--eigen-titel-gloed);
+}
+
+@rol veld {
+  background: var(--eigen-veld);
+  color: var(--eigen-tekst);
+  border-color: var(--eigen-rand-sterk);
+}
+
+@rol veld-focus {
+  outline: none;
+  border-color: var(--eigen-focus);
+  box-shadow: 0 0 0 4px rgba(var(--eigen-accent), .14);
+}
+
+@rol knop {
+  background: var(--eigen-knop);
+  border-color: var(--eigen-knop);
+  color: var(--eigen-knop-tekst);
+}
+
+@rol knop-hover {
+  background: var(--eigen-knop-hover);
+  border-color: var(--eigen-knop-hover);
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+@rol knop-zacht {
+  background: var(--eigen-knop-zacht);
+  border-color: var(--eigen-rand-sterk);
+  color: var(--eigen-tekst);
+}
+
+@rol knop-zacht-hover {
+  background: var(--eigen-knop-zacht-hover);
+  border-color: var(--eigen-rand-sterk);
+}
+
+@rol knop-gevaar {
+  background: var(--eigen-fout-tint);
+  border-color: var(--eigen-fout-rand);
+  color: var(--eigen-fout);
+}
+
+@rol actief {
+  background: var(--eigen-rij-actief);
+  color: var(--eigen-tekst-sterk);
+}

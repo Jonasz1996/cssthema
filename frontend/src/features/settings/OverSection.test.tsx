@@ -72,8 +72,27 @@ function server(mode: string, extra: Record<string, unknown> = {}) {
     .on("GET", "/api/v1/plugins/uit", () => json([]))
     .on("GET", "/api/v1/over", () => json(info(mode, extra)))
     .on("GET", "/api/v1/over/releases", () => json(releases))
-    .on("GET", "/api/v1/over/update", () => json({ state: "geen", log: [] }));
+    .on("GET", "/api/v1/over/update", () => json({ state: "geen", log: [] }))
+    .on("GET", "/api/v1/over/crashlog", () => json(crashlog));
 }
+
+const crashlog = {
+  enabled: true,
+  total: 1,
+  entries: [
+    {
+      timestamp: "2026-12-19T06:00:00Z",
+      level: "error",
+      logger: "cssthema.worker",
+      event: "job_failed",
+      exception: "Traceback ...\nValueError: kapot",
+      host: "node1",
+      rol: "worker",
+      request_id: null,
+      extra: { job: "hostcontrole" },
+    },
+  ],
+};
 
 function open() {
   fireEvent.click(screen.getByText("Over & updates"));
@@ -153,5 +172,58 @@ describe("OverSection (Beheer)", () => {
     await waitFor(() => expect(api.callsTo("GET", "/api/v1/plugins/uit")).toHaveLength(1));
     expect(container.textContent).toBe("");
     expect(api.callsTo("GET", "/api/v1/over")).toHaveLength(0);
+  });
+
+  it("toont het crashlog, zet het uit, maakt het leeg en linkt naar export en GitHub", async () => {
+    const api = server("docker")
+      .on("PUT", "/api/v1/over/crashlog", () => json({ ...crashlog, enabled: false }))
+      .on("DELETE", "/api/v1/over/crashlog", () => json({ enabled: false, total: 0, entries: [] }));
+    renderPage(<OverSection />, { server: api });
+    await screen.findByTestId("over-available");
+    open();
+    const block = await screen.findByTestId("over-crashlog");
+    expect(await within(block).findByTestId("over-crash-count")).toHaveTextContent(
+      "1 fout bewaard.",
+    );
+    expect(within(block).getByTestId("over-crash-entries")).toHaveTextContent("job_failed");
+    expect(within(block).getByTestId("over-crash-export")).toHaveAttribute(
+      "href",
+      "/api/v1/over/crashlog/export",
+    );
+    expect(within(block).getByTestId("over-crash-issue")).toHaveAttribute(
+      "href",
+      "https://github.com/acme/cssthema/issues/new?template=bug_report.yml&version=1.0.0",
+    );
+
+    fireEvent.click(within(block).getByLabelText("Fouten bijhouden"));
+    await waitFor(() => expect(api.callsTo("PUT", "/api/v1/over/crashlog")).toHaveLength(1));
+    expect(api.callsTo("PUT", "/api/v1/over/crashlog")[0]?.body).toEqual({ enabled: false });
+
+    fireEvent.click(within(block).getByTestId("over-crash-clear"));
+    await waitFor(() =>
+      expect(within(block).getByTestId("over-crash-count")).toHaveTextContent(
+        "Geen fouten bewaard.",
+      ),
+    );
+    // Docker: ook de uitleg voor wie ClusterForge gebruikt.
+    expect(screen.getByTestId("over-cf-note")).toHaveTextContent("Gebruik je ClusterForge?");
+  });
+
+  it("toont het log van een lopende update live", async () => {
+    const api = server("debian").on("GET", "/api/v1/over/update", () =>
+      json({
+        state: "bezig",
+        tag: "v1.2.0",
+        started_at: new Date().toISOString(),
+        step: "back-up",
+        log: ["back-up gestart", "database gedumpt"],
+      }),
+    );
+    renderPage(<OverSection />, { server: api });
+    await screen.findByTestId("over-available");
+    open();
+    const live = await screen.findByTestId("over-live-log");
+    expect(live).toHaveTextContent("live");
+    expect(live).toHaveTextContent("database gedumpt");
   });
 });

@@ -102,6 +102,9 @@ class Settings(BaseSettings):
     # "Huisstijl op alle hosts" publiceert daaruit wat nog ontbreekt. Standaard de map naast
     # backend/ in de checkout (installatie zonder Docker); de Docker-image zet THEMES_DIR.
     themes_dir: Path = Path(__file__).resolve().parents[3] / "themes"
+    # Bij het starten alle meegeleverde thema's en scripts uit themes_dir aanbieden: wat nog niet
+    # bestaat, wordt gepubliceerd en is meteen te kiezen op Hosts (services/bundled_themes.py).
+    bundled_themes: bool = True
     # Assets (snapshots, stylesheets en screenshots uit de capture-zips), content-addressed.
     storage_dir: Path = Path("/var/lib/cssthema/storage")
     # Hier zet cssthema-backup `laatste-backup` en `laatste-controle` (tijdstippen), die Beheer >

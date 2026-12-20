@@ -36,3 +36,12 @@ Database migrations run automatically when the api starts.
 Do not update from cssthema itself. In ClusterForge (its screens are in Dutch): **Clusters ›
 cssthema › Specificatie › Wijzigen…**, set **Versie van cssthema** to the release tag or commit
 shown on **About & updates**, then **Plan bekijken › Toepassen**. ClusterForge updates the nodes one by one, each with a backup first.
+
+
+## Crash log and reporting a bug
+
+**Admin › About & updates › Crash log** keeps the errors of the api and the worker (in
+`STORAGE_DIR/crashlog/`, at most 512 kB per process), with passwords, tokens and keys masked.
+Nothing is sent anywhere. Turn it off with **Keep errors**, download it with **Export**, and use
+**Report a bug on GitHub**: the bug form opens with your version filled in; drag the exported file
+into its *Logs* box. **Clear** removes the kept errors.

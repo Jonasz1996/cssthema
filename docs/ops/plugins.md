@@ -1,5 +1,7 @@
 # Plugins
 
+[English](plugins.en.md)
+
 cssthema bestaat uit een **kern** die altijd werkt (thema's en hun versies, de editor, hosts,
 scripts, diensten en snapshots bekijken, aanmelden, API-keys en audit) en **plugins** die je in
 **Beheer › Plugins** aan- of uitzet. Alles staat standaard aan; een update zet nooit iets uit.

@@ -37,3 +37,13 @@ Niet via cssthema zelf bijwerken. In ClusterForge: **Clusters › cssthema › S
 Wijzigen…**, zet **Versie van cssthema** op de release-tag of commit die **Over & updates** toont,
 en dan **Plan bekijken › Toepassen**. ClusterForge werkt de nodes één voor één bij, telkens eerst
 met een back-up.
+
+
+## Crashlog en een bug melden
+
+**Beheer › Over & updates › Crashlog** houdt de fouten van de api en de worker bij (in
+`STORAGE_DIR/crashlog/`, hoogstens 512 kB per proces), met wachtwoorden, tokens en sleutels
+gemaskeerd. Er wordt niets verstuurd. Zet het uit met **Fouten bijhouden**, download het met
+**Exporteren** en gebruik **Bug melden op GitHub**: het bugformulier opent met je versie al
+ingevuld; sleep het geëxporteerde bestand in het vak *Logs*. **Leegmaken** gooit de bewaarde
+fouten weg.

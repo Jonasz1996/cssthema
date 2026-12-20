@@ -20,20 +20,20 @@ from cssthema.services import ntfy
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="cssthema-melding", description="Meldingen van cssthema naar ntfy."
+        prog="cssthema-melding", description="Notifications from cssthema to ntfy."
     )
-    sub = parser.add_subparsers(dest="command", required=True, metavar="commando")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="command")
     # Vervallen (8/12): infra meldt ClusterForge. Blijven bestaan als no-op.
     failed = sub.add_parser("backup-mislukt", help=argparse.SUPPRESS)
     failed.add_argument("reden", nargs="*", help=argparse.SUPPRESS)
     sub.add_parser("backup-ok", help=argparse.SUPPRESS)
-    sub.add_parser("test", help="testmelding sturen")
+    sub.add_parser("test", help="send a test notification")
     return parser
 
 
 async def _run(args: argparse.Namespace) -> str:
     if args.command in ("backup-mislukt", "backup-ok"):
-        return "niets gemeld: back-ups meldt ClusterForge"
+        return "nothing sent: ClusterForge reports backups"
     settings = get_settings()
     engine = create_engine(settings)
     maker = create_sessionmaker(engine)
@@ -48,7 +48,7 @@ async def _run(args: argparse.Namespace) -> str:
             tags="white_check_mark,cssthema",
             path="/settings",
         )
-        return "testmelding verstuurd" if ok else f"niet verstuurd: {error}"
+        return "test notification sent" if ok else f"not sent: {error}"
     finally:
         await engine.dispose()
 
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         print(asyncio.run(_run(args)))
     except Exception as exc:  # een melding laat nooit een script falen
-        print(f"cssthema-melding: niet gemeld ({type(exc).__name__})", file=sys.stderr)
+        print(f"cssthema-melding: not sent ({type(exc).__name__})", file=sys.stderr)
     return 0
 
 

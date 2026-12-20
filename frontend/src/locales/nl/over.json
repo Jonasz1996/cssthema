@@ -85,5 +85,19 @@
   "err_update_dir_unwritable": "De aanvraag kan niet geschreven worden ({detail}). Draai install.sh één keer.",
   "err_invalid_tag": "Dat is geen release-tag.",
   "err_invalid_url": "Gebruik een http(s)-adres.",
-  "err_invalid_repo": "Gebruik eigenaar/naam, bv. acme/cssthema."
+  "err_invalid_repo": "Gebruik eigenaar/naam, bv. acme/cssthema.",
+  "live": "live",
+  "cfNote": "Gebruik je ClusterForge? Update dan niet hier en niet met de hand op een node: zet de nieuwe versie in ClusterForge (Clusters › cssthema › Specificatie › Wijzigen…, de exacte commit) en klik op Toepassen. Zo blijven alle nodes gelijk en kan ClusterForge terugdraaien.",
+  "crashTitle": "Crashlog",
+  "crashIntro": "cssthema houdt de fouten van de api en de worker bij, met wachtwoorden, tokens en sleutels gemaskeerd. Niets verlaat je server: exporteer het bestand en hang het aan je bugmelding.",
+  "crashOn": "Fouten bijhouden",
+  "crashNone": "Geen fouten bewaard.",
+  "crashCount_one": "{count} fout bewaard.",
+  "crashCount_other": "{count} fouten bewaard.",
+  "crashExport": "Exporteren",
+  "crashIssue": "Bug melden op GitHub",
+  "crashClear": "Leegmaken",
+  "crashRefresh": "Vernieuwen",
+  "crashIssueHint": "De melding op GitHub opent met je versie al ingevuld. Kijk het geëxporteerde bestand even na en sleep het in het vak Logs.",
+  "err_crashlog_unwritable": "Het crashlog kan niet aan of uit gezet worden: {detail}"
 }

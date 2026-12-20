@@ -1,0 +1,95 @@
+/* ==========================================================================
+   eigen-aiverslag.css - eigen thema voor AI-verslag (Jonas' eigen app)
+   Host: aiverslag.<domein>, of het adres waarop je AI-verslag opent
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-aiverslag (eventueel gevolgd door een eigen-var-*)
+     scripts  eigen-gloed.js (gloed op kaarten); geen algemeen.js, AI-verslag tekent zijn
+              eigen netwerk (#bg)
+   De eigen stijl komt van AI-verslag zelf; dit thema zet de variabelen van AI-verslag op de
+   --eigen-*-tokens, zodat elke eigen-var-* (kleurvariant) ook hier werkt, en zet de scanlijnen
+   uit zoals in de andere eigen thema's.
+
+   AI-verslag GUI V2 (gui2/app/src/theme-basis.css, theme.css) kleurt alles met variabelen op
+   :root (--s0 glas, --s1/--s2 vlakken, --line, --text, --btn, --acc ...), met een licht thema
+   via :root[data-thema="licht"]. Dit bestand houdt het donker. Klassen: .rail/.nav (zijbalk),
+   .cats (tabbladen), .card, .btn, .ov (dialoog).
+   Gebouwd op de broncode (v1.6.0), niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/aiverslag.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+@tokens;
+@basis;
+/* ---------- Variabelen van AI-verslag ------------------------------------ */
+/* :root:root:root wint ook van :root[data-thema="licht"]. */
+:root:root:root {
+  color-scheme: dark;
+  --eigen-gloed: ".card, .nav a, .btn";
+  --bg-flat: var(--eigen-achtergrond-kleur);
+  --s0: var(--eigen-glas);
+  --s1: var(--eigen-paneel);
+  --s2: var(--eigen-rij-hover);
+  --s3: var(--eigen-pre);
+  --line: var(--eigen-rand);
+  --line-h: var(--eigen-rand-sterk);
+  --text: var(--eigen-tekst);
+  --text-h: var(--eigen-tekst-sterk);
+  --muted: var(--eigen-gedempt);
+  --dim: var(--eigen-gedempt);
+  --btn: var(--eigen-knop);
+  --btn-h: var(--eigen-knop-hover);
+  --btn-tekst: var(--eigen-knop-tekst);
+  --btn-tekst-h: var(--eigen-knop-tekst);
+  --acc: rgb(var(--eigen-accent));
+  --acc-rgb: var(--eigen-accent);
+  --ok: var(--eigen-ok);
+  --mid: var(--eigen-waarschuwing);
+  --err: var(--eigen-fout);
+  --info: var(--eigen-info);
+  --th-bg: var(--eigen-vlak-2);
+  --pop-bg: var(--eigen-glas-sterk);
+  --pal-bg: var(--eigen-glas-sterk);
+  --inp-tekst: var(--eigen-tekst-sterk);
+  --ex-tekst: var(--eigen-gedempt);
+  --sh: var(--eigen-schaduw);
+  --kaart-sh: var(--eigen-schaduw-klein);
+  --ov-bg: var(--eigen-overlay);
+  --r: var(--eigen-radius-groot);
+  /* geen scanlijnen */
+  --scan: 0;
+}
+
+a {
+  color: var(--eigen-link);
+}
+
+/* ---------- Zijbalk en tabbladen ----------------------------------------- */
+.nav a.on {
+  @rol actief;
+}
+
+.cats .cat:hover {
+  background: var(--eigen-rij-hover);
+}
+
+/* ---------- Knoppen ------------------------------------------------------ */
+.btn:hover {
+  box-shadow: var(--eigen-gloed-knop);
+}
+
+.btn.alt {
+  @rol knop-zacht;
+}
+
+.btn.alt:hover {
+  @rol knop-zacht-hover;
+}
+
+/* ---------- Velden ------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  @rol veld-focus;
+}

@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# cssthema-backup: back-ups van de installatie zonder Docker (deploy/debian/install.sh
-# installeert dit als /usr/local/sbin/cssthema-backup, met een dagelijkse systemd-timer).
+# cssthema-backup: backups of the installation without Docker (deploy/debian/install.sh
+# installs this as /usr/local/sbin/cssthema-backup, with a daily systemd timer).
 #
-#   cssthema-backup [maak] [label]     database, css-files, storage, configuratie, commit
-#                                      en databasemigratie
-#   cssthema-backup lijst              bestaande back-ups, nieuwste onderaan
-#   cssthema-backup terugzetten <map>  een back-up terugzetten (vraagt eerst bevestiging)
-#   cssthema-backup controleren [map]  de nieuwste (of gegeven) back-up proefterugzetten in een
-#                                      aparte database en tellen; raakt cssthema zelf niet
-#   (ook in het Engels: create, list, restore, verify)
+#   cssthema-backup [create] [label]   database, css-files, storage, configuration, commit
+#                                      and database migration
+#   cssthema-backup list               existing backups, newest at the bottom
+#   cssthema-backup restore <folder>   restore a backup (asks for confirmation first)
+#   cssthema-backup verify [folder]    test-restore the newest (or given) backup into a
+#                                      separate database and count; leaves cssthema alone
+#   (the Dutch names maak, lijst, terugzetten and controleren work too)
 #
-# Instellingen in /etc/cssthema/cssthema.env:
-#   BACKUP_DIR=/var/backups/cssthema   zet dit op een gedeelde map (NFS, SMB, bind mount van
-#                                      Proxmox) voor een kopie buiten de container
-#   BACKUP_KEEP=14                     zoveel back-ups blijven bewaard, de oudste gaan weg
-# Na elke geslaagde back-up staat het tijdstip in /var/lib/cssthema/laatste-backup.
+# Settings in /etc/cssthema/cssthema.env:
+#   BACKUP_DIR=/var/backups/cssthema   point this at a shared folder (NFS, SMB, Proxmox bind
+#                                      mount) for a copy outside the container
+#   BACKUP_KEEP=14                     this many backups are kept, the oldest are removed
+# After each successful backup the time is in /var/lib/cssthema/laatste-backup.
 set -euo pipefail
 
 ENV_FILE=/etc/cssthema/cssthema.env
@@ -24,16 +24,16 @@ STANDAARD_BACKUP_DIR=/var/backups/cssthema
 
 die() { printf 'cssthema-backup: %s\n' "$*" >&2; exit 1; }
 
-[ "$(id -u)" -eq 0 ] || die "draai dit als root"
-[ -r "$ENV_FILE" ] || die "$ENV_FILE niet gevonden"
+[ "$(id -u)" -eq 0 ] || die "run this as root"
+[ -r "$ENV_FILE" ] || die "$ENV_FILE not found"
 set -a
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 set +a
 BACKUP_DIR=${BACKUP_DIR:-$STANDAARD_BACKUP_DIR}
 BACKUP_KEEP=${BACKUP_KEEP:-14}
-case $BACKUP_KEEP in '' | *[!0-9]*) die "BACKUP_KEEP moet een getal zijn" ;; esac
-[ "$BACKUP_KEEP" -ge 1 ] || die "BACKUP_KEEP moet minstens 1 zijn"
+case $BACKUP_KEEP in '' | *[!0-9]*) die "BACKUP_KEEP must be a number" ;; esac
+[ "$BACKUP_KEEP" -ge 1 ] || die "BACKUP_KEEP must be at least 1"
 
 psql_admin() { runuser -u postgres -- psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 
@@ -55,7 +55,7 @@ trap opruimen EXIT
 
 maak() {
     local label=${1:-handmatig} prune=${2:-ja}
-    case $label in *[!a-z0-9-]*) die "label mag alleen kleine letters, cijfers en - bevatten" ;; esac
+    case $label in *[!a-z0-9-]*) die "a label may only contain lower-case letters, digits and -" ;; esac
     local name
     name=$(date +%Y%m%d-%H%M%S)-$label
     # Alleen aanmaken als hij ontbreekt: install -d zet ook de rechten van een bestaande map,
@@ -63,7 +63,7 @@ maak() {
     [ -d "$BACKUP_DIR" ] || install -d -m 0700 "$BACKUP_DIR"
     if [ "$BACKUP_DIR" != "$STANDAARD_BACKUP_DIR" ] &&
         [ "$(stat -c %d "$BACKUP_DIR")" = "$(stat -c %d /)" ]; then
-        echo "cssthema-backup: let op: $BACKUP_DIR is geen aparte mount (NFS, SMB, bind mount); de back-up staat dan gewoon in de container. Is de share wel aangekoppeld?" >&2
+        echo "cssthema-backup: note: $BACKUP_DIR is not a separate mount (NFS, SMB, bind mount), so the backup stays inside the container. Is the share mounted?" >&2
     fi
     # Halve back-ups van een vorige, afgebroken run (bevatten ook cssthema.env).
     find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '.bezig-*' -mmin +60 -exec rm -rf -- {} +
@@ -102,24 +102,24 @@ maak() {
 }
 
 lijst() {
-    [ -d "$BACKUP_DIR" ] || { echo "nog geen back-ups in $BACKUP_DIR"; return; }
+    [ -d "$BACKUP_DIR" ] || { echo "no backups in $BACKUP_DIR yet"; return; }
     local dir commit
     find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '2*' | sort | while IFS= read -r dir; do
         commit=$(cat "$dir/commit" 2>/dev/null || echo onbekend)
         [ "$commit" = onbekend ] || commit=${commit:0:7}
-        printf '%s  %s  commit %s  migratie %s\n' "$(du -sh "$dir" | cut -f1)" "$dir" \
+        printf '%s  %s  commit %s  migration %s\n' "$(du -sh "$dir" | cut -f1)" "$dir" \
             "$commit" "$(cat "$dir/revisie" 2>/dev/null || echo ?)"
     done
     if [ -s "$DATA_DIR/laatste-backup" ]; then
-        echo "laatste geslaagde back-up: $(cat "$DATA_DIR/laatste-backup")"
+        echo "last successful backup: $(cat "$DATA_DIR/laatste-backup")"
     fi
 }
 
 terugzetten() {
     local src=${1:-} yes=${2:-}
-    [ -n "$src" ] || die "gebruik: cssthema-backup terugzetten <map> (zie: cssthema-backup lijst)"
+    [ -n "$src" ] || die "usage: cssthema-backup restore <folder> (see: cssthema-backup list)"
     [ -d "$src" ] || src=$BACKUP_DIR/$src
-    [ -f "$src/database.dump" ] && [ -f "$src/css-files.tar.gz" ] || die "geen volledige back-up in $src"
+    [ -f "$src/database.dump" ] && [ -f "$src/css-files.tar.gz" ] || die "no complete backup in $src"
     local commit current revisie heads
     commit=$(cat "$src/commit" 2>/dev/null || true)
     commit=${commit:-onbekend}
@@ -128,16 +128,16 @@ terugzetten() {
     revisie=$(cat "$src/revisie" 2>/dev/null || true)
     heads=$(code_heads)
 
-    echo "Terugzetten van $src"
-    echo "Dit vervangt de database, css-files en storage. Eerst wordt een back-up van de huidige toestand gemaakt."
+    echo "Restoring $src"
+    echo "This replaces the database, css-files and storage. A backup of the current state is made first."
     if [ "$yes" != "-y" ]; then
-        read -r -p "Typ ja om door te gaan: " answer
-        [ "$answer" = ja ] || die "afgebroken"
+        read -r -p "Type yes to continue: " answer
+        case $answer in yes | ja) ;; *) die "aborted" ;; esac
     fi
 
     # Zonder bewaartermijn: die zou de back-up die je terugzet (de oudste) kunnen wissen.
     maak voor-terugzetten nee >/dev/null
-    [ -f "$src/database.dump" ] || die "$src verdween tijdens het terugzetten; er is niets gewijzigd"
+    [ -f "$src/database.dump" ] || die "$src disappeared during the restore; nothing was changed"
     systemctl stop cssthema-api cssthema-worker
 
     psql_admin -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$POSTGRES_DB' AND pid <> pg_backend_pid()" >/dev/null
@@ -165,8 +165,8 @@ terugzetten() {
     systemctl reload nginx || true
 
     if ! cmp -s "$src/cssthema.env" "$ENV_FILE"; then
-        echo "Let op: de configuratie in de back-up verschilt van $ENV_FILE (die is niet aangepast)."
-        echo "Vergelijk met: diff $src/cssthema.env $ENV_FILE"
+        echo "Note: the configuration in the backup differs from $ENV_FILE (which was not changed)."
+        echo "Compare with: diff $src/cssthema.env $ENV_FILE"
     fi
 
     # Alleen starten als de code bij de teruggezette database past: de api migreert bij het
@@ -177,22 +177,22 @@ terugzetten() {
     if [ "$commit" = onbekend ]; then
         echo onbekend >"$DATA_DIR/geinstalleerde-commit"
         echo
-        echo "Data teruggezet, niet gestart: de back-up weet niet bij welke versie van de code hij hoort"
-        echo "(databasemigratie ${revisie:-onbekend}; de code hier staat op ${heads//$'\n'/, }). Zoek die versie"
-        echo "met git -C $APP_DIR reflog en start alles met:"
+        echo "Data restored, not started: the backup does not know which version of the code it belongs to"
+        echo "(database migration ${revisie:-unknown}; the code here is at ${heads//$'\n'/, }). Find that version"
+        echo "with git -C $APP_DIR reflog and start everything with:"
         echo "  git -C $APP_DIR checkout --detach <commit> && bash $APP_DIR/deploy/debian/install.sh"
     elif { [ -n "$revisie" ] && [ "$revisie" != "$heads" ]; } || { [ -z "$revisie" ] && [ "$commit" != "$current" ]; }; then
         echo "$commit" >"$DATA_DIR/geinstalleerde-commit"
         echo
-        echo "Data teruggezet, niet gestart. De back-up hoort bij een andere versie van de code ($commit${revisie:+, databasemigratie $revisie})."
-        echo "Zet die code terug en start alles met:"
+        echo "Data restored, not started. The backup belongs to another version of the code ($commit${revisie:+, database migration $revisie})."
+        echo "Put that code back and start everything with:"
         echo "  git -C $APP_DIR checkout --detach $commit && bash $APP_DIR/deploy/debian/install.sh"
-        echo "(Later terug naar de laatste versie: git -C $APP_DIR switch main && git -C $APP_DIR pull && bash $APP_DIR/deploy/debian/install.sh)"
+        echo "(Back to the latest version later: git -C $APP_DIR switch main && git -C $APP_DIR pull && bash $APP_DIR/deploy/debian/install.sh)"
     else
         systemctl start cssthema-api cssthema-worker
-        echo "Teruggezet en gestart."
+        echo "Restored and started."
         if [ "$commit" != "$current" ]; then
-            echo "(De back-up is van commit ${commit:0:7}; de code staat op ${current:0:7}, met hetzelfde databaseschema.)"
+            echo "(The backup is from commit ${commit:0:7}; the code is at ${current:0:7}, with the same database schema.)"
         fi
     fi
 }
@@ -203,41 +203,41 @@ controleren() {
     local src=${1:-} db=cssthema_controle tabel live proef verschil=0
     if [ -z "$src" ]; then
         src=$(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '2*' 2>/dev/null | sort | tail -n 1)
-        [ -n "$src" ] || die "nog geen back-ups in $BACKUP_DIR (maak er een met: cssthema-backup maak)"
+        [ -n "$src" ] || die "no backups in $BACKUP_DIR yet (make one with: cssthema-backup create)"
     fi
     [ -d "$src" ] || src=$BACKUP_DIR/$src
-    [ -f "$src/database.dump" ] && [ -f "$src/css-files.tar.gz" ] || die "geen volledige back-up in $src"
-    echo "Controle van $src"
-    tar -tzf "$src/css-files.tar.gz" >/dev/null || die "css-files.tar.gz is beschadigd"
-    echo "  css-files.tar.gz: $(tar -tzf "$src/css-files.tar.gz" | grep -vc '/$') bestanden"
+    [ -f "$src/database.dump" ] && [ -f "$src/css-files.tar.gz" ] || die "no complete backup in $src"
+    echo "Verifying $src"
+    tar -tzf "$src/css-files.tar.gz" >/dev/null || die "css-files.tar.gz is damaged"
+    echo "  css-files.tar.gz: $(tar -tzf "$src/css-files.tar.gz" | grep -vc '/$') files"
     if [ -f "$src/storage.tar.gz" ]; then
-        tar -tzf "$src/storage.tar.gz" >/dev/null || die "storage.tar.gz is beschadigd"
-        echo "  storage.tar.gz: $(tar -tzf "$src/storage.tar.gz" | grep -vc '/$') bestanden"
+        tar -tzf "$src/storage.tar.gz" >/dev/null || die "storage.tar.gz is damaged"
+        echo "  storage.tar.gz: $(tar -tzf "$src/storage.tar.gz" | grep -vc '/$') files"
     fi
-    [ -s "$src/cssthema.env" ] || die "cssthema.env ontbreekt in de back-up"
+    [ -s "$src/cssthema.env" ] || die "cssthema.env is missing from the backup"
     runuser -u postgres -- dropdb --if-exists "$db"
     runuser -u postgres -- createdb -E UTF8 -T template0 --locale=C.UTF-8 "$db"
     if ! runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$db" <"$src/database.dump" 2>"$BACKUP_DIR/.controle.log"; then
         runuser -u postgres -- dropdb --if-exists "$db"
-        die "pg_restore mislukt, zie $BACKUP_DIR/.controle.log"
+        die "pg_restore failed, see $BACKUP_DIR/.controle.log"
     fi
-    echo "  database: teruggezet in $db, migratie $(psql_admin -d "$db" -tAc 'SELECT version_num FROM alembic_version')"
+    echo "  database: restored into $db, migration $(psql_admin -d "$db" -tAc 'SELECT version_num FROM alembic_version')"
     for tabel in themes theme_versions host_bindings services users audit_logs; do
         proef=$(psql_admin -d "$db" -tAc "SELECT count(*) FROM $tabel" 2>/dev/null || echo -)
         live=$(psql_admin -d "$POSTGRES_DB" -tAc "SELECT count(*) FROM $tabel" 2>/dev/null || echo -)
-        printf '  %-15s back-up %6s   nu %6s\n' "$tabel" "$proef" "$live"
+        printf '  %-15s backup %6s   now %6s\n' "$tabel" "$proef" "$live"
         [ "$proef" != - ] || verschil=1
     done
     runuser -u postgres -- dropdb --if-exists "$db"
     rm -f "$BACKUP_DIR/.controle.log"
-    [ "$verschil" = 0 ] || die "een tabel ontbreekt in de back-up"
+    [ "$verschil" = 0 ] || die "a table is missing from the backup"
     date -Iseconds >"$DATA_DIR/laatste-controle"
-    echo "Back-up is bruikbaar (proefterugzetting gelukt; nu = de live database, mag sindsdien gegroeid zijn)."
+    echo "The backup is usable (test restore succeeded; now = the live database, which may have grown since)."
 }
 
 cmd=${1:-maak}
 case $cmd in
-    # Engelse namen (create/list/restore/verify) doen hetzelfde als de Nederlandse.
+    # Engelse en Nederlandse namen doen hetzelfde.
     maak | create) shift || true; maak "$@" ;;
     lijst | list) lijst ;;
     terugzetten | restore) shift; terugzetten "$@" ;;

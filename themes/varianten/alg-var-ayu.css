@@ -1,0 +1,53 @@
+/* alg-var-ayu.css: kleurvariant Ayu Mirage (github.com/ayu-theme) van het algemene thema.
+ * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
+ * Laad als laatste, na algemeen.css (of alg-kern + modules) en alg-<app>.css.
+ * Contrast (WCAG): tekst/vlak-2 7.7:1, knop 5.5:1, knop-hover 4.7:1, ok-vlak 4.5:1, fout-vlak 4.8:1, waarschuwing-vlak 13.1:1, info-vlak 10.4:1
+ */
+:root {
+  --alg-achtergrond: radial-gradient(circle, #2d3343, #242936, #1f2430, #1a1f29) center / cover no-repeat fixed;
+  --alg-achtergrond-kleur: #1f2430;
+  --alg-glas: rgba(36, 41, 54, 0.8);
+  --alg-glas-sterk: rgba(36, 41, 54, 0.95);
+  --alg-vlak: #242936;
+  --alg-vlak-2: #2d3343;
+  --alg-paneel: rgba(255, 255, 255, 0.04);
+  --alg-rij: rgba(255, 255, 255, 0.05);
+  --alg-rij-hover: rgba(255, 255, 255, 0.09);
+  --alg-rij-actief: rgba(255, 204, 102, 0.18);
+  --alg-zebra: rgba(255, 255, 255, 0.025);
+  --alg-veld: rgba(26, 31, 41, 0.85);
+  --alg-autofill: #1f2430;
+  --alg-rand: rgba(204, 202, 194, 0.1);
+  --alg-rand-sterk: rgba(204, 202, 194, 0.17);
+  --alg-rand-hover: rgba(255, 204, 102, 0.45);
+  --alg-tekst: #cccac2;
+  --alg-tekst-sterk: #ffffff;
+  --alg-gedempt: #989ea5;
+  --alg-zwak: #747982;
+  --alg-placeholder: #989ea5;
+  --alg-link: #73d0ff;
+  --alg-link-hover: #ffffff;
+  --alg-code: #73d0ff;
+  --alg-knop: #4f6a8f;
+  --alg-knop-hover: #5d7698;
+  --alg-gloed: 0 0 22px rgba(255, 204, 102, 0.3);
+  --alg-accent: 255, 204, 102;
+  --alg-focus-rand: #ffcc66;
+  --alg-ok: #87d96c;
+  --alg-fout: #f28779;
+  --alg-waarschuwing: #ffd173;
+  --alg-info: #5ccfe6;
+  --alg-ok-vlak: #518241;
+  --alg-fout-vlak: #a95e55;
+  --alg-waarschuwing-vlak: #ffd173;
+  --alg-info-vlak: #5ccfe6;
+  --alg-ok-tint: rgba(135, 217, 108, 0.12);
+  --alg-fout-tint: rgba(242, 135, 121, 0.12);
+  --alg-waarschuwing-tint: rgba(255, 209, 115, 0.12);
+  --alg-info-tint: rgba(92, 207, 230, 0.12);
+  --alg-ok-rand: rgba(135, 217, 108, 0.35);
+  --alg-fout-rand: rgba(242, 135, 121, 0.35);
+  --alg-waarschuwing-rand: rgba(255, 209, 115, 0.35);
+  --alg-info-rand: rgba(92, 207, 230, 0.35);
+  --alg-scrollbar: #555963;
+}

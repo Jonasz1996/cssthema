@@ -11,7 +11,7 @@ import { assertInlineableBridge, previewHeadEnd, previewHeadStart } from "./srcd
  * <html class="…" data-…>                                     ← alleen veilige attributen
  * <head>
  *   <meta http-equiv="Content-Security-Policy" content="…">   ← dezelfde CSP, eerste element
- *   <style data-ct-app="1">…</style> …                         ← CSS van de app, paginavolgorde
+ *   <style data-ct-app="1" media="…">…</style> …               ← CSS van de app, paginavolgorde
  *   <style data-ct-stack="before" data-ct-part="alg-kern">…    ← stapel van de host vóór het thema
  *   <style id="ct-palette"></style>                            ← daarna: het thema wint
  *   <style id="ct-live"></style>
@@ -87,6 +87,61 @@ function linkedStylesheets(html: string, stylesheets: readonly string[]): Map<st
   // De server laat ontbrekende bestanden weg: dan klopt de volgorde niet meer.
   if (names.length !== stylesheets.length) return new Map();
   return new Map(names.map((name, index) => [name, stylesheets[index]!]));
+}
+
+/** Eén blok CSS van de app in de kop van de preview. */
+interface AppStyle {
+  css: string;
+  media: string | null;
+}
+
+/** `media` van een `<link>` of `<style>`; leeg en `all` tellen niet. */
+function styleMedia(element: Element): string | null {
+  const media = element.getAttribute("media")?.trim();
+  return media && media.toLowerCase() !== "all" ? media : null;
+}
+
+/**
+ * De CSS van de app zoals de pagina ze laadt: elke gelinkte stylesheet op de plaats van haar
+ * eerste `<link>`, met het `media`-attribuut van die link (een blad voor `print` kleurt het
+ * scherm niet), en de `<style>`-blokken uit de kop ertussen. Zo wint in de preview dezelfde
+ * regel als in de app.
+ *
+ * Een stylesheet die alleen in een shadow root gelinkt is, komt hier niet in: `sanitizeTree`
+ * zet ze daar als `<style>`, en in de kop zou ze ook de rest van de pagina kleuren. Strookt
+ * de lijst van de server niet met de links (`linked` leeg), dan eerst de lijst en daarna de
+ * `<style>`-blokken uit de kop, zoals vroeger.
+ */
+function appStyles(
+  parsed: Document,
+  linked: ReadonlyMap<string, string>,
+  stylesheets: readonly string[],
+): AppStyle[] {
+  const headStyle = (style: Element): AppStyle => ({
+    css: style.textContent ?? "",
+    media: styleMedia(style),
+  });
+  if (linked.size === 0) {
+    return [
+      ...stylesheets.map((css) => ({ css, media: null })),
+      ...Array.from(parsed.head?.querySelectorAll("style") ?? [], headStyle),
+    ];
+  }
+  const out: AppStyle[] = [];
+  const seen = new Set<string>();
+  for (const element of Array.from(parsed.querySelectorAll("link, head style"))) {
+    if (element.localName === "style") {
+      out.push(headStyle(element));
+      continue;
+    }
+    const name = CSS_HREF.exec(element.getAttribute("href") ?? "")?.[1];
+    const css = name === undefined ? undefined : linked.get(name);
+    if (name === undefined || css === undefined || seen.has(name)) continue;
+    if (!/\bstylesheet\b/i.test(element.getAttribute("rel") ?? "")) continue;
+    seen.add(name);
+    out.push({ css, media: styleMedia(element) });
+  }
+  return out;
 }
 
 /**
@@ -195,23 +250,17 @@ export function buildSnapshotDocument({
   }
 
   const parsed = new DOMParser().parseFromString(html, "text/html");
-  // Inline `<style>` in de kop van de pagina: na de gelinkte CSS (de volgorde ertussen is niet
-  // bekend; zulke blokken zijn meestal klein en staan meestal achteraan).
-  const headStyles = Array.from(parsed.head?.querySelectorAll("style") ?? [], (style) => ({
-    css: style.textContent ?? "",
-    media: style.getAttribute("media"),
-  }));
+  const linked = linkedStylesheets(html, stylesheets);
+  // Vóór het opschonen: dat haalt de links weg.
+  const styles = appStyles(parsed, linked, stylesheets);
   const body = parsed.body;
   if (body) {
-    sanitizeTree(body, linkedStylesheets(html, stylesheets), false);
+    sanitizeTree(body, linked, false);
     // De srcdoc erft de CSP van het dashboard: elk `<style>` in de pagina krijgt de nonce.
     addStyleNonces(body);
   }
 
-  const appStyles = [
-    ...stylesheets.map((css) => ({ css, media: null as string | null })),
-    ...headStyles,
-  ].map(
+  const appStyleBlocks = styles.map(
     ({ css, media }, index) =>
       `<style${nonceAttribute()} data-ct-app="${index + 1}"${media ? ` media="${escapeHtml(media)}"` : ""}>` +
       `${neutraliseStyleText(css)}</style>`,
@@ -222,7 +271,7 @@ export function buildSnapshotDocument({
     `<html${copiedAttributes(parsed.documentElement)}>`,
     "<head>",
     ...previewHeadStart(bridgeHash, title),
-    ...appStyles,
+    ...appStyleBlocks,
     ...stackStyles("before", stack?.before ?? []),
     ...previewHeadEnd(bridgeSource, stackStyles("after", stack?.after ?? [])),
     "</head>",

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   eigen-cssthema.css - eigen thema voor het dashboard van cssthema zelf
+   Host: het adres van je dashboard (DASHBOARD_HOST)
+
+   Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
+     thema's  eigen-cssthema (eventueel gevolgd door een eigen-var-*)
+     scripts  eigen-gloed.js (gloed op kaarten); geen algemeen.js, het dashboard tekent zijn
+              eigen deeltjesnetwerk
+   Het dashboard heeft de stijl van aiverslag al; dit thema zet zijn --ct-*-tokens op de
+   --eigen-*-tokens, zodat elke eigen-var-* (kleurvariant) ook in het dashboard werkt.
+
+   De UI draait op de gedeelde ct-tokens (frontend/src/styles/ct/ct-tokens.css): --ct-fg,
+   --ct-accent, --ct-border ... met --ui-* als korte namen. :root:root:root wint van de
+   eigen look en van een gekozen ct-thema (Beheer > Thema). Klassen: .ui-card, .ui-toast.
+   Gebouwd op de broncode, niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/cssthema.css:
+   pas die aan en draai het script, niet dit bestand.
+   ========================================================================== */
+
+@tokens;
+@basis;
+/* ---------- Tokens van het dashboard ------------------------------------- */
+:root:root:root {
+  color-scheme: dark;
+  --eigen-gloed: ".ui-card";
+  --ct-bg: var(--eigen-achtergrond-kleur);
+  --ct-surface: var(--eigen-vlak);
+  --ct-panel: var(--eigen-glas);
+  --ct-fg: var(--eigen-tekst);
+  --ct-fg-strong: var(--eigen-tekst-sterk);
+  --ct-muted: var(--eigen-gedempt);
+  --ct-dim: var(--eigen-gedempt);
+  --ct-accent: var(--eigen-knop);
+  --ct-accent-fg: var(--eigen-knop-tekst);
+  --ct-success: var(--eigen-ok);
+  --ct-warning: var(--eigen-waarschuwing);
+  --ct-danger: var(--eigen-fout);
+  --ct-info: var(--eigen-info);
+  --ct-border: var(--eigen-rand);
+  --ct-border-strong: var(--eigen-rand-sterk);
+  --ct-focus: var(--eigen-focus);
+  --ct-input-bg: var(--eigen-veld);
+  --ct-shadow: var(--eigen-schaduw);
+  --ui-body: var(--eigen-tekst);
+  --ui-btn-h: var(--eigen-knop-hover);
+  --ui-danger: var(--eigen-fout);
+  --ui-glow: var(--eigen-gloed-knop);
+  --ui-particle: var(--eigen-gedempt);
+}
+
+/* ---------- Kaarten en meldingen: glas ----------------------------------- */
+.ui-card {
+  -webkit-backdrop-filter: var(--eigen-blur);
+  backdrop-filter: var(--eigen-blur);
+}
+
+.ui-toast {
+  background: var(--eigen-glas-sterk);
+  color: var(--eigen-tekst-sterk);
+  border-color: var(--eigen-rand-sterk);
+}

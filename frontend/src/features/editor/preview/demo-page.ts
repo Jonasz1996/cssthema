@@ -229,7 +229,7 @@ export function demoBodyHtml(texts: DemoTexts): string {
 <form class="form" action="#">
 <h2>${e("formTitle")}</h2>
 <label for="demo-name">${e("fieldName")}</label><input id="demo-name" value="Jonas">
-<label for="demo-email">${e("fieldEmail")}</label><input id="demo-email" type="email" placeholder="naam@voorbeeld.be">
+<label for="demo-email">${e("fieldEmail")}</label><input id="demo-email" type="email" placeholder="name@example.com">
 <label for="demo-role">${e("fieldRole")}</label><select id="demo-role"><option>${e("optionAdmin")}</option><option>${e("optionUser")}</option></select>
 <label for="demo-notes">${e("fieldNotes")}</label><textarea id="demo-notes" rows="3"></textarea>
 <div class="inline"><label><input type="checkbox" checked> ${e("checkboxLabel")}</label><label><input type="radio" name="demo-r" checked> ${e("radioA")}</label><label><input type="radio" name="demo-r"> ${e("radioB")}</label></div>
