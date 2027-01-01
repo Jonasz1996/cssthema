@@ -522,7 +522,7 @@ jobs:
         with:
           repository: Jonasz1996/ClusterForge
           path: clusterforge
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: clusterforge/go.mod
           cache: false
